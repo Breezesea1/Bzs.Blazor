@@ -169,6 +169,189 @@ public sealed class GridEditTests
     }
 
     [Fact]
+    public void EquivalentComparerInstancePreservesActiveAndStagedEditsOnRerender()
+    {
+        using var context = CreateContext();
+        var items = new[] { new Row(41, "Invoice", "I1"), new Row(42, "Credit", "C2") };
+        IReadOnlyList<BzsDataGridEditChange<Row>>? submitted = null;
+        var grid = context.Render<BzsDataGrid<Row>>(p => p
+            .Add(g => g.Items, items).Add(g => g.ItemKey, row => row.Code)
+            .Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.OrdinalIgnoreCase))
+            .Add(g => g.Editing, new BzsDataGridEditing<Row>
+            {
+                Mode = BzsDataGridEditMode.Batch,
+                SaveBatchAsync = (changes, _) =>
+                {
+                    submitted = changes;
+                    return Task.FromResult<IReadOnlyList<BzsDataGridBatchOutcome>>(
+                        [new("c2", BzsDataGridBatchStatus.Accepted), new("i1", BzsDataGridBatchStatus.Accepted)]);
+                },
+            })
+            .Add(g => g.ChildContent, Columns));
+
+        grid.Find("button[aria-label='Edit row 1']").Click();
+        grid.Find("input[aria-label='Name']").Change("Invoice revised");
+        Click(grid, "Stage edit");
+        grid.Find("button[aria-label='Edit row 2']").Click();
+        grid.Find("input[aria-label='Name']").Change("Credit revised");
+
+        grid.Render(p => p.Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.OrdinalIgnoreCase)));
+
+        Assert.Equal("Credit revised", grid.Find("input[aria-label='Name']").GetAttribute("value"));
+        Assert.Contains("Invoice revised", grid.Find("section[aria-label='Pending edits']").TextContent);
+        Click(grid, "Stage edit");
+        Click(grid, "Save batch");
+        Assert.Collection(Assert.IsAssignableFrom<IReadOnlyList<BzsDataGridEditChange<Row>>>(submitted),
+            change =>
+            {
+                Assert.Equal("I1", change.ItemKey);
+                Assert.Equal("Invoice revised", change.Values["name"]);
+            },
+            change =>
+            {
+                Assert.Equal("C2", change.ItemKey);
+                Assert.Equal("Credit revised", change.Values["name"]);
+            });
+        Assert.DoesNotContain("Save batch", grid.Find("section[aria-label='Pending edits']").TextContent);
+    }
+
+    [Fact]
+    public void ComparerThatMergesOffPageDraftKeysClearsTheAmbiguousBatch()
+    {
+        using var context = CreateContext();
+        var grid = context.Render<BzsDataGrid<Row>>(p => p
+            .Add(g => g.Items, new[] { new Row(41, "Invoice", "A1") })
+            .Add(g => g.ItemKey, row => row.Code)
+            .Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.Ordinal))
+            .Add(g => g.Editing, new BzsDataGridEditing<Row>
+            {
+                Mode = BzsDataGridEditMode.Batch,
+                SaveBatchAsync = (_, _) => throw new InvalidOperationException("Ambiguous drafts cannot be submitted."),
+            })
+            .Add(g => g.ChildContent, Columns));
+
+        grid.Find("button[aria-label='Edit row 1']").Click();
+        grid.Find("input[aria-label='Name']").Change("Invoice revised");
+        Click(grid, "Stage edit");
+        grid.Render(p => p.Add(g => g.Items, new[] { new Row(42, "Credit", "a1") }));
+        grid.Find("button[aria-label='Edit row 1']").Click();
+        grid.Find("input[aria-label='Name']").Change("Credit revised");
+        Click(grid, "Stage edit");
+        Assert.Contains("Invoice revised", grid.Find("section[aria-label='Pending edits']").TextContent);
+        Assert.Contains("Credit revised", grid.Find("section[aria-label='Pending edits']").TextContent);
+
+        grid.Render(p => p.Add(g => g.Items, new[] { new Row(43, "Return", "R3") })
+            .Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.OrdinalIgnoreCase)));
+
+        Assert.Contains("No pending edits", grid.Find("section[aria-label='Pending edits']").TextContent);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NewKeyAfterComparerChangeCannotReuseOrAcceptAnotherRowsDraft(bool keyInReceipt)
+    {
+        using var context = CreateContext();
+        var submissions = 0;
+        var grid = context.Render<BzsDataGrid<Row>>(p => p
+            .Add(g => g.Items, new[] { new Row(41, "Invoice", "A1") })
+            .Add(g => g.ItemKey, row => row.Code)
+            .Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.Ordinal))
+            .Add(g => g.Editing, new BzsDataGridEditing<Row>
+            {
+                Mode = BzsDataGridEditMode.Batch,
+                SaveBatchAsync = (_, _) =>
+                {
+                    submissions++;
+                    return Task.FromResult<IReadOnlyList<BzsDataGridBatchOutcome>>(
+                        [new("a1", BzsDataGridBatchStatus.Accepted)]);
+                },
+            })
+            .Add(g => g.ChildContent, Columns));
+
+        grid.Find("button[aria-label='Edit row 1']").Click();
+        grid.Find("input[aria-label='Name']").Change("Invoice revised");
+        Click(grid, "Stage edit");
+        grid.Render(p => p.Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.OrdinalIgnoreCase)));
+        Assert.Contains("Invoice revised", grid.Find("section[aria-label='Pending edits']").TextContent);
+
+        if (keyInReceipt)
+        {
+            Click(grid, "Save batch");
+            Assert.Equal(1, submissions);
+            Assert.Contains("Invoice revised", grid.Find("section[aria-label='Pending edits']").TextContent);
+            return;
+        }
+
+        grid.Render(p => p.Add(g => g.Items, new[] { new Row(42, "Credit", "a1") }));
+        var review = grid.Find("section[aria-label='Pending edits']");
+        Assert.DoesNotContain("Save batch", review.TextContent);
+        Assert.Contains("No pending edits", review.TextContent);
+        Assert.Equal(0, submissions);
+        grid.Find("button[aria-label='Edit row 1']").Click();
+
+        Assert.Equal("Credit", grid.Find("input[aria-label='Name']").GetAttribute("value"));
+        Assert.Contains("No pending edits", grid.Find("section[aria-label='Pending edits']").TextContent);
+    }
+
+    [Fact]
+    public async Task SupersededRangeCannotClearAnEditOnTheRefreshedPage()
+    {
+        using var context = CreateContext();
+        var provider = new PendingRangeProvider();
+        var staleRows = provider.Rows;
+        var selections = new List<BzsGridSelection<Row>>();
+        var failures = new List<Exception>();
+        BzsDataGridEditChange<Row>? saved = null;
+        var grid = context.Render<BzsDataGrid<Row>>(p => p
+            .Add(g => g.Provider, provider)
+            .Add(g => g.Query, new BzsGridQuery(1, 3))
+            .Add(g => g.ItemKey, row => row.Code)
+            .Add(g => g.RowAccessibleName, row => row.Name)
+            .Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.Ordinal))
+            .Add(g => g.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, []))
+            .Add(g => g.SelectionChanged, selections.Add)
+            .Add(g => g.RangeSelection, true)
+            .Add(g => g.RangeSelectionFailed, failures.Add)
+            .Add(g => g.Editing, new BzsDataGridEditing<Row>
+            {
+                Mode = BzsDataGridEditMode.Batch,
+                SaveBatchAsync = (changes, _) =>
+                {
+                    saved = Assert.Single(changes);
+                    return Task.FromResult<IReadOnlyList<BzsDataGridBatchOutcome>>(
+                        [new("A1", BzsDataGridBatchStatus.Accepted)]);
+                },
+            })
+            .Add(g => g.ChildContent, Columns));
+        const string checkboxes = "tbody input[type='checkbox']";
+        grid.WaitForAssertion(() => Assert.Equal(3, grid.FindAll(checkboxes).Count));
+        await grid.FindAll(checkboxes)[0].ClickAsync(new MouseEventArgs());
+        grid.Render(p => p.Add(g => g.Selection, Assert.Single(selections)));
+        selections.Clear();
+        var oldRange = grid.FindAll(checkboxes)[2].ClickAsync(new MouseEventArgs { ShiftKey = true });
+        grid.WaitForAssertion(() => Assert.Contains("Selecting rows", grid.Markup));
+
+        provider.Rows = [staleRows[0], new(4, "Invoice", "A1"), staleRows[2]];
+        await grid.Instance.RefreshAsync();
+        grid.WaitForAssertion(() => Assert.Contains("Invoice", grid.Markup));
+        grid.Find("button[aria-label='Edit row 2']").Click();
+        grid.Find("input[aria-label='Name']").Change("Invoice revised");
+        Click(grid, "Stage edit");
+        grid.Render(p => p.Add(g => g.ItemKeyComparer, new TextKeyComparer(StringComparer.OrdinalIgnoreCase)));
+
+        provider.Pending.SetResult(staleRows);
+        await oldRange;
+        Assert.Empty(selections);
+        Assert.Empty(failures);
+        Assert.Contains("Invoice revised", grid.Find("section[aria-label='Pending edits']").TextContent);
+        Click(grid, "Save batch");
+        Assert.NotNull(saved);
+        Assert.Equal("A1", saved.ItemKey);
+        Assert.Equal("Invoice revised", saved.Values["name"]);
+    }
+
+    [Fact]
     public async Task CancellingAnInFlightSaveDiscardsItsLateResultAndAFailedSaveCanRetry()
     {
         using var context = CreateContext();
@@ -223,6 +406,24 @@ public sealed class GridEditTests
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
         return context;
+    }
+
+    private sealed class PendingRangeProvider : IBzsDataGridProvider<Row>, IBzsDataGridRangeProvider<Row>
+    {
+        public Row[] Rows { get; set; } = [new(1, "Start", "X"), new(2, "Credit", "a1"), new(3, "End", "Y")];
+        public TaskCompletionSource<IReadOnlyList<Row>> Pending { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public ValueTask<BzsDataGridResult<Row>> GetItemsAsync(BzsDataGridRequest request, CancellationToken cancellationToken)
+            => ValueTask.FromResult(new BzsDataGridResult<Row>(Rows, Rows.Length));
+
+        public ValueTask<IReadOnlyList<Row>> GetRangeAsync(BzsDataGridRangeRequest request, CancellationToken cancellationToken)
+            => new(Pending.Task);
+    }
+
+    private sealed class TextKeyComparer(StringComparer comparer) : EqualityComparer<object?>
+    {
+        public override bool Equals(object? left, object? right) => comparer.Equals((string?)left, (string?)right);
+        public override int GetHashCode(object? key) => key is string text ? comparer.GetHashCode(text) : 0;
     }
 
     private static void Click(IRenderedComponent<BzsDataGrid<Row>> grid, string text) =>

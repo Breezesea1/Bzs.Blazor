@@ -10,6 +10,7 @@ public sealed partial class BzsDataGrid<TItem>
     private object? _rangeAnchor;
     private BzsDataGridRangeRequest? _failedRange;
     private BzsDataGridRequest? _rangeCriteria;
+    private long _rangeRequestVersion;
     private bool _rangeLoading;
 
     /// <summary>Gets or sets whether multiple selection supports extending a range with Shift.</summary>
@@ -53,10 +54,16 @@ public sealed partial class BzsDataGrid<TItem>
 
     private void ResetRange(object? anchor = null)
     {
-        _rangeCall?.Cancel();
+        _rangeAnchor = anchor;
+        CancelPendingRange();
+    }
+
+    private void CancelPendingRange()
+    {
+        _rangeRequestVersion++;
         _rangeLoading = false;
         _failedRange = null;
-        _rangeAnchor = anchor;
+        _rangeCall?.Cancel();
     }
 
     private Task HandleRangeClickAsync(TItem item, MouseEventArgs args)
@@ -86,6 +93,13 @@ public sealed partial class BzsDataGrid<TItem>
 
     private async Task RequestRangeAsync(BzsDataGridRangeRequest request)
     {
+        // An explicit refresh can replace the retained rows without changing their query.
+        if (_refreshCompletion is { IsCompleted: false })
+        {
+            return;
+        }
+
+        var version = ++_rangeRequestVersion;
         _rangeCall ??= new();
         _rangeLoading = true;
         _failedRange = null;
@@ -107,6 +121,12 @@ public sealed partial class BzsDataGrid<TItem>
             }
             return snapshot;
         });
+
+        // A refresh or selection gesture can supersede the range before its continuation runs.
+        if (_disposed || version != _rangeRequestVersion)
+        {
+            return;
+        }
 
         switch (result)
         {

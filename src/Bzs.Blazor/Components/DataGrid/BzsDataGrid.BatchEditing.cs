@@ -85,6 +85,7 @@ public sealed partial class BzsDataGrid<TItem>
             return;
         }
 
+        var comparer = KeyComparer;
         _batchSubmission = drafts;
         _batchCall ??= new();
         var outcome = await _batchCall.RunAsync(token => new(save(Array.AsReadOnly(changes), token)));
@@ -96,11 +97,15 @@ public sealed partial class BzsDataGrid<TItem>
         _batchSubmission = null;
         _batchAccepted.Clear();
         var results = outcome is BzsCurrentProviderCallOutcome<IReadOnlyList<BzsDataGridBatchOutcome>>.Succeeded succeeded
-            ? succeeded.Value?.ToLookup(result => result.ItemKey, KeyComparer) : null;
+            ? succeeded.Value?.ToLookup(result => result.ItemKey, comparer) : null;
         foreach (var draft in drafts)
         {
             var matches = results?[draft.Key];
             var result = matches?.Count() == 1 ? matches.Single() : null;
+            if (result is not null && !draft.Comparer.Equals(draft.Key, result.ItemKey))
+            {
+                result = null;
+            }
             if (result?.Status == BzsDataGridBatchStatus.Accepted)
             {
                 _batchDrafts.Remove(draft);

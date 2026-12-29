@@ -6,11 +6,10 @@ namespace Bzs.Blazor;
 public sealed partial class BzsDataGrid<TItem>
 {
     private EditDraft? _editDraft;
-    private (object ItemKey, string ColumnKey)? _editOrigin;
+    private (object ItemKey, string ColumnKey, IEqualityComparer<object?> Comparer)? _editOrigin;
     private string? _editFocus;
     private BzsCurrentProviderCall<BzsDataGridEditResult>? _editCall;
     private BzsDataGridEditMode? _editMode;
-    private IEqualityComparer<object?>? _editingKeyComparer;
     private bool _editBusy;
     private object? _editReviewKey;
 
@@ -31,24 +30,69 @@ public sealed partial class BzsDataGrid<TItem>
         {
             throw new InvalidOperationException("DataGrid editing requires ItemKey and a save callback for the configured mode.");
         }
-        if (_editMode != Editing?.Mode || !ReferenceEquals(Provider, _sessionProvider)
-            || Editing is not null && !ReferenceEquals(_editingKeyComparer, KeyComparer))
+        if (_editMode != Editing?.Mode || !ReferenceEquals(Provider, _sessionProvider))
         {
-            EndEdit(restoreFocus: false);
-            _editOrigin = null;
-            _editReviewKey = null;
-            ResetBatch();
+            ResetEditing();
         }
         _editMode = Editing?.Mode;
-        _editingKeyComparer = Editing is null ? null : KeyComparer;
+    }
+
+    private void ResetEditing()
+    {
+        EndEdit(restoreFocus: false);
+        _editOrigin = null;
+        _editReviewKey = null;
+        ResetBatch();
+    }
+
+    private void ReconcileEditingKeys()
+    {
+        if (_editDraft is null && _batchDrafts.Count == 0)
+        {
+            return;
+        }
+
+        // A later page may be the first one where a replacement comparer changes a draft's identity.
+        var comparer = KeyComparer;
+        object[]? rowKeys = null;
+        if ((_editDraft is { } active && HasConflict(active)) || _batchDrafts.Any(HasConflict))
+        {
+            ResetEditing();
+        }
+
+        bool HasConflict(EditDraft draft)
+        {
+            if (ReferenceEquals(draft.Comparer, comparer))
+            {
+                return false;
+            }
+
+            bool MatchChanged(object? key) =>
+                draft.Comparer.Equals(draft.Key, key) != comparer.Equals(draft.Key, key);
+
+            rowKeys ??= (TreeChildren is null ? SourceItems : EnumerateTreeItems(SourceItems))
+                .Select(GetItemKey).ToArray();
+            return rowKeys.Any(MatchChanged)
+                || _batchDrafts.Any(other => MatchChanged(other.Key))
+                || (_editOrigin is { } origin && MatchChanged(origin.ItemKey));
+        }
     }
 
     private bool CanEditColumn(BzsDataGridColumn<TItem> column) =>
         RendererInfo.IsInteractive && Editing is not null && column.EditorTemplate is not null;
 
-    private bool IsEditOrigin(TItem item, BzsDataGridColumn<TItem> column) =>
-        _editOrigin is { } origin && origin.ColumnKey == column.EffectiveKey
-        && KeyComparer.Equals(origin.ItemKey, GetItemKey(item));
+    private bool IsEditOrigin(TItem item, BzsDataGridColumn<TItem> column)
+    {
+        if (_editOrigin is not { } origin || origin.ColumnKey != column.EffectiveKey)
+        {
+            return false;
+        }
+
+        var key = GetItemKey(item);
+        var comparer = KeyComparer;
+        return comparer.Equals(origin.ItemKey, key)
+            && (ReferenceEquals(origin.Comparer, comparer) || origin.Comparer.Equals(origin.ItemKey, key));
+    }
 
     private void BeginEdit(TItem item, BzsDataGridColumn<TItem> column, int rowIndex)
     {
@@ -60,7 +104,7 @@ public sealed partial class BzsDataGrid<TItem>
         var itemKey = GetItemKey(item);
         var columnKey = column.EffectiveKey;
         var staged = IsBatchEditing ? FindBatchDraft(itemKey) : null;
-        var draft = staged?.Copy() ?? new EditDraft(itemKey, item, GetRowOrdinal(rowIndex));
+        var draft = staged?.Copy() ?? new EditDraft(itemKey, item, GetRowOrdinal(rowIndex), KeyComparer);
         IEnumerable<BzsDataGridColumn<TItem>> fields = Editing?.Mode != BzsDataGridEditMode.Cell
             ? _columns.Where(field => field.EditorTemplate is not null) : [column];
         foreach (var field in fields)
@@ -75,7 +119,7 @@ public sealed partial class BzsDataGrid<TItem>
         }
         _editDraft = draft;
         _editReviewKey = null;
-        _editOrigin = (itemKey, columnKey);
+        _editOrigin = (itemKey, columnKey, KeyComparer);
         _editFocus = EditInputId(columnKey);
     }
 
@@ -181,9 +225,10 @@ public sealed partial class BzsDataGrid<TItem>
         }
     }
 
-    private sealed class EditDraft(object key, TItem item, long ordinal)
+    private sealed class EditDraft(object key, TItem item, long ordinal, IEqualityComparer<object?> comparer)
     {
         public object Key { get; } = key;
+        public IEqualityComparer<object?> Comparer { get; } = comparer;
         public TItem Item { get; } = item;
         public long Ordinal { get; } = ordinal;
         public Dictionary<string, object?> OriginalValues { get; } = new(StringComparer.Ordinal);
@@ -193,7 +238,7 @@ public sealed partial class BzsDataGrid<TItem>
 
         public EditDraft Copy()
         {
-            var copy = new EditDraft(Key, Item, Ordinal) { Errors = Errors, Status = Status };
+            var copy = new EditDraft(Key, Item, Ordinal, Comparer) { Errors = Errors, Status = Status };
             foreach (var field in OriginalValues)
             {
                 copy.OriginalValues.Add(field.Key, field.Value);

@@ -40,6 +40,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     private IReadOnlyList<TItem>? _sortedItems;
     private BzsDataGridProviderSession<TItem>? _providerSession;
     private IBzsDataGridProvider<TItem>? _sessionProvider;
+    private Task? _refreshCompletion;
     private string? _openColumnMenuKey;
     private string? _searchDraft;
     private bool _pageSizeMenuOpen;
@@ -324,7 +325,14 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             throw new InvalidOperationException("BzsDataGrid RefreshAsync requires Provider mode.");
         }
 
-        return _providerSession?.QueueRefresh(CreateProviderRequest(), RendererInfo.IsInteractive);
+        if (_providerSession is not { } session)
+        {
+            return null;
+        }
+
+        var request = CreateProviderRequest();
+        CancelPendingRange();
+        return _refreshCompletion = session.QueueRefresh(request, RendererInfo.IsInteractive);
     }
 
     private int QueryPage => Query?.Page ?? 1;
@@ -743,7 +751,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         SynchronizeProvider();
         _providerSession?.ObserveRequest(DesiredProviderRequest());
         ValidateItemKeys();
-        _selectedItemKeys = CreateSelectedItemKeys();
+        SynchronizeAcceptedRows();
         _expandedItemKeys = CreateExpandedItemKeys();
         SynchronizeFilterDrafts();
     }
@@ -795,7 +803,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 Provider,
                 new BzsDataGridProviderSessionCallbacks<TItem>(
                     StateChanged: StateHasChanged,
-                    ResultAccepted: () => _selectedItemKeys = CreateSelectedItemKeys(),
+                    ResultAccepted: SynchronizeAcceptedRows,
                     ValidateItemKeys: items => ValidateItemKeys(items),
                     ProviderFailed: error => ProviderFailed.InvokeAsync(error),
                     PageCorrectionRequested: RequestPageAsync,
@@ -1077,9 +1085,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             return;
         }
 
-        _rangeCall?.Cancel();
-        _rangeLoading = false;
-        _failedRange = null;
+        CancelPendingRange();
         var selectCurrentPage = args.Value is bool isChecked
             ? isChecked
             : !AreAllCurrentRowsSelected(rows);
@@ -1717,6 +1723,12 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 throw new InvalidOperationException($"BzsDataGrid ItemKey returned the duplicate key '{key}'.");
             }
         }
+    }
+
+    private void SynchronizeAcceptedRows()
+    {
+        ReconcileEditingKeys();
+        _selectedItemKeys = CreateSelectedItemKeys();
     }
 
     private HashSet<object?>? CreateSelectedItemKeys()
