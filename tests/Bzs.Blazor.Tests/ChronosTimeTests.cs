@@ -62,13 +62,14 @@ public sealed class ChronosTimeTests
     }
 
     [Theory]
-    [InlineData("en-US", "2:35 PM", "9:15 AM")]
-    [InlineData("zh-CN", "14:35", "09:15")]
-    public void TimeProposesMinutesAndRetainsInvalidTextForCorrection(string culture, string entered, string suppliedText)
+    [InlineData("en-US", "2:35 PM")]
+    [InlineData("zh-CN", "14:35")]
+    public void TimeProposesMinutesAndRetainsInvalidTextForCorrection(string culture, string entered)
     {
         using var context = new BunitContext();
         context.Services.AddBzsBlazor();
         TimeOnly? supplied = new TimeOnly(9, 15);
+        var suppliedText = supplied.Value.ToString("t", CultureInfo.GetCultureInfo(culture));
         var changes = new List<TimeOnly?>();
         var cut = context.Render<BzsTimeInput>(parameters => parameters
             .Add(component => component.Value, supplied)

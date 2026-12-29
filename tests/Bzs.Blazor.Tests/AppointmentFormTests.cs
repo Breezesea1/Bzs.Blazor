@@ -28,7 +28,8 @@ public sealed class AppointmentFormTests
             Assert.Equal("3/12/2027", appointment.Find("#appointment-start").GetAttribute("value"));
             Assert.Equal("2/20/2027", appointment.Find("#appointment-start-end").GetAttribute("value"));
             Assert.Equal("ME", appointment.Find("#appointment-code").GetAttribute("value"));
-            Assert.Equal("2:35 PM", appointment.Find("#appointment-when-time").GetAttribute("value"));
+            var scheduled = new DateTime(2027, 2, 10, 14, 35, 0);
+            Assert.Equal(scheduled.ToString("t", CultureInfo.CurrentCulture), appointment.Find("#appointment-when-time").GetAttribute("value"));
             Assert.Empty(appointment.FindAll("[aria-labelledby='appointment-result-title']"));
 
             appointment.Find("#appointment-start-end").Change("3/20/2027");
@@ -38,7 +39,7 @@ public sealed class AppointmentFormTests
 
             Assert.Contains("Accepted submissions: 1", appointment.Find("[aria-label='Submission status']").TextContent);
             var result = appointment.Find("[aria-labelledby='appointment-result-title']").TextContent;
-            Assert.Contains("2/10/2027 2:35 PM", result);
+            Assert.Contains(scheduled.ToString("g", CultureInfo.CurrentCulture), result);
             Assert.Contains("3/12/2027", result);
             Assert.Contains("3/20/2027", result);
             Assert.Contains("#584BE4", result);

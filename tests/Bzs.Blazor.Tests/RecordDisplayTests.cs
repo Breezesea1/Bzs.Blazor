@@ -71,7 +71,7 @@ public sealed class RecordDisplayTests
             item => Assert.Contains("Reviewed", item.TextContent));
         Assert.Equal("Reviewed", events[0].Title);
         var firstDate = timeline.Find("time");
-        Assert.Equal("3/7/2026 1:15 PM", firstDate.TextContent.Trim());
+        Assert.Equal(opened.ToString("g", CultureInfo.CurrentCulture), firstDate.TextContent.Trim());
         Assert.Equal("2026-03-07T13:15:00.0000000+02:00", firstDate.GetAttribute("datetime"));
 
         using var updatedCulture = new CultureScope("zh-Hans");

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
 namespace Bzs.Blazor.BrowserTests;
@@ -70,7 +71,7 @@ public sealed partial class ReferenceInputsTests
     {
         var (preview, setting) = await OpenExampleAsync("time-input", "Time input", "Use a 24-hour clock");
         var reminder = Named(preview, AriaRole.Textbox, "Reminder time");
-        await Expect(reminder).ToHaveValueAsync("2:30 PM");
+        await Expect(reminder).ToHaveValueAsync(new Regex("^2:30[ \u202F]PM$"));
         await reminder.FillAsync("4:20 PM");
         await reminder.PressAsync("Tab");
         await Expect(Result(preview, "Reminder time · 16:20")).ToBeVisibleAsync();

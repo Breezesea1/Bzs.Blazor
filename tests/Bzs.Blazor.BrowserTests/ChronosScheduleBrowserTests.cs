@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Bzs.Blazor.Demo.Client;
 using Microsoft.Playwright;
 
@@ -30,11 +31,12 @@ public sealed class ChronosScheduleBrowserTests(DemoServerFixture server) : Brow
     }
 
     [Theory]
-    [InlineData(false, "9:15 AM", "10:25 AM", "2:35 PM", "4:20 PM")]
-    [InlineData(true, "09:15", "10:25", "14:35", "16:20")]
-    public async Task LocalizedTimeAndDateTimeSubmitTheIntendedValues(bool chinese,
-        string initialReminder, string newReminder, string initialTime, string newTime)
+    [InlineData(false, "10:25 AM", "4:20 PM")]
+    [InlineData(true, "10:25", "16:20")]
+    public async Task LocalizedTimeAndDateTimeSubmitTheIntendedValues(bool chinese, string newReminder, string newTime)
     {
+        var initialReminder = new Regex(chinese ? "^09:15$" : "^9:15[ \u202F]AM$");
+        var initialTime = new Regex(chinese ? "^14:35$" : "^2:35[ \u202F]PM$");
         BeginBrowserGateTest(chinese ? "zh-Hans" : "en-US");
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Forms,
             chinese ? DemoDestinationUrls.Chinese : DemoDestinationUrls.English));

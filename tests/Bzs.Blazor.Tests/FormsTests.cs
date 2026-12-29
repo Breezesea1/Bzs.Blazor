@@ -865,7 +865,9 @@ public sealed class FormsTests
     [Fact]
     public void DateInputUsesLocalizedGregorianDatesForANonGregorianCulture()
     {
-        using var culture = new CultureScope("ar-SA");
+        var arabic = new CultureInfo("ar-SA");
+        arabic.DateTimeFormat.Calendar = new UmAlQuraCalendar();
+        using var culture = new CultureScope(arabic);
         using var context = CreateContext();
         var localizedGregorianCulture = (CultureInfo)CultureInfo.CurrentCulture.Clone();
         localizedGregorianCulture.DateTimeFormat.Calendar = CultureInfo.CurrentCulture.OptionalCalendars
@@ -1706,10 +1708,14 @@ public sealed class FormsTests
         private readonly CultureInfo _uiCulture;
 
         public CultureScope(string cultureName)
+            : this(CultureInfo.GetCultureInfo(cultureName))
+        {
+        }
+
+        public CultureScope(CultureInfo culture)
         {
             _culture = CultureInfo.CurrentCulture;
             _uiCulture = CultureInfo.CurrentUICulture;
-            var culture = CultureInfo.GetCultureInfo(cultureName);
             CultureInfo.CurrentCulture = culture;
             CultureInfo.CurrentUICulture = culture;
         }

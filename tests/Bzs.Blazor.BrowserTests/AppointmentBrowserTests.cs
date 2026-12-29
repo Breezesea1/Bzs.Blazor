@@ -44,8 +44,8 @@ internal static class AppointmentJourney
 
         await Expect(submit).ToBeEnabledAsync(new() { Timeout = 10000 });
         await Expect(date).ToHaveValueAsync(chinese ? "2027/2/10" : "2/10/2027");
-        // The server and the WebAssembly runtime can use different zh-Hans short-time patterns.
-        await Expect(time).ToHaveValueAsync(chinese ? new Regex("^(14:35|下午\\s*2:35)$") : new Regex("^2:35 PM$"));
+        // Short-time patterns and the en-US day-period separator vary across runtimes.
+        await Expect(time).ToHaveValueAsync(chinese ? new Regex("^(14:35|下午\\s*2:35)$") : new Regex("^2:35[ \u202F]PM$"));
         await EnterAsync(time, chinese ? "16:20" : "4:20 PM", touch);
 
         await ActivateAsync(colour, touch);
@@ -77,7 +77,7 @@ internal static class AppointmentJourney
         await Expect(code).ToHaveValueAsync("ME");
         await Expect(start).ToHaveValueAsync(chinese ? "2027/3/12" : "3/12/2027");
         await Expect(end).ToHaveValueAsync(chinese ? "2027/2/20" : "2/20/2027");
-        await Expect(time).ToHaveValueAsync(chinese ? new Regex("^(16:20|下午\\s*4:20)$") : new Regex("^4:20 PM$"));
+        await Expect(time).ToHaveValueAsync(chinese ? new Regex("^(16:20|下午\\s*4:20)$") : new Regex("^4:20[ \u202F]PM$"));
         await Expect(colour).ToContainTextAsync("#0F766E");
         await Expect(fourStars).ToBeCheckedAsync();
         await Expect(result).ToHaveCountAsync(0);
@@ -102,7 +102,7 @@ internal static class AppointmentJourney
         await Expect(status).ToHaveTextAsync(chinese ? "预约已接受。已接受的提交次数：1。" : "Appointment accepted. Accepted submissions: 1.");
         await Expect(result).ToContainTextAsync(chinese
             ? new Regex("2027/2/10\\s+(16:20|下午\\s*4:20)")
-            : new Regex("2/10/2027\\s+4:20 PM"));
+            : new Regex("2/10/2027\\s+4:20[ \u202F]PM"));
         await Expect(result).ToContainTextAsync(chinese ? "2027/3/12 – 2027/3/20" : "3/12/2027 – 3/20/2027");
         await Expect(result).ToContainTextAsync("#0F766E");
         await Expect(result).ToContainTextAsync(chinese ? "4 分（共 5 分）" : "4 of 5");

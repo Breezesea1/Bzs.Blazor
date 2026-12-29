@@ -144,7 +144,8 @@ public sealed class RangeConstraintTests
         await VerifyDisabledValidationAsync(form);
 
         form.Cut.FindAll("input")[1].KeyDown("Escape");
-        Assert.Equal("9:15 AM", form.Cut.FindAll("input")[1].GetAttribute("value"));
+        var expectedTime = new TimeOnly(9, 15).ToString("t", CultureInfo.GetCultureInfo("en-US"));
+        Assert.Equal(expectedTime, form.Cut.FindAll("input")[1].GetAttribute("value"));
         Assert.Empty(form.Proposals);
         form.Cut.Find("form").Submit();
         Assert.Equal(2, form.ValidSubmissions);

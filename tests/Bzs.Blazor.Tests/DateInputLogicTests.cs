@@ -58,6 +58,7 @@ public sealed class DateInputLogicTests
     public void GregorianCultureNormalizationPreservesLocalization()
     {
         var culture = new CultureInfo("ar-SA");
+        culture.DateTimeFormat.Calendar = new UmAlQuraCalendar();
 
         var normalized = BzsDateCalendarMath.CreateGregorianCulture(culture);
 
