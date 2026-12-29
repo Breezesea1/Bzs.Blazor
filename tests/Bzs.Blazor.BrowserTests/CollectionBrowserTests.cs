@@ -158,14 +158,21 @@ public abstract class CollectionBrowserCases : BrowserGatePageTest
         await Expect(input).ToBeFocusedAsync();
 
         await hold.UncheckAsync();
+        // Each removal returns focus to the entry. Wait for that round trip before the next key.
         await removePasted.PressAsync("Space");
+        await Expect(tags.GetByRole(AriaRole.Listitem)).ToHaveCountAsync(2);
+        await Expect(input).ToBeFocusedAsync();
         await Named(tags, AriaRole.Button, $"Remove {ready}", $"移除 {ready}", chinese).PressAsync("Enter");
+        await Expect(tags.GetByRole(AriaRole.Listitem)).ToHaveCountAsync(1);
+        await Expect(input).ToBeFocusedAsync();
         await Named(tags, AriaRole.Button, $"Remove {draft}", $"移除 {draft}", chinese).PressAsync("Enter");
+        await Expect(tags.GetByRole(AriaRole.Listitem)).ToHaveCountAsync(0);
         await Expect(input).ToBeFocusedAsync();
         await Expect(input).ToHaveAccessibleDescriptionAsync(Copy("Add at least one tag.", "请至少添加一个标签。", chinese));
 
         await input.FillAsync(draft);
         await input.PressAsync("Enter");
+        await Expect(tags.GetByRole(AriaRole.Listitem)).ToHaveCountAsync(1);
         await Named(demo, AriaRole.Button, "Check tags", "检查标签", chinese).PressAsync("Enter");
         await Expect(demo.GetByTestId("collection-tag-result")).ToHaveTextAsync(Copy("Checked 1 tag.", "已检查 1 个标签。", chinese));
         AssertNoUnexpectedBrowserErrors("tag editing");

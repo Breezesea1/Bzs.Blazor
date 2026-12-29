@@ -68,6 +68,9 @@ public sealed class ChronosScheduleBrowserTests(DemoServerFixture server) : Brow
         await day.PressAsync("ArrowRight");
         await Expect(day).ToHaveAttributeAsync("data-date", "2024-02-11");
         await day.PressAsync("Enter");
+        await Expect(calendar).ToBeHiddenAsync();
+        await Expect(date).ToBeFocusedAsync();
+        await Expect(date).ToHaveValueAsync(chinese ? "2024/2/11" : "2/11/2024");
         await Expect(time).ToHaveValueAsync(initialTime);
         await time.FillAsync(newTime);
         await time.PressAsync("Tab");
