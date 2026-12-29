@@ -269,7 +269,9 @@ public sealed class OpticalFieldTests(DemoServerFixture server, ITestOutputHelpe
             """);
         await SettleAsync();
         var start = (await field.BoundingBoxAsync())!;
-        await field.FillAsync("Pending review");
+        // Keep glyphs left of the pixel sample even with wider system fonts.
+        const string draft = "Review";
+        await field.FillAsync(draft);
         await field.EvaluateAsync("el => { el.setSelectionRange(1, 5); window.editor = el; }");
         await CheckPositionAsync();
         foreach (var state in new[] { "true", "false" })
@@ -278,7 +280,7 @@ public sealed class OpticalFieldTests(DemoServerFixture server, ITestOutputHelpe
             await solid.EvaluateAsync("button => button.click()");
             await Expect(solid).ToHaveAttributeAsync("aria-pressed", state);
             await Expect(field).ToBeFocusedAsync();
-            await Expect(field).ToHaveValueAsync("Pending review");
+            await Expect(field).ToHaveValueAsync(draft);
             Assert.True(await field.EvaluateAsync<bool>(
                 "el => el === window.editor && el.selectionStart === 1 && el.selectionEnd === 5"));
             await CheckPositionAsync();

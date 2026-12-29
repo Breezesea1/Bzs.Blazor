@@ -885,7 +885,7 @@ h1[tabindex="-1"]:focus {
 }
 
 @media (max-width: 22rem) {
-    .demo-shell .demo-header {
+    .demo-shell .demo-header[data-bzs-app-bar] {
         gap: .25rem;
         padding-inline: .5rem;
     }
