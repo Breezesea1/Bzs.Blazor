@@ -1,0 +1,31 @@
+.structure-route {
+    --structure-route-angle: 148deg;
+    display: grid;
+    align-content: space-between;
+    gap: var(--bzs-layout-spacing-medium);
+    min-inline-size: 0;
+    padding: var(--bzs-panel-padding);
+    border-radius: var(--bzs-radius-container);
+    color: var(--bzs-text);
+    background:
+        linear-gradient(var(--structure-route-angle), transparent 46%, var(--bzs-primary) 46% 47%, transparent 47%),
+        repeating-linear-gradient(90deg, transparent 0 3rem, var(--bzs-border-subtle) 3rem calc(3rem + 1px)),
+        repeating-linear-gradient(0deg, var(--bzs-surface-inset) 0 3rem, var(--bzs-border-subtle) 3rem calc(3rem + 1px));
+}
+
+.structure-route[data-route="east"] { --structure-route-angle: 123deg; }
+.structure-route[data-route="north"] { --structure-route-angle: 163deg; }
+
+.structure-route__origin,
+.structure-route__destination {
+    display: grid;
+    gap: var(--bzs-layout-spacing-small);
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    padding: var(--bzs-layout-spacing-small);
+    border-radius: var(--bzs-radius-control);
+    background: var(--bzs-surface-raised);
+    box-shadow: var(--bzs-shadow-raised);
+}
+
+.structure-route__destination { justify-self: end; }

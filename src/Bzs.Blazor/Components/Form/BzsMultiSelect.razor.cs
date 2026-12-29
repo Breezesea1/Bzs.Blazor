@@ -36,6 +36,7 @@ public sealed partial class BzsMultiSelect<TValue> : BzsInputBase<IReadOnlyList<
     private readonly string _instanceId = $"bzs-multi-select-{Guid.NewGuid():N}";
     private readonly BzsOptionListState<BzsSelectOption<TValue>> _optionList;
     private string _searchText = string.Empty;
+    private readonly BzsOptionTypeahead _typeahead = new();
     private ElementReference _rootReference;
     private BzsAnchoredOverlaySession _overlaySession = default!;
     private BzsSelectInterop? _interop;
@@ -97,6 +98,7 @@ public sealed partial class BzsMultiSelect<TValue> : BzsInputBase<IReadOnlyList<
                 ["type"] = "button",
                 ["role"] = "combobox",
                 ["data-bzs-anchor"] = "true",
+                ["data-bzs-light"] = "action",
                 ["aria-haspopup"] = "listbox",
                 ["aria-expanded"] = _optionList.IsOpen ? "true" : "false",
                 ["aria-controls"] = ListboxId,
@@ -232,47 +234,49 @@ public sealed partial class BzsMultiSelect<TValue> : BzsInputBase<IReadOnlyList<
         OpenOptionList();
     }
 
-    private void ToggleOptionAsync(BzsSelectOption<TValue> option)
+    private Task ToggleOptionAsync(BzsSelectOption<TValue> option)
     {
-        if (Disabled || ReadOnly || option.Disabled) return;
+        if (Disabled || ReadOnly || option.Disabled) return Task.CompletedTask;
 
         var selected = SelectedSet;
         if (!selected.Add(option.Value)) selected.Remove(option.Value);
-        SetSelection(selected);
+        return SetSelection(selected);
     }
 
-    private void SelectVisibleAsync()
+    private Task SelectVisibleAsync()
     {
         var selected = SelectedSet;
         foreach (var option in FilteredOptions.Where(static option => !option.Disabled)) selected.Add(option.Value);
-        SetSelection(selected);
+        return SetSelection(selected);
     }
 
-    private void InvertVisibleAsync()
+    private Task InvertVisibleAsync()
     {
         var selected = SelectedSet;
         foreach (var option in FilteredOptions.Where(static option => !option.Disabled))
         {
             if (!selected.Add(option.Value)) selected.Remove(option.Value);
         }
-        SetSelection(selected);
+        return SetSelection(selected);
     }
 
-    private void ClearAsync()
+    private Task ClearAsync()
     {
         var selected = SelectedSet;
         foreach (var option in FilteredOptions.Where(static option => !option.Disabled))
         {
             selected.Remove(option.Value);
         }
-        SetSelection(selected);
+        return SetSelection(selected);
     }
 
-    private void SetSelection(HashSet<TValue> selected)
+    private Task SetSelection(HashSet<TValue> selected)
     {
         var ordered = Options.Where(option => selected.Contains(option.Value)).Select(static option => option.Value).ToList();
         ordered.AddRange(SelectedValues.Where(value => !Options.Any(option => EqualityComparer<TValue>.Default.Equals(option.Value, value)) && selected.Contains(value)));
-        CurrentValue = ordered;
+        return Disabled || ReadOnly || SelectedValues.SequenceEqual(ordered)
+            ? Task.CompletedTask
+            : ProposeValueAsync(ordered);
     }
 
     private void OnSearchInput(ChangeEventArgs args)
@@ -281,7 +285,7 @@ public sealed partial class BzsMultiSelect<TValue> : BzsInputBase<IReadOnlyList<
         PublishOptionSnapshot();
     }
 
-    private void HandleKeyDown(KeyboardEventArgs args)
+    private async Task HandleKeyDown(KeyboardEventArgs args)
     {
         if (Disabled || ReadOnly) return;
 
@@ -291,14 +295,25 @@ public sealed partial class BzsMultiSelect<TValue> : BzsInputBase<IReadOnlyList<
             return;
         }
 
+        if ((!SearchEnabled || !_optionList.IsOpen) && BzsOptionTypeahead.IsPrintable(args))
+        {
+            if (!_optionList.IsOpen)
+            {
+                OpenOptionList();
+            }
+
+            _typeahead.MoveToMatch(_optionList, args.Key);
+            return;
+        }
+
         var action = _optionList.HandleKey(args.Key, commitOnSpaceWhenOpen: !SearchEnabled);
         switch (action)
         {
             case BzsOptionListAction.CommitActive when _optionList.ActiveOption is { } active:
-                ToggleOptionAsync(active);
+                await ToggleOptionAsync(active);
                 break;
             case BzsOptionListAction.CloseRequested:
-                _ = _overlaySession.RequestCloseAsync(true);
+                await _overlaySession.RequestCloseAsync(true);
                 break;
         }
     }
@@ -314,6 +329,7 @@ public sealed partial class BzsMultiSelect<TValue> : BzsInputBase<IReadOnlyList<
         if (!_optionList.IsOpen) return;
 
         _optionList.Close();
+        _typeahead.Reset();
         _searchText = string.Empty;
         PublishOptionSnapshot();
         UpdateOverlayState();

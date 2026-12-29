@@ -1,0 +1,98 @@
+@page "/upgrade"
+@rendermode InteractiveServer
+@inject IBzsToastService Toasts
+
+<PageTitle>Review archive</PageTitle>
+<h1>Review archive</h1>
+<BzsThemeProvider Mode="BzsThemeMode.Light" Density="BzsDensity.Compact">
+    <BzsThemeScope Material="BzsMaterial.Solid">
+        <BzsAvatar Initials="AS" Name="Alicia Santos" Size="@UpgradeView.Size(2)" />
+        <BzsButton Disabled="@(!_ready)" Variant="BzsButtonVariant.Outline" Color="BzsColor.Error"
+                   Size="@UpgradeView.Size(0)" Click="Archive">Archive draft</BzsButton>
+        <BzsMessage Severity="BzsSeverity.Information">Check the selected records first.</BzsMessage>
+    </BzsThemeScope>
+    <p data-testid="migration-result">owner → lead · retired removed · Region uses its default width</p>
+    <label><input type="checkbox" @bind="_accept" /> Accept changes</label>
+    <BzsButton Click="() => Restore(UpgradeView.Original)">Restore migrated columns</BzsButton>
+    <BzsButton Click="ReadUnknownVersion">Read unknown version</BzsButton>
+    @if (_failure is not null)
+    {
+        <p role="alert">@_failure</p>
+    }
+    <BzsDataGrid TItem="Report" Items="@Rows" ItemKey="row => row.Key"
+                 Query="_query" QueryChanged="ChangeQuery" PageSizeOptions="@PageSizes"
+                 Density="BzsDensity.Compact" Selection="_selection" SelectionChanged="ChangeSelection"
+                 Layout="_layout" LayoutChanged="ChangeLayout" ShowColumnChooser="true"
+                 ShowPageSizeSelector="false" Caption="Reports" AccessibleName="Reports">
+        <BzsDataGridColumn TItem="Report" Key="name" Title="Report" ValueSelector="row => row.Name" />
+        <BzsDataGridColumn TItem="Report" Key="lead" Title="Lead" ValueSelector="row => row.Lead" />
+        <BzsDataGridColumn TItem="Report" Key="region" Title="Region" ValueSelector="row => row.Region" />
+    </BzsDataGrid>
+    <output data-testid="view-state">Page @_query.Page · Selected @_selection.Items.Count</output>
+    <output data-testid="view-event">@_event</output>
+    <BzsOverlayHost />
+</BzsThemeProvider>
+
+@code {
+    private sealed record Report(int Key, string Name, string Lead, string Region);
+    private static readonly Report[] Rows =
+        [new(1, "Harbor", "Alicia", "North"), new(2, "Inlet", "Noah", "South"), new(3, "Channel", "Chen", "East")];
+    private static readonly int[] PageSizes = [2];
+    private bool _ready;
+    private bool _accept = true;
+    private string? _event;
+    private string? _failure;
+    private BzsGridQuery _query = new(pageSize: 2);
+    private BzsGridSelection<Report> _selection = new(BzsDataGridSelectionMode.Multiple);
+    private BzsGridLayout _layout = UpgradeView.ConvertColumns(UpgradeView.Original);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void ChangeQuery(BzsGridQuery next)
+    {
+        if (_accept) _query = next;
+        _event = _accept ? "Accepted query" : "Declined query";
+    }
+
+    private void ChangeSelection(BzsGridSelection<Report> next)
+    {
+        if (_accept) _selection = next;
+        _event = _accept ? "Accepted selection" : "Declined selection";
+    }
+
+    private void ChangeLayout(BzsGridLayout next)
+    {
+        if (_accept) _layout = next;
+        _event = _accept ? "Accepted layout" : "Declined layout";
+    }
+
+    private void ReadUnknownVersion() => Restore("""{"version":"future"}""");
+
+    private void Restore(string oldSettings)
+    {
+        try
+        {
+            var converted = UpgradeView.ConvertColumns(oldSettings);
+            var persisted = BzsGridViewSerializer.SerializeLayout(converted);
+            _layout = BzsGridViewSerializer.DeserializeLayout(persisted);
+            _failure = null;
+        }
+        catch (FormatException)
+        {
+            _failure = "Cannot read saved columns. Previous view kept.";
+        }
+    }
+
+    private void Archive() => Toasts.Show(new BzsToastOptions
+    {
+        Message = "Draft archived",
+        Severity = BzsSeverity.Success,
+    });
+}

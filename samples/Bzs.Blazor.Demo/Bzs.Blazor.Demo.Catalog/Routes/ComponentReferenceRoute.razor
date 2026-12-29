@@ -1,0 +1,8 @@
+@page "/components/{Slug}"
+@rendermode InteractiveAuto
+
+<Bzs.Blazor.Demo.Client.Pages.Reference.ComponentReference Slug="@Slug" @key="Slug" />
+
+@code {
+    [Parameter] public string Slug { get; set; } = string.Empty;
+}

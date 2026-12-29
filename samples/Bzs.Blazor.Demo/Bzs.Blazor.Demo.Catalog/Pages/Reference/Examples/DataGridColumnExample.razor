@@ -1,0 +1,15 @@
+<BzsDataGrid TItem="Stock" Items="@Items" Caption="@L("仓库库存", "Warehouse inventory")"
+             ShowPagination="false" @bind-Query="_query">
+    <BzsDataGridColumn TItem="Stock" Key="product" Title="@L("商品", "Product")"
+                       ValueSelector="item => item.Product" />
+    <BzsDataGridColumn TItem="Stock" Key="quantity" Title="@L("数量", "Quantity")"
+                       ValueSelector="item => item.Quantity" Sortable="@Alternate"
+                       Align="BzsDataGridAlignment.End" />
+</BzsDataGrid>
+
+@code {
+    private sealed record Stock(string Product, int Quantity);
+
+    private readonly Stock[] Items = [new(L("台灯", "Lamps"), 24), new(L("书桌", "Desks"), 8)];
+    private BzsGridQuery _query = new();
+}

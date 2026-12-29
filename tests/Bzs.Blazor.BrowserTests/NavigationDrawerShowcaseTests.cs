@@ -81,11 +81,29 @@ public sealed class NavigationDrawerShowcaseTests(DemoServerFixture server) : Br
 
         var scrollRegion = drawer.Locator("[data-bzs-navigation-drawer-scroll-region='true']");
         var scrollbar = await scrollRegion.EvaluateAsync<string[]>(
-            "element => { const style = getComputedStyle(element); return [style.scrollbarWidth, style.scrollbarColor]; }");
-        Assert.Equal("thin", scrollbar[0]);
+            """
+            element => {
+                // Some headless hosts suppress even explicitly thin native scrollbars.
+                const probe = document.createElement("div");
+                probe.style.overflow = "scroll";
+                probe.style.scrollbarWidth = "thin";
+                document.body.appendChild(probe);
+                try {
+                    const style = getComputedStyle(element);
+                    return [style.scrollbarWidth, style.scrollbarColor, getComputedStyle(probe).scrollbarWidth];
+                } finally {
+                    probe.remove();
+                }
+            }
+            """);
+        Assert.Equal(scrollbar[2], scrollbar[0]);
         Assert.NotEqual("auto", scrollbar[1]);
         Assert.True(await scrollRegion.EvaluateAsync<bool>(
             "element => element.scrollHeight > element.clientHeight"));
+        await scrollRegion.EvaluateAsync("element => element.scrollTop = 0");
+        await scrollRegion.HoverAsync();
+        await Page.Mouse.WheelAsync(0, 320);
+        await Page.WaitForFunctionAsync("element => element.scrollTop > 0", await scrollRegion.ElementHandleAsync());
         Assert.False(await Page.EvaluateAsync<bool>(
             "() => document.documentElement.scrollWidth > document.documentElement.clientWidth"));
         AssertNoUnexpectedBrowserErrors("resizable catalog navigation drawer");

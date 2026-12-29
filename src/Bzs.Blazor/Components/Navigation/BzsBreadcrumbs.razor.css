@@ -1,21 +1,19 @@
 .bzs-breadcrumbs {
     box-sizing: border-box;
     max-inline-size: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
     color: var(--bzs-text-muted);
     font-family: var(--bzs-font-family);
-    scrollbar-width: thin;
 }
 
 .bzs-breadcrumbs__list {
     display: flex;
     box-sizing: border-box;
     align-items: center;
-    inline-size: max-content;
-    min-inline-size: 100%;
+    flex-wrap: wrap;
+    row-gap: var(--bzs-space-1, 0.125rem);
+    max-inline-size: 100%;
     margin: 0;
-    padding: 0.25rem 0;
+    padding-block: var(--bzs-space-2, 0.25rem);
     list-style: none;
 }
 
@@ -23,6 +21,7 @@
     display: inline-flex;
     align-items: center;
     min-inline-size: 0;
+    max-inline-size: 100%;
 }
 
 .bzs-breadcrumbs__separator {
@@ -35,6 +34,7 @@
 .bzs-breadcrumbs__link,
 .bzs-breadcrumbs__label {
     color: inherit;
+    min-inline-size: 0;
     line-height: 1.35;
     overflow-wrap: anywhere;
     text-decoration: none;

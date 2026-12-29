@@ -1,0 +1,72 @@
+.bzs-interactive-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .875rem 1rem;
+    min-inline-size: 0;
+    padding: .75rem;
+    border: 0;
+    background: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    border-radius: var(--bzs-radius-container);
+}
+
+.bzs-interactive-controls label {
+    display: grid;
+    gap: .25rem;
+    align-content: start;
+    min-inline-size: 0;
+}
+
+.bzs-interactive-controls select {
+    min-inline-size: 0;
+    min-block-size: var(--bzs-control-height);
+    padding-inline: .5rem;
+    border: 1px solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+    background: var(--bzs-surface-raised);
+    color: var(--bzs-text);
+    font: inherit;
+}
+
+.bzs-interactive-controls input {
+    max-inline-size: 100%;
+    accent-color: var(--bzs-primary);
+}
+
+.bzs-interactive-controls .bzs-interactive-toggle {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.bzs-interactive-stage {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1rem;
+    padding: .875rem;
+    border-radius: var(--bzs-radius-container);
+    background: var(--bzs-surface-inset);
+    overflow-wrap: anywhere;
+}
+
+.bzs-interactive-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+}
+
+.bzs-interactive-stage p {
+    margin-block: 0 .5rem;
+}
+
+.bzs-interactive-source summary {
+    cursor: pointer;
+}
+
+.bzs-interactive-controls :is(select, input):focus-visible,
+.bzs-interactive-source :is(a, summary):focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}

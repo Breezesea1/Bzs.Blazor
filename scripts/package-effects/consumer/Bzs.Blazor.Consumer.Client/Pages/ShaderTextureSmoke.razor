@@ -1,0 +1,57 @@
+@page "/shader-texture-smoke"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Dynamic texture scene</h1>
+<a href="static-smoke">Plain package page</a>
+<button type="button" disabled="@(!_interactive)" @onclick="() => _shown = !_shown">@(_shown ? "Remove shader" : "Add shader")</button>
+
+@if (_shown)
+{
+    <button type="button" @onclick="() => _rotation += 40">Rotate view</button>
+    <button type="button" @onclick="() => _source = _source == First ? Second : First">Replace texture</button>
+    <label>Animate texture <input type="checkbox" @bind="_animate" /></label>
+    <BzsTextureScene id="texture-view" TextureCanvasId="@_source" RotationY="@_rotation" Animate="@_animate">
+        <FallbackContent><p>Static texture alternative</p></FallbackContent>
+    </BzsTextureScene>
+
+    @if (_source is not null)
+    {
+        <BzsShaderSurface CanvasId="@_source" FragmentShader="@TextureShader" Animate="@_animate"
+                          Color='@(_source == First ? "#f0732f" : "#2c57c7")'
+                          SecondaryColor='@(_source == First ? "#f6d67b" : "#34c9c1")' />
+    }
+}
+
+@code {
+    private const string First = "texture-source-first";
+    private const string Second = "texture-source-second";
+    private bool _interactive;
+    private bool _shown;
+    private bool _animate = true;
+    private double _rotation = 28;
+    private string? _source;
+
+    private const string TextureShader = """
+        #version 300 es
+        precision highp float;
+        in vec2 v_uv;
+        uniform float u_time;
+        uniform vec3 u_color, u_secondaryColor;
+        out vec4 color;
+        void main() {
+            vec2 p = v_uv - .5;
+            float band = step(.5, fract(length(p) * 10.0 - u_time * .5));
+            color = vec4(mix(u_color, u_secondaryColor, band), 1.0);
+        }
+        """;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
+}

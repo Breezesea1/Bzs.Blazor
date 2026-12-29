@@ -1,0 +1,14 @@
+<BzsSlider Label="@L("水平旋转", "Horizontal rotation")" Min="0" Max="180" Step="5" @bind-Value="_rotation" />
+<output>@L("旋转角度", "Rotation") · @_rotation°</output>
+<p>@(Alternate ? L("固定相机", "Fixed camera") : L("拖动旋转", "Drag to rotate"))</p>
+
+<BzsTextureScene RotationY="@((double)_rotation)" Interactive="@(!Alternate)" Animate="false"
+                 Quality="BzsEffectQuality.Low" role="group" aria-label="@L("纹理立方体", "Textured cube")">
+    <FallbackContent>
+        <p>@L("场景显示一个有图案纹理的立方体。", "The scene shows a cube with a patterned texture.")</p>
+    </FallbackContent>
+</BzsTextureScene>
+
+@code {
+    private decimal _rotation = 20;
+}

@@ -1,0 +1,59 @@
+@page "/particle-smoke"
+@rendermode InteractiveWebAssembly
+@using Bzs.Blazor.Effects
+
+<h1>Particle field</h1>
+<label>
+    Particle presentation
+    <select @bind="_presentation" disabled="@(!_interactive)">
+        <option value="Particles">Ambient particles</option>
+        <option value="Stars">Star field</option>
+        <option value="Text">Particle text</option>
+    </select>
+</label>
+<label>Particle text <input @bind="_text" @bind:event="oninput" /></label>
+<label>Particle amount <input type="range" min="32" max="4000" step="1" @bind="_count" @bind:event="oninput" /></label>
+<label>Particle speed <input type="range" min="0" max="4" step="0.1" @bind="_speed" @bind:event="oninput" /></label>
+<label>
+    Particle quality
+    <select @bind="_quality">
+        @foreach (var quality in Enum.GetValues<BzsEffectQuality>())
+        {
+            <option value="@quality">@quality</option>
+        }
+    </select>
+</label>
+<a href="static-smoke">Plain package page</a>
+
+<BzsThemeScope Mode="BzsThemeMode.Dark">
+    <BzsParticleSurface Presentation="@_presentation" Text="@_text" Count="@_count" Speed="@_speed"
+                        Quality="@_quality" CanvasId="particle-smoke-canvas" role="region" aria-label="Particle preview"
+                        style="min-block-size: 18rem; border-radius: 1rem">
+        <FallbackContent><p style="padding-inline: 1rem">Static particle illustration</p></FallbackContent>
+        <ChildContent>
+            <BzsSurface Material="BzsMaterial.Solid" style="margin: 10rem 1rem 1rem; padding: 1rem; max-inline-size: 18rem">
+                <BzsButton Click="() => _actionCount++">Keep working</BzsButton>
+                <p>Action count: @_actionCount</p>
+            </BzsSurface>
+        </ChildContent>
+    </BzsParticleSurface>
+</BzsThemeScope>
+
+@code {
+    private BzsParticlePresentation _presentation;
+    private string _text = "ORBIT";
+    private int _count = 1000;
+    private double _speed;
+    private BzsEffectQuality _quality = BzsEffectQuality.Medium;
+    private int _actionCount;
+    private bool _interactive;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
+}

@@ -8,6 +8,11 @@ public sealed class DemoCatalogDestinationTests
     public void DestinationIdentityHasStableUniqueIdsAndRoutes()
     {
         var destinations = DemoCatalogDestinations.Catalog
+            .Concat(DemoCatalogDestinations.Guides)
+            .Concat(DemoCatalogDestinations.Labs)
+            .Concat(DemoCatalogDestinations.Scenarios)
+            .Append(DemoCatalogDestinations.Components)
+            .Concat(DemoCatalogDestinations.ComponentReferences)
             .Concat(DemoCatalogDestinations.Project)
             .Concat(DemoCatalogDestinations.Runtimes)
             .ToArray();

@@ -1,0 +1,27 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+@switch (HeadingLevel)
+{
+    case 1:
+        <h1 @attributes="RootAttributes">@ChildContent</h1>
+        break;
+    case 2:
+        <h2 @attributes="RootAttributes">@ChildContent</h2>
+        break;
+    case 3:
+        <h3 @attributes="RootAttributes">@ChildContent</h3>
+        break;
+    case 4:
+        <h4 @attributes="RootAttributes">@ChildContent</h4>
+        break;
+    case 5:
+        <h5 @attributes="RootAttributes">@ChildContent</h5>
+        break;
+    case 6:
+        <h6 @attributes="RootAttributes">@ChildContent</h6>
+        break;
+    default:
+        <p @attributes="RootAttributes">@ChildContent</p>
+        break;
+}

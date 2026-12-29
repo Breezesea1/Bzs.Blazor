@@ -1,0 +1,54 @@
+.bzs-tree, .bzs-tree__children {
+    display: grid;
+    gap: var(--bzs-space-1);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bzs-tree {
+    border-radius: var(--bzs-radius-container);
+    box-shadow: var(--bzs-glass-rim);
+}
+
+.bzs-tree__children {
+    margin-inline-start: var(--bzs-layout-spacing-medium);
+    padding-inline-start: var(--bzs-layout-spacing-small);
+    border-inline-start: var(--bzs-border-width) solid var(--bzs-hairline);
+}
+
+.bzs-tree__item { min-inline-size: 0; outline: none; }
+
+.bzs-tree__row {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--bzs-control-height);
+    padding-inline: var(--bzs-layout-spacing-small);
+    border-inline-start: 3px solid transparent;
+    border-radius: var(--bzs-radius-small);
+    gap: var(--bzs-control-gap);
+    color: var(--bzs-text);
+    cursor: pointer;
+}
+
+.bzs-tree__label { min-inline-size: 0; overflow-wrap: anywhere; }
+.bzs-tree__disclosure { display: grid; inline-size: 1rem; flex: 0 0 auto; place-items: center; }
+.bzs-tree__row ::deep .bzs-icon { inline-size: 1rem; block-size: 1rem; flex: 0 0 auto; }
+.bzs-tree__item[aria-expanded="false"] > .bzs-tree__row .bzs-tree__disclosure { rotate: -90deg; }
+.bzs-tree__item[aria-expanded="false"]:dir(rtl) > .bzs-tree__row .bzs-tree__disclosure { rotate: 90deg; }
+.bzs-tree__item:not([aria-disabled="true"]) > .bzs-tree__row:hover { background: var(--bzs-surface-inset); }
+.bzs-tree__item[data-bzs-tree-current-path] > .bzs-tree__row { font-weight: var(--bzs-font-weight-semibold); }
+.bzs-tree__item[aria-current="page"] > .bzs-tree__row {
+    border-inline-start-color: var(--bzs-primary);
+    background: color-mix(in srgb, var(--bzs-primary) 9%, var(--bzs-surface));
+    font-weight: var(--bzs-font-weight-semibold);
+}
+.bzs-tree__item[aria-disabled="true"] > .bzs-tree__row { cursor: default; color: var(--bzs-disabled-text); }
+.bzs-tree__item:focus-visible > .bzs-tree__row { outline: 2px solid var(--bzs-focus-ring); outline-offset: -2px; }
+
+@media (forced-colors: active) {
+    .bzs-tree__item[aria-current="page"] > .bzs-tree__row { border-inline-start-color: Highlight; }
+    .bzs-tree__item:focus-visible > .bzs-tree__row { outline-color: Highlight; }
+    .bzs-tree__children { border-inline-start-color: CanvasText; }
+}

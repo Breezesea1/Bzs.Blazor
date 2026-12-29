@@ -1,0 +1,68 @@
+.bzs-command-palette__filter {
+    display: flex;
+    align-items: center;
+    gap: var(--bzs-control-gap);
+    border: 1px solid var(--bzs-field-edge);
+    border-radius: var(--bzs-radius-control);
+    padding-inline: var(--bzs-control-padding-inline);
+    background-color: var(--bzs-field-fill);
+    color: var(--bzs-text);
+}
+
+.bzs-command-palette__filter:focus-within {
+    background-color: var(--bzs-surface-inset);
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}
+.bzs-command-palette__filter ::deep .bzs-icon { flex: none; }
+.bzs-command-palette__filter input {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: var(--bzs-control-height);
+    padding-inline: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.bzs-command-palette__results {
+    position: relative;
+    display: grid;
+    gap: var(--bzs-space-1);
+    max-block-size: min(42dvh, 22rem);
+    overflow: auto;
+    margin: var(--bzs-layout-spacing-small) 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bzs-command-palette__option {
+    display: grid;
+    align-content: center;
+    gap: var(--bzs-space-1);
+    min-block-size: var(--bzs-control-height);
+    padding: var(--bzs-layout-spacing-small) var(--bzs-control-padding-inline);
+    border-inline-start: 3px solid transparent;
+    border-radius: var(--bzs-radius-small);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.bzs-command-palette__option:not([aria-disabled="true"]):hover { background: var(--bzs-surface-inset); }
+.bzs-command-palette__option[aria-selected="true"] {
+    border-inline-start-color: var(--bzs-primary);
+    background: color-mix(in srgb, var(--bzs-primary) 8%, var(--bzs-surface));
+}
+.bzs-command-palette__label { font-weight: var(--bzs-font-weight-semibold); }
+.bzs-command-palette__description, .bzs-command-palette__empty { color: var(--bzs-text-muted); }
+.bzs-command-palette__description { font-size: var(--bzs-font-size-small); }
+.bzs-command-palette__option[aria-disabled="true"] { color: var(--bzs-disabled-text); cursor: default; }
+
+@media (forced-colors: active) {
+    .bzs-command-palette__filter { border-color: CanvasText; }
+    .bzs-command-palette__filter:focus-within { outline-color: Highlight; }
+    .bzs-command-palette__option[aria-selected="true"] { border-inline-start-color: Highlight; }
+    .bzs-command-palette__option[aria-disabled="true"] { color: GrayText; }
+}

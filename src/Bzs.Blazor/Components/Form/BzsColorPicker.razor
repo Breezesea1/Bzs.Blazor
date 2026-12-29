@@ -1,0 +1,81 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<string?>
+@implements IAsyncDisposable
+@inject IJSRuntime JsRuntime
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+
+<BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
+    @if (!_interactive)
+    {
+        <input @attributes="NativeAttributes" pattern="#[0-9a-fA-F]{6}" value="@AcceptedColor" />
+    }
+    else
+    {
+        <div class="bzs-color-picker" data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"
+             data-bzs-density="@(Density is { } density ? BzsAppearanceNames.Name(density) : null)"
+             data-bzs-anchored-keys="color-picker" @ref="_root">
+            <button @attributes="TriggerAttributes" data-bzs-light="@(Disabled || ReadOnly ? null : "action")" @onclick="ToggleAsync">
+                @if (AcceptedColor is { } accepted)
+                {
+                    <svg class="bzs-color-picker__chip" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <rect width="24" height="24" fill="@accepted" />
+                    </svg>
+                }
+                <span id="@ValueId">@(AcceptedColor ?? Text("ColorChoose"))</span>
+                <BzsIcon Icon="BzsIcons.ChevronDown" />
+            </button>
+            @if (!Disabled)
+            {
+                <input type="hidden" name="@InputName" value="@AcceptedColor" />
+            }
+            @if (_open)
+            {
+                <div id="@PanelId" class="bzs-color-picker__panel" popover="manual" role="dialog"
+                     aria-label="@Text("ColorChoose")" data-bzs-anchored-panel="true" data-bzs-anchored-width="intrinsic">
+                    <fieldset class="bzs-color-picker__swatches">
+                        <legend>@Text("ColorSwatches")</legend>
+                        @foreach (var swatch in AvailableSwatches)
+                        {
+                            var color = Normalize(swatch.Value)!;
+                            <button type="button" aria-label="@swatch.Label" aria-pressed="@(color == DraftColor ? "true" : "false")"
+                                    class="bzs-color-picker__swatch" @onclick="() => SetDraft(color)">
+                                <svg class="bzs-color-picker__chip" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <rect width="24" height="24" fill="@color" />
+                                </svg>
+                                <span>@swatch.Label</span>
+                            </button>
+                        }
+                    </fieldset>
+                    <div class="bzs-color-picker__channels">
+                        <CascadingValue Value="_draftContext" IsFixed="true">
+                            <BzsSlider Label="@Text("ColorRed")" Max="255" Value="_channels.Red" ValueChanged="SetRed"
+                                       ValueExpression="() => _channels.Red" />
+                            <BzsSlider Label="@Text("ColorGreen")" Max="255" Value="_channels.Green" ValueChanged="SetGreen"
+                                       ValueExpression="() => _channels.Green" />
+                            <BzsSlider Label="@Text("ColorBlue")" Max="255" Value="_channels.Blue" ValueChanged="SetBlue"
+                                       ValueExpression="() => _channels.Blue" />
+                        </CascadingValue>
+                    </div>
+                    <BzsField InputId="@HexId" Label="@Text("ColorHex")" Error="@DraftError">
+                        <input id="@HexId" type="text" class="bzs-input" autocomplete="off" spellcheck="false"
+                               data-bzs-color-picker-hex="true" data-bzs-anchored-initial-focus="true"
+                               aria-invalid="@(DraftError is null ? null : "true")"
+                               aria-describedby="@(DraftError is null ? null : $"{HexId}-error")"
+                               @bind:get="_draft" @bind:set="SetDraft" @bind:event="oninput" />
+                    </BzsField>
+                    @if (DraftColor is { } draft)
+                    {
+                        <svg class="bzs-color-picker__preview" width="144" height="32" viewBox="0 0 144 32" role="img"
+                             aria-label="@Text("ColorPreview", draft)" data-bzs-color-preview="true">
+                            <rect width="144" height="32" fill="@draft" />
+                        </svg>
+                    }
+                    <div class="bzs-color-picker__actions">
+                        <BzsButton Variant="BzsButtonVariant.Secondary" Click="CancelAsync">@Text("ColorCancel")</BzsButton>
+                        <BzsButton Disabled="@(_committing || DraftColor is null)" Click="ApplyAsync">@Text("ColorApply")</BzsButton>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</BzsField>

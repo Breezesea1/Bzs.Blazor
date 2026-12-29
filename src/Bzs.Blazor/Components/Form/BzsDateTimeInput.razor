@@ -1,0 +1,40 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<DateTime?>
+
+@if (!_interactive)
+{
+    <BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
+        <input @attributes="NativeAttributes" step="60" value="@FormatValueAsString(Value)" />
+    </BzsField>
+}
+else
+{
+    <fieldset class="bzs-date-time-input" aria-describedby="@DescribedBy" aria-invalid="@(FieldError is null ? null : "true")"
+              disabled="@Disabled" aria-label="@(string.IsNullOrWhiteSpace(Label) ? Text("DateTime") : null)">
+        @if (!string.IsNullOrWhiteSpace(Label))
+        {
+            <legend>@Label</legend>
+        }
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <p id="@DescriptionId">@Description</p>
+        }
+        <CascadingValue Value="_draft.Context" IsFixed="true">
+            <div class="bzs-date-time-input__parts">
+                <BzsDateInput TValue="DateOnly?" Id="@InputId" Name="@($"{InputName}.Date")" Label="@Text("DatePart")"
+                              Value="_draft.Date" ValueChanged="ChangeDateAsync" ValueExpression="() => _draft.Date"
+                              Culture="Culture" Class="@Class" Style="@Style" Size="Size" Material="Material" Shape="Shape"
+                              Density="Density" Disabled="Disabled" ReadOnly="ReadOnly" Required="Required"
+                              Clearable="@(!Required)" aria-describedby="@DescribedBy" />
+                <BzsTimeInput Id="@($"{InputId}-time")" Name="@($"{InputName}.Time")" Label="@Text("TimePart")"
+                              Value="_draft.Second" ValueChanged="ChangeTimeAsync" ValueExpression="() => _draft.Second"
+                              Culture="Culture" Size="Size" Material="Material" Shape="Shape" Density="Density"
+                              Disabled="Disabled" ReadOnly="ReadOnly" Required="Required" aria-describedby="@DescribedBy" />
+            </div>
+        </CascadingValue>
+        @if (FieldError is { } error)
+        {
+            <p class="bzs-date-time-input__error" id="@ErrorId" role="alert">@error</p>
+        }
+    </fieldset>
+}

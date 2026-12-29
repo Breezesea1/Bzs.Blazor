@@ -70,6 +70,7 @@ internal sealed class BzsMenuState
 {
     private readonly List<BzsMenuItem> _items = [];
     private BzsMenuItem? _focusedItem;
+    private bool _commandPending;
 
     internal IReadOnlyList<BzsMenuItem> Items => _items;
 
@@ -127,6 +128,25 @@ internal sealed class BzsMenuState
     }
 
     internal void ClearFocus() => _focusedItem = null;
+
+    internal async Task ActivateAsync(BzsMenuItem item, Func<Task> requestClose)
+    {
+        if (_commandPending || item.Disabled || item.Separator)
+        {
+            return;
+        }
+
+        _commandPending = true;
+        try
+        {
+            await item.InvokeCommandAsync();
+            await requestClose();
+        }
+        finally
+        {
+            _commandPending = false;
+        }
+    }
 
     private BzsMenuItem? EnsureFocusedItem()
     {

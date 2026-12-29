@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="TimeInvalid" xml:space="preserve"><value>请输入有效的{0}，包括小时和分钟。</value></data>
+  <data name="DateTime" xml:space="preserve"><value>日期和时间</value></data>
+  <data name="DatePart" xml:space="preserve"><value>日期</value></data>
+  <data name="TimePart" xml:space="preserve"><value>时间</value></data>
+  <data name="DateTimeIncomplete" xml:space="preserve"><value>请输入日期和时间。</value></data>
+  <data name="DateRange" xml:space="preserve"><value>日期范围</value></data>
+  <data name="RangeStart" xml:space="preserve"><value>开始日期</value></data>
+  <data name="RangeEnd" xml:space="preserve"><value>结束日期</value></data>
+  <data name="RangeValue" xml:space="preserve"><value>已选范围：{0} 至 {1}</value></data>
+  <data name="RangeIncomplete" xml:space="preserve"><value>请输入开始日期和结束日期。</value></data>
+  <data name="RangeReversed" xml:space="preserve"><value>开始日期不得晚于结束日期。</value></data>
+  <data name="RangeOutOfBounds" xml:space="preserve"><value>开始和结束日期均须在允许的范围内。</value></data>
+</root>

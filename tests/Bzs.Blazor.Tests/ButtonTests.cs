@@ -76,14 +76,14 @@ public sealed class ButtonTests
     }
 
     [Theory]
-    [InlineData(BzsButtonVariant.Primary, BzsButtonSize.Small, "primary", "small")]
-    [InlineData(BzsButtonVariant.Secondary, BzsButtonSize.Medium, "secondary", "medium")]
-    [InlineData(BzsButtonVariant.Outline, BzsButtonSize.Large, "outline", "large")]
-    [InlineData(BzsButtonVariant.Ghost, BzsButtonSize.Medium, "ghost", "medium")]
-    [InlineData(BzsButtonVariant.Danger, BzsButtonSize.Small, "danger", "small")]
+    [InlineData(BzsButtonVariant.Primary, BzsSize.Small, "primary", "small")]
+    [InlineData(BzsButtonVariant.Secondary, BzsSize.Medium, "secondary", "medium")]
+    [InlineData(BzsButtonVariant.Outline, BzsSize.Large, "outline", "large")]
+    [InlineData(BzsButtonVariant.Ghost, BzsSize.Medium, "ghost", "medium")]
+    [InlineData(BzsButtonVariant.Outline, BzsSize.ExtraLarge, "outline", "extra-large")]
     public void ButtonReportsItsSemanticVariantAndSize(
         BzsButtonVariant variant,
-        BzsButtonSize size,
+        BzsSize size,
         string expectedVariant,
         string expectedSize)
     {
@@ -97,6 +97,56 @@ public sealed class ButtonTests
         var button = cut.Find("button");
         Assert.Equal(expectedVariant, button.GetAttribute("data-bzs-variant"));
         Assert.Equal(expectedSize, button.GetAttribute("data-bzs-size"));
+    }
+
+    [Fact]
+    public void DestructiveIntentIsIndependentOfTreatmentSizeAndDensity()
+    {
+        using var context = new BunitContext();
+        var cut = context.Render<BzsButton>(parameters => parameters
+            .Add(x => x.ChildContent, "Remove")
+            .Add(x => x.Variant, BzsButtonVariant.Outline)
+            .Add(x => x.Color, BzsColor.Error)
+            .Add(x => x.Size, BzsSize.ExtraSmall)
+            .Add(x => x.Shape, BzsShape.Pill)
+            .Add(x => x.Material, BzsMaterial.Solid)
+            .Add(x => x.Density, BzsDensity.Comfortable));
+        var button = cut.Find("button");
+        Assert.Equal("extra-small", button.GetAttribute("data-bzs-size"));
+        cut.Render(parameters => parameters.Add(x => x.Size, BzsSize.Large));
+        Assert.Equal("Remove", button.TextContent.Trim());
+        Assert.Equal("large", button.GetAttribute("data-bzs-size"));
+        Assert.Equal("error", button.GetAttribute("data-bzs-color"));
+        Assert.Equal("outline", button.GetAttribute("data-bzs-variant"));
+        Assert.Equal("pill", button.GetAttribute("data-bzs-shape"));
+        Assert.Equal("solid", button.GetAttribute("data-bzs-material"));
+        Assert.Equal("comfortable", button.GetAttribute("data-bzs-density"));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            cut.Render(parameters => parameters.Add(x => x.Shape, (BzsShape)99)));
+    }
+
+    [Fact]
+    public async Task PendingClickCannotReenterAndAllowsAnotherActionAfterCompletion()
+    {
+        using var context = new BunitContext();
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var count = 0;
+        var cut = context.Render<BzsButton>(parameters => parameters
+            .Add(p => p.ChildContent, "Confirm")
+            .Add(p => p.Click, async () =>
+            {
+                count++;
+                await release.Task;
+            }));
+
+        var first = cut.Find("button").ClickAsync(new MouseEventArgs());
+        cut.WaitForAssertion(() => Assert.Equal(1, count));
+        var second = cut.Find("button").ClickAsync(new MouseEventArgs());
+        release.TrySetResult();
+        await Task.WhenAll(first, second);
+        Assert.Equal(1, count);
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        Assert.Equal(2, count);
     }
 
     [Fact]

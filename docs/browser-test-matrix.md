@@ -9,7 +9,14 @@ The browser suite has two execution paths:
 
 The accessibility gate covers an Interactive Auto catalog completion, invalid form validation, an open date picker, an open controlled dialog, tabs, responsive navigation, and expanded Productivity autocomplete and menu states. It also checks forced colors, 200% reflow-equivalent layouts, mobile interaction, reduced motion, and RTL keyboard behavior. Axe checks fail for `critical` or `serious` violations and include the rule help plus affected nodes in the assertion message.
 
-Visual pixel baselines are owned and captured on the pinned Ubuntu CI environment, not by Windows. The `visual-regression` jobs in `ci.yml` and `publish-nuget.yml` run on `ubuntu-latest` after installing `fonts-liberation`, `fonts-noto-core`, and `fonts-noto-cjk` and applying the repository-owned fontconfig at `.github/fontconfig/99-bzs-visual-baselines.conf`, which pins the generic `monospace` family so an unrelated package cannot silently change monospace glyphs. `VisualRegressionTests` holds eleven baselines: foundation light/dark desktop, Tabs light mobile, Auto catalog dark mobile, Productivity light desktop, the Simplified Chinese and English landing pages in light and dark, and the open select panel and open calendar on the Forms page. `verify-visual-regression.ps1` parses the TRX and requires exactly eleven executed and passed tests, so zero discovery or skipped baselines fail the gate. `refresh-visual-baselines.yml` is a manually dispatched workflow that recaptures baselines in that exact environment and proposes them on a `visual-baselines/*` branch; it is the only supported way to update a baseline. The `windows-branded-browsers` jobs are functional-only: they run the Chrome and Edge matrix on Windows and deliberately do not compare pixels. Because the Linux font metrics and rasterization change full-page pixels, a local pixel comparison on a non-Linux host is advisory rather than a correctness gate, and `verify-release.ps1` skips visual regression on non-Linux hosts by default (override with `-IncludeVisualRegression`).
+[ADR 0029](adr/0029-own-visual-baselines-on-ci-linux-with-pinned-fonts.md)
+assigns pixel baselines to Chromium on Ubuntu CI with a fixed set of fonts.
+The dedicated visual regression job runs separately from the release checks
+and the Windows Chrome and Edge matrix. The [verification script](../scripts/verify-visual-regression.ps1)
+checks the TRX results against its expected count, currently 11. Missing,
+skipped or failed tests fail the gate. Local comparisons are advisory.
+Refresh the committed images through the
+[Refresh visual baselines workflow](../.github/workflows/refresh-visual-baselines.yml).
 
 ## Install
 

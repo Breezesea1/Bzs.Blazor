@@ -42,6 +42,44 @@ public static class DemoText
 
         public static string NavigationDrawer => Get("导航抽屉", "Navigation drawer");
 
+        public static string ComponentReferenceSection => Get("组件参考", "Component reference");
+
+        public static string LabsSection => Get("实验室", "Labs");
+        public static string AllComponents => Get("全部组件", "All components");
+        public static string ComponentIndexSummary => Get("按名称或用途查找组件，试用设置并复制 Razor。", "Find a component by name or task, explore its settings and copy Razor.");
+        public static string Installation => Get("安装", "Installation");
+        public static string InstallationSummary => Get("核心包从 NuGet.org 安装，可选特效包在本地构建。", "Install core from NuGet.org and build the optional Effects package locally.");
+        public static string Upgrade => Get("从 0.7.0 升级", "Upgrade from 0.7.0");
+        public static string UpgradeSummary => Get("迁移主题、外观和表格状态，保留用户保存的视图。", "Move theme, appearance and grid settings while preserving saved views.");
+        public static string QuickStart => Get("快速上手", "Quick start");
+        public static string QuickStartSummary => Get("注册服务，加载样式并保存第一份草稿。", "Register services, load styles and save your first draft.");
+        public static string RenderGuide => Get("选择渲染模式", "Choosing a render mode");
+        public static string RenderGuideSummary => Get("根据应用宿主选择静态或交互式渲染。", "Choose static or interactive rendering for your host.");
+        public static string DesignSystem => Get("设计系统", "Design system");
+        public static string DesignSystemSummary => Get("对照实际控件检查颜色、字号、间距、材质与状态。", "Inspect colour, type, spacing, materials and states on working controls.");
+        public static string GuidesSection => Get("开始使用", "Getting started");
+        public static string ScenariosSection => Get("应用示例", "Scenarios");
+        public static string OpticalEdit => Get("光学表格编辑", "Optical grid edit");
+        public static string OpticalEditSummary => Get("在光学背景丢失后保留编辑状态和焦点。", "Keep the draft and focus when the optical source is lost.");
+        public static string GuidedWorkspace => Get("工作区", "Guided workspace");
+        public static string GuidedWorkspaceSummary => Get("调整面板，分步处理记录并查看历史。", "Resize panes, advance a task and review its history.");
+        public static string BatchDetails => Get("分组与批量修正", "Groups and batch corrections");
+        public static string BatchDetailsSummary => Get("展开层级、核对分组总计并重试冲突记录。", "Expand a hierarchy, compare totals and retry conflicted rows.");
+        public static string ResourceAssignment => Get("资源分配", "Resource assignment");
+        public static string ResourceAssignmentSummary => Get("选择资源、分配成员并检查附件。", "Choose resources, transfer members and check attachments.");
+        public static string Appointment => Get("预约表单", "Appointment form");
+        public static string AppointmentSummary => Get("选择预约日期和时间，修正格式错误并确认结果。", "Choose a date and time, correct invalid entries and confirm the appointment.");
+        public static string AnalysisView => Get("分析视图", "Analysis view");
+        public static string AnalysisViewSummary => Get("恢复筛选条件与列布局，跨页选择记录并下载 CSV。", "Restore filters and columns, select across pages, and download CSV.");
+        public static string TaskNotifications => Get("任务与通知", "Task notifications");
+        public static string TaskNotificationsSummary => Get("确认生成一份报表，重试中断的任务，然后在通知中心查看结果。", "Confirm a report, retry an interrupted task and review the result in notification history.");
+        public static string EffectsLab => Get("特效实验室", "Effects Lab");
+        public static string EffectsSummary => Get("组合特效，比较性能并导出示例。", "Compose effects, compare performance and export a working example.");
+        public static string MaterialLab => Get("材质实验室", "Material Lab");
+        public static string MaterialSummary => Get(
+            "在编辑表单上调节玻璃、颜色和布局，导出你选择的主题。",
+            "Tune glass, colour and layout on a working form and export the theme.");
+
         public static string ProjectSection => Get("项目", "Project");
 
         public static string Releases => Get("版本发布", "Releases");
@@ -92,6 +130,20 @@ public static class DemoText
 
         public static string Reload => Get("重新加载", "Reload");
 
+        public static string ConnectionStatus => Get("服务器连接", "Server connection");
+
+        public static string Reconnecting => Get("正在重新连接服务器，请稍候。", "Reconnecting to the server…");
+
+        public static string RetryConnection => Get("重试连接", "Retry connection");
+
+        public static string ConnectionFailed => Get("无法连接服务器。请重试或重新加载页面。", "Could not connect to the server. Retry or reload the page.");
+
+        public static string SessionExpired => Get("会话已过期，请重新加载页面。", "Your session has expired. Reload the page to continue.");
+
+        public static string SessionPaused => Get("会话已暂停。", "Your session is paused.");
+
+        public static string ResumeSession => Get("恢复会话", "Resume session");
+
         public static string WhatsNew => Get("更新公告", "What's new");
 
         public static string ViewAllReleases => Get("查看所有版本", "View all releases");
@@ -113,6 +165,147 @@ public static class DemoText
             : WhatsNew;
     }
 
+    public static class ComponentReference
+    {
+        public static string ViewSource => Get("查看源代码", "View source");
+
+        public static string Related => Get("相关组件", "Related components");
+
+        public static string Parameters => Get("参数", "Parameters");
+
+        public static string Parameter => Get("参数", "Parameter");
+
+        public static string Type => Get("类型", "Type");
+
+        public static string Behavior => Get("行为", "Behavior");
+
+        public static string Events => Get("事件", "Events");
+
+        public static string Templates => Get("模板", "Templates");
+
+        public static string Usage => Get("使用指南", "Usage guidance");
+
+        public static string Accessibility => Get("键盘与无障碍", "Keyboard and accessibility");
+
+        public static string CopyRazor => Get("复制 Razor", "Copy Razor");
+
+        public static string Copied => Get("已复制 Razor。", "Razor copied.");
+
+        public static string CopyUnavailable => Get(
+            "无法访问剪贴板，请选中代码并手动复制。",
+            "Clipboard access is unavailable. Select the code to copy it manually.");
+    }
+
+    public static class Icon
+    {
+        public static string Title => Get("图标", "Icon");
+
+        public static string Summary => Get(
+            "呈现随文字变色的 SVG 图标。可选用内置图形或提供自己的路径，并为承载信息的图标添加无障碍名称。",
+            "Render SVG icons that inherit text color. Choose built-in geometry or provide your own path, and give meaningful icons an accessible name.");
+
+        public static string Playground => Get("图标试用", "Icon playground");
+
+        public static string PlaygroundDescription => Get(
+            "选择内置图形和尺寸，再决定是否将图标作为带名称的图片呈现给辅助技术。",
+            "Choose a built-in glyph and size, then decide whether assistive technology should announce it as a named image.");
+
+        public static string Preview => Get("图标预览", "Icon preview");
+
+        public static string Glyph => Get("图形", "Glyph");
+
+        public static string Size => Get("图标尺寸", "Icon size");
+
+        public static string Purpose => Get("图标用途", "Icon purpose");
+
+        public static string Meaningful => Get("传达含义", "Meaningful");
+
+        public static string Decorative => Get("装饰", "Decorative");
+
+        public static string AccessibleName => Get("无障碍名称", "Accessible name");
+
+        public static string InitialName => Get("信息", "Information");
+
+        internal static string GlyphLabel(string name) => name switch
+        {
+            nameof(BzsIcons.Info) => InitialName,
+            nameof(BzsIcons.Success) => Get("成功", "Success"),
+            nameof(BzsIcons.Warning) => Get("警告", "Warning"),
+            nameof(BzsIcons.Error) => Get("错误", "Error"),
+            nameof(BzsIcons.Calendar) => Get("日历", "Calendar"),
+            nameof(BzsIcons.Check) => Get("对勾", "Check mark"),
+            nameof(BzsIcons.Close) => Get("关闭", "Close"),
+            nameof(BzsIcons.Search) => Get("搜索", "Search"),
+            nameof(BzsIcons.Filter) => Get("筛选", "Filter"),
+            nameof(BzsIcons.Refresh) => Get("刷新", "Refresh"),
+            nameof(BzsIcons.Columns) => Get("列", "Columns"),
+            nameof(BzsIcons.Menu) => Get("菜单", "Menu"),
+            nameof(BzsIcons.Package) => Get("包", "Package"),
+            nameof(BzsIcons.Eye) => Get("显示", "Show"),
+            nameof(BzsIcons.EyeOff) => Get("隐藏", "Hide"),
+            nameof(BzsIcons.Loader) => Get("加载中", "Loading"),
+            nameof(BzsIcons.ChevronLeft) => Get("左箭头", "Left chevron"),
+            nameof(BzsIcons.ChevronRight) => Get("右箭头", "Right chevron"),
+            nameof(BzsIcons.ChevronUp) => Get("上箭头", "Up chevron"),
+            nameof(BzsIcons.ChevronDown) => Get("下箭头", "Down chevron"),
+            _ => throw new ArgumentOutOfRangeException(nameof(name), name, "The glyph has no localized label."),
+        };
+
+        public static string NameHint => Get(
+            "用简短的文字描述图标传达的含义。留空时图标将作为装饰。",
+            "Use a short phrase that describes what the icon means. A blank name makes the icon decorative.");
+
+        public static string NamedImage => Get("辅助技术可识别的图片", "Named image for assistive technology");
+
+        public static string HiddenImage => Get("对辅助技术隐藏", "Hidden from assistive technology");
+
+        public static string GeometryParameter => Get(
+            "必填。使用 BzsIcons 中的值，或通过 SVG 路径和可选的 viewBox 创建 BzsIconData。默认 viewBox 为 0 0 24 24。",
+            "Required. Choose a BzsIcons value or construct BzsIconData with an SVG path and an optional viewBox. The default viewBox is 0 0 24 24.");
+
+        public static string NameParameter => Get(
+            "有名称时，图标会作为图片向辅助技术呈现。没有名称时，图标作为装饰隐藏。",
+            "A name exposes the icon as an image to assistive technology. An unnamed icon is decorative and is hidden.");
+
+        public static string RootParameter => Get(
+            "为 SVG 根元素设置标识、附加 CSS 类或样式。图标默认与当前字号等大，笔画颜色继承 currentColor。",
+            "Set the SVG root identifier, append a CSS class, or supply a style. The icon defaults to the current font size and its stroke inherits currentColor.");
+
+        public static string AttributesParameter => Get(
+            "附加 HTML 和 SVG 属性会转发到根元素。也可以用 aria-label 或 aria-labelledby 为图标命名。",
+            "Additional HTML and SVG attributes reach the root element. You can also name the icon with aria-label or aria-labelledby.");
+
+        public static string NoEvents => Get(
+            "不适用。请将点击和键盘行为交给按钮或链接等交互元素。",
+            "None. Put click and keyboard behavior on an interactive element such as a button or link.");
+
+        public static string NoTemplates => Get(
+            "不适用。通过 BzsIconData 自定义图形，并将图标与文字或其他组件组合使用。",
+            "None. Customize the glyph with BzsIconData and compose the icon alongside text or other components.");
+
+        public static string TextExample => Get("图标搭配文字", "Icon with visible text");
+
+        public static string Saved => Get("已保存", "Saved");
+
+        public static string TextExampleHint => Get(
+            "可见文字已经传达状态，旁边的图标作为装饰。",
+            "The text already conveys the status, so the accompanying icon is decorative.");
+
+        public static string NamedExample => Get("独立状态图标", "Standalone status icon");
+
+        public static string NamedExampleHint => Get(
+            "图标单独传达信息时，用名称说明状态，而不是描述图形外观。",
+            "When the icon carries the message by itself, name the status it conveys.");
+
+        public static string KeyboardGuidance => Get(
+            "图标不进入 Tab 顺序，也没有快捷键。图标作为操作入口时，请为外层按钮或链接提供无障碍名称，并保留其键盘行为。",
+            "Icons stay out of the Tab order and have no shortcuts. For an icon-only action, name the containing button or link and keep its keyboard behavior.");
+
+        public static string ContrastGuidance => Get(
+            "图标随目录主题继承文字颜色。可用页眉的主题切换来比较浅色和深色效果。传达状态时，请同时提供清晰的形状或文字。",
+            "Icons inherit text color from the catalog theme. Use the header theme switch to compare light and dark. Convey status with a distinct shape or text as well as color.");
+    }
+
     public static class Landing
     {
         public static string PageTitle => Get("Bzs.Blazor 组件库", "Bzs.Blazor component library");
@@ -121,9 +314,22 @@ public static class DemoText
 
         public static string HeroTitle => Get("为 Blazor 而生的紧凑组件库", "A compact component library for Blazor");
 
-        public static string HeroSummary => Get(
-            "50 个公开组件、克制的新拟态主题和全部四种渲染模式，来自一个零第三方 UI 依赖的包。",
-            "50 public components, restrained neumorphic themes, and all four render modes from one package with zero third-party UI dependencies.");
+        public static string HeroSummary
+        {
+            get
+            {
+                var effects = ReferenceDirectory.All.Count(entry => entry.RequiresEffects);
+                var core = ReferenceDirectory.All.Count - effects + 1; // Icon has its own workbench.
+                return Get(
+                    $"用 {core} 个核心组件搭建表单、数据表格和应用导航。需要动效时，可再安装 Bzs.Blazor.Effects，使用 {effects} 个特效组件。",
+                    $"Build forms, data grids and navigation with {core} core components. Add Bzs.Blazor.Effects for {effects} effect components.");
+            }
+        }
+
+        public static string MaterialPreview => Get("材质预览", "Material preview");
+        public static string LensPosition => Get("镜片位置", "Lens position");
+        public static string MoveLens => Get("拖动镜片，或用左右方向键移动", "Drag the lens or use the arrow keys");
+        public static string GlassSurface => Get("玻璃材质", "Glass surface");
 
         public static string HeroLogoAccessibleName => Get("Bzs.Blazor 徽标", "Bzs.Blazor logo");
 
@@ -136,8 +342,8 @@ public static class DemoText
         public static string StripHeading => Get("亲自试一试", "Try it live");
 
         public static string StripSummary => Get(
-            "无需离开首页：真实的按钮、表单控件、通知和对话框，全部来自库本身。",
-            "Real buttons, form controls, a toast, and a dialog from the library itself — no need to leave this page.");
+            "试用按钮和表单控件，或打开通知与对话框。",
+            "Try the buttons and form controls, show a toast or open a dialog.");
 
         public static string StripButtonsHeading => Get("按钮变体", "Button variants");
 
@@ -194,8 +400,8 @@ public static class DemoText
         public static string InstallHeading => Get("安装", "Installation");
 
         public static string InstallSummary => Get(
-            "一个包、一次注册。以下命令与 README 保持一致。",
-            "One package and one registration call, identical to the README guidance.");
+            "在项目目录运行安装命令。在 Program.cs 顶部导入命名空间，在 Build() 之前注册服务。",
+            "Run the command in your project directory. In Program.cs, add the import at the top and register the services before Build().");
 
         public static string CopyInstall => Get("复制", "Copy");
 
@@ -208,8 +414,8 @@ public static class DemoText
         public static string FeatureZeroDependenciesTitle => Get("零 UI 依赖", "Zero UI dependencies");
 
         public static string FeatureZeroDependenciesBody => Get(
-            "运行时只依赖 .NET，不会有第三方 UI 库进入你的依赖树。",
-            "The runtime depends on .NET only — no third-party UI library enters your dependency tree.");
+            "核心组件使用 Blazor 原生功能。可选特效包只依赖核心包。",
+            "Core controls use native Blazor features. The optional Effects package depends only on core.");
 
         public static string FeatureRenderModesTitle => Get("覆盖全部渲染模式", "Every render mode");
 
@@ -217,11 +423,11 @@ public static class DemoText
             "同一组组件运行于静态 SSR、Interactive Server、WebAssembly 和 Auto。",
             "The same components run under Static SSR, Interactive Server, WebAssembly, and Auto.");
 
-        public static string FeatureThemesTitle => Get("新拟态主题", "Neumorphic themes");
+        public static string FeatureThemesTitle => Get("分层玻璃与纯色表面", "Layered glass and solid surfaces");
 
         public static string FeatureThemesBody => Get(
-            "克制的立体表面与语义化令牌，内置浅色和深色。",
-            "Restrained raised surfaces with semantic tokens, in built-in light and dark.");
+            "在浅色与深色主题中调节玻璃质感和交互光。为编辑区域单独设置纯色背景。",
+            "Adjust glass and interaction light in light or dark mode. Give editing areas their own solid background.");
 
         public static string FeatureAccessibilityTitle => Get("可访问性", "Accessibility");
 
@@ -238,12 +444,12 @@ public static class DemoText
         public static string FeatureDataGridTitle => Get("类型化 DataGrid", "Typed DataGrid");
 
         public static string FeatureDataGridBody => Get(
-            "排序、筛选、分页、选择、模板和异步数据提供器。",
-            "Sorting, filtering, paging, selection, templates, and asynchronous providers.");
+            "独立控制查询、选择和布局。按需加载数据，校验编辑内容，导出选中的记录。",
+            "Control queries, selection and layout independently. Load rows on demand, validate edits and export selected records.");
 
         public static string GroupsHeading => Get("组件分组", "Component groups");
 
-        public static string GroupsSummary => Get("从首页直达每一个演示页面。", "Every demo page is one click away.");
+        public static string GroupsSummary => Get("按使用场景浏览示例，或查看全部组件。", "Explore examples by task or browse all components.");
 
         public static string GroupThemeFoundationDescription => Get("主题模式、密度与语义令牌。", "Theme modes, density, and semantic tokens.");
 

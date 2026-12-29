@@ -1,0 +1,39 @@
+::deep .briefing-preview {
+    border-radius: var(--bzs-radius-small);
+    background: var(--bzs-surface-inset);
+}
+
+.briefing-map {
+    display: grid;
+    align-content: space-between;
+    gap: var(--bzs-layout-spacing-small);
+    padding: var(--bzs-layout-spacing-medium);
+    border-radius: inherit;
+    background:
+        linear-gradient(155deg, transparent 32%, var(--bzs-primary) 32% 33%, transparent 33%),
+        linear-gradient(20deg, transparent 48%, var(--bzs-info) 48% 49%, transparent 49%),
+        linear-gradient(168deg, transparent 68%, var(--bzs-success) 68% 69%, transparent 69%);
+}
+
+.briefing-map span {
+    inline-size: fit-content;
+    padding: var(--bzs-space-1) var(--bzs-space-2);
+    border-radius: var(--bzs-radius-small);
+    background: var(--bzs-surface-raised);
+    color: var(--bzs-text);
+    box-shadow: var(--bzs-shadow-raised);
+}
+
+.briefing-map__hub { justify-self: end; }
+
+::deep .briefing-log { --bzs-scroll-area-max-block-size: 14rem; }
+
+.briefing-log__item {
+    padding-block: var(--bzs-layout-spacing-medium);
+    border-block-end: var(--bzs-border-width) solid var(--bzs-hairline);
+}
+
+.briefing-log__item h4,
+.briefing-log__item p { margin-block: 0; }
+
+.briefing-log__item:last-of-type { margin-block-end: var(--bzs-layout-spacing-medium); }

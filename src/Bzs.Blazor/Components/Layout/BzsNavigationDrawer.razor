@@ -1,4 +1,5 @@
 @namespace Bzs.Blazor
+@using Bzs.Blazor.Components.Structure
 @inherits BzsComponentBase
 @implements IAsyncDisposable
 @inject IJSRuntime JS
@@ -14,6 +15,7 @@
             @onclick="HandleBackdropClickAsync"></button>
     <div @ref="_panelElement"
          class="bzs-navigation-drawer__panel"
+         data-bzs-glass-layer="@(Open ? "navigation" : null)"
          tabindex="-1">
         <div class="bzs-navigation-drawer__content"
              data-bzs-navigation-drawer-scroll-region="true">
@@ -29,7 +31,8 @@
                  aria-orientation="vertical"
                  aria-valuemin="@FormatWidth(MinimumWidth)"
                  aria-valuemax="@FormatWidth(MaximumWidth)"
-                 aria-valuenow="@FormatWidth(_currentWidth)"></div>
+                 aria-valuenow="@FormatWidth(_currentWidth)"
+                 aria-valuetext="@BzsStructureResources.Format("Pixels", _currentWidth)"></div>
         }
     </div>
     <button @ref="_escapeTriggerElement"

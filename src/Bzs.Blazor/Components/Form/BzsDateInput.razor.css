@@ -9,7 +9,7 @@
 }
 
 .bzs-date-picker__input {
-    padding-inline-end: calc(var(--bzs-control-height) + 0.375rem);
+    padding-inline-end: calc(var(--bzs-size-height, var(--bzs-control-height)) + 0.375rem);
 }
 
 .bzs-date-picker__open,
@@ -31,7 +31,7 @@
     inset-block: 0;
     inset-inline-end: 0;
     display: grid;
-    inline-size: var(--bzs-control-height);
+    inline-size: var(--bzs-size-height, var(--bzs-control-height));
     place-items: center;
     border-radius: var(--bzs-radius-control);
     background: transparent;
@@ -70,17 +70,18 @@
 .bzs-date-picker__panel {
     visibility: hidden;
     z-index: 1150;
+    --bzs-calendar-action-fill: var(--bzs-control-fill);
     box-sizing: border-box;
     inline-size: 19.5rem;
     max-inline-size: calc(100vw - 1rem);
     overflow-x: hidden;
     overflow-y: auto;
-    border: var(--bzs-border-width) solid var(--bzs-border);
-    border-radius: var(--bzs-radius-overlay);
+    border: var(--bzs-border-width) solid var(--bzs-glass-edge);
+    border-radius: var(--bzs-radius-floating);
     margin: 0;
-    padding: var(--bzs-layout-spacing-medium);
-    background: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-overlay);
+    padding: var(--bzs-panel-padding, var(--bzs-layout-spacing-medium));
+    background-color: var(--bzs-surface-overlay);
+    box-shadow: var(--bzs-shadow-floating);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);
@@ -101,7 +102,7 @@
     inline-size: 2.125rem;
     place-items: center;
     border-radius: var(--bzs-radius-control);
-    background: var(--bzs-surface-raised);
+    background-color: var(--bzs-calendar-action-fill);
     box-shadow: var(--bzs-shadow-raised);
     color: var(--bzs-text-muted);
     cursor: pointer;
@@ -109,6 +110,10 @@
 
 .bzs-date-picker__nav:hover:not(:disabled) {
     color: var(--bzs-text);
+}
+
+.bzs-date-picker__nav:dir(rtl) ::deep .bzs-icon {
+    transform: scaleX(-1);
 }
 
 .bzs-date-picker__nav:active:not(:disabled) {
@@ -147,7 +152,7 @@
     min-block-size: 2.125rem;
     border-radius: var(--bzs-radius-control);
     padding-inline: 0.625rem 0.5rem;
-    background: var(--bzs-surface-raised);
+    background-color: var(--bzs-calendar-action-fill);
     box-shadow: var(--bzs-shadow-raised);
     color: var(--bzs-text);
     font-weight: var(--bzs-font-weight-bold);
@@ -188,11 +193,11 @@
     max-block-size: min(13rem, 42vh);
     overflow-y: auto;
     overscroll-behavior: contain;
-    border: var(--bzs-border-width) solid var(--bzs-border);
-    border-radius: var(--bzs-radius-overlay);
+    border: var(--bzs-border-width) solid var(--bzs-glass-edge);
+    border-radius: var(--bzs-radius-floating);
     padding: 0.375rem;
-    background: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-overlay);
+    background-color: var(--bzs-surface-overlay);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-floating);
     scrollbar-width: thin;
 }
 
@@ -220,6 +225,11 @@
 .bzs-date-picker__period-option--active:not(.bzs-date-picker__period-option--selected),
 .bzs-date-picker__period-option:hover:not(.bzs-date-picker__period-option--selected) {
     background: var(--bzs-surface-inset);
+}
+
+.bzs-date-picker__period-option--active {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: -2px;
 }
 
 .bzs-date-picker__period-option--selected {
@@ -310,7 +320,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     margin-block-start: 0.625rem;
-    border-block-start: var(--bzs-border-width) solid var(--bzs-border-subtle);
+    border-block-start: var(--bzs-border-width) solid var(--bzs-hairline);
     padding-block-start: 0.625rem;
 }
 
@@ -318,7 +328,7 @@
     min-block-size: 2rem;
     border-radius: var(--bzs-radius-control);
     padding-inline: 0.625rem;
-    background: var(--bzs-surface-raised);
+    background-color: var(--bzs-calendar-action-fill);
     box-shadow: var(--bzs-shadow-raised);
     color: var(--bzs-text-muted);
     cursor: pointer;
@@ -369,6 +379,10 @@
 
     .bzs-date-picker__period-option--selected {
         outline: 1px solid Highlight;
+    }
+
+    .bzs-date-picker__period-option--active {
+        outline: 2px solid Highlight;
     }
 }
 

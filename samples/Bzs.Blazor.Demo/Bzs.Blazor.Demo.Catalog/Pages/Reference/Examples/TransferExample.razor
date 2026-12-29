@@ -1,0 +1,19 @@
+<BzsTransfer TItem="Permission" TKey="string" Items="@Permissions"
+             ItemKey="item => item.Id" ItemName="item => item.Name" Disabled="@Alternate"
+             Label="@L("报表权限", "Report permissions")"
+             SourceLabel="@L("可用权限", "Available permissions")"
+             TargetLabel="@L("已分配权限", "Assigned permissions")" @bind-TargetKeys="_assigned" />
+<output>@L("已分配", "Assigned") · @_assigned.Count</output>
+
+@code {
+    private sealed record Permission(string Id, string Name);
+
+    private readonly Permission[] Permissions =
+    [
+        new("read", L("查看报表", "View reports")),
+        new("export", L("导出报表", "Export reports")),
+        new("edit", L("编辑报表", "Edit reports"))
+    ];
+
+    private IReadOnlyList<string> _assigned = [];
+}

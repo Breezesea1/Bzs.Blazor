@@ -1,0 +1,51 @@
+@namespace Bzs.Blazor.Demo.Client.Components
+@inject DemoDestinationLinks Links
+
+<section aria-labelledby="command-controls-title" class="command-controls">
+    <BzsThemeScope Mode="@(_light ? BzsThemeMode.Light : BzsThemeMode.Dark)" Material="BzsMaterial.Glass"
+                   Density="@(_comfortable ? BzsDensity.Comfortable : BzsDensity.Compact)">
+        <div class="command-controls__content">
+            <BzsTypography Id="command-controls-title" HeadingLevel="2">
+                @T("报告命令", "Report commands")
+            </BzsTypography>
+            <BzsTypography Supporting="true">
+                @T("保存当前草稿，或在其他保存方式中选择一项。", "Save the current draft or choose another save action.")
+            </BzsTypography>
+
+            <BzsButtonGroup AccessibleName="@T("报告操作组", "Report action group")">
+                <BzsLink Href="@Links.To(DemoCatalogDestinations.Foundation)">
+                    @T("查看设计基础", "View design foundation")
+                </BzsLink>
+                <BzsIconButton Icon="BzsIcons.Refresh" Size="BzsSize.Small"
+                               AccessibleName="@T("刷新报告", "Refresh report")"
+                               Disabled="@(!IsInteractive)" Click="Refresh" />
+                <BzsIconButton Icon="BzsIcons.Close" Size="BzsSize.Small"
+                               Variant="BzsButtonVariant.Outline" Color="BzsColor.Error"
+                               AccessibleName="@T("丢弃报告", "Discard report")" Disabled="true" />
+                <BzsSplitButton Class="command-controls__save"
+                                Open="@_open" OpenChanged="SetOpen"
+                                PrimaryDisabled="@(!IsInteractive || _primaryDisabled)"
+                                MenuDisabled="@(!IsInteractive || _menuDisabled)"
+                                PrimaryClick="Save"
+                                MenuAccessibleName="@T("其他保存方式", "More save options")">
+                    <PrimaryContent>@T("保存当前草稿", "Save current draft")</PrimaryContent>
+                    <ChildContent>
+                        <BzsMenuItem Text="@T("另存副本", "Save a copy")" Activated="SaveCopy" />
+                        <BzsMenuItem Text="@T("发布报告", "Publish report")" Disabled="true" />
+                        <BzsMenuItem Text="@T("导出预览", "Export preview")" Activated="Export" />
+                    </ChildContent>
+                </BzsSplitButton>
+            </BzsButtonGroup>
+
+            <BzsTypography HeadingLevel="3">@T("示例设置", "Example settings")</BzsTypography>
+            <div class="command-controls__settings">
+                <BzsCheckbox @bind-Value="_comfortable" Label="@T("宽松密度", "Comfortable density")" />
+                <BzsCheckbox @bind-Value="_light" Label="@T("浅色外观", "Light appearance")" />
+                <BzsCheckbox @bind-Value="_declineOpen" Label="@T("拒绝打开菜单", "Decline menu opening")" />
+                <BzsCheckbox @bind-Value="_primaryDisabled" Label="@T("禁用主操作", "Disable primary action")" />
+                <BzsCheckbox @bind-Value="_menuDisabled" Label="@T("禁用菜单触发器", "Disable menu trigger")" />
+            </div>
+            <p role="status">@Status</p>
+        </div>
+    </BzsThemeScope>
+</section>

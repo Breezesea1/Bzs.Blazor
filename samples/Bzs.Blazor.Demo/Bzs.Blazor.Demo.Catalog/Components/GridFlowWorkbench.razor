@@ -1,0 +1,247 @@
+@using System.Globalization
+@using System.Text.Json
+
+<DemoShowcaseSection HeadingId="grid-flow-workbench" Heading="@L("表格工作流", "Grid workflows")"
+                     Description="@L("使用同一组记录比较本地数据和数据提供程序。保存布局、恢复查询，并选择 CSV 的导出范围。", "Compare local and provider-backed records. Save a layout, resume a query, and choose what goes into a CSV.")">
+    <BzsThemeScope Class="grid-flow-theme" Mode="_mode" Density="_density" Material="_material">
+        <div class="grid-flow-controls">
+            <label><input type="checkbox" @bind="_remote" /> @L("使用数据提供程序", "Use provider")</label>
+            <label><input type="checkbox" @bind="_decline" /> @L("拒绝更改", "Decline changes")</label>
+            <BzsButton Size="BzsSize.Small" Click="ToggleMode">@L("切换明暗", "Toggle theme")</BzsButton>
+            <BzsButton Size="BzsSize.Small" Click="ToggleDensity">@L("切换密度", "Toggle density")</BzsButton>
+            <BzsButton Size="BzsSize.Small" Click="ToggleMaterial">@L("切换工具栏材质", "Toggle toolbar material")</BzsButton>
+            <label>
+                @L("组合筛选最低金额", "Grouped filter minimum amount")
+                <input type="number" @bind="_minimumAmount" min="0" step=".01" />
+            </label>
+            <BzsButton Size="BzsSize.Small" Click="ApplyPreset">@L("应用组合筛选", "Apply grouped filter")</BzsButton>
+            @if (_remote)
+            {
+                <BzsButton Size="BzsSize.Small" Click="FailExport">@L("让下次导出失败", "Fail next export")</BzsButton>
+                <output>@L("提供程序请求", "Provider requests"): @_provider.Requests</output>
+            }
+        </div>
+
+        <div class="grid-flow-pattern" @onkeydown="HandleWorkbenchKey">
+            <BzsDataGrid TItem="GridFlowRow"
+                         Caption="@L("库存记录", "Stock records")"
+                         Items="@(_remote ? null : _rows)"
+                         Provider="@(_remote ? _provider : null)"
+                         Query="_query" QueryChanged="AcceptQuery"
+                         Layout="_layout" LayoutChanged="AcceptLayout"
+                         Selection="_selection" SelectionChanged="AcceptSelection"
+                         ItemKey="static row => row.Id"
+                         RowAccessibleName="DescribeRow"
+                         PageSizeOptions="PageSizes"
+                         ShowSearch="true" ShowColumnChooser="true" ShowSelectAll="true"
+                         RangeSelection="true" ReorderableColumns="true" FreezableColumns="true"
+                         KeyboardNavigation="true" ShowCsvExport="true" ShowResultSummary="true">
+                <BzsDataGridColumn TItem="GridFlowRow" Key="id" Title="ID" ValueSelector="static row => row.Id"
+                                   Width="6rem" Sticky="BzsDataGridColumnSticky.Start" Sortable="true" Hideable="false" />
+                <BzsDataGridColumn TItem="GridFlowRow" Key="item" Title="@L("物品", "Item")" ValueSelector="static row => row.Item"
+                                   Width="12rem" Sortable="true" FilterKind="BzsDataGridFilterKind.Text" />
+                <BzsDataGridColumn TItem="GridFlowRow" Key="amount" Title="@L("金额", "Amount")" ValueSelector="static row => row.Amount"
+                                   Format="N2" Width="9rem" Sortable="true" FilterKind="BzsDataGridFilterKind.Number"
+                                   Align="BzsDataGridAlignment.End" />
+                <BzsDataGridColumn TItem="GridFlowRow" Key="note" Title="@L("备注", "Note")" ValueSelector="static row => row.Note"
+                                   Width="13rem" FilterKind="BzsDataGridFilterKind.Text">
+                    <CellTemplate Context="row">
+                        @if (row.Id == 1)
+                        {
+                            <EditForm EditContext="_editContext" FormName="grid-flow-note" OnSubmit="ValidateNote">
+                                <BzsTextInput @bind-Value="_draft.Note" UpdateMode="BzsInputUpdateMode.Input"
+                                              aria-label="@L("记录 1 的备注", "Note for record 1")"
+                                              aria-describedby="grid-flow-editor-hint" />
+                                <span id="grid-flow-editor-hint" class="grid-flow-editor-hint">
+                                    @L("按 Alt+T 切换主题。", "Press Alt+T to switch themes.")
+                                </span>
+
+                                <BzsButton Type="BzsButtonType.Submit" Size="BzsSize.Small">@L("验证备注", "Validate note")</BzsButton>
+                            </EditForm>
+                        }
+                        else
+                        {
+                            @row.Note
+                        }
+                    </CellTemplate>
+                </BzsDataGridColumn>
+            </BzsDataGrid>
+        </div>
+
+        <details>
+            <summary>@L("保存或恢复视图", "Save or restore a view")</summary>
+            <div class="grid-flow-views">
+                <div>
+                    <label for="grid-flow-layout">@L("布局 JSON", "Layout JSON")</label>
+                    <textarea id="grid-flow-layout" @bind="_layoutJson"></textarea>
+                    <BzsButton Size="BzsSize.Small" Click="SaveLayout">@L("保存布局", "Save layout")</BzsButton>
+                    <BzsButton Size="BzsSize.Small" Disabled="@string.IsNullOrWhiteSpace(_layoutJson)" Click="RestoreLayout">@L("恢复布局", "Restore layout")</BzsButton>
+                </div>
+                <div>
+                    <label for="grid-flow-query">@L("查询 JSON", "Query JSON")</label>
+                    <textarea id="grid-flow-query" @bind="_queryJson"></textarea>
+                    <BzsButton Size="BzsSize.Small" Click="SaveQuery">@L("保存查询", "Save query")</BzsButton>
+                    <BzsButton Size="BzsSize.Small" Disabled="@string.IsNullOrWhiteSpace(_queryJson)" Click="RestoreQuery">@L("恢复查询", "Restore query")</BzsButton>
+                </div>
+            </div>
+            @if (_restoreError is not null)
+            {
+                <p role="alert">@_restoreError</p>
+            }
+        </details>
+    </BzsThemeScope>
+</DemoShowcaseSection>
+
+@code {
+    private static readonly int[] PageSizes = [3, 6];
+    private GridFlowRow[] _rows = [];
+    private GridFlowProvider _provider = default!;
+    private BzsGridQuery _query = new(pageSize: 3);
+    private BzsGridLayout _layout = new([new("note", 200)]);
+    private BzsGridSelection<GridFlowRow> _selection = new(BzsDataGridSelectionMode.Multiple);
+    private BzsThemeMode _mode = BzsThemeMode.Light;
+    private BzsDensity _density = BzsDensity.Compact;
+    private BzsMaterial _material = BzsMaterial.Glass;
+    private readonly NoteDraft _draft = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private bool _remote;
+    private bool _decline;
+    private decimal _minimumAmount = 100;
+    private string _layoutJson = "";
+    private string _queryJson = "";
+    private string? _restoreError;
+
+    protected override void OnInitialized()
+    {
+        _rows =
+        [
+            new(1, L("沿岸传感器", "Harbor sensor"), 1234.5m, L("待核查", "Inspect after delivery")),
+            new(2, L("密封盒", "Sealed case"), 45m, "temperature, \"check\"\n夜班"),
+            new(3, L("试验面板", "Test panel"), 120m, null),
+            new(4, L("支架", "Bracket"), 15.5m, ""),
+            new(5, L("电源装置", "Power supply"), 190.25m, L("优先", "Priority")),
+            new(6, L("显示器", "Display"), null, "=1+1"),
+            new(7, L("安装套件", "Mounting kit"), 56m, null),
+        ];
+        _provider = new(_rows) { RequestStarted = StateHasChanged };
+        _draft.Note = _rows[0].Note;
+        _editContext = new(_draft);
+        _messages = new(_editContext);
+    }
+
+    private static string DescribeRow(GridFlowRow row) => L($"记录 {row.Id}", $"Record {row.Id}");
+
+    private static string L(string chinese, string english) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? chinese : english;
+
+    private void ToggleMode() => _mode = _mode == BzsThemeMode.Light ? BzsThemeMode.Dark : BzsThemeMode.Light;
+    private void ToggleDensity() => _density = _density == BzsDensity.Compact ? BzsDensity.Comfortable : BzsDensity.Compact;
+    private void ToggleMaterial() => _material = _material == BzsMaterial.Glass ? BzsMaterial.Solid : BzsMaterial.Glass;
+
+    private void HandleWorkbenchKey(KeyboardEventArgs args)
+    {
+        if (args.AltKey && string.Equals(args.Key, "t", StringComparison.OrdinalIgnoreCase))
+        {
+            ToggleMode();
+        }
+    }
+
+    private void ValidateNote()
+    {
+        var field = new FieldIdentifier(_draft, nameof(NoteDraft.Note));
+        _messages.Clear(field);
+        if (string.IsNullOrWhiteSpace(_draft.Note))
+        {
+            _messages.Add(field, L("请输入备注。", "Enter a note."));
+        }
+        _editContext.NotifyValidationStateChanged();
+    }
+
+    private void FailExport() => _provider.FailNextExport = true;
+
+    private void AcceptQuery(BzsGridQuery query)
+    {
+        if (!_decline)
+        {
+            _query = query;
+        }
+    }
+
+    private void AcceptSelection(BzsGridSelection<GridFlowRow> selection)
+    {
+        if (!_decline)
+        {
+            _selection = selection;
+        }
+    }
+
+    private void AcceptLayout(BzsGridLayout layout)
+    {
+        if (!_decline)
+        {
+            _layout = layout;
+        }
+    }
+
+    private void ApplyPreset() => AcceptQuery(new BzsGridQuery(pageSize: _query.PageSize, sorts: _query.Sorts,
+        filterGroup: new(BzsGridFilterJoin.Any,
+        [
+            new BzsGridFilterGroup(BzsGridFilterJoin.All,
+            [
+                new BzsDataGridNumberFilter("amount", _minimumAmount, BzsDataGridComparisonOperator.GreaterThan),
+                new BzsDataGridTextFilter("note", BzsDataGridTextOperator.IsNotEmpty),
+            ]),
+            new BzsDataGridTextFilter("note", BzsDataGridTextOperator.IsEmpty),
+        ])));
+
+    private void SaveLayout() => _layoutJson = BzsGridViewSerializer.SerializeLayout(_layout);
+    private void SaveQuery() => _queryJson = BzsGridViewSerializer.SerializeQuery(_query);
+    private void RestoreLayout() => Restore(() => AcceptLayout(BzsGridViewSerializer.DeserializeLayout(_layoutJson)));
+    private void RestoreQuery() => Restore(() =>
+    {
+        var query = BzsGridViewSerializer.DeserializeQuery(_queryJson);
+        if (!PageSizes.Contains(query.PageSize) || !QueryColumnsExist(query))
+        {
+            throw new JsonException("The query refers to unavailable columns or page sizes.");
+        }
+        AcceptQuery(query);
+    });
+
+    private static bool QueryColumnsExist(BzsGridQuery query) =>
+        query.Sorts.All(sort => sort.ColumnKey is "id" or "item" or "amount")
+        && query.Filters.All(SupportedFilter)
+        && (query.FilterGroup is null || CheckGroup(query.FilterGroup));
+
+    private static bool CheckGroup(BzsGridFilterGroup group) => group.Conditions.All(condition => condition switch
+    {
+        BzsGridFilterGroup nested => CheckGroup(nested),
+        BzsDataGridFilter filter => SupportedFilter(filter),
+        _ => false,
+    });
+
+    private static bool SupportedFilter(BzsDataGridFilter filter) => filter switch
+    {
+        BzsDataGridNumberFilter { ColumnKey: "amount" } => true,
+        BzsDataGridTextFilter { ColumnKey: "item" or "note" } => true,
+        _ => false,
+    };
+
+    private void Restore(Action apply)
+    {
+        try
+        {
+            apply();
+            _restoreError = null;
+        }
+        catch (JsonException)
+        {
+            _restoreError = L("无法恢复此视图。", "This view could not be restored.");
+        }
+    }
+
+    private sealed class NoteDraft
+    {
+        internal string? Note { get; set; }
+    }
+}

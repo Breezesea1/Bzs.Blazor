@@ -3,7 +3,7 @@
 @using Bzs.Blazor
 @inject DemoDestinationLinks Links
 
-<PageTitle>Productivity components - Bzs.Blazor</PageTitle>
+<PageTitle>@T("生产力组件", "Productivity components") - Bzs.Blazor</PageTitle>
 
 <section class="demo-page"
          aria-labelledby="productivity-title"
@@ -11,99 +11,99 @@
          data-bzs-renderer="@RendererInfo.Name.ToLowerInvariant()"
          data-bzs-interactive="@(RendererInfo.IsInteractive ? "true" : "false")">
     <header class="demo-page-header">
-        <p class="demo-eyebrow">Productivity components</p>
-        <h1 id="productivity-title">Operational workbench</h1>
+        <p class="demo-eyebrow">@T("生产力组件", "Productivity components")</p>
+        <h1 id="productivity-title">@T("操作工作台", "Operational workbench")</h1>
         <p class="demo-page-summary">
-            The new navigation, overlay, status, asynchronous input, upload, and typed DataGrid contracts in one usable workflow.
+            @T("在同一个工作流中试用导航、浮层、状态、异步输入、上传和类型化 DataGrid。", "The new navigation, overlay, status, asynchronous input, upload, and typed DataGrid contracts in one usable workflow.")
         </p>
     </header>
 
-    <BzsBreadcrumbs Items="@BreadcrumbItems" AccessibleName="Productivity breadcrumb" />
+    <BzsBreadcrumbs Items="@BreadcrumbItems" AccessibleName="@T("生产力面包屑导航", "Productivity breadcrumb")" />
 
     <DemoShowcaseSection HeadingId="navigation-specimen-title"
-                         Heading="Navigation and status"
-                         Description="Links, disclosure groups, counts, identities, loading placeholders, and controlled chips.">
+                         Heading="@T("导航与状态", "Navigation and status")"
+                         Description="@T("查看链接、可展开分组、计数、身份标识、加载占位符和受控标签。", "Links, disclosure groups, counts, identities, loading placeholders, and controlled chips.")">
         <div class="demo-control-row">
-            <BzsNavMenu AccessibleName="Workbench navigation">
-                <BzsNavItem Label="Overview" Href="@Links.To(DemoCatalogDestinations.Overview)" Match="NavLinkMatch.All" Icon="@BzsIcons.Package" />
-                <BzsNavItem Label="Productivity" Href="@Links.To(DemoCatalogDestinations.Productivity)" Active="true" Icon="@BzsIcons.Package" />
-                <BzsNavItem Label="Review queue"
+            <BzsNavMenu AccessibleName="@T("工作台导航", "Workbench navigation")">
+                <BzsNavItem Label="@T("概览", "Overview")" Href="@Links.To(DemoCatalogDestinations.Overview)" Match="NavLinkMatch.All" Icon="@BzsIcons.Package" />
+                <BzsNavItem Label="@T("生产力", "Productivity")" Href="@Links.To(DemoCatalogDestinations.Productivity)" Active="true" Icon="@BzsIcons.Package" />
+                <BzsNavItem Label="@T("审核队列", "Review queue")"
                             Open="@_reviewQueueOpen"
                             OpenChanged="value => _reviewQueueOpen = value"
                             Icon="@BzsIcons.Menu">
                     <ChildContent>
-                        <BzsNavItem Label="Assigned" Href="@Links.To(DemoCatalogDestinations.Productivity, "view=assigned")" />
-                        <BzsNavItem Label="Waiting" Href="@Links.To(DemoCatalogDestinations.Productivity, "view=waiting")" />
+                        <BzsNavItem Label="@T("已分配", "Assigned")" Href="@Links.To(DemoCatalogDestinations.Productivity, "view=assigned")" />
+                        <BzsNavItem Label="@T("待处理", "Waiting")" Href="@Links.To(DemoCatalogDestinations.Productivity, "view=waiting")" />
                     </ChildContent>
                 </BzsNavItem>
             </BzsNavMenu>
         </div>
-        <div class="demo-control-row" aria-label="Status primitives">
+        <div class="demo-control-row" aria-label="@T("基础状态组件", "Status primitives")">
             <BzsAvatar Initials="AS"
                        Name="Alicia Santos"
-                       Size="BzsAvatarSize.Medium"
+                       Size="BzsSize.Medium"
                        Shape="BzsAvatarShape.Rounded" />
-            <BzsBadge Severity="BzsMessageSeverity.Success" Count="7" AccessibleName="Seven open reviews" />
+            <BzsBadge Severity="BzsSeverity.Success" Count="7" AccessibleName="@T("7 项待处理审核", "Seven open reviews")" />
             @if (_chipVisible)
             {
                 <BzsChip Selectable="true"
                          Selected="@_chipSelected"
                          SelectedChanged="value => _chipSelected = value"
                          Removable="true"
-                         RemoveAccessibleName="Remove review filter"
+                         RemoveAccessibleName="@T("移除审核筛选条件", "Remove review filter")"
                          RemoveRequested="RemoveChip">
-                    Needs review
+                    @T("待审核", "Needs review")
                 </BzsChip>
             }
-            <BzsSkeleton Class="demo-status-skeleton" Shape="BzsSkeletonShape.Text" Size="BzsSkeletonSize.Small" />
+            <BzsSkeleton Class="demo-status-skeleton" Shape="BzsSkeletonShape.Text" Size="BzsSize.Small" />
         </div>
-        <BzsPagination Page="@_page" PageCount="6" PageChanged="value => _page = value" AccessibleName="Review pages" />
+        <BzsPagination Page="@_page" PageCount="6" PageChanged="value => _page = value" AccessibleName="@T("审核列表分页", "Review pages")" />
     </DemoShowcaseSection>
 
     <DemoShowcaseSection HeadingId="overlay-specimen-title"
-                         Heading="Anchored commands"
-                         Description="Popover, Tooltip, menu, and context-menu all retain passive markup before interactivity.">
+                         Heading="@T("锚定操作", "Anchored commands")"
+                         Description="@T("弹出面板、工具提示、菜单和上下文菜单在启用交互前都保留静态标记。", "Popover, Tooltip, menu, and context-menu all retain passive markup before interactivity.")">
         <div class="demo-control-row">
-            <BzsTooltip Text="Shows the keyboard and pointer contract"
+            <BzsTooltip Text="@T("查看键盘和指针操作方式", "Shows the keyboard and pointer contract")"
                         ShowDelay="@TimeSpan.Zero"
                         HideDelay="@TimeSpan.Zero">
                 <TriggerContent Context="trigger">
                     <BzsButton Variant="BzsButtonVariant.Secondary"
                                Class="demo-inline-command"
                                data-testid="productivity-tooltip-trigger"
-                               @attributes="trigger.Attributes">Focus me</BzsButton>
+                               @attributes="trigger.Attributes">@T("将焦点移到此处", "Focus me")</BzsButton>
                 </TriggerContent>
             </BzsTooltip>
             <BzsPopover Open="@_popoverOpen"
                         OpenChanged="value => _popoverOpen = value"
-                        TriggerAccessibleName="Open review details"
+                        TriggerAccessibleName="@T("打开审核详情", "Open review details")"
                         ContentRole="dialog"
-                        ContentAccessibleName="Review details"
+                        ContentAccessibleName="@T("审核详情", "Review details")"
                         data-testid="productivity-popover">
-                <TriggerContent><span>Review details</span></TriggerContent>
-                <ChildContent><p>Two reviewers are waiting for a response.</p></ChildContent>
+                <TriggerContent><span>@T("审核详情", "Review details")</span></TriggerContent>
+                <ChildContent><p>@T("两位审核人员正在等待回复。", "Two reviewers are waiting for a response.")</p></ChildContent>
             </BzsPopover>
             <BzsMenu Open="@_menuOpen"
                      OpenChanged="value => _menuOpen = value"
-                     TriggerAccessibleName="Open review actions"
-                     AccessibleName="Review actions"
+                     TriggerAccessibleName="@T("打开审核操作", "Open review actions")"
+                     AccessibleName="@T("审核操作", "Review actions")"
                      data-testid="productivity-menu">
-                <TriggerContent><span>Actions</span></TriggerContent>
+                <TriggerContent><span>@T("操作", "Actions")</span></TriggerContent>
                 <ChildContent>
-                    <BzsMenuItem Text="Mark ready" Activated="MarkReady" />
-                    <BzsMenuItem Text="Assign reviewer" Activated="AssignReviewer" />
+                    <BzsMenuItem Text="@T("标为就绪", "Mark ready")" Activated="MarkReady" />
+                    <BzsMenuItem Text="@T("分配审核人员", "Assign reviewer")" Activated="AssignReviewer" />
                     <BzsMenuItem Separator="true" />
-                    <BzsMenuItem Text="Archive" Disabled="true" />
+                    <BzsMenuItem Text="@T("归档", "Archive")" Disabled="true" />
                 </ChildContent>
             </BzsMenu>
             <BzsContextMenu Open="@_contextMenuOpen"
                             OpenChanged="value => _contextMenuOpen = value"
-                            TargetAccessibleName="Review row actions"
-                            AccessibleName="Review row actions">
-                <TargetContent><div class="demo-context-target">Right-click this review</div></TargetContent>
+                            TargetAccessibleName="@T("审核记录操作", "Review row actions")"
+                            AccessibleName="@T("审核记录操作", "Review row actions")">
+                <TargetContent><div class="demo-context-target">@T("右键点击此审核记录", "Right-click this review")</div></TargetContent>
                 <ChildContent>
-                    <BzsMenuItem Text="Open review" Activated="OpenReview" />
-                    <BzsMenuItem Text="Copy link" Activated="CopyReviewLink" />
+                    <BzsMenuItem Text="@T("打开审核记录", "Open review")" Activated="OpenReview" />
+                    <BzsMenuItem Text="@T("复制链接", "Copy link")" Activated="CopyReviewLink" />
                 </ChildContent>
             </BzsContextMenu>
         </div>
@@ -113,23 +113,23 @@
     <EditForm Model="@_form" FormName="productivity-workbench" class="demo-panel">
         <DataAnnotationsValidator />
         <header class="demo-showcase-section-header">
-            <h2 id="input-specimen-title">Asynchronous input and file selection</h2>
-            <p>Suggestions are provider-owned; selected browser files are validated and remain transport-owned by the consumer.</p>
+            <h2 id="input-specimen-title">@T("异步输入和文件选择", "Asynchronous input and file selection")</h2>
+            <p>@T("建议由数据提供程序返回；控件验证浏览器中选中的文件，由调用方负责传输。", "Suggestions are provider-owned; selected browser files are validated and remain transport-owned by the consumer.")</p>
         </header>
         <div class="demo-form-grid">
             <BzsAutocomplete TValue="string"
                              Id="review-owner"
                              @bind-Value="_form.Owner"
                              Provider="@_ownerProvider"
-                             Label="Review owner"
-                             Description="Type a name to load suggestions."
+                             Label="@T("审核负责人", "Review owner")"
+                             Description="@T("输入姓名以加载建议。", "Type a name to load suggestions.")"
                              MinimumQueryLength="1"
                              DebounceDelay="@TimeSpan.FromMilliseconds(120)"
                              data-testid="productivity-owner" />
             <BzsFileUpload Id="review-attachments"
                            @bind-Value="_form.Files"
-                           Label="Attachments"
-                           Description="Select up to three review files."
+                           Label="@T("附件", "Attachments")"
+                           Description="@T("最多选择三个审核文件。", "Select up to three review files.")"
                            Multiple="true"
                            MaximumFileCount="3"
                            Accept=".pdf,.png,.jpg"
@@ -143,29 +143,21 @@
         <BzsDataGrid TItem="ReviewRow"
                      @ref="_grid"
                      Provider="@_gridProvider"
-                     Page="@_gridPage"
-                     PageChanged="value => _gridPage = value"
-                     PageSize="@_gridPageSize"
-                     PageSizeChanged="value => _gridPageSize = value"
+                     @bind-Query="_gridQuery"
                      PageSizeOptions="@_gridPageSizeOptions"
-                     Sort="@_gridSort"
-                     SortChanged="value => _gridSort = value"
-                     Filters="@_gridFilters"
-                     FiltersChanged="value => _gridFilters = value"
                      ShowPageSizeSelector="false"
                      ShowResultSummary="true"
                      ItemKey="row => row.Id"
-                     SelectionMode="BzsDataGridSelectionMode.Multiple"
                      ShowSelectAll="true"
                      SelectAllText="@DemoText.Productivity.SelectCurrentPage"
-                     SelectedItems="@_selectedRows"
-                     SelectedItemsChanged="HandleGridSelectionChanged"
+                     Selection="@_gridSelection"
+                     SelectionChanged="HandleGridSelectionChanged"
                      Caption="@DemoText.Productivity.ReviewQueue"
                      AccessibleName="@DemoText.Productivity.ReviewQueue"
                      data-testid="productivity-grid">
             <ToolbarContent>
-                <BzsButton Variant="BzsButtonVariant.Outline"
-                           Size="BzsButtonSize.Small"
+                <BzsButton Variant="BzsButtonVariant.Secondary"
+                           Size="BzsSize.Small"
                            StartIcon="BzsIcons.Refresh"
                            Click="RefreshGridAsync"
                            AccessibleName="@DemoText.Productivity.RefreshGridAccessibleName"
@@ -190,12 +182,12 @@
                 <BzsDataGridColumn TItem="ReviewRow"
                                    Key="priority"
                                    Title="@DemoText.Productivity.PriorityColumn"
-                                   ValueSelector="row => row.Priority"
+                                   ValueSelector="row => row.PriorityLabel"
                                    Sortable="true"
                                    FilterKind="BzsDataGridFilterKind.Text">
                     <CellTemplate Context="row">
                         <span class="demo-grid-priority" data-priority="@row.Priority.ToLowerInvariant()">
-                            @row.Priority
+                            @row.PriorityLabel
                         </span>
                     </CellTemplate>
                 </BzsDataGridColumn>
@@ -209,26 +201,17 @@
                                  Description="@DemoText.Productivity.WorkbenchGridDescription">
                 <BzsDataGrid TItem="WorkbenchRow"
                              Items="@WorkbenchRows"
-                             ClientFiltering="true"
-                             Page="@_workbenchPage"
-                             PageChanged="value => _workbenchPage = value"
-                             PageSize="@_workbenchPageSize"
-                             PageSizeChanged="value => _workbenchPageSize = value"
+                             @bind-Query="_workbenchQuery"
                              PageSizeOptions="@WorkbenchPageSizeOptions"
                              MultiSort="true"
-                             Sorts="@_workbenchSorts"
-                             SortsChanged="value => _workbenchSorts = value"
-                             Filters="@_workbenchFilters"
-                             FiltersChanged="value => _workbenchFilters = value"
-                             SearchText="@_workbenchSearch"
-                             SearchTextChanged="value => _workbenchSearch = value"
                              SearchTextLabel="@DemoText.Productivity.GridSearchLabel"
                              ShowSearch="true"
                              ShowColumnChooser="true"
                              ColumnChooserText="@DemoText.Productivity.GridColumnChooser"
-                             HiddenColumnKeys="@_workbenchHiddenColumns"
-                             HiddenColumnKeysChanged="value => _workbenchHiddenColumns = value"
-                             Density="BzsDataGridDensity.Comfortable"
+                             Layout="@_workbenchLayout"
+                             LayoutChanged="HandleWorkbenchLayoutChanged"
+                             FreezableColumns="true"
+                             Density="BzsDensity.Comfortable"
                              Striped="true"
                              Bordered="true"
                              StickyHeader="true"
@@ -304,8 +287,7 @@
                                  Description="@DemoText.Productivity.PageSizeOnlyGridDescription">
                 <BzsDataGrid TItem="ReviewRow"
                              Items="@CompactGridRows"
-                             PageSize="@_pageSizeOnlyGridPageSize"
-                             PageSizeChanged="value => _pageSizeOnlyGridPageSize = value"
+                             @bind-Query="_pageSizeOnlyGridQuery"
                              PageSizeOptions="@PageSizeOnlyGridOptions"
                              ShowPageSizeSelector="true"
                              ShowPagination="false"
@@ -329,7 +311,7 @@
                                  Description="@DemoText.Productivity.CompactGridDescription">
                 <BzsDataGrid TItem="ReviewRow"
                              Items="@CompactGridRows"
-                             PageSize="5"
+                             Query="@_compactGridQuery"
                              PageSizeOptions="@_gridPageSizeOptions"
                              ShowPageSizeSelector="false"
                              ShowPagination="false"
@@ -349,16 +331,60 @@
             </DemoShowcaseSection>
         </div>
     </DemoShowcaseSection>
+
+    @if (ShowGridWorkflows)
+    {
+        <GridFlowWorkbench />
+        <GridFlowViewport />
+    }
+    else
+    {
+        <p><a href="@Links.To(DemoCatalogDestinations.Productivity, "gridWorkflows=true")">@(T("打开数据网格工作流", "Open DataGrid workflows"))</a></p>
+    }
+    @if (ShowGridEditing)
+    {
+        <GridEditWorkbench />
+    }
+    else
+    {
+        <p><a href="@Links.To(DemoCatalogDestinations.Productivity, "gridEditing=true")">@(T("打开数据网格编辑示例", "Open DataGrid editing"))</a></p>
+    }
+    @if (ShowGridAnalysis)
+    {
+        <GridAnalysisWorkbench />
+    }
+    else
+    {
+        <p><a href="@Links.To(DemoCatalogDestinations.Productivity, "gridAnalysis=true")">@(T("打开数据网格分析示例", "Open DataGrid analysis"))</a></p>
+    }
 </section>
 
 @code {
+    [SupplyParameterFromQuery(Name = "gridAnalysis")]
+    public bool ShowGridAnalysis { get; set; }
+
+    [SupplyParameterFromQuery(Name = "gridEditing")]
+    public bool ShowGridEditing { get; set; }
+
+    [SupplyParameterFromQuery(Name = "gridWorkflows")]
+    public bool ShowGridWorkflows { get; set; }
+
+    private static string T(string chinese, string english) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? chinese : english;
+
     [SupplyParameterFromQuery(Name = "rejectGridSelection")]
     public bool RejectGridSelection { get; set; }
 
+    [SupplyParameterFromQuery(Name = "singleGridSelection")]
+    public bool SingleGridSelection { get; set; }
+
+    [SupplyParameterFromQuery(Name = "rejectGridLayout")]
+    public bool RejectGridLayout { get; set; }
+
     private IReadOnlyList<BzsBreadcrumbItem> BreadcrumbItems =>
     [
-        new("Home", Links.To(DemoCatalogDestinations.Overview)),
-        new("Productivity", current: true),
+        new(T("首页", "Home"), Links.To(DemoCatalogDestinations.Overview)),
+        new(T("生产力", "Productivity"), current: true),
     ];
     private readonly OwnerProvider _ownerProvider = new();
     private readonly DemoGridProvider _gridProvider = new();
@@ -396,27 +422,30 @@
     private bool _menuOpen;
     private bool _contextMenuOpen;
     private int _page = 1;
-    private string _commandStatus = "Ready for a review command.";
-    private int _gridPage = 1;
-    private int _gridPageSize = 5;
+    private string _commandStatus = T("请选择审核操作。", "Ready for a review command.");
     private static readonly IReadOnlyList<int> _gridPageSizeOptions = [5, 10, 25];
-    private BzsDataGridSort? _gridSort;
-    private IReadOnlyList<BzsDataGridFilter> _gridFilters = Array.Empty<BzsDataGridFilter>();
-    private IReadOnlyList<ReviewRow> _selectedRows = Array.Empty<ReviewRow>();
+    private static readonly BzsGridQuery _compactGridQuery = new(pageSize: 5);
+    private BzsGridQuery _gridQuery = new(pageSize: 5);
+    private BzsGridSelection<ReviewRow> _gridSelection = new(BzsDataGridSelectionMode.Multiple);
     private BzsDataGrid<ReviewRow>? _grid;
     private bool _gridRefreshed;
-    private int _pageSizeOnlyGridPageSize = 1;
-    private int _workbenchPage = 1;
-    private int _workbenchPageSize = 4;
-    private IReadOnlyList<BzsDataGridSort> _workbenchSorts = Array.Empty<BzsDataGridSort>();
-    private IReadOnlyList<BzsDataGridFilter> _workbenchFilters = Array.Empty<BzsDataGridFilter>();
-    private IReadOnlyList<string> _workbenchHiddenColumns = Array.Empty<string>();
+    private BzsGridQuery _pageSizeOnlyGridQuery = new(pageSize: 1);
+    private BzsGridQuery _workbenchQuery = new(pageSize: 4);
+    private BzsGridLayout _workbenchLayout = new();
     private IReadOnlyList<object?> _workbenchExpandedRows = Array.Empty<object?>();
-    private string? _workbenchSearch;
 
     private string GridRefreshStatus => _gridRefreshed
         ? DemoText.Productivity.GridRefreshed
         : DemoText.Productivity.GridRefreshReady;
+
+    protected override void OnParametersSet()
+    {
+        var mode = SingleGridSelection ? BzsDataGridSelectionMode.Single : BzsDataGridSelectionMode.Multiple;
+        if (_gridSelection.Mode != mode)
+        {
+            _gridSelection = new(mode);
+        }
+    }
 
     private Task RemoveChip(MouseEventArgs _)
     {
@@ -424,10 +453,10 @@
         return Task.CompletedTask;
     }
 
-    private Task MarkReady() { _commandStatus = "Review marked ready."; return Task.CompletedTask; }
-    private Task AssignReviewer() { _commandStatus = "Reviewer assignment opened."; return Task.CompletedTask; }
-    private Task OpenReview() { _commandStatus = "Review opened."; return Task.CompletedTask; }
-    private Task CopyReviewLink() { _commandStatus = "Review link copied."; return Task.CompletedTask; }
+    private Task MarkReady() { _commandStatus = T("审核已标为就绪。", "Review marked ready."); return Task.CompletedTask; }
+    private Task AssignReviewer() { _commandStatus = T("已打开审核人员分配。", "Reviewer assignment opened."); return Task.CompletedTask; }
+    private Task OpenReview() { _commandStatus = T("已打开审核记录。", "Review opened."); return Task.CompletedTask; }
+    private Task CopyReviewLink() { _commandStatus = T("已复制审核链接。", "Review link copied."); return Task.CompletedTask; }
 
     private async Task RefreshGridAsync()
     {
@@ -440,21 +469,29 @@
         _gridRefreshed = true;
     }
 
-    private void HandleGridSelectionChanged(IReadOnlyList<ReviewRow> value)
+    private void HandleGridSelectionChanged(BzsGridSelection<ReviewRow> value)
     {
         if (!RejectGridSelection)
         {
-            _selectedRows = value;
+            _gridSelection = value;
+        }
+    }
+
+    private void HandleWorkbenchLayoutChanged(BzsGridLayout value)
+    {
+        if (!RejectGridLayout)
+        {
+            _workbenchLayout = value;
         }
     }
 
     private sealed class OwnerProvider : IBzsAutocompleteProvider<string>
     {
-        private static readonly IReadOnlyList<BzsAutocompleteOption<string>> Options =
+        private static IReadOnlyList<BzsAutocompleteOption<string>> Options =>
         [
-            new("alicia", "Alicia Santos") { Description = "Workspace administrator", Icon = BzsIcons.Info },
-            new("ben", "Ben Carter") { Description = "Accessibility reviewer", Icon = BzsIcons.Info },
-            new("mei", "Mei Lin") { Description = "Release manager", Icon = BzsIcons.Info },
+            new("alicia", "Alicia Santos") { Description = T("工作区管理员", "Workspace administrator"), Icon = BzsIcons.Info },
+            new("ben", "Ben Carter") { Description = T("无障碍审核人员", "Accessibility reviewer"), Icon = BzsIcons.Info },
+            new("mei", "Mei Lin") { Description = T("发布经理", "Release manager"), Icon = BzsIcons.Info },
         ];
 
         public ValueTask<IReadOnlyList<BzsAutocompleteOption<string>>> GetSuggestionsAsync(
@@ -470,16 +507,16 @@
 
     private sealed class DemoGridProvider : IBzsDataGridProvider<ReviewRow>
     {
-        private static readonly IReadOnlyList<ReviewRow> Rows =
+        private static IReadOnlyList<ReviewRow> Rows =>
         [
-            new(1, "North Harbor lighting", "Alicia Santos", "High"),
-            new(2, "Warehouse accessibility", "Ben Carter", "Medium"),
-            new(3, "Release notes review", "Mei Lin", "Low"),
-            new(4, "Tablet navigation", "Alicia Santos", "High"),
-            new(5, "Color contrast audit", "Ben Carter", "Medium"),
-            new(6, "Localization pass", "Mei Lin", "Low"),
-            new(7, "Keyboard regression", "Alicia Santos", "High"),
-            new(8, "Upload policy", "Ben Carter", "Medium"),
+            new(1, T("北港灯光", "North Harbor lighting"), "Alicia Santos", "High"),
+            new(2, T("仓库无障碍", "Warehouse accessibility"), "Ben Carter", "Medium"),
+            new(3, T("审核发布备注", "Release notes review"), "Mei Lin", "Low"),
+            new(4, T("平板导航", "Tablet navigation"), "Alicia Santos", "High"),
+            new(5, T("颜色对比度审核", "Color contrast audit"), "Ben Carter", "Medium"),
+            new(6, T("本地化检查", "Localization pass"), "Mei Lin", "Low"),
+            new(7, T("键盘操作回归检查", "Keyboard regression"), "Alicia Santos", "High"),
+            new(8, T("上传策略", "Upload policy"), "Ben Carter", "Medium"),
         ];
 
         public async ValueTask<BzsDataGridResult<ReviewRow>> GetItemsAsync(
@@ -494,7 +531,7 @@
                 {
                     "title" => query.Where(row => Matches(row.Title, filter)),
                     "owner" => query.Where(row => Matches(row.Owner, filter)),
-                    "priority" => query.Where(row => Matches(row.Priority, filter)),
+                    "priority" => query.Where(row => Matches(row.PriorityLabel, filter)),
                     _ => query,
                 };
             }
@@ -502,8 +539,8 @@
             if (request.Sort is { } sort)
             {
                 query = sort.Direction == BzsDataGridSortDirection.Ascending
-                    ? query.OrderBy(row => sort.ColumnKey == "owner" ? row.Owner : sort.ColumnKey == "priority" ? row.Priority : row.Title, StringComparer.Ordinal)
-                    : query.OrderByDescending(row => sort.ColumnKey == "owner" ? row.Owner : sort.ColumnKey == "priority" ? row.Priority : row.Title, StringComparer.Ordinal);
+                    ? query.OrderBy(row => sort.ColumnKey == "owner" ? row.Owner : sort.ColumnKey == "priority" ? row.PriorityLabel : row.Title, StringComparer.Ordinal)
+                    : query.OrderByDescending(row => sort.ColumnKey == "owner" ? row.Owner : sort.ColumnKey == "priority" ? row.PriorityLabel : row.Title, StringComparer.Ordinal);
             }
 
             var total = query.Count();
@@ -533,7 +570,16 @@
         public IReadOnlyList<IBrowserFile> Files { get; set; } = Array.Empty<IBrowserFile>();
     }
 
-    private sealed record ReviewRow(int Id, string Title, string Owner, string Priority);
+    private sealed record ReviewRow(int Id, string Title, string Owner, string Priority)
+    {
+        internal string PriorityLabel => Priority switch
+        {
+            "High" => T("高", Priority),
+            "Medium" => T("中", Priority),
+            "Low" => T("低", Priority),
+            _ => Priority,
+        };
+    }
 
     private sealed record WorkbenchRow(
         int Id,

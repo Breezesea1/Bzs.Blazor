@@ -1,0 +1,21 @@
+@if (_filtered)
+{
+    <BzsEmptyState Title="@L("没有匹配的记录", "No matching records")"
+                   Description="@L("请减少筛选条件。", "Try fewer filters.")">
+        <ActionContent>
+        @if (Alternate)
+        {
+            <BzsButton Click="() => _filtered = false">@L("清除筛选", "Clear filters")</BzsButton>
+        }
+        </ActionContent>
+    </BzsEmptyState>
+}
+else
+{
+    <p role="status">@L("已恢复三条记录。", "Three records restored.")</p>
+    <BzsButton Click="() => _filtered = true">@L("重新筛选", "Reapply filters")</BzsButton>
+}
+
+@code {
+    private bool _filtered = true;
+}

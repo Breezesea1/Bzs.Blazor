@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ScrollArea" xml:space="preserve"><value>可滚动内容</value></data>
+  <data name="ResizeNavigation" xml:space="preserve"><value>调整导航抽屉宽度</value></data>
+  <data name="Pixels" xml:space="preserve"><value>{0} 像素</value></data>
+  <data name="Tree" xml:space="preserve"><value>导航树</value></data>
+  <data name="Dock" xml:space="preserve"><value>快捷操作</value></data>
+  <data name="CommandPalette" xml:space="preserve"><value>命令面板</value></data>
+  <data name="SearchCommands" xml:space="preserve"><value>搜索命令</value></data>
+  <data name="CommandResults" xml:space="preserve"><value>匹配的命令</value></data>
+  <data name="NoCommands" xml:space="preserve"><value>没有匹配的命令</value></data>
+  <data name="ResizePanes" xml:space="preserve"><value>调整窗格大小</value></data>
+  <data name="PaneSize" xml:space="preserve"><value>{0:P0}</value></data>
+  <data name="WorkflowSteps" xml:space="preserve"><value>流程步骤</value></data>
+  <data name="CompletedStep" xml:space="preserve"><value>已完成</value></data>
+  <data name="CarouselRegion" xml:space="preserve"><value>媒体图库</value></data>
+  <data name="CarouselDescription" xml:space="preserve"><value>轮播</value></data>
+  <data name="SlideDescription" xml:space="preserve"><value>幻灯片</value></data>
+  <data name="CarouselPosition" xml:space="preserve"><value>{0}，第 {1} 项，共 {2} 项</value></data>
+  <data name="NoCarouselItems" xml:space="preserve"><value>没有内容</value></data>
+  <data name="PreviousCarouselItem" xml:space="preserve"><value>上一项</value></data>
+  <data name="NextCarouselItem" xml:space="preserve"><value>下一项</value></data>
+</root>

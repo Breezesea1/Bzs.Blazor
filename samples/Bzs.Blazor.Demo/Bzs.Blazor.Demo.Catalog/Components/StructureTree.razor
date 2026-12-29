@@ -1,0 +1,33 @@
+@using static Bzs.Blazor.Demo.Client.Components.StructureText
+
+<DemoShowcaseSection Class="demo-panel" HeadingId="structure-tree" Heading="@Translate("Field guides", "现场指南")">
+    <BzsStack>
+        <BzsTreeView Nodes="@Nodes" CurrentId="@_current" CurrentIdChanged="AcceptDestination"
+                     ExpandedIds="@_expanded" ExpandedIdsChanged="AcceptExpansion" AccessibleName="@Translate("Guide sections", "指南栏目")" />
+        <p role="status">@(_current == "east" ? Translate("East district routes", "东区线路") : Translate("Guide overview", "指南概览"))</p>
+        <BzsButton Variant="BzsButtonVariant.Secondary" Click="Refresh">@Translate("Refresh guides", "刷新指南")</BzsButton>
+    </BzsStack>
+</DemoShowcaseSection>
+
+@code {
+    private string _current = "overview";
+    private IReadOnlyCollection<string> _expanded = [];
+    private bool _refreshed;
+
+    private IReadOnlyList<BzsTreeNode> Nodes =>
+    [
+        new("overview", Translate("Overview", "概览")),
+        new("distribution", Translate("Distribution", "配送"),
+        [
+            new("districts", Translate("District routes", "区域线路"),
+            [
+                new("east", _refreshed ? Translate("East district (updated)", "东区（已更新）") : Translate("East district", "东区")),
+                new("draft", Translate("West district draft", "西区草稿"), Disabled: true),
+            ]),
+        ]),
+    ];
+
+    private void AcceptDestination(string id) => _current = id;
+    private void AcceptExpansion(IReadOnlyCollection<string> expanded) => _expanded = expanded;
+    private void Refresh() => _refreshed = true;
+}

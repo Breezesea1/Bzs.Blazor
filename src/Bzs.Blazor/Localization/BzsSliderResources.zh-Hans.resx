@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="SliderValue" xml:space="preserve"><value>数值</value></data>
+  <data name="SliderRange" xml:space="preserve"><value>数值范围</value></data>
+  <data name="SliderLower" xml:space="preserve"><value>下限</value></data>
+  <data name="SliderUpper" xml:space="preserve"><value>上限</value></data>
+  <data name="SliderInvalid" xml:space="preserve"><value>请选择从 {0} 到 {1}、步长为 {2} 的数值。</value></data>
+  <data name="SliderReversed" xml:space="preserve"><value>下限不得高于上限。</value></data>
+</root>

@@ -1,0 +1,60 @@
+@using System.ComponentModel.DataAnnotations
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="rating-feedback-title" Heading="@Text("评分", "Ratings")">
+    <div class="choice-rating-demo" data-testid="rating-demo">
+        <EditForm EditContext="_editContext" OnSubmit="Validate" novalidate>
+            <DataAnnotationsValidator />
+            <BzsRating Id="choice-review-rating" Label="@Text("体验评分", "Experience rating")" Required="true"
+                       @bind-Value:get="_review.Rating" @bind-Value:set="ChangeRating" />
+            <label>
+                <input type="checkbox" @bind="_decline" />
+                @Text("保留当前评分", "Keep accepted rating")
+            </label>
+            <BzsButton Type="BzsButtonType.Submit">@Text("验证评分", "Validate rating")</BzsButton>
+            <p data-testid="rating-requests">@Text("评分请求", "Rating requests") · @_requests</p>
+        </EditForm>
+        <BzsRating Id="choice-readonly-rating" Label="@Text("已发布评分", "Published rating")"
+                   Value="_published" ValueExpression="@(() => _published)" ReadOnly="true" />
+        <BzsRating Id="choice-disabled-rating" Label="@Text("已停用的评分", "Disabled rating")"
+                   Value="_archived" ValueExpression="@(() => _archived)" Disabled="true" />
+    </div>
+</DemoShowcaseSection>
+
+@code {
+    private readonly Review _review = new();
+    private readonly int? _published = 4;
+    private readonly int? _archived = 2;
+    private EditContext _editContext = default!;
+    private bool _decline;
+    private int _requests;
+
+    protected override void OnInitialized() => _editContext = new EditContext(_review);
+
+    private void ChangeRating(int? value)
+    {
+        _requests++;
+        if (!_decline)
+        {
+            _review.Rating = value;
+        }
+    }
+
+    private void Validate() => _editContext.Validate();
+
+    private static string Text(string chinese, string english) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+
+    private sealed class Review : IValidatableObject
+    {
+        public int? Rating { get; set; }
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (Rating is null)
+            {
+                yield return new ValidationResult(Text("请选择体验评分。", "Choose an experience rating."), [nameof(Rating)]);
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+<BzsButtonGroup AccessibleName="@L("草稿操作", "Draft actions")">
+    <BzsButton Click="() => _saved++">@L("保存", "Save")</BzsButton>
+    <BzsButton Variant="BzsButtonVariant.Secondary" Disabled="@Alternate" Click="() => _copies++">@L("复制", "Duplicate")</BzsButton>
+</BzsButtonGroup>
+<output>@L("保存次数", "Saves") @_saved · @L("副本", "Copies") @_copies</output>
+
+@code {
+    private int _saved;
+    private int _copies;
+}

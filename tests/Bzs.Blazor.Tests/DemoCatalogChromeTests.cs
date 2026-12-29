@@ -10,14 +10,20 @@ public sealed class DemoCatalogChromeTests
     {
         var sections = DemoCatalogChrome.GetSections(includesServerRenderModes: true);
 
-        Assert.Equal(3, sections.Count);
+        Assert.Equal(7, sections.Count);
         Assert.Equal(
             ["overview", "theme-foundation", "foundation", "forms", "productivity", "feedback", "tabs", "overlays", "layout", "navigation-drawer"],
             sections[0].Destinations.Select(entry => entry.Destination.Id));
-        Assert.Equal(["releases"], sections[1].Destinations.Select(entry => entry.Destination.Id));
+        Assert.Equal(["installation", "quick-start", "render-guide", "design-system", "upgrade"],
+            sections[1].Destinations.Select(entry => entry.Destination.Id));
+        Assert.Equal(["material-lab", "effects-lab"], sections[2].Destinations.Select(entry => entry.Destination.Id));
+        Assert.Equal(["task-notifications", "analysis-view", "appointment", "optical-edit", "guided-workspace", "batch-details", "resource-assignment"], sections[3].Destinations.Select(entry => entry.Destination.Id));
+        var icon = Assert.Single(sections[4].Destinations, entry => entry.Destination.Id == "icon");
+        Assert.Equal("components/icon", icon.Destination.Route);
+        Assert.Equal(["releases"], sections[5].Destinations.Select(entry => entry.Destination.Id));
         Assert.Equal(
             ["static-ssr", "interactive-server", "interactive-webassembly", "interactive-auto"],
-            sections[2].Destinations.Select(entry => entry.Destination.Id));
+            sections[6].Destinations.Select(entry => entry.Destination.Id));
 
         var destinations = sections
             .SelectMany(section => section.Destinations)
@@ -34,10 +40,11 @@ public sealed class DemoCatalogChromeTests
         var sections = DemoCatalogChrome.GetSections(includesServerRenderModes: false);
 
         Assert.Equal(10, sections[0].Destinations.Count);
-        Assert.Equal(["releases"], sections[1].Destinations.Select(entry => entry.Destination.Id));
+        Assert.Contains(sections[4].Destinations, entry => entry.Destination.Id == "icon");
+        Assert.Equal(["releases"], sections[5].Destinations.Select(entry => entry.Destination.Id));
         Assert.Equal(
             ["interactive-webassembly"],
-            sections[2].Destinations.Select(entry => entry.Destination.Id));
+            sections[6].Destinations.Select(entry => entry.Destination.Id));
     }
 
     [Fact]
@@ -117,20 +124,28 @@ public sealed class DemoCatalogChromeTests
     [Theory]
     [InlineData(
         "zh-Hans",
-        new[] { "目录", "项目", "渲染模式" },
+        new[] { "目录", "开始使用", "实验室", "应用示例", "组件参考", "项目", "渲染模式" },
         new[]
         {
             "概览", "主题基础", "基础组件", "表单", "生产力", "反馈", "选项卡", "浮层", "布局", "导航抽屉",
+            "安装", "快速上手", "选择渲染模式", "设计系统", "从 0.7.0 升级",
+            "材质实验室", "特效实验室",
+            "任务与通知", "分析视图", "预约表单", "光学表格编辑", "工作区", "分组与批量修正", "资源分配",
+            "全部组件", "图标",
             "版本发布",
             "静态 SSR", "交互式服务器", "交互式 WebAssembly", "交互式自动",
         })]
     [InlineData(
         "en-US",
-        new[] { "Catalog", "Project", "Render modes" },
+        new[] { "Catalog", "Getting started", "Labs", "Scenarios", "Component reference", "Project", "Render modes" },
         new[]
         {
             "Overview", "Theme foundation", "Foundation components", "Forms", "Productivity", "Feedback",
             "Tabs", "Overlays", "Layout", "Navigation drawer",
+            "Installation", "Quick start", "Choosing a render mode", "Design system", "Upgrade from 0.7.0",
+            "Material Lab", "Effects Lab",
+            "Task notifications", "Analysis view", "Appointment form", "Optical grid edit", "Guided workspace", "Groups and batch corrections", "Resource assignment",
+            "All components", "Icon",
             "Releases",
             "Static SSR", "Interactive Server", "Interactive WebAssembly", "Interactive Auto",
         })]
@@ -164,6 +179,11 @@ public sealed class DemoCatalogChromeTests
         DemoCatalogDestination[] destinations =
         [
             .. DemoCatalogDestinations.Catalog,
+            .. DemoCatalogDestinations.Guides,
+            .. DemoCatalogDestinations.Labs,
+            .. DemoCatalogDestinations.Scenarios,
+            DemoCatalogDestinations.Components,
+            .. DemoCatalogDestinations.ComponentReferences,
             .. DemoCatalogDestinations.Project,
             .. DemoCatalogDestinations.Runtimes,
         ];

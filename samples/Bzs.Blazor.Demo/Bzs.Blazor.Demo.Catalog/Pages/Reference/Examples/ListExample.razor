@@ -1,0 +1,12 @@
+<BzsList TItem="Report" TKey="string" Label="@L("报表", "Reports")"
+         Items="@(Alternate ? Favorites : Reports)" ItemKey="item => item.Id" ItemName="item => item.Name"
+         ItemActivated="item => _opened = item.Item" IsItemSelected="item => item.Id == _opened?.Id" />
+<output>@L("已打开", "Opened") · @(_opened?.Name ?? L("无", "None"))</output>
+
+@code {
+    private sealed record Report(string Id, string Name);
+
+    private readonly Report[] Reports = [new("sales", L("销售报表", "Sales report")), new("stock", L("库存报表", "Stock report"))];
+    private IReadOnlyList<Report> Favorites => [Reports[0]];
+    private Report? _opened;
+}

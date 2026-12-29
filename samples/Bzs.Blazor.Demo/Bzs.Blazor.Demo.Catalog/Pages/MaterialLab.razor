@@ -1,0 +1,192 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<PageTitle>@DemoText.Chrome.MaterialLab · Bzs.Blazor</PageTitle>
+
+<section class="demo-page" aria-labelledby="material-lab-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">Bzs.Blazor · @DemoText.Chrome.LabsSection</p>
+        <h1 id="material-lab-title">@DemoText.Chrome.MaterialLab</h1>
+        <p class="demo-page-summary">@DemoText.Chrome.MaterialSummary</p>
+    </header>
+    @if (_policyError)
+    {
+        <p role="alert">@Text("此页面缺少有效的样式许可。请直接打开实验室链接。", "This document has no style nonce. Open the lab link directly.")</p>
+    }
+    <div class="lab-workspace">
+        <div class="lab-work">
+            <BzsThemeProvider Theme="@_theme" CspNonce="@_nonce" Mode="@_settings.Mode" Density="@_settings.Density"
+                              Motion="@_settings.Motion" Material="@_settings.Material" GlassQuality="@_settings.Quality"
+                              Class="lab-theme" data-testid="material-theme">
+                <div class="lab-stage" @onkeydown="HandleSceneKey">
+                    <BzsOpticalBackground Class="lab-scene" Source="@Scene" data-testid="material-background">
+                        <div class="lab-pad @(_settings is { Detailed: true, Ribbon: true } ? "lab-pad-art" : null)">
+                            <BzsSurface Level="BzsSurfaceLevel.Modal" data-testid="material-preview-panel" Class="lab-card">
+                                <h2>@Text("项目设置", "Project settings")</h2>
+                                @if (!_open)
+                                {
+                                    @EditPanel
+                                }
+                                <BzsThemeScope Material="BzsMaterial.Solid">
+                                    <div class="lab-baseline">
+                                        <span>@Text("实色对照", "Solid reference")</span>
+                                        <BzsButton Material="BzsMaterial.Glass" Variant="BzsButtonVariant.Secondary"
+                                                   Disabled="@(_nonce is null)" Click="ShowDialog" data-testid="material-instance">
+                                            @Text("在对话框中编辑", "Open edit dialog")
+                                        </BzsButton>
+                                    </div>
+                                </BzsThemeScope>
+                            </BzsSurface>
+                        </div>
+                        <BzsDialog Open="@_open" OpenChanged="DialogChanged" Title="@Text("编辑项目", "Edit project")"
+                                   InitialFocusSelector="#lab-project">
+                            @if (_open)
+                            {
+                                <div @onkeydown="HandleSceneKey">
+                                    @EditPanel
+                                    <details class="lab-tools">
+                                        <summary>@Text("调节外观", "Adjust appearance")</summary>
+                                        @SettingsPanel
+                                    </details>
+                                </div>
+                            }
+                        </BzsDialog>
+                    </BzsOpticalBackground>
+                </div>
+            </BzsThemeProvider>
+            <p class="lab-caption" data-testid="accepted-material-record" aria-live="polite">
+                @(_accepted.Name) · @SectionName(_accepted.Section) · @Text("已保存", "Saved") · @_saves
+            </p>
+            <p class="lab-caption">
+                @Text("编辑时按 Alt + L 可移除或恢复光学背景。草稿保留在当前页。", "Press Alt + L while editing to remove or restore the optical source. The draft stays on this page.")
+            </p>
+            <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleScene" Disabled="@(_nonce is null)"
+                       aria-keyshortcuts="Alt+l" data-testid="material-source">
+                @(_sourceAvailable ? Text("移除光学背景", "Remove optical source") : Text("恢复光学背景", "Restore optical source"))
+            </BzsButton>
+        </div>
+
+        <fieldset class="lab-settings" data-testid="material-settings" disabled="@(_nonce is null)">
+            <legend>@Text("外观设置", "Appearance")</legend>
+            @SettingsPanel
+            <BzsButton Click="ResetSettings" Variant="BzsButtonVariant.Secondary">@Text("恢复默认外观", "Reset appearance")</BzsButton>
+        </fieldset>
+    </div>
+    <DemoShowcaseSection HeadingId="profile-title" Heading="@Text("保存实验配置", "Save a theme profile")"
+                         Description="@Text("编辑版本 1 的 JSON 再导入。导出当前配置会替换编辑区内容。", "Edit and import version 1 JSON. Export replaces the text with the current settings.")">
+        <label class="lab-code">@Text("主题 JSON", "Theme JSON")
+            <textarea rows="12" spellcheck="false" maxlength="16384" @bind="_json" @bind:event="oninput"
+                      @bind:after="() => _editingJson = true"></textarea>
+        </label>
+        <div class="lab-actions">
+            <BzsButton Click="ExportJson" Variant="BzsButtonVariant.Secondary" Disabled="@(_nonce is null)">@Text("导出 JSON", "Export JSON")</BzsButton>
+            <BzsButton Click="ImportJson" Disabled="@(_nonce is null)">@Text("导入 JSON", "Import JSON")</BzsButton>
+        </div>
+        @if (_importError is not null)
+        {
+            <p role="alert">@_importError</p>
+        }
+        <p role="status">@_importStatus</p>
+    </DemoShowcaseSection>
+    <DemoShowcaseSection HeadingId="install-theme" Heading="@Text("在应用中使用", "Use in an application")">
+        <h3>@Text("运行时主题", "Runtime theme")</h3>
+        <p>@Text("将 C# 保存为 ProjectTheme.cs。给示例组件传入当前响应的样式 nonce。", "Save the C# as ProjectTheme.cs. Pass the response style nonce to the example component.")</p>
+        <div data-testid="material-export-csharp"><DemoRazorSnippet Code="@MaterialExport.CSharp(_settings)" Language="C#" /></div>
+        <div data-testid="material-export-runtime"><DemoRazorSnippet Code="@MaterialExport.Razor(_settings, external: false)" /></div>
+        <h3>@Text("外部样式表", "External stylesheet")</h3>
+        <p>@Text("在 bzs.blazor.css 之后加载 project-theme.css，使用以下类名。仅需同源样式。", "Load project-theme.css after bzs.blazor.css and use the class below. This works with same-origin CSS.")</p>
+        <div data-testid="material-export-css"><DemoRazorSnippet Code="@MaterialExport.Css(_settings)" Language="CSS" /></div>
+        <div data-testid="material-export-external"><DemoRazorSnippet Code="@MaterialExport.Razor(_settings, external: true)" /></div>
+    </DemoShowcaseSection>
+</section>
+
+@code {
+    private RenderFragment EditPanel => @<EditForm EditContext="_editContext" OnSubmit="Submit" FormName="project-editor"
+                                                   novalidate data-testid="material-editor" class="lab-form">
+        <BzsTextInput Id="lab-project" Label="@Text("项目名称", "Project name")" @bind-Value="_draft.Name"
+                      Disabled="@(_nonce is null)" UpdateMode="BzsInputUpdateMode.Input" Required />
+        <BzsSelect TValue="string" Label="@Text("工作区", "Workspace")" Id="lab-workspace"
+                   Disabled="@(_nonce is null)" Options="Workspaces" @bind-Value="_draft.Section" SearchEnabled="false" />
+        <BzsToggle Disabled="@(_nonce is null)" Label="@Text("发送动态", "Send updates")" @bind-Value="_draft.Notify" Id="lab-notify" />
+        <div class="lab-actions">
+            <BzsButton Variant="BzsButtonVariant.Secondary" Click="Cancel">@Text("取消编辑", "Cancel edits")</BzsButton>
+            <BzsButton Type="BzsButtonType.Submit" StartIcon="BzsIcons.Check" Disabled="@(_nonce is null)">@Text("保存草稿", "Save draft")</BzsButton>
+        </div>
+    </EditForm>;
+
+    private RenderFragment SettingsPanel => @<div class="lab-adjustments">
+        <label>@Text("配色模式", "Colour scheme")
+            <select @bind:get="_settings.Mode" @bind:set="(BzsThemeMode value) => Apply(_settings with { Mode = value })">
+                <option value="Light">@Text("浅色", "Light")</option>
+                <option value="Dark">@Text("深色", "Dark")</option>
+                <option value="System">@Text("跟随系统", "System")</option>
+            </select>
+        </label>
+        <label>@Text("面板材质", "Panel material")
+            <select @bind:get="_settings.Material" @bind:set="(BzsMaterial value) => Apply(_settings with { Material = value })">
+                <option value="Glass">@Text("玻璃", "Glass")</option>
+                <option value="Solid">@Text("实色", "Solid")</option>
+            </select>
+        </label>
+        <label>@Text("玻璃质量", "Glass quality")
+            <select @bind:get="_settings.Quality" @bind:set="(BzsGlassQuality value) => Apply(_settings with { Quality = value })">
+                <option value="Basic">@Text("基础", "Basic")</option>
+                <option value="Advanced">@Text("进阶", "Advanced")</option>
+                <option value="Optical">@Text("光学", "Optical")</option>
+            </select>
+        </label>
+        <label>@Text("背景", "Background")
+            <select @bind:get="Background" @bind:set="ChooseBackground">
+                <option value="True">@Text("流光", "Silk")</option>
+                <option value="Pattern">@Text("校验条纹", "Calibration stripes")</option>
+                <option value="False">@Text("纯色", "Plain")</option>
+            </select>
+        </label>
+        <label>@Text("密度", "Density")
+            <select @bind:get="_settings.Density" @bind:set="(BzsDensity value) => Apply(_settings with { Density = value })">
+                <option value="Auto">@Text("自动", "Auto")</option>
+                <option value="Compact">@Text("紧凑", "Compact")</option>
+                <option value="Comfortable">@Text("宽松", "Comfortable")</option>
+            </select>
+        </label>
+        <label>@Text("动效", "Motion")
+            <select @bind:get="_settings.Motion" @bind:set="(BzsMotion value) => Apply(_settings with { Motion = value })">
+                <option value="Smooth">@Text("平滑", "Smooth")</option>
+                <option value="Spring">@Text("弹性", "Spring")</option>
+                <option value="Off">@Text("关闭", "Off")</option>
+            </select>
+        </label>
+        <label>@Text("浅色品牌色", "Light accent")
+            <input type="color" @bind:get="_settings.LightBrand" @bind:set="(string? value) => Apply(_settings with { LightBrand = value ?? _settings.LightBrand })" />
+        </label>
+        <label>@Text("深色品牌色", "Dark accent")
+            <input type="color" @bind:get="_settings.DarkBrand" @bind:set="(string? value) => Apply(_settings with { DarkBrand = value ?? _settings.DarkBrand })" />
+        </label>
+        @Range(Text("玻璃不透明度", "Tint opacity"), 0, 100, _settings.Glass.Opacity,
+            v => Apply(_settings with { Glass = _settings.Glass with { Opacity = v } }))
+        @Range(Text("模糊", "Blur"), 0, 64, _settings.Glass.Blur,
+            v => Apply(_settings with { Glass = _settings.Glass with { Blur = v } }))
+        @Range(Text("饱和度", "Saturation"), 0, 300, _settings.Glass.Saturation,
+            v => Apply(_settings with { Glass = _settings.Glass with { Saturation = v } }))
+        @Range(Text("反光强度", "Light intensity"), 0, 100, _settings.Glass.Intensity,
+            v => Apply(_settings with { Glass = _settings.Glass with { Intensity = v } }))
+        @Range(Text("反光半径", "Light radius"), 1, 512, _settings.Glass.Radius,
+            v => Apply(_settings with { Glass = _settings.Glass with { Radius = v } }))
+        @Range(Text("折射", "Refraction"), 0, 64, _settings.Glass.Refraction,
+            v => Apply(_settings with { Glass = _settings.Glass with { Refraction = v } }))
+        @Range(Text("圆角", "Corners"), 0, 32, _settings.CornerRadius,
+            v => Apply(_settings with { CornerRadius = v }))
+        @Range(Text("字号", "Body size"), 12, 22, _settings.BodySize,
+            v => Apply(_settings with { BodySize = v }))
+        @Range(Text("间距单位", "Spacing unit"), 2, 8, _settings.Spacing,
+            v => Apply(_settings with { Spacing = v }))
+    </div>;
+
+    private RenderFragment Range(string name, int minimum, int maximum, int value, Action<int> changed) =>
+        @<label class="lab-slider">
+            <span>@name</span>
+            <input type="range" min="@minimum" max="@maximum" aria-label="@name"
+                   @bind:event="oninput" @bind:get="value" @bind:set="changed" />
+            <span aria-hidden="true">@value</span>
+        </label>;
+}

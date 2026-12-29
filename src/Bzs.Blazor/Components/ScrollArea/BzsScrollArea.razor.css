@@ -1,0 +1,24 @@
+.bzs-scroll-area {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-block-size: var(--bzs-scroll-area-max-block-size, 18rem);
+    padding: var(--bzs-scroll-area-padding, var(--bzs-layout-spacing-small));
+    border-radius: var(--bzs-scroll-area-radius, var(--bzs-panel-inner-radius, var(--bzs-radius-container)));
+    overflow: auto;
+    overflow-wrap: anywhere;
+    scroll-padding: var(--bzs-layout-spacing-small);
+    scrollbar-gutter: stable;
+    background: var(--bzs-surface);
+    box-shadow: var(--bzs-glass-rim);
+    color: var(--bzs-text);
+}
+
+.bzs-scroll-area:focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+    .bzs-scroll-area { border: 1px solid CanvasText; }
+    .bzs-scroll-area:focus-visible { outline-color: Highlight; }
+}

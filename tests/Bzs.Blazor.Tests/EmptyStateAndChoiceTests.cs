@@ -10,6 +10,28 @@ namespace Bzs.Blazor.Tests;
 
 public sealed class EmptyStateAndChoiceTests
 {
+    [Theory]
+    [InlineData(typeof(BzsCheckbox))]
+    [InlineData(typeof(BzsToggle))]
+    public void BooleanChoicesKeepTheAcceptedValueWhenTheChangeIsDeclined(Type componentType)
+    {
+        using var context = CreateContext();
+        var model = new ChoiceModel { Enabled = true };
+        var requests = new List<bool>();
+        var cut = RenderForm(context, new EditContext(model), builder =>
+        {
+            builder.OpenComponent(0, componentType);
+            builder.AddAttribute(1, "Value", model.Enabled);
+            builder.AddAttribute(2, "ValueExpression", (Expression<Func<bool>>)(() => model.Enabled));
+            builder.AddAttribute(3, "ValueChanged", EventCallback.Factory.Create<bool>(model, requests.Add));
+            builder.CloseComponent();
+        });
+
+        cut.Find("input").Change(false);
+        Assert.False(Assert.Single(requests));
+        Assert.True(cut.Find("input").HasAttribute("checked"));
+    }
+
     [Fact]
     public void EmptyStateRequiresTitleAndRendersActionAndRootAttributes()
     {
@@ -72,6 +94,7 @@ public sealed class EmptyStateAndChoiceTests
         input.Change(true);
 
         Assert.True(model.Enabled);
+        cut.Render();
         Assert.Equal("true", cut.Find("input[type='checkbox']").GetAttribute("aria-checked"));
         Assert.Equal(editContext.Field(nameof(ChoiceModel.Enabled)), Assert.Single(changedFields));
     }
@@ -152,7 +175,30 @@ public sealed class EmptyStateAndChoiceTests
 
         cut.Find("input[value='published']").Change("published");
         Assert.Equal("published", model.Choice);
+        cut.Render();
         Assert.True(cut.Find("input[value='published']").HasAttribute("checked"));
+    }
+
+    [Fact]
+    public void SegmentedRadioKeepsTheAcceptedOptionWhenTheChangeIsDeclined()
+    {
+        using var context = CreateContext();
+        var model = new ChoiceModel { Choice = "draft" };
+        var requests = new List<string?>();
+        var cut = context.Render<BzsRadioGroup<string?>>(parameters => parameters
+            .Add(component => component.Value, model.Choice)
+            .Add(component => component.ValueExpression, () => model.Choice)
+            .Add(component => component.ValueChanged, requests.Add)
+            .Add(component => component.Variant, BzsRadioGroupVariant.Segmented)
+            .Add(component => component.Options,
+            [
+                new BzsSelectOption<string?>("draft", "Draft"),
+                new BzsSelectOption<string?>("published", "Published"),
+            ]));
+
+        cut.Find("input[value='published']").Change("published");
+        Assert.Equal("published", Assert.Single(requests));
+        Assert.Equal("draft", cut.Find("input:checked").GetAttribute("value"));
     }
 
     [Fact]
@@ -303,6 +349,7 @@ public sealed class EmptyStateAndChoiceTests
     {
         var context = new BunitContext();
         context.Services.AddBzsBlazor();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
         return context;
     }
 

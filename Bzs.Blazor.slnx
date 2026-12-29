@@ -8,6 +8,7 @@
     <Project Path="samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo/Bzs.Blazor.Demo.csproj" />
   </Folder>
   <Folder Name="/src/">
+    <Project Path="src/Bzs.Blazor.Effects/Bzs.Blazor.Effects.csproj" />
     <Project Path="src/Bzs.Blazor/Bzs.Blazor.csproj" />
   </Folder>
   <Folder Name="/tests/">

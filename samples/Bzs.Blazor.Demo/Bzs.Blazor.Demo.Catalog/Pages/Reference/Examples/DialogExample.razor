@@ -1,0 +1,13 @@
+<BzsButton Click="() => _open = true">@L("修改草稿", "Edit draft")</BzsButton>
+<BzsDialog @bind-Open="_open" Title="@L("草稿内容", "Draft content")"
+           CloseOnBackdropClick="@(!Alternate)">
+    <ChildContent><BzsTextInput Label="@L("主题", "Subject")" @bind-Value="_subject" /></ChildContent>
+    <FooterContent>
+        <BzsButton Click="() => _open = false">@L("返回", "Return")</BzsButton>
+    </FooterContent>
+</BzsDialog>
+
+@code {
+    private bool _open;
+    private string? _subject;
+}

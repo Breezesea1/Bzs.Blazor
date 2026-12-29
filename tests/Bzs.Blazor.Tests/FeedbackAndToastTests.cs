@@ -9,12 +9,114 @@ namespace Bzs.Blazor.Tests;
 public sealed class FeedbackAndToastTests
 {
     [Fact]
+    public async Task HistoryLimitAndOptOutPreserveTheIndependentActiveQueue()
+    {
+        await using var service = new BzsToastService(new BzsToastServiceOptions { MaximumHistoryEntries = 1 });
+        var first = service.Show(new BzsToastOptions { Message = "First", Duration = Timeout.InfiniteTimeSpan });
+        var originalHistory = service.History;
+        var recent = service.Show(new BzsToastOptions { Message = "Recent", Duration = Timeout.InfiniteTimeSpan });
+        var privateToast = service.Show(new BzsToastOptions
+        {
+            Message = "Temporary notice",
+            Duration = Timeout.InfiniteTimeSpan,
+            KeepInHistory = false,
+        });
+
+        Assert.Equal(first, Assert.Single(originalHistory).Toast.Id);
+        Assert.Equal(recent, Assert.Single(service.History).Toast.Id);
+        Assert.Equal([first, recent, privateToast], service.Snapshot.Select(toast => toast.Id));
+        Assert.False(service.DismissNotification(first));
+        Assert.False(service.DismissNotification(privateToast));
+    }
+
+    [Fact]
+    public async Task NotificationHistoryRetainsExpiredToastsAndDismissesEachIdentityOnce()
+    {
+        var clock = new ManualTimeProvider();
+        await using var service = new BzsToastService(timeProvider: clock);
+        IBzsNotificationHistory history = service;
+        var completions = new List<BzsToastDismissedEventArgs>();
+        service.ToastDismissed += (_, args) => completions.Add(args);
+
+        var expires = service.Show(new BzsToastOptions { Message = "Report ready", Severity = BzsSeverity.Success, Duration = TimeSpan.FromSeconds(1) });
+        var active = service.Show(new BzsToastOptions { Message = "Review missed", Severity = BzsSeverity.Warning, Duration = Timeout.InfiniteTimeSpan });
+        Assert.Equal([active, expires], history.History.Select(item => item.Toast.Id));
+        Assert.All(history.History, item => Assert.False(item.IsRead));
+
+        Assert.True(history.MarkRead(expires));
+        Assert.False(history.MarkRead(expires));
+        Assert.True(history.DismissNotification(active));
+        Assert.False(history.DismissNotification(active));
+        clock.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.Empty(service.Snapshot);
+        var retained = Assert.Single(history.History);
+        Assert.Equal(expires, retained.Toast.Id);
+        Assert.Equal(BzsSeverity.Success, retained.Toast.Severity);
+        Assert.True(retained.IsRead);
+        Assert.True(history.DismissNotification(expires));
+        Assert.Empty(history.History);
+        Assert.Collection(completions,
+            dismissal => Assert.Equal((active, BzsToastDismissReason.Manual), (dismissal.Toast.Id, dismissal.Reason)),
+            dismissal => Assert.Equal((expires, BzsToastDismissReason.Automatic), (dismissal.Toast.Id, dismissal.Reason)));
+    }
+
+    [Theory]
+    [InlineData(typeof(BzsMessage))]
+    [InlineData(typeof(BzsBadge))]
+    [InlineData(typeof(BzsToastOptions))]
+    [InlineData(typeof(BzsToastSnapshot))]
+    public void FeedbackExposesSharedSeverity(Type type)
+    {
+        Assert.Equal(typeof(BzsSeverity), type.GetProperty("Severity")!.PropertyType);
+    }
+
+    [Fact]
+    public async Task HostDisposalReleasesItsPausesWhileTimeoutAndManualDismissalCompete()
+    {
+        await using var context = CreateContext();
+        var clock = new ManualTimeProvider();
+        await using var service = new BzsToastService(timeProvider: clock);
+        context.Services.AddSingleton<IBzsToastService>(service);
+        var dismissals = new List<BzsToastDismissedEventArgs>();
+        service.ToastDismissed += (_, args) => dismissals.Add(args);
+        var host = context.Render<BzsOverlayHost>();
+
+        var manual = service.Show(new BzsToastOptions { Message = "Close manually", Duration = TimeSpan.FromSeconds(1) });
+        var pending = service.Show(new BzsToastOptions
+        {
+            Message = "Pending expiration",
+            AccessibleName = "Pending expiration",
+            Duration = TimeSpan.FromSeconds(1),
+        });
+        var paused = host.WaitForElement("[role=status][aria-label='Pending expiration']");
+        paused.MouseEnter();
+        paused.FocusIn();
+
+        clock.AdvanceWithoutInvoking(TimeSpan.FromSeconds(1));
+        Assert.True(service.Dismiss(manual));
+        Assert.Equal(pending, Assert.Single(service.Snapshot).Id);
+        await host.InvokeAsync(() => host.Instance.DisposeAsync().AsTask());
+        clock.InvokePendingTimers();
+        clock.Advance(TimeSpan.FromSeconds(1));
+
+        Assert.Empty(service.Snapshot);
+        Assert.Collection(dismissals,
+            dismissal => Assert.Equal((manual, BzsToastDismissReason.Manual), (dismissal.Toast.Id, dismissal.Reason)),
+            dismissal => Assert.Equal((pending, BzsToastDismissReason.Automatic), (dismissal.Toast.Id, dismissal.Reason)));
+
+        var replacementHost = context.Render<BzsOverlayHost>();
+        service.Show(new BzsToastOptions { Message = "Next toast" });
+        replacementHost.WaitForAssertion(() => Assert.Contains("Next toast", replacementHost.Markup, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void MessageRendersSemanticSeverityAndComposableContent()
     {
         using var context = CreateContext();
 
         var cut = context.Render<BzsMessage>(parameters => parameters
-            .Add(component => component.Severity, BzsMessageSeverity.Error)
+            .Add(component => component.Severity, BzsSeverity.Error)
             .Add(component => component.Title, "Unable to save")
             .Add(component => component.ChildContent, "Correct the highlighted fields."));
 
@@ -135,7 +237,7 @@ public sealed class FeedbackAndToastTests
 
         var cut = context.Render<BzsToast>(parameters => parameters
             .Add(component => component.Toast, CreateToast(
-                severity: BzsToastSeverity.Error,
+                severity: BzsSeverity.Error,
                 accessibleName: "Save failure")));
 
         var root = cut.Find("[role=alert]");
@@ -410,7 +512,7 @@ public sealed class FeedbackAndToastTests
     }
 
     private static BzsToastSnapshot CreateToast(
-        BzsToastSeverity severity = BzsToastSeverity.Information,
+        BzsSeverity severity = BzsSeverity.Information,
         string? accessibleName = null) =>
         new(
             new BzsToastId(Guid.NewGuid()),

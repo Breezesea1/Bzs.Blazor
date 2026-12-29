@@ -62,6 +62,7 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
     private bool _isOpen;
     private bool _openRequested;
     private bool _focusDayPending;
+    private string? _invalidDraft;
     private double? _pointerX;
     private double? _pointerY;
     private CultureInfo? _dateCultureSource;
@@ -101,7 +102,8 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
     private DateOnly FirstAllowedDate => Min ?? DateOnly.MinValue;
     private DateOnly LastAllowedDate => Max ?? DateOnly.MaxValue;
     private DayOfWeek FirstDayOfWeek => DateCulture.DateTimeFormat.FirstDayOfWeek;
-    private string? NativeValueAsString => BzsDateValueAdapter<TValue>.TryGetDate(CurrentValue, out var date)
+    private string? DisplayedValue => _invalidDraft ?? FormatValueAsString(Value);
+    private string? NativeValueAsString => BzsDateValueAdapter<TValue>.TryGetDate(Value, out var date)
         ? FormatNativeDate(date)
         : null;
     private string ViewMonthAccessibleLabel => _viewMonth.ToString("Y", DateCulture);
@@ -173,7 +175,7 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
     {
         get
         {
-            var selectedDate = BzsDateValueAdapter<TValue>.TryGetDate(CurrentValue, out var selected)
+            var selectedDate = BzsDateValueAdapter<TValue>.TryGetDate(Value, out var selected)
                 ? selected
                 : (DateOnly?)null;
             return BzsDateCalendarMath.CreateCalendarGrid(
@@ -432,37 +434,44 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
 
     private void SynchronizeCalendarWithValue()
     {
-        var reference = BzsDateValueAdapter<TValue>.TryGetDate(CurrentValue, out var selected) ? selected : Today;
+        var reference = BzsDateValueAdapter<TValue>.TryGetDate(Value, out var selected) ? selected : Today;
         _focusedDate = BzsDateCalendarMath.ClampDate(reference, FirstAllowedDate, LastAllowedDate);
         _viewMonth = BzsDateCalendarMath.FirstOfMonth(_focusedDate);
     }
 
     private void SynchronizeOpenPeriodMenu() => PeriodMenu.SynchronizeWithOptions(_viewMonth);
 
-    private void OnNativeChanged(ChangeEventArgs args)
-    {
-        if (!Disabled && !ReadOnly)
-        {
-            CurrentValueAsString = args.Value?.ToString();
-        }
-    }
-
-    private void OnTextChanged(ChangeEventArgs args)
+    private async Task CommitTextAsync(string? text)
     {
         if (Disabled || ReadOnly)
         {
             return;
         }
 
-        var text = args.Value?.ToString();
-        CurrentValueAsString = text;
-        if (TryParseDateValue(text, out var value)
-            && BzsDateValueAdapter<TValue>.TryGetDate(value, out var date)
-            && IsDateAllowed(date))
+        if (!TryParseValueFromString(text, out var value, out var error))
         {
-            _focusedDate = date;
-            _viewMonth = BzsDateCalendarMath.FirstOfMonth(date);
+            _invalidDraft = text ?? string.Empty;
+            SetEntryErrors([error]);
+            EditContext?.NotifyFieldChanged(FieldIdentifier);
+            return;
         }
+
+        await CommitValueAsync(value);
+        SynchronizeCalendarWithValue();
+        SynchronizeOpenPeriodMenu();
+    }
+
+    private Task CommitValueAsync(TValue value)
+    {
+        var recovered = _invalidDraft is not null;
+        _invalidDraft = null;
+        SetEntryErrors([]);
+        if (recovered && EqualityComparer<TValue>.Default.Equals(Value, value)
+            && EditContext?.Model is IBzsDatePairDraft pair)
+        {
+            return pair.RecoverAsync();
+        }
+        return ProposeValueAsync(value);
     }
 
     private void OpenAtPointer(MouseEventArgs args) => Open(args.ClientX, args.ClientY, false);
@@ -588,10 +597,10 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
         switch (args.Key)
         {
             case "ArrowLeft":
-                MoveFocusedDate(-1);
+                MoveFocusedDate(DateCulture.TextInfo.IsRightToLeft ? 1 : -1);
                 break;
             case "ArrowRight":
-                MoveFocusedDate(1);
+                MoveFocusedDate(DateCulture.TextInfo.IsRightToLeft ? -1 : 1);
                 break;
             case "ArrowUp":
                 MoveFocusedDate(-7);
@@ -721,14 +730,12 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
 
     private async Task SelectDateAsync(DateOnly date)
     {
-        if (!IsDateAllowed(date))
+        if (Disabled || ReadOnly || !IsDateAllowed(date))
         {
             return;
         }
 
-        CurrentValueAsString = FormatValueAsString(BzsDateValueAdapter<TValue>.CreateValue(date, CurrentValue));
-        _focusedDate = date;
-        _viewMonth = BzsDateCalendarMath.FirstOfMonth(date);
+        await CommitValueAsync(BzsDateValueAdapter<TValue>.CreateValue(date, Value));
         await Close(true);
     }
 
@@ -736,9 +743,12 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
 
     private async Task ClearAsync()
     {
-        CurrentValueAsString = string.Empty;
-        _focusedDate = BzsDateCalendarMath.ClampDate(Today, FirstAllowedDate, LastAllowedDate);
-        _viewMonth = BzsDateCalendarMath.FirstOfMonth(_focusedDate);
+        if (Disabled || ReadOnly || !Clearable)
+        {
+            return;
+        }
+
+        await CommitValueAsync(default!);
         await Close(true);
     }
 
@@ -747,7 +757,7 @@ public sealed partial class BzsDateInput<TValue> : BzsInputBase<TValue>
         EffectiveDateFormat,
         DateCulture,
         Culture is null ? CultureInfo.CurrentCulture : null,
-        CurrentValue,
+        Value,
         out result);
 
     private string GetMonthName(int month) => DateCulture.DateTimeFormat.GetMonthName(month);

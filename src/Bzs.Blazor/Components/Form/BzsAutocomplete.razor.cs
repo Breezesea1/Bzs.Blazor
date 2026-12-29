@@ -22,6 +22,9 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
     private string _query = string.Empty;
     private string _committedQuery = string.Empty;
     private bool _loading;
+    private bool _committing;
+    private long? _pendingSearchClearVersion;
+    private long _inputVersion;
     private bool _parametersInitialized;
     private TValue? _lastParameterValue;
     private bool _keyboardInteropInitialized;
@@ -142,7 +145,6 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
     {
         if (string.IsNullOrEmpty(value) && default(TValue) is null)
         {
-            _lastParameterValue = default;
             result = default!;
             validationErrorMessage = null;
             return true;
@@ -153,9 +155,6 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
                 || string.Equals(candidate.ValueText, value, StringComparison.Ordinal)));
         if (option is not null)
         {
-            _selectedOption = option;
-            _committedQuery = option.Label;
-            _lastParameterValue = option.Value;
             result = option.Value;
             validationErrorMessage = null;
             return true;
@@ -204,10 +203,22 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
         if (!_parametersInitialized
             || !EqualityComparer<TValue>.Default.Equals(_lastParameterValue, Value))
         {
-            _selectedOption = _optionList.Options.FirstOrDefault(option =>
+            // A binding can return the accepted clear in a later render, after
+            // the input handler has already started a debounced provider call.
+            var retainSearch = _pendingSearchClearVersion == _inputVersion
+                && EqualityComparer<TValue>.Default.Equals(Value, default);
+            _pendingSearchClearVersion = null;
+            _selectedOption = retainSearch ? null : _optionList.Options.FirstOrDefault(option =>
                 EqualityComparer<TValue>.Default.Equals(option.Value, Value));
-            _query = FormatValueAsString(Value) ?? string.Empty;
-            _committedQuery = _query;
+            _committedQuery = FormatValueAsString(Value) ?? string.Empty;
+            if (!retainSearch)
+            {
+                _query = _committedQuery;
+                _inputVersion++;
+                _providerAdapter?.Cancel();
+                ResetProviderState();
+                SetOpen(false);
+            }
             _lastParameterValue = Value;
             _parametersInitialized = true;
         }
@@ -263,12 +274,30 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
 
         var query = args.Value?.ToString() ?? string.Empty;
         var queryChanged = !string.Equals(_query, query, StringComparison.Ordinal);
+        var version = ++_inputVersion;
         _query = query;
-        _selectedOption = null;
+        if (queryChanged)
+        {
+            _providerAdapter?.Cancel();
+            SetEntryErrors([]);
+        }
+
         if (queryChanged && !string.Equals(_query, _committedQuery, StringComparison.Ordinal))
         {
-            _lastParameterValue = default;
-            CurrentValue = default!;
+            _pendingSearchClearVersion = EqualityComparer<TValue>.Default.Equals(Value, default) ? null : version;
+            await ProposeValueAsync(default!);
+            if (_disposed || version != _inputVersion)
+            {
+                return;
+            }
+
+            if (EqualityComparer<TValue>.Default.Equals(Value, default))
+            {
+                _selectedOption = null;
+                _committedQuery = string.Empty;
+            }
+
+            _query = query;
         }
 
         if (_query.Length < MinimumQueryLength)
@@ -325,50 +354,55 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
         ? Task.CompletedTask
         : LoadSuggestionsAsync(bypassDebounce: true);
 
-    private Task ClearAsync()
+    private Task ClearAsync() => AcceptAsync(null);
+
+    private Task SelectAsync(BzsAutocompleteOption<TValue> option) => AcceptAsync(option);
+
+    private async Task AcceptAsync(BzsAutocompleteOption<TValue>? candidate)
     {
-        if (Disabled || ReadOnly || _disposed)
+        if (Disabled || ReadOnly || _disposed || _committing || candidate?.Disabled == true)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        _providerAdapter?.Cancel();
-        _query = string.Empty;
-        _committedQuery = string.Empty;
-        _selectedOption = null;
-        ResetProviderState();
-        SetOpen(false);
-        _lastParameterValue = default;
-        CurrentValue = default!;
-        return Task.CompletedTask;
-    }
-
-    private Task SelectAsync(BzsAutocompleteOption<TValue> option)
-    {
-        if (Disabled || ReadOnly || option.Disabled || _disposed)
+        var version = ++_inputVersion;
+        _committing = true;
+        _pendingSearchClearVersion = null;
+        try
         {
-            return Task.CompletedTask;
+            _providerAdapter?.Cancel();
+            _loading = false;
+            var proposed = candidate is null ? default! : candidate.Value;
+            await ProposeValueAsync(proposed);
+            if (_disposed || version != _inputVersion)
+            {
+                return;
+            }
+
+            if (EqualityComparer<TValue>.Default.Equals(Value, proposed))
+            {
+                _selectedOption = candidate;
+            }
+
+            SetEntryErrors([]);
+            _lastParameterValue = Value;
+            _query = FormatValueAsString(Value) ?? string.Empty;
+            _committedQuery = _query;
+            SetOpen(false);
+            if (candidate is null)
+            {
+                ResetProviderState();
+            }
         }
-
-        _providerAdapter?.Cancel();
-        _selectedOption = option;
-        _query = option.Label;
-        _committedQuery = option.Label;
-        _lastParameterValue = option.Value;
-        CurrentValue = option.Value;
-        SetOpen(false);
-        return Task.CompletedTask;
-    }
-
-    private Task OnBlurAsync()
-    {
-        if (!Disabled && !ReadOnly)
+        finally
         {
-            CommitQuery();
+            _committing = false;
         }
-
-        return Task.CompletedTask;
     }
+
+    private Task OnBlurAsync() => Disabled || ReadOnly || _loading
+        ? Task.CompletedTask
+        : CommitQueryAsync();
 
     private async Task HandleKeyDownAsync(KeyboardEventArgs args)
     {
@@ -391,7 +425,7 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
         {
             if (!_loading)
             {
-                CommitQuery();
+                await CommitQueryAsync();
             }
 
             return;
@@ -399,7 +433,7 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
 
         if (args.Key == "Tab")
         {
-            CommitQuery();
+            await CommitQueryAsync();
             await CloseAsync(restoreFocus: false, cancelRequest: true);
             return;
         }
@@ -411,7 +445,7 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
                 await SelectAsync(active);
                 break;
             case BzsOptionListAction.CommitActive when !_loading:
-                CommitQuery();
+                await CommitQueryAsync();
                 break;
             case BzsOptionListAction.CloseRequested:
                 await CloseAsync(restoreFocus: true, cancelRequest: true);
@@ -419,14 +453,28 @@ public sealed partial class BzsAutocomplete<TValue> : BzsInputBase<TValue>
         }
     }
 
-    private void CommitQuery()
+    private Task CommitQueryAsync()
     {
         if (string.Equals(_committedQuery, _query, StringComparison.Ordinal))
         {
-            return;
+            return Task.CompletedTask;
         }
 
-        CurrentValueAsString = _query;
+        if (string.IsNullOrEmpty(_query) && default(TValue) is null)
+        {
+            return ClearAsync();
+        }
+
+        var option = _optionList.Options.FirstOrDefault(item => !item.Disabled
+            && (string.Equals(item.Label, _query, StringComparison.Ordinal)
+                || string.Equals(item.ValueText, _query, StringComparison.Ordinal)));
+        if (option is not null)
+        {
+            return SelectAsync(option);
+        }
+
+        SetEntryErrors([FormatSelectionValidationMessage()]);
+        return Task.CompletedTask;
     }
 
     private bool IsSelected(BzsAutocompleteOption<TValue> option) =>

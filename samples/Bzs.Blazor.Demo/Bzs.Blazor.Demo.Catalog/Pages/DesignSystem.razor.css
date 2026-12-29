@@ -1,0 +1,50 @@
+.design-index,
+.design-actions,
+.design-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bzs-space-4);
+}
+
+.design-tools label {
+    display: grid;
+    gap: var(--bzs-space-2);
+}
+
+.design-tools select {
+    padding: var(--bzs-space-3);
+    font: inherit;
+    color: var(--bzs-text);
+    background: var(--bzs-surface);
+    border: 1px solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+}
+
+.design-examples {
+    background: var(--bzs-canvas);
+    color: var(--bzs-text);
+    border-radius: var(--bzs-radius-container);
+    padding: clamp(0.75rem, 3vw, 2rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bzs-space-9);
+}
+
+.design-actions {
+    margin-block: var(--bzs-space-5);
+}
+
+.depth-scale {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: var(--bzs-space-5);
+    margin-block: var(--bzs-space-6);
+}
+
+.depth-scale ::deep .depth-sample {
+    display: grid;
+    gap: var(--bzs-space-2);
+    padding: var(--bzs-space-5);
+}

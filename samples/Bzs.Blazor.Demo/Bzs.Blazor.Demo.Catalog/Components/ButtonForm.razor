@@ -1,0 +1,32 @@
+@using System.Globalization
+
+<form class="demo-control-row" data-testid="native-actions" @onsubmit="Submit" @onsubmit:preventDefault>
+    <BzsButton Type="BzsButtonType.Submit" Color="BzsColor.Error" Loading="_pending"
+               name="action" value="remove" data-intent="remove">@Label("移除项目", "Remove item")</BzsButton>
+    <BzsButton Variant="BzsButtonVariant.Outline" Color="BzsColor.Error" Shape="BzsShape.Pill"
+               Click="Finish">@Label("完成操作", "Finish action")</BzsButton>
+    <BzsButton Type="BzsButtonType.Reset" StartIcon="BzsIcons.Close" Shape="BzsShape.Circle"
+               Variant="BzsButtonVariant.Ghost" AccessibleName="@Label("重置操作", "Reset action")"
+               Click="Reset" />
+    <span aria-live="polite">@Label($"已提交 {_count} 次", $"Submitted · {_count}")</span>
+</form>
+
+@code {
+    private int _count;
+    private bool _pending;
+    private void Submit()
+    {
+        _count++;
+        _pending = true;
+    }
+
+    private void Finish() => _pending = false;
+    private void Reset()
+    {
+        _count = 0;
+        Finish();
+    }
+
+    private static string Label(string zh, string en) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+}

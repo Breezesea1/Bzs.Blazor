@@ -1,0 +1,16 @@
+@if (_visible)
+{
+    <BzsToast Toast="@Current" DismissRequested="() => _visible = false" DismissLabel="@L("关闭通知", "Dismiss notice")" />
+}
+else
+{
+    <BzsButton Click="() => _visible = true">@L("再次显示", "Show again")</BzsButton>
+}
+
+@code {
+    private bool _visible = true;
+    private readonly BzsToastId _id = new(Guid.NewGuid());
+    private BzsToastSnapshot Current => new(_id, Alternate ? BzsSeverity.Success : BzsSeverity.Information,
+        Alternate ? L("更新完成。", "Update complete.") : L("有可用更新。", "An update is available."),
+        null, null, null, null, true);
+}

@@ -6,6 +6,7 @@ namespace Bzs.Blazor;
 public sealed partial class BzsTextInput : BzsInputBase<string?>
 {
     private bool _isComposing;
+    private string? _compositionValue;
     private string? _trailingCompositionValue;
 
     /// <summary>Gets or sets the constrained native text-family type.</summary>
@@ -13,6 +14,8 @@ public sealed partial class BzsTextInput : BzsInputBase<string?>
 
     /// <summary>Gets or sets when native changes commit the input value.</summary>
     [Parameter] public BzsInputUpdateMode UpdateMode { get; set; } = BzsInputUpdateMode.Change;
+
+    private string? DisplayedValue => _isComposing ? _compositionValue : Value;
 
     private IReadOnlyDictionary<string, object> InputAttributes
     {
@@ -70,51 +73,42 @@ public sealed partial class BzsTextInput : BzsInputBase<string?>
         return true;
     }
 
-    private void OnChanged(ChangeEventArgs args)
+    private Task OnInputAsync(string? value)
     {
-        Commit(args.Value?.ToString());
-    }
-
-    private void OnInput(ChangeEventArgs args)
-    {
-        var value = args.Value?.ToString();
         if (_isComposing)
         {
-            return;
+            _compositionValue = value;
+            return Task.CompletedTask;
         }
 
         if (_trailingCompositionValue is not null
             && string.Equals(_trailingCompositionValue, value, StringComparison.Ordinal))
         {
             _trailingCompositionValue = null;
-            return;
+            return Task.CompletedTask;
         }
 
         _trailingCompositionValue = null;
-        Commit(value);
+        return CommitAsync(value);
     }
 
     private void OnCompositionStarted(EventArgs _)
     {
-        _isComposing = true;
+        _isComposing = !Disabled && !ReadOnly;
+        _compositionValue = Value;
         _trailingCompositionValue = null;
     }
 
-    private void OnCompositionEnded(ChangeEventArgs args)
+    private Task OnCompositionEnded(ChangeEventArgs args)
     {
         _isComposing = false;
         var value = args.Value?.ToString();
         _trailingCompositionValue = value;
-        Commit(value);
+        return CommitAsync(value);
     }
 
-    private void Commit(string? value)
-    {
-        if (!Disabled && !ReadOnly)
-        {
-            CurrentValueAsString = value;
-        }
-    }
+    private Task CommitAsync(string? value) =>
+        Disabled || ReadOnly ? Task.CompletedTask : ProposeValueAsync(value);
 
     private string GetNativeInputType() => InputType switch
     {

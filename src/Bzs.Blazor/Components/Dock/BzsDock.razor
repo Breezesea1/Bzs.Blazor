@@ -1,0 +1,17 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<div @attributes="RootAttributes" data-bzs-glass-layer="elevated">
+    @foreach (var action in Actions)
+    {
+        <button @key="action.Id" class="bzs-dock__action" type="button" disabled="@action.Disabled"
+                aria-keyshortcuts="@action.Shortcut" aria-controls="@action.Controls"
+                @onclick="() => InvokeAsync(action)">
+            @if (action.Icon is not null)
+            {
+                <BzsIcon Icon="action.Icon" />
+            }
+            <span>@action.Label</span>
+        </button>
+    }
+</div>

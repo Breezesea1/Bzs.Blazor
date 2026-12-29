@@ -34,10 +34,9 @@ public sealed class DataGridServerTests
         var cut = RenderProviderGrid(
             context,
             provider,
-            page: 2,
+            query: new BzsGridQuery(page: 2, pageSize: 25),
             configure: parameters =>
             {
-                parameters.Add(component => component.PageSize, 25);
                 parameters.Add(component => component.ShowPageSizeSelector, showPageSizeSelector);
                 parameters.Add(component => component.ShowPagination, showPagination);
             });
@@ -83,8 +82,8 @@ public sealed class DataGridServerTests
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
 
         cut.Render(parameters => parameters.Add(
-            component => component.Filters,
-            new BzsDataGridFilter[] { new BzsDataGridTextFilter("name", "Ada") }));
+            component => component.Query,
+            new BzsGridQuery(filters: [new BzsDataGridTextFilter("name", "Ada")])));
 
         Assert.Single(provider.Calls);
     }
@@ -100,9 +99,7 @@ public sealed class DataGridServerTests
         var cut = RenderProviderGrid(
             context,
             provider,
-            page: 2,
-            filters: filters,
-            configure: parameters => parameters.Add(component => component.Sort, sort));
+            query: new BzsGridQuery(page: 2, filters: filters, sorts: [sort]));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
 
         await cut.Instance.RefreshAsync();
@@ -234,7 +231,7 @@ public sealed class DataGridServerTests
         var refresh = cut.Instance.RefreshAsync();
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         var refreshCall = provider.Calls.Last();
-        cut.Render(parameters => parameters.Add(component => component.Page, 2));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(page: 2)));
         cut.WaitForAssertion(() => Assert.Equal(3, provider.Calls.Count));
 
         await refresh;
@@ -320,7 +317,7 @@ public sealed class DataGridServerTests
         Assert.False(refresh.IsCompleted);
 
         context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
-        cut.Render(parameters => parameters.Add(component => component.Page, 2));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(page: 2)));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
         Assert.Equal(2, provider.Calls.Single().Request.Page);
         provider.Calls.Single().Completion.SetResult(
@@ -364,10 +361,9 @@ public sealed class DataGridServerTests
             provider,
             configure: parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { selected, offPageSelection });
-                parameters.Add(component => component.SelectedItemsChanged, selectionChanges.Add);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { selected, offPageSelection }));
+                parameters.Add(component => component.SelectionChanged, value => selectionChanges.Add(value.Items));
             });
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
         provider.Calls.Single().Completion.SetResult(
@@ -408,11 +404,10 @@ public sealed class DataGridServerTests
             provider,
             configure: parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { selectedBeforeRefresh, offPageSelection });
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { selectedBeforeRefresh, offPageSelection }));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
         provider.Calls.Single().Completion.SetResult(
@@ -449,11 +444,10 @@ public sealed class DataGridServerTests
             provider,
             configure: parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { selectedBeforeRefresh });
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { selectedBeforeRefresh }));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
         var acceptedFirst = new Row(1, "Accepted first");
@@ -487,7 +481,7 @@ public sealed class DataGridServerTests
             provider,
             configure: parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple));
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
             });
@@ -505,7 +499,7 @@ public sealed class DataGridServerTests
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
         var first = provider.Calls.First();
 
-        cut.Render(parameters => parameters.Add(component => component.Page, 2));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(page: 2)));
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         var second = provider.Calls.Last();
         second.Completion.SetResult(new BzsDataGridResult<Row>([new(2, "Current")], false));
@@ -532,15 +526,17 @@ public sealed class DataGridServerTests
             context,
             provider,
             page: 5,
-            configure: parameters => parameters.Add(component => component.PageChanged, requestedPages.Add));
+            configure: parameters => parameters.Add(component => component.QueryChanged, value => requestedPages.Add(value.Page)));
 
         cut.WaitForAssertion(() => Assert.Equal([2], requestedPages));
-        cut.Render(parameters => parameters.Add(component => component.Page, 5));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(page: 5)));
 
         Assert.Equal([2], requestedPages);
         Assert.Single(provider.Calls);
         Assert.Empty(cut.FindAll("nav[aria-label='Data pages'] button[aria-current]"));
         Assert.Empty(cut.FindAll("nav[aria-label='Data pages'] button[aria-label^='Go to page']"));
+        Assert.Equal("false", cut.Find("table").GetAttribute("aria-busy"));
+        Assert.Contains("No data", cut.Find("tbody").TextContent);
     }
 
     [Fact]
@@ -548,29 +544,32 @@ public sealed class DataGridServerTests
     {
         using var context = CreateContext();
         var provider = new ControllableProvider();
-        var page = 5;
+        var query = new BzsGridQuery(page: 5, searchText: "accepted search");
         IRenderedComponent<BzsDataGrid<Row>>? cut = null;
         cut = RenderProviderGrid(
             context,
             provider,
-            page,
-            configure: parameters => parameters.Add(component => component.PageChanged, requested =>
-            {
-                page = requested;
-                cut!.Render(updated => updated.Add(component => component.Page, requested));
-            }));
+            query: query,
+            configure: parameters => parameters.Add(component => component.QueryChanged, requested =>
+                {
+                    query = requested;
+                    cut!.Render(updated => updated.Add(component => component.Query, requested));
+                }));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
         provider.Calls.Single().Completion.SetResult(
             new BzsDataGridResult<Row>([new(41, "Previously accepted")], totalCount: 50));
         cut.WaitForAssertion(() => Assert.Contains("Previously accepted", cut.Find("tbody").TextContent));
 
-        cut.Render(parameters => parameters.Add(
-            component => component.Sort,
-            new BzsDataGridSort("name", BzsDataGridSortDirection.Ascending)));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(
+            page: 5,
+            searchText: query.SearchText,
+            sorts: [new("name", BzsDataGridSortDirection.Ascending)])));
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         provider.Calls.Last().Completion.SetResult(new BzsDataGridResult<Row>([], totalCount: 20));
 
-        cut.WaitForAssertion(() => Assert.Equal(2, page));
+        cut.WaitForAssertion(() => Assert.Equal(2, query.Page));
+        Assert.Equal("accepted search", query.SearchText);
+        Assert.Equal("name", Assert.Single(query.Sorts).ColumnKey);
         cut.WaitForAssertion(() => Assert.Equal(3, provider.Calls.Count));
         Assert.Contains("Previously accepted", cut.Find("tbody").TextContent);
         provider.Calls.Last().Completion.SetResult(
@@ -589,7 +588,7 @@ public sealed class DataGridServerTests
         var cut = RenderProviderGrid(
             context,
             provider,
-            configure: parameters => parameters.Add(component => component.FiltersChanged, value => requested = value));
+            configure: parameters => parameters.Add(component => component.QueryChanged, value => requested = value.Filters));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
 
         cut.Find("button[aria-label='Name column menu']").Click();
@@ -606,7 +605,7 @@ public sealed class DataGridServerTests
         var filter = Assert.IsType<BzsDataGridTextFilter>(Assert.Single(requested!));
         Assert.Equal("Ada", filter.Value);
         Assert.Equal(BzsDataGridTextOperator.StartsWith, filter.Operator);
-        Assert.Empty(cut.Instance.Filters);
+        Assert.Empty(cut.Instance.Query!.Filters);
         Assert.Single(provider.Calls);
 
         cut.Find("button[aria-label='Name column menu']").Click();
@@ -624,7 +623,7 @@ public sealed class DataGridServerTests
             context,
             provider,
             filters: [new BzsDataGridTextFilter("name", "Ada", caseSensitive: true)],
-            configure: parameters => parameters.Add(component => component.FiltersChanged, value => requested = value));
+            configure: parameters => parameters.Add(component => component.QueryChanged, value => requested = value.Filters));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
 
         cut.Find("button[aria-label='Name column menu']").Click();
@@ -646,7 +645,7 @@ public sealed class DataGridServerTests
             context,
             provider,
             filters: [new BzsDataGridTextFilter("name", "Ada")],
-            configure: parameters => parameters.Add(component => component.FiltersChanged, value => requested = value));
+            configure: parameters => parameters.Add(component => component.QueryChanged, value => requested = value.Filters));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
 
         cut.Find("button[aria-label='Name column menu']").Click();
@@ -656,7 +655,7 @@ public sealed class DataGridServerTests
         cut.Find("button[aria-label='Name column menu']").Click();
         Assert.Equal("Ada", cut.Find("input[aria-label='Name filter value']").GetAttribute("value"));
 
-        cut.Render(parameters => parameters.Add(component => component.Filters, Array.Empty<BzsDataGridFilter>()));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery()));
         Assert.Equal(string.Empty, cut.Find("input[aria-label='Name filter value']").GetAttribute("value"));
     }
 
@@ -675,10 +674,7 @@ public sealed class DataGridServerTests
             var provider = new RecordingProvider(_ => new BzsDataGridResult<Row>([], hasNextPage: false));
             var cut = context.Render<BzsDataGrid<Row>>(parameters => parameters
                 .Add(component => component.Provider, provider)
-                .Add(component => component.Filters, new BzsDataGridFilter[]
-                {
-                    new BzsDataGridBooleanFilter("enabled", value),
-                })
+                .Add(component => component.Query, new BzsGridQuery(filters: [new BzsDataGridBooleanFilter("enabled", value)]))
                 .Add(component => component.ChildContent, BuildBooleanColumn()));
 
             cut.WaitForAssertion(() => Assert.Single(provider.Calls));
@@ -718,7 +714,7 @@ public sealed class DataGridServerTests
             new BzsDataGridResult<Row>([new(1, "Accepted")], true));
         cut.WaitForAssertion(() => Assert.Contains("Accepted", cut.Find("tbody").TextContent));
 
-        cut.Render(parameters => parameters.Add(component => component.Page, 2));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(page: 2)));
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         provider.Calls.Last().Completion.SetException(new InvalidOperationException("private detail"));
         cut.WaitForAssertion(() => Assert.Single(failures));
@@ -798,7 +794,7 @@ public sealed class DataGridServerTests
             new BzsDataGridResult<Row>([new(1, "Accepted")], hasNextPage: true));
         cut.WaitForAssertion(() => Assert.Contains("Accepted", cut.Find("tbody").TextContent));
 
-        cut.Render(parameters => parameters.Add(component => component.Page, 2));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(page: 2)));
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         provider.Calls.Last().Completion.SetResult(nullKey
             ? new BzsDataGridResult<Row>([new(0, "Null key")], hasNextPage: false)
@@ -826,7 +822,7 @@ public sealed class DataGridServerTests
             : new BzsDataGridResult<Row>([new(1, "Accepted")], hasNextPage: true));
         cut.WaitForAssertion(() => Assert.Contains("Accepted", cut.Find("tbody").TextContent));
 
-        cut.Render(parameters => parameters.Add(component => component.Page, 2));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(page: 2)));
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         provider.Calls.Last().Completion.SetException(new InvalidOperationException("page failed"));
         cut.WaitForAssertion(() => Assert.Contains("Data could not be loaded", cut.Find("[role='alert']").TextContent));
@@ -851,7 +847,7 @@ public sealed class DataGridServerTests
         var cut = RenderProviderGrid(
             context,
             provider,
-            configure: parameters => parameters.Add(component => component.Sort, ascending));
+            query: new BzsGridQuery(sorts: [ascending]));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
         Assert.Empty(cut.FindAll("th[aria-sort]"));
 
@@ -859,7 +855,7 @@ public sealed class DataGridServerTests
             new BzsDataGridResult<Row>([new(1, "Accepted")], hasNextPage: false));
         cut.WaitForAssertion(() => Assert.Equal("ascending", cut.Find("th[aria-sort]").GetAttribute("aria-sort")));
 
-        cut.Render(parameters => parameters.Add(component => component.Sort, descending));
+        cut.Render(parameters => parameters.Add(component => component.Query, new BzsGridQuery(sorts: [descending])));
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         Assert.Equal("ascending", cut.Find("th[aria-sort]").GetAttribute("aria-sort"));
 
@@ -882,10 +878,9 @@ public sealed class DataGridServerTests
             page: 2,
             configure: parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { firstPageSelection });
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { firstPageSelection }));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll("tbody input[type='checkbox']")));
 
@@ -897,36 +892,18 @@ public sealed class DataGridServerTests
     }
 
     [Fact]
-    public void PageSizeChangeCoalescesTheResetAndSizeCallbacksIntoOneRequest()
+    public void PageSizeChangeSubmitsOneResetQuery()
     {
         using var context = CreateContext();
         var provider = new RecordingProvider(request => new BzsDataGridResult<Row>([], false));
         IRenderedComponent<BzsDataGrid<Row>>? cut = null;
-        var page = 2;
-        var pageSize = 10;
-        Action<ComponentParameterCollectionBuilder<BzsDataGrid<Row>>> configure = parameters =>
-        {
-            parameters.Add(component => component.PageSize, pageSize);
-            parameters.Add(component => component.PageChanged, requested =>
+        var changes = new List<BzsGridQuery>();
+        cut = RenderProviderGrid(context, provider, page: 2, configure: parameters =>
+            parameters.Add(component => component.QueryChanged, requested =>
             {
-                page = requested;
-                cut!.Render(updated =>
-                {
-                    updated.Add(component => component.Page, page);
-                    updated.Add(component => component.PageSize, pageSize);
-                });
-            });
-            parameters.Add(component => component.PageSizeChanged, requested =>
-            {
-                pageSize = requested;
-                cut!.Render(updated =>
-                {
-                    updated.Add(component => component.Page, page);
-                    updated.Add(component => component.PageSize, pageSize);
-                });
-            });
-        };
-        cut = RenderProviderGrid(context, provider, page, configure: configure);
+                changes.Add(requested);
+                cut!.Render(updated => updated.Add(component => component.Query, requested));
+            }));
         cut.WaitForAssertion(() => Assert.Single(provider.Calls));
 
         cut.Find("button[aria-label='Rows per page']").Click();
@@ -937,6 +914,7 @@ public sealed class DataGridServerTests
         cut.WaitForAssertion(() => Assert.Equal(2, provider.Calls.Count));
         Assert.Equal(1, provider.Calls.Last().Page);
         Assert.Equal(25, provider.Calls.Last().PageSize);
+        Assert.Single(changes);
     }
 
     [Fact]
@@ -1031,17 +1009,58 @@ public sealed class DataGridServerTests
         return context;
     }
 
+    [Fact]
+    public async Task LayoutChangesLeaveTheProviderRequestAndSelectionIntact()
+    {
+        using var context = CreateContext();
+        var provider = new RecordingProvider(_ => new BzsDataGridResult<Row>([new(1, "Ada")], false));
+        var selection = new BzsGridSelection<Row>(BzsDataGridSelectionMode.Single, [new(1, "Earlier Ada")]);
+        BzsGridColumnLayout[] columns = [new("name", width: 160, sticky: BzsDataGridColumnSticky.Start)];
+        var layout = new BzsGridLayout(columns);
+        var proposals = new List<BzsGridLayout>();
+        var cut = RenderProviderGrid(context, provider, query: new BzsGridQuery(searchText: "Ada"), configure: parameters => parameters
+            .Add(component => component.ItemKey, row => row.Id)
+            .Add(component => component.Selection, selection)
+            .Add(component => component.Layout, layout)
+            .Add(component => component.LayoutChanged, proposals.Add)
+            .Add(component => component.ShowColumnChooser, true)
+            .Add(component => component.ResizableColumns, true));
+        cut.WaitForAssertion(() => Assert.Contains("Ada", cut.Find("tbody").TextContent));
+
+        await cut.InvokeAsync(() => cut.Instance.ReportColumnResizedAsync("name", 240));
+
+        var resized = Assert.Single(proposals);
+        Assert.Equal(240, Assert.Single(resized.Columns).Width);
+        Assert.Equal(160, Assert.Single(columns).Width);
+        Assert.Equal("160px", cut.Find("thead th[data-bzs-data-grid-column='name']").GetAttribute("data-bzs-width"));
+        Assert.Equal("start", cut.Find("tbody td[data-bzs-data-grid-column='name']").GetAttribute("data-bzs-sticky"));
+
+        cut.Render(parameters => parameters.Add(component => component.Layout, resized));
+        Assert.Equal("240px", cut.Find("thead th[data-bzs-data-grid-column='name']").GetAttribute("data-bzs-width"));
+
+        cut.Find("button[aria-label='Columns']").Click();
+        cut.Find("[data-bzs-data-grid-chooser-option='name'] input").Change(false);
+        Assert.False(Assert.Single(proposals[1].Columns).Visible);
+        Assert.Contains("Ada", cut.Find("tbody").TextContent);
+
+        cut.Render(parameters => parameters.Add(component => component.Layout, proposals[1]));
+        Assert.Empty(cut.FindAll("[data-bzs-data-grid-column='name']"));
+        Assert.True(cut.Find("tbody input[type='radio']").HasAttribute("checked"));
+        Assert.Same(selection, cut.Instance.Selection);
+        Assert.Equal("Ada", Assert.Single(provider.Calls).SearchText);
+    }
+
     private static IRenderedComponent<BzsDataGrid<Row>> RenderProviderGrid(
         BunitContext context,
         IBzsDataGridProvider<Row> provider,
         int page = 1,
         IReadOnlyList<BzsDataGridFilter>? filters = null,
-        Action<ComponentParameterCollectionBuilder<BzsDataGrid<Row>>>? configure = null) =>
+        Action<ComponentParameterCollectionBuilder<BzsDataGrid<Row>>>? configure = null,
+        BzsGridQuery? query = null) =>
         context.Render<BzsDataGrid<Row>>(parameters =>
         {
             parameters.Add(component => component.Provider, provider);
-            parameters.Add(component => component.Page, page);
-            parameters.Add(component => component.Filters, filters ?? Array.Empty<BzsDataGridFilter>());
+            parameters.Add(component => component.Query, query ?? new BzsGridQuery(page, filters: filters));
             parameters.Add(component => component.ChildContent, BuildColumns());
             configure?.Invoke(parameters);
         });

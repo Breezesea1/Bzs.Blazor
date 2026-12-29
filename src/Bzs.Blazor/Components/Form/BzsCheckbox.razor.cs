@@ -5,8 +5,21 @@ namespace Bzs.Blazor;
 /// <summary>Renders a native checkbox integrated with EditContext.</summary>
 public sealed partial class BzsCheckbox : BzsInputBase<bool>
 {
+    private bool _isInteractive;
+    private long _changeRevision;
+
     private IReadOnlyDictionary<string, object> InputAttributes =>
-        BuildInputAttributes("bzs-input bzs-checkbox", "checkbox", supportsReadOnly: false);
+        BuildInputAttributes("bzs-input bzs-checkbox", supportsReadOnly: false);
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _isInteractive = true;
+            StateHasChanged();
+        }
+    }
 
     /// <inheritdoc />
     protected override bool TryParseValueFromString(
@@ -24,11 +37,14 @@ public sealed partial class BzsCheckbox : BzsInputBase<bool>
         return false;
     }
 
-    private void OnChanged(ChangeEventArgs args)
+    private async Task RequestChangeAsync(bool value)
     {
-        if (!Disabled && !ReadOnly && args.Value is bool value)
+        // Acknowledge every native change, including a declined or repeated value.
+        _changeRevision++;
+        if (!Disabled && !ReadOnly && value != Value)
         {
-            CurrentValue = value;
+            await ValueChanged.InvokeAsync(value);
+            EditContext?.NotifyFieldChanged(FieldIdentifier);
         }
     }
 }

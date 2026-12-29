@@ -1,0 +1,8 @@
+@page "/composition-text-static"
+@using System.Globalization
+@using Bzs.Blazor.Effects
+
+<h1>Static text effects</h1>
+<h2 lang="zh-Hans"><BzsEffectText Text="资料已就绪" Treatment="BzsEffectTextTreatment.Type" /></h2>
+<p lang="fr"><BzsEffectText Value="1234.50m" Format="N2" Culture='CultureInfo.GetCultureInfo("fr-FR")'
+                           Treatment="BzsEffectTextTreatment.Roll" /></p>

@@ -1,0 +1,41 @@
+.command-overlays {
+    display: grid;
+    gap: var(--bzs-layout-spacing-medium);
+    color: var(--bzs-text);
+    background: var(--bzs-surface-inset);
+    border-radius: var(--bzs-radius-container);
+    padding: var(--bzs-panel-padding);
+}
+
+.command-overlays__scroller {
+    max-block-size: 9rem;
+    overflow: auto;
+    contain: paint;
+    border: var(--bzs-border-width) solid var(--bzs-hairline);
+    border-radius: var(--bzs-radius-control);
+}
+
+.command-overlays__edges {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: space-between;
+    gap: var(--bzs-layout-spacing-large);
+    min-block-size: 13rem;
+    padding: var(--bzs-layout-spacing-medium);
+}
+
+.command-overlays__edges > :last-child {
+    align-self: end;
+}
+
+.command-overlays__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bzs-control-gap);
+    align-items: center;
+}
+
+.command-overlays__actions ::deep [aria-haspopup="menu"] {
+    padding: var(--bzs-layout-spacing-small);
+}

@@ -1,0 +1,6 @@
+<BzsCheckbox Label="@L("附上收据", "Include a receipt")" ReadOnly="@Alternate" @bind-Value="_includeReceipt" />
+<output>@(_includeReceipt ? L("将附上收据", "Receipt included") : L("不附收据", "Receipt omitted"))</output>
+
+@code {
+    private bool _includeReceipt;
+}

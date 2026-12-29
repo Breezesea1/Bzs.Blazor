@@ -1,0 +1,16 @@
+@if (_visible)
+{
+    <BzsChip Selectable="true" @bind-Selected="_selected" Removable="@Alternate"
+             RemoveAccessibleName="@L("移除设计标签", "Remove Design")" RemoveRequested="() => _visible = false">
+        @L("设计", "Design")
+    </BzsChip>
+}
+else
+{
+    <BzsButton Click="() => _visible = true">@L("恢复标签", "Restore tag")</BzsButton>
+}
+
+@code {
+    private bool _visible = true;
+    private bool _selected;
+}

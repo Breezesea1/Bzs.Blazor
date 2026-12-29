@@ -1,0 +1,17 @@
+<BzsField InputId="@InputId" Label="@L("团队名称", "Team name")"
+          Description="@L("显示在团队名录中。", "Shown on the team directory.")"
+          Required="@Alternate" Error="@Error">
+    <input class="bzs-input" data-bzs-light="field" id="@InputId" required="@Alternate" aria-invalid="@(Error is null ? null : "true")"
+           aria-describedby="@DescribedBy" @bind="_team" @bind:event="oninput" />
+</BzsField>
+<output>@L("团队名称", "Team name") · @_team</output>
+
+@code {
+    private const string InputId = "team-name";
+    private string? _team;
+
+    private string? Error => Alternate && string.IsNullOrWhiteSpace(_team)
+        ? L("请输入团队名称。", "Enter a team name.") : null;
+    private string DescribedBy => Error is null
+        ? $"{InputId}-description" : $"{InputId}-description {InputId}-error";
+}

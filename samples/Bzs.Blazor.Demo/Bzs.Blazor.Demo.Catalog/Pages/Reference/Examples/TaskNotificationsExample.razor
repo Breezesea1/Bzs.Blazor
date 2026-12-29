@@ -1,0 +1,147 @@
+@using System.Globalization
+@using System.Threading
+@using Bzs.Blazor
+@inherits ComponentBase
+@implements IDisposable
+@inject IBzsDialogService Dialogs
+@inject IBzsToastService Toasts
+
+<div class="report-form">
+    <BzsTextInput Label="@T("报表名称", "Report name")" Required @bind-Value="_name"
+                  UpdateMode="BzsInputUpdateMode.Input" Disabled="@(!_ready || Locked)" />
+    <BzsToggle Label="@T("首次尝试时模拟中断", "Interrupt the first attempt")" @bind-Value="_interrupt"
+               Disabled="@(!_ready || Locked)" />
+    <div class="report-actions">
+        <BzsButton Click="PrepareAsync" Disabled="@(!_ready || string.IsNullOrWhiteSpace(_name))"
+                   aria-disabled="@(Locked ? "true" : null)">@T("准备报表", "Prepare report")</BzsButton>
+        <BzsNotificationCenter Title="@HistoryTitle" />
+    </div>
+    <div class="report-meta">
+        <span>@T("已尝试次数", "Attempts") <strong data-testid="task-attempts">@_attempts</strong></span>
+        <span role="status" data-testid="task-outcome">@_decision</span>
+    </div>
+    <BzsTaskStatus State="@_state" Message="@ProgressMessage" RetryRequested="RetryAsync"
+                   RetryText="@T("重试创建", "Retry report")" data-testid="task-progress">
+        <ResultContent>
+            <strong>@_job</strong>
+        </ResultContent>
+    </BzsTaskStatus>
+</div>
+<BzsOverlayHost />
+
+@code {
+    [Parameter]
+    public string? HistoryTitle { get; set; }
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private string? _name = "Orion";
+    private string? _job;
+    private string? _decision;
+    private bool _ready;
+    private bool _confirming;
+    private bool _interrupt = true;
+    private int _attempts;
+    private BzsTaskStatusState _state = BzsTaskStatusState.Idle;
+
+    private static string T(string zh, string en) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? zh : en;
+
+    private bool Locked => _confirming || _state == BzsTaskStatusState.Pending;
+    private string ProgressMessage => _state switch
+    {
+        BzsTaskStatusState.Pending => T($"正在生成报表 {_job}…", $"Preparing {_job}…"),
+        BzsTaskStatusState.Failed => T($"连接中断。请重试 {_job}。", $"Connection lost. Retry {_job}."),
+        BzsTaskStatusState.Succeeded => T("报表已就绪", "Report ready"),
+        _ => T("等待确认", "Awaiting confirmation"),
+    };
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private async Task PrepareAsync()
+    {
+        if (Locked || !_ready || string.IsNullOrWhiteSpace(_name)) return;
+        var name = _name.Trim();
+        var cancellationToken = _lifetime.Token;
+        _confirming = true;
+        try
+        {
+            var result = await Dialogs.ConfirmAsync(new(
+                T("创建报表？", "Create report?"),
+                T($"确认后将在本地生成“{name}”。", $"Create “{name}” locally after confirmation."))
+            {
+                ConfirmText = T("创建报表", "Create report"),
+            }, cancellationToken);
+            if (cancellationToken.IsCancellationRequested) return;
+            if (result is not { IsCompleted: true, Value: true })
+            {
+                _decision = result.DismissReason switch
+                {
+                    BzsDialogDismissReason.Escape => T("按 Esc 退出", "Escape"),
+                    BzsDialogDismissReason.CloseButton => T("已关闭对话框", "Close button"),
+                    BzsDialogDismissReason.Backdrop => T("已点击背景退出", "Backdrop"),
+                    BzsDialogDismissReason.Navigation => T("已离开页面", "Navigation"),
+                    _ when result.IsCancelled => T("已取消", "Cancelled"),
+                    _ => T("未执行", "Not started"),
+                };
+                return;
+            }
+
+            _job = name;
+            _attempts = 0;
+            _decision = T("已确认", "Confirmed");
+        }
+        finally
+        {
+            _confirming = false;
+        }
+
+        await RunAsync(_interrupt);
+    }
+
+    private Task RetryAsync() => _state == BzsTaskStatusState.Failed && !Locked
+        ? RunAsync(interrupt: false)
+        : Task.CompletedTask;
+
+    private async Task RunAsync(bool interrupt)
+    {
+        if (!_ready) return;
+        var cancellationToken = _lifetime.Token;
+        _attempts++;
+        _state = BzsTaskStatusState.Pending;
+        StateHasChanged();
+        try
+        {
+            await Task.Delay(1400, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (cancellationToken.IsCancellationRequested) return;
+        _state = interrupt ? BzsTaskStatusState.Failed : BzsTaskStatusState.Succeeded;
+        if (!interrupt)
+        {
+            Toasts.Show(new BzsToastOptions
+            {
+                Title = _job,
+                Message = ProgressMessage,
+                Severity = BzsSeverity.Success,
+            });
+        }
+    }
+
+    public void Dispose()
+    {
+        _ready = false;
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+}

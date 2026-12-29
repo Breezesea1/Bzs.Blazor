@@ -1,0 +1,46 @@
+.bzs-split-button {
+    position: relative;
+    display: inline-flex;
+    align-items: stretch;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+.bzs-split-button ::deep .bzs-split-button__primary {
+    min-inline-size: min(1.5rem, 100%);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.bzs-split-button ::deep .bzs-split-button__menu {
+    flex: none;
+    align-items: stretch;
+}
+
+.bzs-split-button ::deep button[data-bzs-variant="primary"]:not(:disabled) {
+    background-color: color-mix(in srgb, var(--bzs-intent) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
+}
+
+.bzs-split-button ::deep .bzs-split-button__menu > .bzs-menu__trigger {
+    min-inline-size: var(--bzs-size-height, var(--bzs-control-height));
+    border-inline-start: var(--bzs-border-width) solid var(--bzs-hairline);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    padding-inline: var(--bzs-layout-spacing-extra-small);
+}
+
+.bzs-split-button ::deep .bzs-split-button__menu > .bzs-menu__trigger[data-bzs-variant="outline"] {
+    border-inline-start-color: var(--bzs-intent-edge);
+}
+
+.bzs-split-button ::deep .bzs-split-button__primary:focus-visible,
+.bzs-split-button ::deep .bzs-split-button__menu > .bzs-menu__trigger:focus-visible {
+    z-index: 1;
+}
+
+@media (forced-colors: active) {
+    .bzs-split-button ::deep .bzs-split-button__menu > .bzs-menu__trigger,
+    .bzs-split-button ::deep .bzs-split-button__menu > .bzs-menu__trigger[data-bzs-variant="outline"] {
+        border-inline-start-color: ButtonText;
+    }
+}

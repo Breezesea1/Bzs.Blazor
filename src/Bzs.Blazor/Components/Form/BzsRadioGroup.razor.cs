@@ -4,8 +4,14 @@ namespace Bzs.Blazor;
 
 /// <summary>Renders a strongly typed segmented radio group integrated with EditContext.</summary>
 /// <typeparam name="TValue">The strongly typed option value.</typeparam>
-public sealed partial class BzsRadioGroup<TValue> : BzsInputBase<TValue>
+public sealed partial class BzsRadioGroup<TValue> : BzsInputBase<TValue>, IAsyncDisposable
 {
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    private ElementReference _group;
+    private BzsRadioGroupInterop? _interop;
+    private bool _isInteractive;
+
     /// <summary>Gets or sets the read-only option collection.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyList<BzsSelectOption<TValue>> Options { get; set; } = [];
@@ -117,11 +123,41 @@ public sealed partial class BzsRadioGroup<TValue> : BzsInputBase<TValue>
             || attribute.Key.Equals("aria-labelledby", StringComparison.OrdinalIgnoreCase))
         && !string.IsNullOrWhiteSpace(attribute.Value?.ToString())) == true;
 
-    private void OnChanged(BzsSelectOption<TValue> option, ChangeEventArgs args)
+    private async Task OnChanged(BzsSelectOption<TValue> option, ChangeEventArgs args)
     {
-        if (!Disabled && !ReadOnly && !option.Disabled)
+        if (!IsOptionDisabled(option) && !IsSelected(option.Value)
+            && string.Equals(args.Value as string, option.ValueText, StringComparison.Ordinal))
         {
-            CurrentValueAsString = args.Value?.ToString();
+            await ValueChanged.InvokeAsync(option.Value);
+            EditContext?.NotifyFieldChanged(FieldIdentifier);
+        }
+    }
+
+    /// <inheritdoc />
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _isInteractive = true;
+            StateHasChanged();
+            return Task.CompletedTask;
+        }
+
+        return (_interop ??= new BzsRadioGroupInterop(JS)).AttachAsync(_group);
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        try
+        {
+            if (_interop is not null)
+            {
+                await _interop.DisposeAsync();
+            }
+        }
+        finally
+        {
+            ((IDisposable)this).Dispose();
         }
     }
 

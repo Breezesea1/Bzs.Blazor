@@ -1,0 +1,7 @@
+<BzsThemeScope Material="@(Alternate ? BzsMaterial.Solid : null)" Density="BzsDensity.Compact">
+    <BzsTextInput Label="@L("工作区名称", "Workspace name")" @bind-Value="_name" />
+</BzsThemeScope>
+
+@code {
+    private string? _name = "Orion";
+}

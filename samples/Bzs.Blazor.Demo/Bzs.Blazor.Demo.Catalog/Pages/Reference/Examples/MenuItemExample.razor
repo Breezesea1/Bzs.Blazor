@@ -1,0 +1,14 @@
+<BzsMenu @bind-Open="_open" AccessibleName="@L("显示选项", "View options")">
+    <TriggerContent>@L("显示", "View")</TriggerContent>
+    <ChildContent>
+        <BzsMenuItem Text="@L("网格线", "Grid lines")" Checkable="true" @bind-Checked="_grid" Disabled="@Alternate" />
+        <BzsMenuItem Text="@L("标尺", "Ruler")" Checkable="true" @bind-Checked="_ruler" />
+    </ChildContent>
+</BzsMenu>
+<output>@L("网格线", "Grid lines") @(_grid ? L("开", "on") : L("关", "off"))</output>
+
+@code {
+    private bool _open;
+    private bool _grid = true;
+    private bool _ruler;
+}

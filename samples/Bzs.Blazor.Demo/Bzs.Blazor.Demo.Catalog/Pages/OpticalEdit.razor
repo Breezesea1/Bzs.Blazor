@@ -1,0 +1,17 @@
+@using Bzs.Blazor.Examples.OpticalEdit
+
+<PageTitle>@Title · Bzs.Blazor</PageTitle>
+
+<article class="demo-page" aria-labelledby="optical-edit-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.ScenariosSection</p>
+        <h1 id="optical-edit-title">@Title</h1>
+        <p class="demo-page-summary">@OpticalEditWorkbench.T("在虚拟滚动表格中编辑检验记录，并保留选中行和列顺序。", "Edit an inspection record in a virtualized grid and keep its selection and column order.")</p>
+    </header>
+
+    <OpticalEditWorkbench />
+</article>
+
+@code {
+    private static string Title => DemoCatalogChrome.GetName(DemoCatalogDestinations.OpticalEdit);
+}

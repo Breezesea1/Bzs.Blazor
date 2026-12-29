@@ -1,9 +1,17 @@
 @page "/render-modes/server"
 @rendermode InteractiveServer
 
-<PageTitle>Interactive Server - Bzs.Blazor</PageTitle>
+@using System.Globalization
 
-<RenderModeCatalog RuntimeName="Interactive Server"
-                   RuntimeStatus="Server circuit"
+<PageTitle>@DemoText.Chrome.InteractiveServer - Bzs.Blazor</PageTitle>
+
+<RenderModeCatalog RuntimeName="@DemoText.Chrome.InteractiveServer"
+                   RuntimeStatus="@RuntimeStatus"
                    RuntimeTestId="render-mode-server"
                    IsInteractive="true" />
+
+@code {
+    private static string RuntimeStatus => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name)
+        ? "服务器线路"
+        : "Server circuit";
+}

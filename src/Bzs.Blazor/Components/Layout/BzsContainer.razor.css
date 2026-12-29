@@ -2,7 +2,7 @@
     box-sizing: border-box;
     inline-size: 100%;
     margin-inline: auto;
-    padding-inline: var(--bzs-container-gutter, 1rem);
+    padding-inline: var(--bzs-container-gutter, var(--bzs-panel-padding, 1rem));
 }
 
 .bzs-container--no-gutters {
@@ -23,7 +23,7 @@
 
 @media (min-width: 36rem) {
     .bzs-container {
-        --bzs-container-gutter: 1.5rem;
+        --bzs-container-gutter: calc(var(--bzs-panel-padding, 1rem) + var(--bzs-space-3, 0.5rem));
     }
 
     .bzs-container--fixed { max-inline-size: 34rem; }

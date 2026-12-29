@@ -24,6 +24,8 @@ public sealed partial class BzsSelect<TValue> : BzsInputBase<TValue>
     private readonly string _instanceId = $"bzs-select-{Guid.NewGuid():N}";
     private readonly BzsOptionListState<BzsSelectOption<TValue>> _optionList;
     private string _searchText = string.Empty;
+    private readonly BzsOptionTypeahead _typeahead = new();
+    private bool _committing;
     private ElementReference _rootReference;
     private BzsAnchoredOverlaySession _overlaySession = default!;
     private BzsSelectInterop? _interop;
@@ -64,6 +66,7 @@ public sealed partial class BzsSelect<TValue> : BzsInputBase<TValue>
                 ["type"] = "button",
                 ["role"] = "combobox",
                 ["data-bzs-anchor"] = "true",
+                ["data-bzs-light"] = "action",
                 ["aria-haspopup"] = "listbox",
                 ["aria-expanded"] = _optionList.IsOpen ? "true" : "false",
                 ["aria-controls"] = ListboxId,
@@ -221,17 +224,26 @@ public sealed partial class BzsSelect<TValue> : BzsInputBase<TValue>
         OpenOptionList();
     }
 
-    private Task SelectAsync(BzsSelectOption<TValue> option)
+    private async Task SelectAsync(BzsSelectOption<TValue> option)
     {
-        if (Disabled || ReadOnly || option.Disabled)
+        if (Disabled || ReadOnly || option.Disabled || _committing || !_optionList.IsOpen)
         {
-            return Task.CompletedTask;
+            return;
         }
 
-        CurrentValueAsString = option.ValueText;
-
-        // The session owns focus restoration, so it must observe the open state before it flips.
-        return _overlaySession.RequestCloseAsync(true);
+        _committing = true;
+        try
+        {
+            await ProposeValueAsync(option.Value);
+            if (!_disposed)
+            {
+                await _overlaySession.RequestCloseAsync(true);
+            }
+        }
+        finally
+        {
+            _committing = false;
+        }
     }
 
     private void OnSearchInput(ChangeEventArgs args)
@@ -248,7 +260,7 @@ public sealed partial class BzsSelect<TValue> : BzsInputBase<TValue>
         }
     }
 
-    private void HandleKeyDown(KeyboardEventArgs args)
+    private async Task HandleKeyDown(KeyboardEventArgs args)
     {
         if (Disabled || ReadOnly)
         {
@@ -261,14 +273,25 @@ public sealed partial class BzsSelect<TValue> : BzsInputBase<TValue>
             return;
         }
 
-        var action = _optionList.HandleKey(args.Key);
+        if ((!SearchEnabled || !_optionList.IsOpen) && BzsOptionTypeahead.IsPrintable(args))
+        {
+            if (!_optionList.IsOpen)
+            {
+                OpenOptionList();
+            }
+
+            _typeahead.MoveToMatch(_optionList, args.Key);
+            return;
+        }
+
+        var action = _optionList.HandleKey(args.Key, commitOnSpaceWhenOpen: !SearchEnabled);
         switch (action)
         {
             case BzsOptionListAction.CommitActive when _optionList.ActiveOption is { } active:
-                _ = SelectAsync(active);
+                await SelectAsync(active);
                 break;
             case BzsOptionListAction.CloseRequested:
-                _ = _overlaySession.RequestCloseAsync(true);
+                await _overlaySession.RequestCloseAsync(true);
                 break;
         }
     }
@@ -287,6 +310,7 @@ public sealed partial class BzsSelect<TValue> : BzsInputBase<TValue>
         }
 
         _optionList.Close();
+        _typeahead.Reset();
         _searchText = string.Empty;
         PublishOptionSnapshot();
         UpdateOverlayState();

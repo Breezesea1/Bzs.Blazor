@@ -1,13 +1,16 @@
 .bzs-button {
+    position: relative;
     display: inline-flex;
     box-sizing: border-box;
     align-items: center;
     justify-content: center;
     gap: var(--bzs-control-gap);
-    min-block-size: var(--bzs-control-height);
+    min-block-size: var(--bzs-size-height, var(--bzs-control-height));
+    overflow-wrap: anywhere;
+    padding-block: 0;
     max-inline-size: 100%;
     border: 0;
-    border-radius: var(--bzs-radius-control);
+    border-radius: var(--bzs-shape, var(--bzs-radius-control));
     padding-inline: var(--bzs-control-padding-inline);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
@@ -15,10 +18,10 @@
     font-weight: var(--bzs-font-weight-medium);
     line-height: var(--bzs-line-height);
     text-align: center;
-    transition: background-color var(--bzs-motion-fast) var(--bzs-motion-easing),
+    transition: var(--bzs-static-transition, background-color var(--bzs-motion-fast) var(--bzs-motion-easing),
         box-shadow var(--bzs-motion-fast) var(--bzs-motion-easing),
         color var(--bzs-motion-fast) var(--bzs-motion-easing),
-        transform var(--bzs-motion-fast) var(--bzs-motion-easing);
+        transform var(--bzs-motion-return) var(--bzs-return-easing));
     cursor: pointer;
 }
 
@@ -30,55 +33,82 @@
 
 .bzs-button:not(:disabled):active {
     box-shadow: var(--bzs-shadow-inset);
-    transform: translateY(1px);
+    transform: scale(calc(1 - .02 * var(--bzs-motion-enabled)));
+    transition-duration: var(--bzs-motion-press);
+}
+
+.bzs-button__content {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: inherit;
+    min-inline-size: 0;
+}
+
+.bzs-button[aria-busy="true"] .bzs-button__content {
+    /* Keep the measured label and icons, including the accessible name. */
+    opacity: 0;
 }
 
 .bzs-button--primary {
-    background-color: var(--bzs-primary);
-    box-shadow: var(--bzs-shadow-raised);
+    --bzs-action-opacity: 90%;
+    background-color: var(--bzs-intent);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-on-primary);
 }
 
+/* Keep semantic ink legible on the centre of a coloured action.
+   Neutral actions can reveal more of the scene beneath them. */
+.bzs-button--secondary,
+.bzs-button--outline {
+    --bzs-action-opacity: 96%;
+    color: var(--bzs-intent-text);
+}
+
+.bzs-button--secondary[data-bzs-color="neutral"] {
+    --bzs-action-opacity: 76%;
+}
+
 .bzs-button--secondary {
-    background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
+    background-color: color-mix(in srgb, var(--bzs-intent-fill) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
 }
 
 .bzs-button--outline {
-    background-color: color-mix(in srgb, var(--bzs-primary) 8%, var(--bzs-surface-raised));
-    box-shadow: var(--bzs-shadow-raised);
-    color: var(--bzs-primary);
+    border: var(--bzs-border-width) solid var(--bzs-intent-edge);
+    background-color: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
 }
 
 .bzs-button--ghost {
     background-color: transparent;
-    color: var(--bzs-primary);
+    color: var(--bzs-intent-text);
 }
 
-.bzs-button--ghost:not(:disabled):hover {
-    background-color: color-mix(in srgb, var(--bzs-primary) 8%, transparent);
+.bzs-button:is(.bzs-button--secondary, .bzs-button--ghost, .bzs-button--outline):not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--bzs-intent-hover) var(--bzs-solid-opacity, var(--bzs-action-opacity, 86%)), transparent);
 }
 
-.bzs-button--danger {
-    background-color: color-mix(in srgb, var(--bzs-error) 8%, var(--bzs-surface-raised));
-    box-shadow: var(--bzs-shadow-raised);
-    color: var(--bzs-error);
-}
-
+.bzs-button--extra-small,
 .bzs-button--small {
-    min-block-size: calc(var(--bzs-control-height) - 0.5rem);
     gap: calc(var(--bzs-control-gap) - 0.125rem);
     padding-inline: calc(var(--bzs-control-padding-inline) - 0.1875rem);
     font-size: var(--bzs-font-size-small);
 }
 
+.bzs-button[data-bzs-shape="circle"] {
+    aspect-ratio: 1;
+    min-inline-size: var(--bzs-size-height);
+    padding: 0;
+}
+
+.bzs-button--extra-large,
 .bzs-button--large {
-    min-block-size: calc(var(--bzs-control-height) + 0.5rem);
     gap: calc(var(--bzs-control-gap) + 0.125rem);
     padding-inline: calc(var(--bzs-control-padding-inline) + 0.25rem);
 }
 
 .bzs-button:disabled {
+    border-color: transparent;
     background-color: var(--bzs-disabled-surface);
     box-shadow: none;
     color: var(--bzs-disabled-text);
@@ -90,7 +120,8 @@
 }
 
 .bzs-button ::deep .bzs-button__loading-icon {
-    animation: bzs-button-spin 900ms linear infinite;
+    position: absolute;
+    animation: var(--bzs-static-transition, bzs-button-spin 900ms linear infinite);
 }
 
 @keyframes bzs-button-spin {
@@ -113,4 +144,46 @@
     .bzs-button:focus-visible {
         outline: 2px solid Highlight;
     }
+}
+
+.bzs-button:not([data-bzs-shape]) { --bzs-shape: initial; }
+
+.bzs-button:not(:disabled):hover {
+    filter: brightness(1.015);
+}
+
+.bzs-button:not(:disabled, .bzs-button--ghost) {
+    --bzs-glint: calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled));
+    background-image: linear-gradient(166deg, rgb(255 255 255 / calc(.09 * var(--bzs-glint))), transparent 44%),
+        radial-gradient(circle var(--bzs-glass-radius) at var(--bzs-light-x, -100vw) var(--bzs-light-y, -100vh),
+            rgb(255 255 255 / calc(var(--bzs-light-power, 0) * var(--bzs-glint) * .075)), transparent);
+    background-clip: padding-box;
+}
+
+.bzs-button:not(:disabled, .bzs-button--ghost)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: var(--bzs-glint);
+    background: radial-gradient(circle var(--bzs-glass-radius) at var(--bzs-light-x, -100vw) var(--bzs-light-y, -100vh),
+        rgb(255 255 255 / calc(.72 * var(--bzs-light-power, 0))), transparent 84%),
+        var(--bzs-button-rim, linear-gradient(169deg, rgb(255 255 255 / .33), transparent 37%));
+    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+}
+
+/* Keep pointer light above the canvas. Its static highlight is already
+   drawn by the optical renderer along the curved edge. */
+.bzs-button[data-bzs-optical-active]::before {
+    --bzs-button-rim: none;
+}
+
+@media (forced-colors: active) {
+    .bzs-button:not(:disabled, .bzs-button--ghost)::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bzs-button, .bzs-button:not(:disabled):active { transition: none; transform: none; }
 }

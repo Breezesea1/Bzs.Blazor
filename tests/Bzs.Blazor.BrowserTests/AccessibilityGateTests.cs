@@ -67,9 +67,9 @@ public sealed class AccessibilityGateTests(DemoServerFixture server) : BrowserGa
     {
         BeginBrowserGateTest();
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.FocusAsync();
         await input.PressAsync("ArrowDown");
         var dialog = Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" });
@@ -80,6 +80,37 @@ public sealed class AccessibilityGateTests(DemoServerFixture server) : BrowserGa
         await Expect(dialog.GetByRole(AriaRole.Listbox, new() { Name = "月份" })).ToBeVisibleAsync();
 
         await AssertNoCriticalOrSeriousAxeViolationsAsync("open date picker with month listbox state");
+    }
+
+    [Theory]
+    [InlineData("light")]
+    [InlineData("dark")]
+    public async Task DialogTextRemainsReadableDuringEntry(string theme)
+    {
+        BeginBrowserGateTest(theme);
+        await Page.AddInitScriptAsync($"localStorage.setItem('bzs-demo-theme-mode', '{theme}');");
+        await Page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.NoPreference });
+        await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Overlays, DemoDestinationUrls.English));
+        await Expect(Page.GetByTestId("overlays-runtime-status")).ToHaveTextAsync("Interactive runtime ready");
+        var host = Page.GetByTestId("demo-global-theme-provider");
+        await Expect(host).ToHaveAttributeAsync("data-bzs-theme", theme);
+        // Extend the entry so a slow host still samples the requested point.
+        await host.EvaluateAsync("host => host.style.setProperty('--bzs-motion-dialog', '20s')");
+        await Page.GetByTestId("open-controlled-dialog").ClickAsync();
+        var panel = Page.GetByRole(AriaRole.Dialog, new() { Name = "Controlled dialog" });
+        await Expect(panel).ToBeVisibleAsync();
+        var sampled = await panel.EvaluateAsync<bool>("""
+            element => {
+                const entry = element.getAnimations().filter(animation => animation instanceof CSSAnimation);
+                for (const animation of entry) {
+                    animation.pause();
+                    animation.currentTime = animation.effect.getTiming().duration / 4;
+                }
+                return entry.length > 0;
+            }
+            """);
+        Assert.True(sampled, "Expected to observe the dialog entry animation.");
+        await AssertNoCriticalOrSeriousAxeViolationsAsync($"dialog entry in {theme} mode");
     }
 
     [Fact]
@@ -233,6 +264,14 @@ public sealed class AccessibilityGateTests(DemoServerFixture server) : BrowserGa
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.English));
         await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
         await AssertFitsAtTwoHundredPercentReflowEquivalentAsync(Page, "forms");
+
+        var schedule = Page.GetByRole(AriaRole.Region, new() { Name = "Scheduling fields" });
+        var saveAvailability = schedule.GetByRole(AriaRole.Button, new() { Name = "Save availability" });
+        await Expect(saveAvailability).ToBeHiddenAsync();
+        await schedule.GetByText("Edit a schedule", new() { Exact = true }).ClickAsync();
+        await Expect(saveAvailability).ToBeVisibleAsync();
+        await Page.GetByRole(AriaRole.Main).EvaluateAsync("main => main.scrollTop = 0");
+        await AssertFitsAtTwoHundredPercentReflowEquivalentAsync(Page, "forms with the schedule expanded");
 
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Tabs, DemoDestinationUrls.English));
         await Expect(Page.GetByTestId("tabs-runtime-status"))

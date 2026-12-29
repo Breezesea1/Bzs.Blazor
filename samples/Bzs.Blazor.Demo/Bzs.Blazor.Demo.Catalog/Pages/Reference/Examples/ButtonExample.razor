@@ -1,0 +1,9 @@
+<BzsButton Variant="@(Alternate ? BzsButtonVariant.Outline : BzsButtonVariant.Primary)"
+           Color="@(Alternate ? BzsColor.Error : BzsColor.Primary)" Click="() => _count++">
+    @(Alternate ? L("移除草稿", "Remove draft") : L("保存草稿", "Save draft"))
+</BzsButton>
+<output>@L("已执行", "Actions") · @_count</output>
+
+@code {
+    private int _count;
+}

@@ -1,0 +1,10 @@
+<BzsAppBar Color="@(Alternate ? BzsAppBarColor.Primary : BzsAppBarColor.Surface)" Fixed="false">
+    <strong>@L("项目列表", "Project list")</strong>
+    <BzsSpacer />
+    <BzsButton Click="() => _count++">@L("添加项目", "Add project")</BzsButton>
+</BzsAppBar>
+<output>@L("新增", "Added") @_count</output>
+
+@code {
+    private int _count;
+}

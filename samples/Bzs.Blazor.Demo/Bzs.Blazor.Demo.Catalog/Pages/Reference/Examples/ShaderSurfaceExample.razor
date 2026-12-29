@@ -1,0 +1,15 @@
+<BzsSlider Label="@L("光照强度", "Light intensity")" Min="0" Max="100" Step="10" @bind-Value="_intensity" />
+<output>@L("强度", "Intensity") · @_intensity%</output>
+<p>@(Alternate ? L("极光", "Aurora") : L("渐变", "Gradient"))</p>
+
+<BzsShaderSurface Background="@(Alternate ? BzsShaderBackground.Aurora : BzsShaderBackground.Gradient)"
+                  Intensity="@((double)_intensity / 100)" Color="#234577" SecondaryColor="#65dbc5"
+                  Quality="BzsEffectQuality.Low" role="group" aria-label="@L("天空着色器", "Sky shader")">
+    <FallbackContent>
+        <p>@L("着色器使用蓝绿色天空配色。", "The shader uses a blue and teal sky palette.")</p>
+    </FallbackContent>
+</BzsShaderSurface>
+
+@code {
+    private decimal _intensity = 70;
+}

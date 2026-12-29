@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Bzs.Blazor;
 
 /// <summary>Provides request-driven pages for <see cref="BzsDataGrid{TItem}" />.</summary>
@@ -26,13 +28,17 @@ public sealed class BzsDataGridRequest
     /// <paramref name="sort" />, the first entry must equal <paramref name="sort" />.
     /// </param>
     /// <param name="searchText">The optional global search text.</param>
+    /// <param name="window">A zero-based window over the ordered result, replacing page bounds when supplied.</param>
+    /// <param name="filterGroup">The optional nested conditions combined with search and column filters by logical AND.</param>
     public BzsDataGridRequest(
         int page,
         int pageSize,
         BzsDataGridSort? sort = null,
         IReadOnlyList<BzsDataGridFilter>? filters = null,
         IReadOnlyList<BzsDataGridSort>? sorts = null,
-        string? searchText = null)
+        string? searchText = null,
+        BzsGridFilterGroup? filterGroup = null,
+        BzsDataGridWindow? window = null)
     {
         if (page < 1)
         {
@@ -43,6 +49,18 @@ public sealed class BzsDataGridRequest
             throw new ArgumentOutOfRangeException(nameof(pageSize), pageSize, "A DataGrid provider page size must be positive.");
         }
 
+        Page = page;
+        PageSize = pageSize;
+        Sorts = CreateSorts(sort, sorts);
+        Sort = sort;
+        Filters = SnapshotFilters(filters);
+        FilterGroup = filterGroup;
+        Window = window;
+        SearchText = string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim();
+    }
+
+    internal static IReadOnlyList<BzsDataGridFilter> SnapshotFilters(IReadOnlyList<BzsDataGridFilter>? filters)
+    {
         var snapshot = filters?.ToArray() ?? [];
         var columnKeys = new HashSet<string>(StringComparer.Ordinal);
         foreach (var filter in snapshot)
@@ -56,12 +74,7 @@ public sealed class BzsDataGridRequest
             }
         }
 
-        Page = page;
-        PageSize = pageSize;
-        Sort = sort;
-        Filters = Array.AsReadOnly(snapshot);
-        Sorts = CreateSorts(sort, sorts);
-        SearchText = string.IsNullOrWhiteSpace(searchText) ? null : searchText.Trim();
+        return Array.AsReadOnly(snapshot);
     }
 
     /// <summary>Gets the requested one-based page.</summary>
@@ -87,7 +100,13 @@ public sealed class BzsDataGridRequest
     /// <summary>Gets the controlled filters combined with logical AND.</summary>
     public IReadOnlyList<BzsDataGridFilter> Filters { get; }
 
-    private static IReadOnlyList<BzsDataGridSort> CreateSorts(
+    /// <summary>Gets the nested conditions, AND-combined with search and column filters.</summary>
+    public BzsGridFilterGroup? FilterGroup { get; }
+
+    /// <summary>Gets virtual window bounds, or null for a paged request.</summary>
+    public BzsDataGridWindow? Window { get; }
+
+    internal static IReadOnlyList<BzsDataGridSort> CreateSorts(
         BzsDataGridSort? sort,
         IReadOnlyList<BzsDataGridSort>? sorts)
     {
@@ -235,7 +254,12 @@ public enum BzsDataGridComparisonOperator
 }
 
 /// <summary>Provides the closed base contract for a typed DataGrid filter.</summary>
-public abstract class BzsDataGridFilter
+[JsonDerivedType(typeof(BzsDataGridTextFilter), "text")]
+[JsonDerivedType(typeof(BzsDataGridNumberFilter), "number")]
+[JsonDerivedType(typeof(BzsDataGridDateFilter), "date")]
+[JsonDerivedType(typeof(BzsDataGridBooleanFilter), "boolean")]
+[JsonDerivedType(typeof(BzsDataGridChoiceFilter), "choice")]
+public abstract class BzsDataGridFilter : BzsGridFilterExpression
 {
     private protected BzsDataGridFilter(string columnKey)
     {
@@ -245,12 +269,16 @@ public abstract class BzsDataGridFilter
 
     /// <summary>Gets the opaque unique key of the filtered column.</summary>
     public string ColumnKey { get; }
+
+    internal override bool Evaluate(Func<string, object?> valueForColumn) =>
+        BzsDataGridOperations.Matches(this, valueForColumn(ColumnKey));
 }
 
 /// <summary>Describes a text filter for one DataGrid column.</summary>
 public sealed class BzsDataGridTextFilter : BzsDataGridFilter
 {
     /// <summary>Initializes a text filter.</summary>
+    [JsonConstructor]
     public BzsDataGridTextFilter(
         string columnKey,
         string value,

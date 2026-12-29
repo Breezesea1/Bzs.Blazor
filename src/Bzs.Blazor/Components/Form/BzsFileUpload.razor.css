@@ -4,10 +4,29 @@
     min-inline-size: 0;
 }
 
+.bzs-file-upload__picker {
+    --bzs-action-opacity: 84%;
+    display: grid;
+    justify-self: start;
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    border-radius: var(--bzs-shape, var(--bzs-radius-control));
+    background-color: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+
+.bzs-file-upload__picker:has(> div > .bzs-file-upload__input:disabled) {
+    --bzs-glass-enabled: 0;
+    --bzs-solid-filter: none;
+    background-color: var(--bzs-disabled-surface);
+    box-shadow: none;
+}
+
 .bzs-file-upload ::deep .bzs-file-upload__input {
+    display: block;
     inline-size: fit-content;
     max-inline-size: 100%;
-    padding: 0.25rem;
+    padding: 0;
     border: 0;
     background: transparent;
     box-shadow: none;
@@ -17,20 +36,23 @@
 }
 
 .bzs-file-upload ::deep .bzs-file-upload__input::file-selector-button {
-    min-block-size: calc(var(--bzs-control-height) - 0.5rem);
+    min-block-size: var(--bzs-size-height, var(--bzs-control-height));
     margin: 0;
     border: 0;
-    border-radius: calc(var(--bzs-radius-control) - 0.125rem);
+    border-radius: var(--bzs-shape, var(--bzs-radius-control));
     padding-inline: 0.75rem;
-    background: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
+    background-color: transparent;
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size-small);
     line-height: var(--bzs-line-height);
-    transition: background-color var(--bzs-motion-fast) var(--bzs-motion-easing),
-        color var(--bzs-motion-fast) var(--bzs-motion-easing);
+    transition: color var(--bzs-motion-fast) var(--bzs-motion-easing);
     cursor: pointer;
+}
+
+.bzs-file-upload ::deep .bzs-file-upload__input[aria-invalid="true"]::file-selector-button {
+    outline: 1px solid var(--bzs-error-edge, var(--bzs-error));
+    outline-offset: -1px;
 }
 
 .bzs-file-upload ::deep .bzs-file-upload__input:focus-visible {
@@ -39,13 +61,10 @@
 }
 
 .bzs-file-upload ::deep .bzs-file-upload__input:hover:not(:disabled)::file-selector-button {
-    background: color-mix(in srgb, var(--bzs-primary) 8%, var(--bzs-surface-raised));
     color: var(--bzs-primary);
 }
 
 .bzs-file-upload ::deep .bzs-file-upload__input:disabled::file-selector-button {
-    background: var(--bzs-disabled-surface);
-    box-shadow: none;
     color: var(--bzs-disabled-text);
     cursor: not-allowed;
 }
@@ -140,13 +159,17 @@
 }
 
 .bzs-file-upload__clear {
+    --bzs-action-opacity: 84%;
+    --bzs-file-clear-tone: 8%;
     justify-self: start;
     min-block-size: 2rem;
     border: 0;
     border-radius: var(--bzs-radius-control);
     padding-inline: 0.75rem;
-    background: color-mix(in srgb, var(--bzs-error) 8%, var(--bzs-surface-raised));
-    box-shadow: var(--bzs-shadow-raised);
+    background-color: color-mix(in srgb,
+        color-mix(in srgb, var(--bzs-error) var(--bzs-file-clear-tone), var(--bzs-surface-raised))
+        var(--bzs-solid-opacity, 84%), transparent);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-error);
     font: inherit;
     transition: background-color var(--bzs-motion-fast) var(--bzs-motion-easing),
@@ -155,17 +178,25 @@
 }
 
 .bzs-file-upload__clear:hover {
-    background: color-mix(in srgb, var(--bzs-error) 14%, var(--bzs-surface-raised));
+    --bzs-file-clear-tone: 14%;
 }
 
 .bzs-file-upload__clear:active {
-    box-shadow: var(--bzs-shadow-inset);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-inset);
 }
 
 @media (forced-colors: active) {
     .bzs-file-upload ::deep .bzs-file-upload__input::file-selector-button,
     .bzs-file-upload__clear {
         border: var(--bzs-border-width) solid ButtonText;
+        box-shadow: none;
+    }
+
+    .bzs-file-upload ::deep .bzs-file-upload__input:disabled::file-selector-button { border-color: GrayText; }
+
+    .bzs-file-upload__picker,
+    .bzs-file-upload__picker:has(> div > .bzs-file-upload__input:disabled) {
+        background-color: ButtonFace;
         box-shadow: none;
     }
 

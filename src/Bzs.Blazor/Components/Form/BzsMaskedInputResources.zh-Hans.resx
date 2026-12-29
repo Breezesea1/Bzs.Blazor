@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="MaskInstructions" xml:space="preserve"><value>请按格式 {0} 输入。0 代表数字，A 代表字母，* 可接受数字或字母。</value></data>
+  <data name="IncompleteMask" xml:space="preserve"><value>请按要求填写所有位置。</value></data>
+  <data name="PinInstructions" xml:space="preserve"><value>请输入 {0} 位数字代码。</value></data>
+  <data name="IncompletePin" xml:space="preserve"><value>请输入全部 {0} 位数字。</value></data>
+</root>

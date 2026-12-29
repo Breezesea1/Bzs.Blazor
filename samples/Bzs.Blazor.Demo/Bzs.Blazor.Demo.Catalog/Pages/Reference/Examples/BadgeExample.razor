@@ -1,0 +1,7 @@
+<span>@L("待办事项", "Tasks")</span>
+<BzsBadge Severity="BzsSeverity.Information" Count="@Count" Maximum="99"
+          AccessibleName="@($"{L("待办事项", "Tasks")} {Count}")" />
+
+@code {
+    private int Count => Alternate ? 123 : 8;
+}

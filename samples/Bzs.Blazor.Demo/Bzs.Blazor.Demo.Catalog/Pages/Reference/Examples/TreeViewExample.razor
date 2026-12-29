@@ -1,0 +1,12 @@
+<BzsTreeView Nodes="@Nodes" AccessibleName="@L("项目目录", "Project directory")"
+             @bind-ExpandedIds="_expanded" @bind-CurrentId="_current" />
+<output>@L("当前项目", "Current") · @(Project.Children?.FirstOrDefault(node => node.Id == _current)?.Label ?? L("无", "None"))</output>
+
+@code {
+    private BzsTreeNode Project => new("projects", L("项目", "Projects"),
+        [new("design", L("设计", "Design")), new("archive", L("归档", "Archive"), Disabled: Alternate)]);
+
+    private IReadOnlyList<BzsTreeNode> Nodes => [Project];
+    private IReadOnlyCollection<string> _expanded = [];
+    private string? _current;
+}

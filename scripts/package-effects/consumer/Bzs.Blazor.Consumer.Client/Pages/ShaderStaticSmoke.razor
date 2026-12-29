@@ -1,0 +1,12 @@
+@page "/shader-static-smoke"
+@using Bzs.Blazor.Effects
+
+<h1>Static graphics alternatives</h1>
+<BzsShaderSurface Background="BzsShaderBackground.Aurora">
+    <FallbackContent><p>Static aurora illustration</p></FallbackContent>
+    <ChildContent><label>Aurora title <input /></label></ChildContent>
+</BzsShaderSurface>
+<BzsTextureScene>
+    <FallbackContent><p>Static texture illustration</p></FallbackContent>
+    <ChildContent><label>Texture title <input /></label></ChildContent>
+</BzsTextureScene>

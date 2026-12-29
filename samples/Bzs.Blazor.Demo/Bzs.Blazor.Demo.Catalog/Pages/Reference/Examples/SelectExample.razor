@@ -1,0 +1,10 @@
+<BzsSelect TValue="string" Label="@L("办公室", "Office")" Options="@Offices" SearchEnabled="@Alternate"
+           SearchPlaceholder="@L("查找办公室", "Find an office")" @bind-Value="_office" />
+<output>@L("办公室", "Office") · @(Offices.FirstOrDefault(option => option.Value == _office)?.Label ?? L("未选择", "None selected"))</output>
+
+@code {
+    private string? _office;
+
+    private IReadOnlyList<BzsSelectOption<string>> Offices =>
+        [new("harbor", L("港湾", "Harbor")), new("hilltown", L("山城", "Hilltown"))];
+}

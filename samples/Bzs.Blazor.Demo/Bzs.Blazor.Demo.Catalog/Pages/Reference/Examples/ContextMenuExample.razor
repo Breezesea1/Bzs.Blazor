@@ -1,0 +1,15 @@
+<BzsContextMenu @bind-Open="_open" TargetAccessibleName="@L("报表操作", "Report actions")"
+                AccessibleName="@L("报表菜单", "Report menu")">
+    <TargetContent>@L("季度报表 · 右键或 Shift+F10", "Quarterly report · right-click or Shift+F10")</TargetContent>
+    <ChildContent>
+        <BzsMenuItem Text="@L("打开预览", "Open preview")" Activated="() => _preview = true" />
+        <BzsMenuItem Text="@L("新建副本", "Duplicate")" Activated="() => _copies++" Disabled="@(!Alternate)" />
+    </ChildContent>
+</BzsContextMenu>
+<output>@(_preview ? L("已预览", "Previewed") : "") · @L("副本", "Copies") @_copies</output>
+
+@code {
+    private bool _open;
+    private bool _preview;
+    private int _copies;
+}

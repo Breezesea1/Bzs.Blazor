@@ -1,0 +1,20 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<article @attributes="RootAttributes">
+    @if (Title is not null || HeaderContent is not null)
+    {
+        <header class="bzs-card__header">
+            @if (Title is not null)
+            {
+                <h3 id="@_titleId" class="bzs-card__title">@Title</h3>
+            }
+            @HeaderContent
+        </header>
+    }
+    @ChildContent
+    @if (Actions is not null)
+    {
+        <footer class="bzs-card__actions">@Actions</footer>
+    }
+</article>

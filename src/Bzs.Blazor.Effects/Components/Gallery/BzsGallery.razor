@@ -1,0 +1,34 @@
+@namespace Bzs.Blazor.Effects
+
+<link rel="stylesheet" href="_content/Bzs.Blazor.Effects/Components/Gallery/BzsGallery.razor.css" />
+<div class="bzs-gallery">
+    @if (ShowScene)
+    {
+        <bzs-graphics-surface @ref="_surface" data-index="@_index" data-count="@Items.Count"
+                              data-current="@Items[_index].Label"
+                              data-before="@Items[(_index + Items.Count - 1) % Items.Count].Label"
+                              data-after="@Items[(_index + 1) % Items.Count].Label"
+                              data-quality="@Quality" data-animate="true"
+                              data-graphics-unavailable="@GraphicsMessages.Get("Unavailable")"
+                              data-graphics-invalid="@Messages.GetString("DrawFailed")"
+                              data-graphics-lost="@GraphicsMessages.Get("ContextLost")">
+            <canvas width="0" height="0" hidden aria-hidden="true"></canvas>
+            <p class="bzs-graphics-status" role="status">@(_activationFailed ? GraphicsMessages.Get("AssetUnavailable") : null)</p>
+        </bzs-graphics-surface>
+    }
+    <BzsCarousel Items="@Items" CurrentId="@CurrentId" CurrentIdChanged="@CurrentIdChanged"
+                 AccessibleName="@AccessibleName" EmptyContent="@EmptyContent">
+        <ItemContent Context="item">
+            <div class="bzs-gallery__caption">
+                @if (ItemContent is null)
+                {
+                    @item.Label
+                }
+                else
+                {
+                    @ItemContent(item)
+                }
+            </div>
+        </ItemContent>
+    </BzsCarousel>
+</div>

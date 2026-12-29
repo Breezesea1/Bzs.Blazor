@@ -1,0 +1,108 @@
+@namespace Bzs.Blazor.Demo.Client.Components
+@using Bzs.Blazor.Effects
+@inject NavigationManager Navigation
+
+<DemoShowcaseSection id="effects-navigation" HeadingId="effects-navigation-title"
+                     Heading="@Text("页面过渡", "Page transitions")"
+                     Description="@Text("打开一个场景，再立即打开另一个场景或使用浏览器后退。",
+                         "Open a destination, then immediately open another or use your browser’s Back button.")">
+    <div class="bzs-transition-demo">
+        <fieldset disabled="@(!_interactive)">
+            <legend>@Text("过渡设置", "Transition settings")</legend>
+            <label>
+                @Text("过渡效果", "Transition effect")
+                <select @bind="_kind">
+                    <option value="@BzsPageTransitionKind.Fade">@Text("淡入", "Fade")</option>
+                    <option value="@BzsPageTransitionKind.Ripple">@Text("波纹", "Ripple")</option>
+                    <option value="@BzsPageTransitionKind.Distortion">@Text("扭曲", "Distortion")</option>
+                    <option value="@BzsPageTransitionKind.Pixelation">@Text("像素化", "Pixelation")</option>
+                    <option value="@BzsPageTransitionKind.Shape">@Text("形状", "Shape")</option>
+                </select>
+            </label>
+            <label class="bzs-transition-disable">
+                <input type="checkbox" @bind="_motionOff" />
+                @Text("关闭过渡动画", "Turn off transitions")
+            </label>
+        </fieldset>
+
+        <nav aria-label="@Text("过渡场景", "Transition destinations")">
+            @foreach (var destination in Destinations)
+            {
+                <a href="@Link(destination)" aria-current="@(destination == Selected ? "page" : null)">
+                    @DestinationName(destination)
+                </a>
+            }
+        </nav>
+        <BzsPageTransition Destination="@Selected" Kind="@_kind" DurationMs="1100"
+                           Enabled="@(!_motionOff)" AnimateOnMount="@(Destination is not null)"
+                           FocusSelector="#effects-transition-heading" data-testid="effects-transition-stage">
+            <BzsSurface Level="BzsSurfaceLevel.Elevated" Material="BzsMaterial.Solid">
+                <h3 id="effects-transition-heading" tabindex="-1">@Title(Selected)</h3>
+                <p>@Description(Selected)</p>
+            </BzsSurface>
+        </BzsPageTransition>
+    </div>
+</DemoShowcaseSection>
+
+@code {
+    private static readonly string[] Destinations = ["studio", "library", "observatory"];
+
+    [SupplyParameterFromQuery(Name = "transitionDestination")] private string? Destination { get; set; }
+    [SupplyParameterFromQuery(Name = "transitionKind")] private string? Kind { get; set; }
+    [SupplyParameterFromQuery(Name = "transitionMotion")] private string? Motion { get; set; }
+
+    private BzsPageTransitionKind _kind;
+    private bool _motionOff;
+    private bool _interactive;
+    private (string?, string?) _acceptedOptions;
+
+    private string Selected => Destination is "library" or "observatory" ? Destination : "studio";
+
+    protected override void OnParametersSet()
+    {
+        if (_acceptedOptions != (Kind, Motion))
+        {
+            _acceptedOptions = (Kind, Motion);
+            _kind = Enum.TryParse<BzsPageTransitionKind>(Kind, out var kind) && Enum.IsDefined(kind) ? kind : default;
+            _motionOff = Motion == "off";
+        }
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+        _interactive = true;
+        StateHasChanged();
+    }
+
+    private string Link(string destination) => Navigation.GetUriWithQueryParameters(new Dictionary<string, object?>
+    {
+        ["transitionDestination"] = destination,
+        ["transitionKind"] = _kind.ToString(),
+        ["transitionMotion"] = _motionOff ? "off" : null,
+    });
+
+    private static string DestinationName(string destination) => destination switch
+    {
+        "library" => Text("资料库", "Library"),
+        "observatory" => Text("观测站", "Observatory"),
+        _ => Text("工作室", "Studio"),
+    };
+
+    private static string Title(string destination) => destination switch
+    {
+        "library" => Text("资料库信号", "Library signal"),
+        "observatory" => Text("观测站信号", "Observatory signal"),
+        _ => Text("工作室信号", "Studio signal"),
+    };
+
+    private static string Description(string destination) => destination switch
+    {
+        "library" => Text("已归档的信号记录可供查阅。", "Archived signal records are ready to browse."),
+        "observatory" => Text("接收器已对准夜空。", "The receiver is pointed at the night sky."),
+        _ => Text("在工作室准备下一次传输。", "Prepare the next transmission in the studio."),
+    };
+
+    private static string Text(string zh, string en) =>
+        DemoCulture.IsChinese(System.Globalization.CultureInfo.CurrentUICulture.Name) ? zh : en;
+}

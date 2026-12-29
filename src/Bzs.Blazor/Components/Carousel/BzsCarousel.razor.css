@@ -1,0 +1,41 @@
+.bzs-carousel { display: grid; min-inline-size: 0; gap: var(--bzs-layout-spacing-small); }
+.bzs-carousel:focus-visible { outline: 2px solid var(--bzs-focus-ring); outline-offset: 3px; border-radius: var(--bzs-radius-container); }
+.bzs-carousel__controls { display: flex; align-items: center; gap: var(--bzs-control-gap); }
+.bzs-carousel__position { flex: 1 1 auto; margin: 0; min-inline-size: 0; color: var(--bzs-text); text-align: center; overflow-wrap: anywhere; }
+.bzs-carousel__control {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: var(--bzs-control-height);
+    min-block-size: var(--bzs-control-height);
+    border: 1px solid transparent;
+    border-radius: var(--bzs-radius-control);
+    background: var(--bzs-surface-raised);
+    box-shadow: var(--bzs-shadow-raised);
+    color: var(--bzs-text);
+    cursor: pointer;
+}
+.bzs-carousel__control:not([aria-disabled="true"]) {
+    background-color: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+.bzs-carousel__control:dir(rtl) ::deep .bzs-icon { scale: -1 1; }
+.bzs-carousel__control:focus-visible { outline: 2px solid var(--bzs-focus-ring); outline-offset: 2px; }
+.bzs-carousel__control:not([aria-disabled="true"]):hover { background-color: var(--bzs-field-fill); }
+.bzs-carousel__control[aria-disabled="true"] { color: var(--bzs-disabled-text); box-shadow: none; cursor: default; }
+.bzs-carousel__viewport { min-inline-size: 0; touch-action: pan-y pinch-zoom; }
+.bzs-carousel__slide { animation: bzs-carousel-reveal var(--bzs-motion-normal) var(--bzs-motion-easing); }
+.bzs-carousel__label { display: grid; place-items: center; overflow-wrap: anywhere; }
+
+@keyframes bzs-carousel-reveal {
+    from { opacity: 0.84; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) { .bzs-carousel__slide { animation: none; } }
+
+@media (forced-colors: active) {
+    .bzs-carousel__control { border-color: ButtonText; }
+    .bzs-carousel__control[aria-disabled="true"] { border-color: GrayText; }
+    .bzs-carousel:focus-visible, .bzs-carousel__control:focus-visible { outline-color: Highlight; }
+}

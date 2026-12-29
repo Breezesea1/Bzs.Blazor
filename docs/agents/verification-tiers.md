@@ -57,16 +57,36 @@ the release checks. It reads the version from `src/Bzs.Blazor/Bzs.Blazor.csproj`
 - clean, restore, build in Release, and the full test suite (the test suite drops the visual
   regression tests on a non-Linux host, per the visual baseline rules below)
 - the browser matrix through `run-browser-matrix.ps1` unless `-SkipBrowserMatrix` is passed
-- `pack` of `src/Bzs.Blazor/Bzs.Blazor.csproj`, including the symbol package, with
-  package-content and size-budget assertions
-- a temporary package-only consumer copied from `scripts/package-consumer` that must resolve
-  the packed package rather than a project reference, plus its smoke run across the
-  `server`, `wasm`, and `auto` render modes
-- unless `-SkipAot` is passed, a trimmed WebAssembly AOT publish that rejects IL trim and AOT
-  warnings, an ICU and satellite-resource check on the published AOT output, the published
-  consumer smoke in Production, and the published `_framework` size budget
-- a verification summary record under the ignored release output root, including the Source
-  Link status
+- packing core and optional Effects at the same version, checking both sets of
+  package contents, dependency direction, symbols and size budgets
+- temporary consumers with an isolated NuGet cache, restored package hashes,
+  server, WebAssembly and Auto interaction, theme and effect exports,
+  migration and a scoped grid-edit scenario
+- unless `-SkipAot` is passed, Production hosts serving separate trimmed and AOT
+  WebAssembly builds for each combination. The gate rejects IL2xxx and IL3050,
+  checks globalization, localized resources and framework size, and drives
+  navigation and form interaction in both published apps
+- optional graphics probes and browser traces with `-MeasureGraphics` or
+  `BZS_GRAPHICS_COST=1`. Include these in the redesign acceptance run
+- a verification summary under the ignored release output root with the Git
+  revision, input SHA-256, package hashes, measured sizes, Source Link status
+  and actual test outcomes for each suite, browser target and package run
+
+The release script starts its own Demo even when `BZS_DEMO_BASE_URL` is set.
+It checks the candidate inputs again at the end. Missing reports, empty runs
+and missing mandatory package journeys fail verification. Optional browser
+targets without a report are listed as skipped. Inspect the matrix log for the
+reason. In the combined consumer the build and publish endpoint manifests are
+checked against the contents of **both** packages. The published browser
+checks also distinguish the loaded native AOT module from a trimmed module.
+
+Run `pwsh -NoProfile -File tests/ReleaseEvidence.Tests.ps1` to check host isolation,
+environment restoration and rejected test reports without building the solution.
+
+For local redesign acceptance, run `pwsh ./scripts/verify-release.ps1
+-Configuration Release -MeasureGraphics`. Keep the resulting local summary
+alongside the inventory, manual observations and graphics measurements.
+A skipped visual comparison or optional browser remains an evidence gap.
 
 A **Release Gate** is this tier plus the environment-owned checks and provenance
 requirements that a developer machine cannot reproduce: the pinned Linux visual regression

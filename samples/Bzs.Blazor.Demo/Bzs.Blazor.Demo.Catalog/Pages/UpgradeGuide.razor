@@ -1,0 +1,64 @@
+@inject DemoDestinationLinks Links
+
+<PageTitle>@DemoText.Chrome.Upgrade · Bzs.Blazor</PageTitle>
+
+<article class="demo-page" aria-labelledby="upgrade-heading">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.GuidesSection</p>
+        <h1 id="upgrade-heading">@DemoText.Chrome.Upgrade</h1>
+        <p class="demo-page-summary">@DemoText.Chrome.UpgradeSummary</p>
+    </header>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="upgrade-packages" Heading="@T("备份并重新编译", "Back up and rebuild")">
+        <p>@T("先备份 0.7.0 的包引用、主题和列配置。单独保存新格式，确认新视图后再切换。如需回退，同时还原旧包和旧配置。",
+              "Back up the 0.7.0 package references, theme and column settings. Write a separate versioned copy and switch after checking the new view. Roll back by restoring both the old package and its settings.")</p>
+        <p>@T("组件、表单、表格和光学玻璃都在 Bzs.Blazor 中。仅在使用创意特效时添加同版本 Bzs.Blazor.Effects。保留 AddBzsBlazor() 和本地样式链接，重新编译所有引用项目。",
+              "Bzs.Blazor includes controls, forms, grids and optical glass. Add the matching Bzs.Blazor.Effects only for creative effects. Keep AddBzsBlazor() and local styles, then rebuild every referencing project.")</p>
+        <p><a href="@Links.To(DemoCatalogDestinations.Installation)">@DemoText.Chrome.Installation</a> ·
+           <a href="@Links.To(DemoCatalogDestinations.QuickStart)">@DemoText.Chrome.QuickStart</a></p>
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="upgrade-appearance" Heading="@T("替换外观设置", "Translate appearance settings")">
+        <p>@T("按旧版本的名称和含义转换枚举。直接强制转换整数会产生错误的尺寸和浮层深度。",
+              "Decode saved enums by their old names and meaning. Casting the integers directly can change size and surface depth.")</p>
+        <dl>
+            @foreach (var rule in Rules)
+            {
+                <dt><code>@rule.Previous</code></dt>
+                <dd>@T(rule.Chinese, rule.English)</dd>
+            }
+        </dl>
+        <BzsThemeScope Density="BzsDensity.Compact" Material="BzsMaterial.Solid">
+            <BzsButton Variant="BzsButtonVariant.Outline" Color="BzsColor.Error" Size="BzsSize.Small"
+                       Click="() => _preview = !_preview">@T("预览归档操作", "Preview archive")</BzsButton>
+            @if (_preview)
+            {
+                <BzsMessage Severity="BzsSeverity.Warning">@T("仅预览，记录保持原样。", "Preview only. All records are unchanged.")</BzsMessage>
+            }
+        </BzsThemeScope>
+        <DemoRazorSnippet Code="@ActionExample" />
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="upgrade-grid" Heading="@T("分开接收表格更新", "Accept grid changes independently")">
+        <p>@T("每组回调只提出修改建议。接受时保存该组新值，拒绝时保留上次的值。使用 @bind-Query、@bind-Selection 和 @bind-Layout 可直接接受各组更新。",
+              "Each callback proposes a change. Assign only the accepted group, keeping its previous value when declining. Use @bind-Query, @bind-Selection and @bind-Layout for unconditional acceptance.")</p>
+        <dl>
+            @foreach (var rule in GridRules)
+            {
+                <dt><code>@rule.Previous</code></dt>
+                <dd>@T(rule.Chinese, rule.English)</dd>
+            }
+        </dl>
+        <DemoRazorSnippet Code="@GridExample" />
+        <p><a href="@Links.To(DemoCatalogDestinations.AnalysisView)">@DemoText.Chrome.AnalysisView</a></p>
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="upgrade-saved" Heading="@T("恢复默认布局", "Restore the default layout")">
+        <p>@T("下例是应用自己保存的 0.7.0 配置。按顺序把 owner 改为 lead，忽略已下线的 retired，把 hidden 取反写入 Visible，保留 name 的宽度。新列 region 使用声明中的默认值，排在显式列之后。",
+              "This application stored its own 0.7.0 layout. In order, translate owner to lead, skip the retired key, invert hidden into Visible and keep the width of name. The new region column follows the ordered keys with its declaration defaults.")</p>
+        <DemoRazorSnippet Language="JSON" Code="@Saved" />
+        <p>@T("版本未知、格式损坏、键为空、重命名后冲突、宽度超出本例的 48–1600 像素范围，或所有列都隐藏时，请保留上次可用视图并提示用户。用户同意后用 new BzsGridLayout() 恢复默认布局。核对查询条件和权限后，再用 BzsGridViewSerializer 保存当前格式。",
+              "On an unknown version, malformed data, blank key, alias collision, width outside this example’s 48–1600 px range or all columns hidden, report the problem and keep the last good view. With the user’s approval, reset with new BzsGridLayout(). Check query fields and permissions before saving the current format with BzsGridViewSerializer.")</p>
+        <p><code>scripts/package-consumer/Bzs.Blazor.Consumer/Components/Pages/UpgradeView.cs</code></p>
+    </DemoShowcaseSection>
+</article>

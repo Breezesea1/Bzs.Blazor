@@ -8,6 +8,9 @@ public sealed partial class BzsAvatar : BzsComponentBase
     private static readonly BzsIconData DefaultIcon = new(
         "M20 21a8 8 0 0 0-16 0M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8");
 
+    private string? _imageSource;
+    private bool _imageFailed;
+
     /// <summary>
     /// Gets or sets the optional image URL. Initials or icon content remains as a stable fallback.
     /// </summary>
@@ -36,7 +39,7 @@ public sealed partial class BzsAvatar : BzsComponentBase
     /// Gets or sets the avatar size.
     /// </summary>
     [Parameter]
-    public BzsAvatarSize Size { get; set; } = BzsAvatarSize.Medium;
+    public BzsSize Size { get; set; } = BzsSize.Medium;
 
     /// <summary>
     /// Gets or sets the avatar shape.
@@ -57,8 +60,6 @@ public sealed partial class BzsAvatar : BzsComponentBase
     [Parameter]
     public RenderFragment? ActionContent { get; set; }
 
-    private bool HasImage => !string.IsNullOrWhiteSpace(ImageUrl);
-
     private bool HasName => !string.IsNullOrWhiteSpace(Name);
 
     private bool HasAction => ActionContent is not null;
@@ -68,7 +69,7 @@ public sealed partial class BzsAvatar : BzsComponentBase
 
     private string NormalizedName => Name?.Trim() ?? string.Empty;
 
-    private string SizeName => BzsSizeNames.Avatar(Size);
+    private string SizeName => BzsAppearanceNames.Name(Size);
 
     private string ShapeName => Shape switch
     {
@@ -104,8 +105,14 @@ public sealed partial class BzsAvatar : BzsComponentBase
                 StringComparer.OrdinalIgnoreCase)
             {
                 ["data-bzs-avatar-size"] = SizeName,
+                ["data-bzs-size"] = SizeName,
                 ["data-bzs-avatar-shape"] = ShapeName,
             };
+
+            if (HasName || HasAction || _imageSource is null || _imageFailed)
+            {
+                attributes["data-bzs-glass-layer"] = "raised";
+            }
 
             if (HasName)
             {
@@ -190,27 +197,27 @@ public sealed partial class BzsAvatar : BzsComponentBase
         {
             throw new ArgumentOutOfRangeException(nameof(Shape), Shape, "The avatar shape is not supported.");
         }
+
+        var source = string.IsNullOrWhiteSpace(ImageUrl) ? null : ImageUrl.Trim();
+        if (!string.Equals(_imageSource, source, StringComparison.Ordinal))
+        {
+            _imageSource = source;
+            _imageFailed = false;
+        }
+    }
+
+    private void HandleImageError(string source)
+    {
+        if (string.Equals(_imageSource, source, StringComparison.Ordinal))
+        {
+            _imageFailed = true;
+        }
     }
 
     private bool HasAdditionalAccessibleName() => AdditionalAttributes?.Any(attribute =>
         (attribute.Key.Equals("aria-label", StringComparison.OrdinalIgnoreCase)
             || attribute.Key.Equals("aria-labelledby", StringComparison.OrdinalIgnoreCase))
         && !string.IsNullOrWhiteSpace(attribute.Value?.ToString())) == true;
-}
-
-/// <summary>
-/// Selects the fixed dimensions of a <see cref="BzsAvatar" />.
-/// </summary>
-public enum BzsAvatarSize
-{
-    /// <summary>Uses the compact avatar dimensions.</summary>
-    Small,
-
-    /// <summary>Uses the default avatar dimensions.</summary>
-    Medium,
-
-    /// <summary>Uses the large avatar dimensions.</summary>
-    Large,
 }
 
 /// <summary>

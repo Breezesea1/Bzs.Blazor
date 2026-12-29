@@ -1,0 +1,217 @@
+@using System.Globalization
+@using Microsoft.AspNetCore.Components.Forms
+@using Bzs.Blazor
+@implements IDisposable
+
+<EditForm Model="_draft" FormName="resource-assignment" OnValidSubmit="Accept" OnInvalidSubmit="Reject"
+          aria-label="@T("拟定资源分配", "Propose resource assignment")">
+    <div class="bzs-assignment-fields">
+        <BzsTreeSelect Label="@T("目标位置", "Destination")" Nodes="Destinations" Required @bind-Value="_draft.Destination" />
+        <BzsCascader Label="@T("交付筛选", "Delivery filters")" LevelLabels="FilterLabels" RootOptions="RegionOptions"
+                     OptionsProvider="LoadOptionsAsync" Required @bind-Value="_draft.Path" />
+        <div>
+            <strong>@T("已接受的筛选路径", "Accepted filter path")</strong>
+            <p role="status" aria-label="@T("已接受的筛选路径", "Accepted filter path")">@PathText(_draft.Path)</p>
+            <BzsCheckbox Label="@T("暂停西部查询", "Pause West lookup")" @bind-Value="PauseWest" />
+            <p role="status" aria-label="@T("西部查询", "West lookup")">@(_westReturned ? T("西部查询已返回。", "West lookup returned.") : null)</p>
+        </div>
+
+        <BzsTagInput Label="@T("分配标签", "Assignment tags")" Suggestions="TagSuggestions" @bind-Value="_draft.Tags" />
+
+        <div class="bzs-assignment-records">
+            <BzsCheckbox Label="@T("拒绝下次转移", "Decline next transfer")" @bind-Value="_declineNextTransfer" />
+            <BzsTransfer TItem="string" TKey="string" Label="@T("分配记录", "Assign records")"
+                         Items="Records" ItemKey="id => id" ItemName="id => id" Virtualization="RecordWindow"
+                         TargetKeys="_draft.RecordIds" TargetKeysChanged="ProposeTransfer" />
+        </div>
+
+        <BzsDropZone Label="@T("附件拖放区", "Attachment drop zone")">
+            <BzsFileUpload Label="@T("附件", "Attachment")" Description="@AttachmentInstructions"
+                           FilesLabel="@T("草稿附件", "Draft attachments")"
+                           Accept=".txt" MaximumFileCount="1" MaximumFileSize="@MaximumAttachmentBytes" Required
+                           @bind-Value="_draft.Files" />
+        </BzsDropZone>
+
+        <div>
+            <BzsButton Type="BzsButtonType.Submit" Disabled="@(!RendererInfo.IsInteractive)">@T("接受分配", "Accept assignment")</BzsButton>
+            <p role="status" aria-label="@T("提交状态", "Submission status")">@_submissionStatus</p>
+        </div>
+    </div>
+</EditForm>
+
+@if (_accepted is { } accepted)
+{
+    <section class="bzs-assignment-result" aria-label="@T("已接受的分配", "Accepted assignment")">
+        <h3>@T("已接受的分配", "Accepted assignment")</h3>
+        <dl>
+            <dt>@T("目标位置标识", "Destination ID")</dt>
+            <dd><code>@accepted.Destination</code></dd>
+            <dt>@T("筛选路径", "Filter path")</dt>
+            <dd>@PathText(accepted.Path) <code>@string.Join(" / ", accepted.Path)</code></dd>
+            <dt>@T("标签", "Tags")</dt>
+            <dd>@(accepted.Tags.Length == 0 ? T("无", "None") : string.Join(", ", accepted.Tags))</dd>
+            <dt>@T("附件", "Attachment")</dt>
+            <dd>@T($"{accepted.FileName}（{accepted.FileSize} 字节）", $"{accepted.FileName} ({accepted.FileSize} bytes)")</dd>
+        </dl>
+        <details>
+            <summary>@T($"记录标识（{accepted.RecordIds.Length} 项）", $"Record IDs ({accepted.RecordIds.Length})")</summary>
+            <p><code>@(accepted.RecordIds.Length == 0 ? T("无", "None") : string.Join(", ", accepted.RecordIds))</code></p>
+        </details>
+    </section>
+}
+
+@code {
+    private const int RecordsPerList = 80;
+    private const long MaximumAttachmentBytes = 1024;
+    private static readonly string[] Records = Enumerable.Range(1, 2 * RecordsPerList)
+        .Select(index => $"R-{index.ToString("000", CultureInfo.InvariantCulture)}").ToArray();
+    private static readonly BzsListVirtualization RecordWindow = new(216, 36, 2);
+
+    private readonly Draft _draft = new();
+    private TaskCompletionSource? _westPause;
+    private bool _westReturned;
+    private bool _disposed;
+    private bool _declineNextTransfer;
+    private string? _submissionStatus;
+    private AcceptedAssignment? _accepted;
+
+    private static IReadOnlyList<BzsTreeNode> Destinations =>
+    [
+        new("operations", T("运营部", "Operations"),
+        [
+            new("field-sites", T("外勤站点", "Field sites"),
+            [
+                new("ops-field-riverside", T("河畔站", "Riverside")),
+                new("ops-field-hilltop", T("山顶站", "Hilltop")),
+            ]),
+        ]),
+        new("training-centre", T("培训中心", "Training centre")),
+    ];
+
+    private static readonly DeliveryRoute[] Routes =
+    [
+        new(new("east", "东部", "East"), new("planning", "规划组", "Planning"), new("pavilion", "展馆", "Pavilion")),
+        new(new("west", "西部", "West"), new("studio", "工作室", "Studio"), new("bay", "海湾", "Bay")),
+        new(new("north", "北部", "North"), new("logistics", "后勤组", "Logistics"), new("depot", "仓库", "Depot")),
+    ];
+
+    private static IReadOnlyList<string> FilterLabels => [T("地区", "Region"), T("团队", "Team"), T("地点", "Location")];
+    private static IReadOnlyList<BzsSelectOption<string>> RegionOptions => ToOptions(Routes.Select(route => route.Region));
+    private static IReadOnlyList<string> TagSuggestions => [T("待审核", "Review"), T("优先", "Priority")];
+    private static string AttachmentInstructions =>
+        T($"选择一个不超过 {MaximumAttachmentBytes} 字节的 .txt 文件。", $"Choose one .txt file up to {MaximumAttachmentBytes} bytes.");
+
+    private async ValueTask<IReadOnlyList<BzsSelectOption<string>>> LoadOptionsAsync(
+        IReadOnlyList<string> prefix, CancellationToken cancellationToken)
+    {
+        if (prefix.Count == 1 && prefix[0] == "west" && _westPause is { } paused)
+        {
+            // Deliberately finish this lookup after cancellation to demonstrate the stale-response guard.
+            await paused.Task;
+            if (!_disposed)
+            {
+                _westReturned = true;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        else
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+        }
+
+        var routes = Routes.Where(route => route.Region.Key == prefix[0]);
+        return ToOptions(prefix.Count == 1
+            ? routes.Select(route => route.Team)
+            : routes.Where(route => route.Team.Key == prefix[1]).Select(route => route.Location));
+    }
+
+    private bool PauseWest
+    {
+        get => _westPause is not null;
+        set
+        {
+            if (value)
+            {
+                _westReturned = false;
+                _westPause ??= new(TaskCreationOptions.RunContinuationsAsynchronously);
+            }
+            else
+            {
+                ReleaseWest();
+            }
+        }
+    }
+
+    private void ReleaseWest()
+    {
+        var paused = _westPause;
+        _westPause = null;
+        paused?.TrySetResult();
+    }
+
+    private static IReadOnlyList<BzsSelectOption<string>> ToOptions(IEnumerable<Choice> choices) =>
+        choices.DistinctBy(choice => choice.Key).Select(choice => new BzsSelectOption<string>(choice.Key, choice.Label)).ToArray();
+
+    private static string PathText(IReadOnlyList<string> path)
+    {
+        if (path.Count == 0) return T("尚未选择", "No selection yet");
+        var route = Routes.First(route => route.Region.Key == path[0]
+            && (path.Count < 2 || route.Team.Key == path[1])
+            && (path.Count < 3 || route.Location.Key == path[2]));
+        return string.Join(" / ", new[] { route.Region.Label, route.Team.Label, route.Location.Label }.Take(path.Count));
+    }
+
+    private void ProposeTransfer(IReadOnlyList<string> proposed)
+    {
+        if (_declineNextTransfer)
+        {
+            _declineNextTransfer = false;
+            return;
+        }
+
+        _draft.RecordIds = proposed;
+    }
+
+    private void Accept()
+    {
+        if (_draft.Destination is not { } destination || _draft.Path.Count != FilterLabels.Count || _draft.Files.Count != 1)
+        {
+            Reject();
+            return;
+        }
+
+        var file = _draft.Files[0];
+        _accepted = new(destination, _draft.Path.ToArray(), _draft.Tags.ToArray(),
+            _draft.RecordIds.Order(StringComparer.Ordinal).ToArray(), file.Name, file.Size);
+        _submissionStatus = T("分配已接受。", "Assignment accepted.");
+    }
+
+    private void Reject() => _submissionStatus = T("请更正有提示的字段，然后重新提交。", "Correct the highlighted fields and submit again.");
+
+    internal static string T(string zh, string en) => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? zh : en;
+
+    void IDisposable.Dispose()
+    {
+        _disposed = true;
+        ReleaseWest();
+    }
+
+    private sealed record Choice(string Key, string Zh, string En)
+    {
+        public string Label => T(Zh, En);
+    }
+
+    private sealed record DeliveryRoute(Choice Region, Choice Team, Choice Location);
+
+    private sealed record AcceptedAssignment(string Destination, string[] Path, string[] Tags, string[] RecordIds,
+        string FileName, long FileSize);
+
+    private sealed class Draft
+    {
+        public string? Destination { get; set; }
+        public IReadOnlyList<string> Path { get; set; } = [];
+        public IReadOnlyList<string> Tags { get; set; } = [];
+        public IReadOnlyList<string> RecordIds { get; set; } = Records.Skip(RecordsPerList).ToArray();
+        public IReadOnlyList<IBrowserFile> Files { get; set; } = [];
+    }
+}

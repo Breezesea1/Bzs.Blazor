@@ -1,0 +1,7 @@
+<BzsTextInput Label="@L("项目名称", "Project name")" @bind-Value="_name"
+              UpdateMode="@(Alternate ? BzsInputUpdateMode.Input : BzsInputUpdateMode.Change)" />
+<output>@L("项目名称", "Project name") · @_name</output>
+
+@code {
+    private string? _name;
+}

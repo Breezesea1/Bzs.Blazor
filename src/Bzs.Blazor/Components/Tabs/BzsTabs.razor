@@ -10,7 +10,7 @@
         </CascadingValue>
     </div>
 
-    <div @ref="_tabListElement" @attributes="TabListAttributes">
+    <div @ref="_tabListElement" @attributes="TabListAttributes" data-bzs-glass-control="">
         @foreach (var item in Items)
         {
             var isSelected = IsSelected(item);

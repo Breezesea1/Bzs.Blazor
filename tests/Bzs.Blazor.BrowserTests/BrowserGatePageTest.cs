@@ -97,7 +97,7 @@ public abstract class BrowserGatePageTest : PageTest
     {
         var chrome = DemoChrome.Read(isChinese);
 
-        await Expect(Page.Locator("a[href='#main-content']")).ToHaveTextAsync(chrome.SkipLink);
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = chrome.SkipLink, Exact = true })).ToBeVisibleAsync();
         var navigation = Page.GetByRole(
             AriaRole.Navigation,
             new() { Name = chrome.NavigationAccessibleName, Exact = true });
@@ -234,11 +234,38 @@ public abstract class BrowserGatePageTest : PageTest
         Assert.Equal(expectedRuntimeLinks, actualRuntimeLinks.Select(text => text.Trim()));
     }
 
+    private async Task AssertLandingMaterialsAsync(DemoDestinationUrls urls, string? culture)
+    {
+        var chinese = culture is not DemoDestinationUrls.English;
+        var hero = Page.GetByTestId("landing-hero");
+        var core = ReferenceDirectory.All.Count(entry => !entry.RequiresEffects) + 1; // Dedicated Icon page.
+        var effects = ReferenceDirectory.All.Count(entry => entry.RequiresEffects);
+        await Expect(hero).ToContainTextAsync(chinese ? $"{core} 个核心组件" : $"{core} core components",
+            new() { Timeout = 5000 });
+        await Expect(hero).ToContainTextAsync(chinese ? $"{effects} 个特效组件" : $"{effects} effect components");
+        var glass = hero.GetByRole(AriaRole.Switch, new() { Name = chinese ? "玻璃材质" : "Glass surface" });
+        await Expect(glass).ToBeEnabledAsync();
+        await Expect(glass).ToBeCheckedAsync();
+        var preview = hero.GetByRole(AriaRole.Group, new() { Name = chinese ? "材质预览" : "Material preview" });
+        await Expect(preview).ToHaveCSSAsync("backdrop-filter", "blur(18px) saturate(1.35)");
+        await glass.PressAsync("Space");
+        await Expect(glass).Not.ToBeCheckedAsync();
+        await Expect(preview).ToHaveCSSAsync("backdrop-filter", "none");
+        await Expect(glass).ToBeFocusedAsync();
+        await glass.PressAsync("Space");
+        await Expect(preview).ToHaveCSSAsync("backdrop-filter", "blur(18px) saturate(1.35)");
+        var lab = hero.GetByRole(AriaRole.Link, new() { Name = chinese ? "材质实验室" : "Material Lab", Exact = true });
+        var effectsLab = hero.GetByRole(AriaRole.Link, new() { Name = chinese ? "特效实验室" : "Effects Lab", Exact = true });
+        Assert.Equal(urls.To(DemoCatalogDestinations.MaterialLab, culture), await lab.EvaluateAsync<string>("a => a.href"));
+        Assert.Equal(urls.To(DemoCatalogDestinations.EffectsLab, culture), await effectsLab.EvaluateAsync<string>("a => a.href"));
+    }
+
     protected async Task AssertLandingPageCopyFollowsCultureAsync(DemoDestinationUrls urls)
     {
         await Page.GotoAsync(urls.Root());
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 }))
             .ToHaveTextAsync("为 Blazor 而生的紧凑组件库");
+        await AssertLandingMaterialsAsync(urls, null);
         await Expect(Page.GetByTestId("landing-install").GetByRole(
             AriaRole.Heading, new() { Name = "安装", Exact = true })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("landing-features").GetByRole(
@@ -250,6 +277,7 @@ public abstract class BrowserGatePageTest : PageTest
         await Page.GotoAsync(urls.Root(DemoDestinationUrls.English));
         await Expect(Page.GetByRole(AriaRole.Heading, new() { Level = 1 }))
             .ToHaveTextAsync("A compact component library for Blazor");
+        await AssertLandingMaterialsAsync(urls, DemoDestinationUrls.English);
         await Expect(Page.GetByTestId("landing-install").GetByRole(
             AriaRole.Heading, new() { Name = "Installation", Exact = true })).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("landing-features").GetByRole(
@@ -263,15 +291,22 @@ public abstract class BrowserGatePageTest : PageTest
         DemoDestinationUrls urls,
         string? culture)
     {
-        await Page.GotoAsync(urls.Root(culture));
+        var address = urls.Root(culture);
+        await Page.GotoAsync(address);
         await Expect(Page.GetByTestId("landing-page")).ToHaveAttributeAsync("data-interactive", "true");
 
-        await Page.GetByTestId("landing-cta-install").ClickAsync();
-        await Expect(Page).ToHaveURLAsync(new Regex("#landing-install$"));
+        var install = Page.GetByTestId("landing-cta-install");
+        var installAddress = address + "#landing-install";
+        Assert.Equal(installAddress, await install.EvaluateAsync<string>("link => link.href"));
+        await install.ClickAsync();
+        await Expect(Page).ToHaveURLAsync(installAddress);
         await Expect(Page.GetByTestId("landing-install")).ToBeInViewportAsync();
 
-        await Page.GetByTestId("landing-cta-groups").ClickAsync();
-        await Expect(Page).ToHaveURLAsync(new Regex("#landing-component-groups$"));
+        var groups = Page.GetByTestId("landing-cta-groups");
+        var groupsAddress = address + "#landing-component-groups";
+        Assert.Equal(groupsAddress, await groups.EvaluateAsync<string>("link => link.href"));
+        await groups.ClickAsync();
+        await Expect(Page).ToHaveURLAsync(groupsAddress);
         await Expect(Page.GetByTestId("landing-component-groups")).ToBeInViewportAsync();
     }
 
@@ -320,9 +355,11 @@ public abstract class BrowserGatePageTest : PageTest
         await Page.GotoAsync(urls.Root(culture));
 
         var snippet = Page.GetByTestId("landing-install-snippet");
-        await Expect(snippet).ToContainTextAsync("dotnet add package Bzs.Blazor");
-        await Expect(snippet).ToContainTextAsync($"--version {DemoReleases.LatestVersion}");
-        await Expect(snippet).ToContainTextAsync("AddBzsBlazor()");
+        var command = $"dotnet add package Bzs.Blazor --version {DemoReleases.LatestVersion}";
+        await Expect(snippet).ToHaveTextAsync(command);
+        var registration = Page.GetByTestId("landing-registration");
+        await Expect(registration.Locator("code")).ToHaveTextAsync("using Bzs.Blazor;\n\nbuilder.Services.AddBzsBlazor();");
+        await Expect(registration.GetByRole(AriaRole.Button)).ToBeEnabledAsync();
 
         await Expect(Page.GetByTestId("landing-page")).ToHaveAttributeAsync("data-interactive", "true");
         await Page.GetByTestId("landing-copy").ClickAsync();
@@ -335,7 +372,7 @@ public abstract class BrowserGatePageTest : PageTest
 
         var release = Page.GetByTestId("landing-release");
         await Expect(release.GetByTestId("landing-release-version"))
-            .ToHaveTextAsync(new Regex(@"^\d+\.\d+\.\d+$"));
+            .ToHaveTextAsync(DemoReleases.LatestVersion);
 
         await release.GetByTestId("landing-release-more").ClickAsync();
         await Expect(Page).ToHaveURLAsync(urls.To(DemoCatalogDestinations.Releases, culture));

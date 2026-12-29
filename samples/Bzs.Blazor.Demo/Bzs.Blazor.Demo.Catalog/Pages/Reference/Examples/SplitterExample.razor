@@ -1,0 +1,16 @@
+<BzsSplitter AccessibleName="@L("导航窗格大小", "Navigation pane size")"
+             KeyboardStep="@(Alternate ? 10 : 5)" @bind-FirstPaneSize="_navigationSize">
+    <FirstPane>
+        <p>@L("导航", "Navigation")</p>
+        <p>@L("项目与文件", "Projects and files")</p>
+    </FirstPane>
+    <SecondPane>
+        <p>@L("工作区", "Workspace")</p>
+        <p>@L("查看当前项目内容。", "Read the current project's content.")</p>
+    </SecondPane>
+</BzsSplitter>
+<output>@L("导航", "Navigation") · @_navigationSize.ToString("0.#")%</output>
+
+@code {
+    private double _navigationSize = 50;
+}

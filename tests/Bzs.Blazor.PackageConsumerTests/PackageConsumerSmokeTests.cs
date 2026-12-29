@@ -1,4 +1,6 @@
+using System.Collections.Concurrent;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 
@@ -6,6 +8,80 @@ namespace Bzs.Blazor.PackageConsumerTests;
 
 public sealed class PackageConsumerSmokeTests
 {
+    [Fact]
+    public async Task CoreFormRendersNativeFieldsAndPostsWithJavaScriptDisabled()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("BZS_PACKAGE_CONSUMER_BASE_URL");
+        Assert.False(string.IsNullOrWhiteSpace(baseUrl), "BZS_PACKAGE_CONSUMER_BASE_URL must point to the package consumer.");
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync();
+        await using var context = await browser.NewContextAsync(new() { JavaScriptEnabled = false });
+        await using var page = await context.NewPageAsync();
+
+        var response = await page.GotoAsync($"{baseUrl}/core-form/static");
+        Assert.True(response?.Ok ?? false, "Could not load the static core form.");
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Project review" }))
+            .ToBeVisibleAsync();
+        await ExerciseCoreFormAsync(page);
+    }
+
+    [Fact]
+    public async Task CoreFormValidatesAndSubmitsInInteractiveRenderModes()
+    {
+        var baseUrl = Environment.GetEnvironmentVariable("BZS_PACKAGE_CONSUMER_BASE_URL");
+        Assert.False(string.IsNullOrWhiteSpace(baseUrl), "BZS_PACKAGE_CONSUMER_BASE_URL must point to the package consumer.");
+        var consumerOrigin = new Uri(baseUrl!).GetLeftPart(UriPartial.Authority);
+
+        using var playwright = await Playwright.CreateAsync();
+        await using var browser = await playwright.Chromium.LaunchAsync();
+        await using var context = await browser.NewContextAsync();
+        var requests = new ConcurrentQueue<string>();
+        var successfulResponses = new ConcurrentQueue<string>();
+        context.Request += (_, request) => requests.Enqueue(request.Url);
+        context.Response += (_, response) =>
+        {
+            if (response.Ok)
+            {
+                successfulResponses.Enqueue(response.Url);
+            }
+        };
+
+        await using var page = await context.NewPageAsync();
+        page.SetDefaultTimeout(45_000);
+        foreach (var runtime in GetRequestedRuntimes().Where(runtime => runtime != "aot"))
+        {
+            var response = await page.GotoAsync($"{baseUrl}/core-form/{runtime}");
+            Assert.True(response?.Ok ?? false, $"Could not load the {runtime} core form.");
+
+            var renderer = runtime switch
+            {
+                "server" => "^Server$",
+                "wasm" => "^WebAssembly$",
+                "auto" => "^(Server|WebAssembly)$",
+                _ => throw new InvalidOperationException($"Unsupported core form runtime '{runtime}'."),
+            };
+            await Expect(page.GetByTestId("core-form-renderer"))
+                .ToHaveTextAsync(new Regex(renderer), new() { Timeout = 45_000 });
+            await ExerciseCoreFormAsync(page);
+        }
+
+        Assert.Contains(successfulResponses, url => MatchesRuntimeAsset(url, "_content/Bzs.Blazor/bzs.blazor.css"));
+        foreach (var requestUrl in requests)
+        {
+            var uri = new Uri(requestUrl);
+            Assert.Equal(consumerOrigin, uri.GetLeftPart(UriPartial.Authority));
+            var path = Uri.UnescapeDataString(uri.AbsolutePath);
+            if (path.StartsWith("/_content/", StringComparison.Ordinal))
+            {
+                Assert.StartsWith("/_content/Bzs.Blazor/", path, StringComparison.Ordinal);
+            }
+
+            Assert.DoesNotContain("Bzs.Blazor.Effects", path, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Bzs.Blazor.Demo", path, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     [Fact]
     public void PublishedPackageStaticAssetsMatchEndpointIntegrityMetadata()
     {
@@ -203,6 +279,38 @@ public sealed class PackageConsumerSmokeTests
     private static bool IsAllowedRequestFailure(string? failure) =>
         string.Equals(failure, "net::ERR_ABORTED", StringComparison.OrdinalIgnoreCase);
 
+    private static async Task ExerciseCoreFormAsync(IPage page)
+    {
+        var project = page.GetByRole(AriaRole.Textbox, new() { Name = "Project name", Exact = true });
+        var reviewers = page.GetByRole(AriaRole.Spinbutton, new() { Name = "Reviewer count", Exact = true });
+        var submit = page.GetByRole(AriaRole.Button, new() { Name = "Submit project review", Exact = true });
+        var result = page.GetByTestId("core-form-result");
+        var validation = page.GetByTestId("core-form-validation");
+
+        await Expect(page.Locator("[data-bzs-theme], [data-bzs-overlay-host]")).ToHaveCountAsync(0);
+        await Expect(project).ToHaveValueAsync("Foundation review");
+        await Expect(project).ToHaveAccessibleDescriptionAsync("Use the name from your review request.");
+        await Expect(project).ToHaveAttributeAsync("autocomplete", "off");
+        await Expect(reviewers).ToHaveValueAsync("2");
+
+        await project.FillAsync("Aurora");
+        await reviewers.FillAsync("0");
+        await reviewers.PressAsync("Tab");
+        await submit.PressAsync("Enter");
+        await Expect(validation).ToContainTextAsync("Reviewer count must be between 1 and 20.");
+        await Expect(reviewers).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(result).ToHaveTextAsync("No project review submitted.");
+        await Expect(project).ToHaveValueAsync("Aurora");
+
+        await reviewers.FillAsync("4");
+        await reviewers.PressAsync("Tab");
+        await submit.PressAsync("Enter");
+        await Expect(result).ToHaveTextAsync("Submitted Aurora with 4 reviewers.");
+        await Expect(page.GetByText("Reviewer count must be between 1 and 20.", new() { Exact = true }))
+            .ToHaveCountAsync(0);
+        await Expect(reviewers).Not.ToHaveAttributeAsync("aria-invalid", "true");
+    }
+
     private static bool MatchesRuntimeAsset(string url, string logicalAsset)
     {
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
@@ -325,7 +433,7 @@ public sealed class PackageConsumerSmokeTests
             MimeType = "text/plain",
             Buffer = "Package consumer upload"u8.ToArray(),
         });
-        await Expect(page.GetByText("package-review.txt", new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByText("Attachment: package-review.txt", new() { Exact = true })).ToBeVisibleAsync();
 
         var grid = page.GetByTestId($"{runtime}-grid");
         var table = grid.GetByRole(AriaRole.Table, new() { Name = "Package work items" });

@@ -1,0 +1,17 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<BzsFileUpload Label="@L("附件", "Attachments")" Description="@L("选择不超过 1 MB 的文本文件。", "Choose text files up to 1 MB.")"
+               Multiple="@Alternate" Accept=".txt" MaximumFileSize="1048576" @bind-Value="_files" />
+<output>@L("已选文件数", "Files selected") · @_files.Count</output>
+
+@code {
+    private IReadOnlyList<IBrowserFile> _files = [];
+
+    protected override void OnParametersSet()
+    {
+        if (!Alternate && _files.Count > 1)
+        {
+            _files = [_files[0]];
+        }
+    }
+}

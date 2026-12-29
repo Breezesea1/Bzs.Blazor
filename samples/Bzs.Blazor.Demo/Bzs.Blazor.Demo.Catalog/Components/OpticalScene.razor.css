@@ -1,0 +1,54 @@
+.optical-demo-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-block-end: 1rem;
+}
+
+.optical-demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.optical-demo-controls label,
+.optical-demo-panels label {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.optical-demo-controls select,
+.optical-demo-input,
+.optical-demo-button {
+    color: var(--bzs-text);
+    background: var(--bzs-surface);
+    border: 1px solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+    font: inherit;
+    min-block-size: var(--bzs-control-height);
+    padding-inline: 0.5rem;
+}
+
+.optical-demo-button {
+    align-self: end;
+}
+
+.optical-demo-button:disabled {
+    color: var(--bzs-disabled-text);
+}
+
+.optical-demo-input {
+    min-inline-size: 0;
+}
+
+.optical-demo-panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    padding: clamp(0.75rem, 4vw, 2rem);
+    gap: 1rem;
+}
+
+.optical-demo-panels ::deep .optical-demo-panel {
+    padding: 2.25rem 1rem 1rem;
+}

@@ -48,3 +48,11 @@
         margin-inline-end: var(--bzs-navigation-drawer-width, 16rem);
     }
 }
+
+/* A responsive drawer becomes an overlay at this breakpoint. Retaining its
+   desktop margin for even part of the transition squeezes the new viewport. */
+@media (width < 48rem) {
+    .bzs-app-shell ::deep > [data-bzs-navigation-drawer-variant="responsive"] ~ :is(.bzs-main-content, .bzs-app-bar) {
+        transition-property: none;
+    }
+}

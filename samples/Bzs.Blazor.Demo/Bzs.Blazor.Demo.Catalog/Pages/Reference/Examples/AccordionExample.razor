@@ -1,0 +1,12 @@
+<BzsAccordion Items="@Sections" AllowMultiple="@Alternate" HeadingLevel="3" @bind-ExpandedIds="_expanded">
+    <SectionContent Context="section">
+        <p>@(section.Id == "shipping" ? L("订单将在两个工作日内发货。", "Orders ship within two business days.")
+                                      : L("可在 30 天内退货。", "Returns are open for 30 days."))</p>
+    </SectionContent>
+</BzsAccordion>
+<output>@L("已展开", "Open sections") · @_expanded.Count</output>
+
+@code {
+    private readonly BzsAccordionSection[] Sections = [new("shipping", L("配送", "Shipping")), new("returns", L("退货", "Returns"))];
+    private IReadOnlyCollection<string> _expanded = ["shipping"];
+}

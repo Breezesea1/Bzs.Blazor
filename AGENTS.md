@@ -5,14 +5,14 @@
 | Target framework | .NET 10 |
 | Library | Razor Class Library |
 | Demo interactivity | Auto, per page |
-| Public namespace | `Bzs.Blazor` |
+| Public namespaces | `Bzs.Blazor` and `Bzs.Blazor.Effects` |
 
 ## Architecture
 
-- `src/Bzs.Blazor` is the only runtime package.
-- Public components use the `Bzs` prefix and stay in the `Bzs.Blazor` namespace.
+- `src/Bzs.Blazor` is the standalone core. Optional `src/Bzs.Blazor.Effects` references core, and loads creative assets locally on demand (ADR 0043).
+- Public components use the `Bzs` prefix and stay in their package namespace.
 - Source folders are organized by component concept; folder names do not leak into the public namespace.
-- The runtime package has no third-party UI dependency and no dependency on reference applications.
+- The core package has no third-party UI dependency and no dependency on reference applications.
 - Components support Interactive Server, Interactive WebAssembly, and Interactive Auto. Passive markup must remain useful under static SSR.
 - Consumer applications choose render modes and own theme persistence.
 
@@ -36,7 +36,7 @@
 
 - Keep Release trimming and WASM AOT free of IL2xxx and IL3050 warnings.
 - Test public behavior, not internal DOM shape or CSS class strings.
-- Run build, unit tests, browser tests, pack, and temporary-package consumption before release.
+- Run build, unit tests, browser tests, pack, and temporary-package consumption for both core-only and core-plus-Effects consumers before release.
 
 ## Agent skills
 

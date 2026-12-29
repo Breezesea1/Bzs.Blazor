@@ -10,6 +10,11 @@ public static class DemoNavIcons
 
     public static BzsIconData ThemeFoundation { get; } = new("M12 2.7 17.66 8.36a8 8 0 1 1-11.31 0z");
 
+    internal static BzsIconData Icon { get; } = new("M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z");
+
+    internal static BzsIconData ExternalLink { get; } = new(
+        "M13 5h6v6m0-6-8 8m6 0v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5");
+
     public static BzsIconData Foundation { get; } = new(
         "m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
         + "M22 17.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65");

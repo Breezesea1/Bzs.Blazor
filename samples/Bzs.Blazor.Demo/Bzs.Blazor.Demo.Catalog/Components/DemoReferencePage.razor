@@ -1,0 +1,41 @@
+<PageTitle>@Title · Bzs.Blazor</PageTitle>
+
+<article class="demo-page demo-reference-page" aria-labelledby="@TitleId">
+    <header class="demo-reference-header">
+        <div class="demo-reference-links">
+            <a href="@Links.To(Group)">
+                <BzsIcon Icon="BzsIcons.ChevronLeft" />
+                @DemoCatalogChrome.GetName(Group)
+            </a>
+            <a href="@SourceUrl">
+                @DemoText.ComponentReference.ViewSource
+                <BzsIcon Icon="@DemoNavIcons.ExternalLink" />
+            </a>
+        </div>
+        <div class="demo-reference-title">
+            <h1 id="@TitleId">@Title</h1>
+            <code>@ComponentName</code>
+        </div>
+        <p class="demo-page-summary">@Summary</p>
+    </header>
+
+    @ChildContent
+
+    @if (Related.Count > 0)
+    {
+        <DemoShowcaseSection HeadingId="@RelatedTitleId" Heading="@DemoText.ComponentReference.Related">
+            <ul class="demo-reference-related">
+                @foreach (var destination in Related)
+                {
+                    <li @key="destination.Id">
+                        <a href="@Links.To(destination)">
+                            <BzsIcon Icon="destination.Icon" />
+                            @DemoCatalogChrome.GetName(destination)
+                            <BzsIcon Icon="BzsIcons.ChevronRight" />
+                        </a>
+                    </li>
+                }
+            </ul>
+        </DemoShowcaseSection>
+    }
+</article>

@@ -1,9 +1,21 @@
 @namespace Bzs.Blazor
 @inherits BzsInputBase<IReadOnlyList<IBrowserFile>>
 
-<BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@CurrentError" Required="@Required">
+<BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
     <div class="bzs-file-upload">
-        <InputFile @key="InputKey" @attributes="InputAttributes" OnChange="OnInputChangedAsync" />
+        <div class="bzs-file-upload__picker"
+             data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"
+             data-bzs-size="@BzsAppearanceNames.Name(Size)"
+             data-bzs-shape="@(Shape is { } shape ? BzsAppearanceNames.Name(shape) : null)"
+             data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)">
+            <div @ref="_root" data-bzs-file-selection="@NativeSelection">
+                @foreach (var picker in _pickers)
+                {
+                    <InputFile @key="picker" @attributes="(picker == ActivePicker ? InputAttributes : RetainedPickerAttributes)"
+                               OnChange="args => OnInputChangedAsync(picker, args)" />
+                }
+            </div>
+        </div>
 
         @if (SelectedFiles.Count == 0)
         {
@@ -61,7 +73,7 @@
 
             @if (!Disabled && !ReadOnly)
             {
-                <button type="button" class="bzs-file-upload__clear" @onclick="ClearAsync">@EffectiveClearText</button>
+                <button type="button" class="bzs-file-upload__clear" data-bzs-glass-control="" @onclick="ClearAsync">@EffectiveClearText</button>
             }
         }
     </div>

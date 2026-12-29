@@ -1,0 +1,216 @@
+@using System.Globalization
+@inject NavigationManager Navigation
+@inject DemoDestinationLinks Links
+
+@if (_entry is { } entry)
+{
+    <div class="bzs-reference-view" data-demo-reference="@(RendererInfo.IsInteractive ? "interactive" : "prerender")">
+        <DemoReferencePage Destination="entry.Destination" Group="DemoCatalogDestinations.Components"
+                           ComponentName="@entry.ComponentName" Summary="@entry.Usage" SourceUrl="@entry.Source" Related="@Related(entry)">
+            <DemoShowcaseSection Class="bzs-reference-playground" HeadingId="example-settings" Heading="@L("交互示例", "Interactive example")">
+                <div class="bzs-reference-settings" role="group" aria-label="@L("示例设置", "Example settings")">
+                    <BzsButton Variant="@(_alternate ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Disabled="@(!_ready)" aria-pressed="@(_alternate ? "true" : "false")"
+                               Click="() => _alternate = !_alternate">@entry.Setting</BzsButton>
+                    <BzsButton Variant="@(_mode == BzsThemeMode.Light ? BzsButtonVariant.Primary : BzsButtonVariant.Ghost)" Disabled="@(!_ready)" aria-pressed="@(_mode == BzsThemeMode.Light ? "true" : "false")"
+                               Click="() => ToggleMode(BzsThemeMode.Light)">@L("浅色预览", "Light preview")</BzsButton>
+                    <BzsButton Variant="@(_mode == BzsThemeMode.Dark ? BzsButtonVariant.Primary : BzsButtonVariant.Ghost)" Disabled="@(!_ready)" aria-pressed="@(_mode == BzsThemeMode.Dark ? "true" : "false")"
+                               Click="() => ToggleMode(BzsThemeMode.Dark)">@L("深色预览", "Dark preview")</BzsButton>
+                    <BzsButton Variant="@(Material == BzsMaterial.Solid ? BzsButtonVariant.Primary : BzsButtonVariant.Ghost)" Disabled="@(!_ready)" aria-pressed="@(Material == BzsMaterial.Solid ? "true" : "false")"
+                               Click="ToggleMaterial">@L("纯色背景", "Solid background")</BzsButton>
+                    @if (CanCompare)
+                    {
+                        <BzsButton Class="bzs-reference-compare" Variant="@(_compare ? BzsButtonVariant.Secondary : BzsButtonVariant.Ghost)"
+                                   EndIcon="@(_compare ? BzsIcons.ChevronUp : BzsIcons.ChevronDown)"
+                                   Disabled="@(!_ready)" aria-expanded="@(_compare ? "true" : "false")" aria-controls="preview-optics"
+                                   Click="() => _compare = !_compare">@L("光学对照", "Compare glass")</BzsButton>
+                    }
+                </div>
+                @if (CanCompare)
+                {
+                    <div id="preview-optics" class="bzs-reference-settings bzs-reference-optics"
+                         role="group" aria-label="@L("光学参数", "Optical settings")" hidden="@(!_compare)">
+                        @if (HasOpticalStage)
+                        {
+                            <BzsButton Variant="@(FineStripes ? BzsButtonVariant.Primary : BzsButtonVariant.Ghost)"
+                                       aria-pressed="@(FineStripes ? "true" : "false")"
+                                       Click="() => _stripes = !FineStripes">@L("细纹背景", "Fine stripes")</BzsButton>
+                        }
+                        <BzsButton Variant="@(_noBlur ? BzsButtonVariant.Primary : BzsButtonVariant.Ghost)"
+                                   aria-pressed="@(_noBlur ? "true" : "false")"
+                                   Click="() => _noBlur = !_noBlur">@L("关闭模糊", "Disable blur")</BzsButton>
+                        <BzsButton Variant="@(_noRefraction ? BzsButtonVariant.Primary : BzsButtonVariant.Ghost)"
+                                   aria-pressed="@(_noRefraction ? "true" : "false")"
+                                   Click="() => _noRefraction = !_noRefraction">@L("关闭折射", "Disable refraction")</BzsButton>
+                        <BzsButton Variant="BzsButtonVariant.Ghost" Click="ResetOptics">@L("恢复光学默认值", "Reset optics")</BzsButton>
+                    </div>
+                }
+                <BzsThemeScope Class="bzs-reference-preview-theme" Mode="@_mode" Material="@_material"
+                               GlassQuality="@(HasOpticalStage ? BzsGlassQuality.Optical : null)">
+                    <div class="@PreviewClass(entry)" role="group" aria-label="@L("组件预览", "Component preview")">
+                        @if (HasOpticalStage)
+                        {
+                            <BzsOpticalBackground Class="bzs-reference-scene" Source="@OpticalSource">
+                                <div class="bzs-reference-preview-content">@entry.Preview(_alternate)</div>
+                            </BzsOpticalBackground>
+                        }
+                        else
+                        {
+                            <div class="bzs-reference-preview-content">@entry.Preview(_alternate)</div>
+                        }
+                    </div>
+                </BzsThemeScope>
+                @if (OpticalSource is not null)
+                {
+                    <p class="bzs-reference-material-note">
+                        @L("下方代码只包含组件。要调整或导出预览背景和折射效果，请打开", "The snippet covers the component. To adjust or export the backdrop and refraction, open the")
+                        <a href="@Links.To(DemoCatalogDestinations.MaterialLab)" data-enhance-nav="false">@DemoCatalogChrome.GetName(DemoCatalogDestinations.MaterialLab)</a>
+                    </p>
+                }
+                <div class="bzs-reference-code">
+                    <DemoRazorSnippet Code="@entry.Snippet(_alternate, _mode, Material)" />
+                </div>
+            </DemoShowcaseSection>
+            <DemoShowcaseSection Class="bzs-reference-section" HeadingId="example-parameters" Heading="@DemoText.ComponentReference.Parameters">
+                <p>@entry.Parameters</p>
+                @Members(entry.Api.Where(p => !p.IsEvent && !p.IsTemplate))
+            </DemoShowcaseSection>
+            <DemoShowcaseSection Class="bzs-reference-section" HeadingId="example-events" Heading="@DemoText.ComponentReference.Events">
+                @if (entry.Api.Any(p => p.IsEvent))
+                {
+                    <p>@L("订阅回调以处理操作。对带 Changed 的值，父组件可以接受修改并传回新值，也可以保留当前值。",
+                         "Handle commands with callbacks. For a Changed callback, accept the proposed value by passing it back, or retain the current value.")</p>
+                    @Members(entry.Api.Where(p => p.IsEvent))
+                }
+                else
+                {
+                    <p>@L("此组件没有专用的事件回调。", "This component declares no event callbacks.")</p>
+                }
+            </DemoShowcaseSection>
+            <DemoShowcaseSection Class="bzs-reference-section" HeadingId="example-templates" Heading="@DemoText.ComponentReference.Templates">
+                @if (entry.Api.Any(p => p.IsTemplate))
+                {
+                    <p>@L("使用同名子元素提供 Razor 内容。泛型模板通过 context 提供当前值，可用 Context 为其命名。",
+                         "Supply Razor content in a child element with the template name. Typed templates expose the current value as context. Set Context to rename it.")</p>
+                    @Members(entry.Api.Where(p => p.IsTemplate))
+                }
+                else
+                {
+                    <p>@L("没有内容模板。可在外部布局中组合标签、说明和操作。", "No content templates. Compose labels, hints and actions in the surrounding layout.")</p>
+                }
+            </DemoShowcaseSection>
+            <DemoShowcaseSection Class="bzs-reference-section" HeadingId="example-usage" Heading="@DemoText.ComponentReference.Usage">
+                <p>@entry.Usage</p>
+                <a href="@Links.To(entry.Group)" data-enhance-nav="@(entry.Group == DemoCatalogDestinations.MaterialLab ? "false" : null)">
+                    @DemoCatalogChrome.GetName(entry.Group)
+                </a>
+            </DemoShowcaseSection>
+            <DemoShowcaseSection Class="bzs-reference-section" HeadingId="example-keyboard" Heading="@DemoText.ComponentReference.Accessibility">
+                <p>@entry.Keyboard</p>
+            </DemoShowcaseSection>
+        </DemoReferencePage>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = string.Empty;
+    [CascadingParameter] private BzsThemeContext Theme { get; set; } = BzsThemeContext.Default;
+
+    private ReferenceEntry? _entry;
+    private bool _alternate;
+    private BzsThemeMode? _mode;
+    private BzsMaterial? _material;
+    private bool _ready;
+    private bool _compare;
+    private bool _noBlur;
+    private bool _noRefraction;
+    private bool? _stripes;
+
+    private BzsMaterial Material => _material ?? Theme.Material;
+
+    // Give new controls a source by default. Text, illustrations and layout
+    // primitives have no glass face. The optics example supplies its own source.
+    private bool HasOpticalStage => _entry is { Slug: not ("optical-background" or "aspect-ratio"
+        or "breadcrumbs" or "divider" or "link" or "main-content" or "skeleton" or "typography") };
+
+    private bool CanCompare => Material == BzsMaterial.Glass
+        && (HasOpticalStage || (_entry?.Slug == "optical-background" && !_alternate));
+
+    // Short controls and detached panels may miss the main sweep of the ribbon.
+    private bool FineStripes => _stripes ?? (_entry?.Slug is
+        "tooltip" or "drawer" or "icon-button" or "menu" or "menu-item" or "popover"
+        or "badge" or "stack" or "spacer" or "avatar" or "chip" or "split-button" or "toggle"
+        or "checkbox" or "progress" or "slider" or "range-slider" or "pagination" or "stepper"
+        or "carousel" or "gallery" or "effect" or "fluid-menu" or "shader-surface" or "lens-surface" or "texture-scene");
+    private BzsOpticalSource? OpticalSource => HasOpticalStage && Material == BzsMaterial.Glass
+        ? (FineStripes ? GlassRibbon.FineStripes : GlassRibbon.Muted) : null;
+
+    private void ResetOptics()
+    {
+        _noBlur = false;
+        _noRefraction = false;
+        _stripes = null;
+    }
+
+    private void ToggleMode(BzsThemeMode mode) => _mode = _mode == mode ? null : mode;
+
+    private void ToggleMaterial() => _material = _material is null
+        ? Theme.Material == BzsMaterial.Solid ? BzsMaterial.Glass : BzsMaterial.Solid
+        : null;
+
+    private string PreviewClass(ReferenceEntry entry)
+    {
+        var centered = entry.Slug is "button" or "dialog" or "drawer" or "confirmation"
+            or "icon-button" or "menu" or "menu-item" or "popover" or "tooltip" or "split-button"
+            or "avatar" or "badge" or "chip" or "command-palette" or "overlay-host" or "theme-provider"
+            ? " bzs-reference-preview--centered" : "";
+        var width = entry.Slug switch
+        {
+            "stack" => " bzs-reference-preview--compact",
+            "data-grid" or "data-grid-column" or "grid" or "grid-item" or "transfer" or "splitter"
+                or "app-shell" or "container" or "lens-surface" or "particle-surface" or "texture-scene"
+                or "shader-surface" or "gallery" => " bzs-reference-preview--wide",
+            _ => ""
+        };
+        var solid = Material == BzsMaterial.Solid ? " bzs-reference-preview--solid" : "";
+        var optical = HasOpticalStage ? " bzs-reference-preview--optical" : "";
+        var sharp = CanCompare && _noBlur ? " bzs-reference-preview--no-blur" : "";
+        var straight = CanCompare && _noRefraction ? " bzs-reference-preview--no-refraction" : "";
+        return "bzs-reference-preview" + centered + width + solid + optical + sharp + straight;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (_entry?.Slug != Slug)
+        {
+            ResetOptics();
+            _compare = false;
+        }
+        _entry = ReferenceDirectory.Find(Slug);
+        if (_entry is null) Navigation.NotFound();
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private static string L(string zh, string en) => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+
+    private static IReadOnlyList<DemoCatalogDestination> Related(ReferenceEntry entry) =>
+        [ReferenceDirectory.Find(entry.RelatedSlug)?.Destination ?? DemoCatalogDestinations.Icon,
+         DemoCatalogDestinations.DesignSystem];
+
+    private static RenderFragment Members(IEnumerable<ReferenceParameter> members) => @<dl class="bzs-reference-api">
+        @foreach (var member in members)
+        {
+            <div>
+                <dt><code>@member.Name</code> @if (member.Required) { <small>@L("必填", "Required")</small> }</dt>
+                <dd><code>@member.DisplayType</code></dd>
+            </div>
+        }
+    </dl>;
+}

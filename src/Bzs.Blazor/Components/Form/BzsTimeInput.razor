@@ -1,0 +1,14 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<TimeOnly?>
+
+<BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
+    @if (_interactive)
+    {
+        <input @attributes="InputAttributes" @bind:get="DisplayedValue" @bind:set="SetDraft"
+               @bind:event="oninput" @onchange="CommitChangedAsync" @onkeydown="CancelOnEscape" />
+    }
+    else
+    {
+        <input @attributes="InputAttributes" step="60" value="@NativeValue" />
+    }
+</BzsField>

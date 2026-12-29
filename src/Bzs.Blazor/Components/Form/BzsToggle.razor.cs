@@ -5,6 +5,9 @@ namespace Bzs.Blazor;
 /// <summary>Renders a compact switch backed by a native checkbox and integrated with EditContext.</summary>
 public sealed partial class BzsToggle : BzsInputBase<bool>
 {
+    private bool _isInteractive;
+    private long _changeRevision;
+
     /// <summary>Gets or sets optional text displayed inside the switch when enabled.</summary>
     [Parameter]
     public string? OnText { get; set; }
@@ -13,28 +16,36 @@ public sealed partial class BzsToggle : BzsInputBase<bool>
     [Parameter]
     public string? OffText { get; set; }
 
-    private string? CurrentText
-    {
-        get
-        {
-            var text = CurrentValue ? OnText : OffText;
-            return string.IsNullOrWhiteSpace(text) ? null : text.Trim();
-        }
-    }
+    private static string? NormalizeText(string? text) =>
+        string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     private IReadOnlyDictionary<string, object> InputAttributes
     {
         get
         {
             var attributes = new Dictionary<string, object>(
-                BuildInputAttributes("bzs-toggle__input", "checkbox", supportsReadOnly: false),
+                BuildInputAttributes("bzs-toggle__input", supportsReadOnly: false),
                 StringComparer.OrdinalIgnoreCase)
             {
                 ["role"] = "switch",
-                ["aria-checked"] = CurrentValue ? "true" : "false",
             };
 
             return attributes;
+        }
+    }
+
+    private static IReadOnlyDictionary<string, object> GetTrackAttributes(IReadOnlyDictionary<string, object> inputAttributes) =>
+        inputAttributes.Where(static attribute => attribute.Key is
+                "data-bzs-size" or "data-bzs-shape" or "data-bzs-material" or "data-bzs-density")
+            .ToDictionary();
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _isInteractive = true;
+            StateHasChanged();
         }
     }
 
@@ -54,11 +65,14 @@ public sealed partial class BzsToggle : BzsInputBase<bool>
         return false;
     }
 
-    private void OnChanged(ChangeEventArgs args)
+    private async Task RequestChangeAsync(bool value)
     {
-        if (!Disabled && !ReadOnly && args.Value is bool value)
+        // Acknowledge every native change, including a declined or repeated value.
+        _changeRevision++;
+        if (!Disabled && !ReadOnly && value != Value)
         {
-            CurrentValue = value;
+            await ValueChanged.InvokeAsync(value);
+            EditContext?.NotifyFieldChanged(FieldIdentifier);
         }
     }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="ColorChoose" xml:space="preserve"><value>Choose a colour</value></data>
+  <data name="ColorSwatches" xml:space="preserve"><value>Swatches</value></data>
+  <data name="ColorRed" xml:space="preserve"><value>Red</value></data>
+  <data name="ColorGreen" xml:space="preserve"><value>Green</value></data>
+  <data name="ColorBlue" xml:space="preserve"><value>Blue</value></data>
+  <data name="ColorBlack" xml:space="preserve"><value>Black</value></data>
+  <data name="ColorWhite" xml:space="preserve"><value>White</value></data>
+  <data name="ColorHex" xml:space="preserve"><value>Hexadecimal colour</value></data>
+  <data name="ColorPreview" xml:space="preserve"><value>Preview {0}</value></data>
+  <data name="ColorInvalid" xml:space="preserve"><value>Enter a colour in #RRGGBB notation.</value></data>
+  <data name="ColorApply" xml:space="preserve"><value>Apply colour</value></data>
+  <data name="ColorCancel" xml:space="preserve"><value>Cancel</value></data>
+</root>

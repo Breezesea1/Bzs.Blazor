@@ -5,12 +5,13 @@
     @if (UpdateMode == BzsInputUpdateMode.Input)
     {
         <input @attributes="InputAttributes"
-               value="@CurrentValueAsString"
-               @oninput="OnInput" />
+               @bind:get="DisplayedValue"
+               @bind:set="OnInputAsync"
+               @bind:event="oninput" />
     }
     else
     {
-        <input @attributes="InputAttributes" value="@CurrentValueAsString" @onchange="OnChanged" />
+        <input @attributes="InputAttributes" @bind:get="Value" @bind:set="CommitAsync" />
     }
 </BzsField>
 

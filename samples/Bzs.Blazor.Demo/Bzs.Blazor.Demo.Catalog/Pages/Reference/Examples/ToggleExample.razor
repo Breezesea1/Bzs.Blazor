@@ -1,0 +1,7 @@
+<BzsToggle Label="@L("送达通知", "Delivery notifications")" OnText="@L("开启", "On")" OffText="@L("关闭", "Off")"
+           Disabled="@Alternate" @bind-Value="_notify" />
+<output>@L("送达通知", "Delivery notifications") · @(_notify ? L("开启", "On") : L("关闭", "Off"))</output>
+
+@code {
+    private bool _notify;
+}

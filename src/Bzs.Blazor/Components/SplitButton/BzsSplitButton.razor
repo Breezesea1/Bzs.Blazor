@@ -1,0 +1,17 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<span @attributes="RootAttributes">
+    <BzsButton Class="bzs-split-button__primary"
+               Variant="@Variant" Color="@Color" Size="@Size" Disabled="@PrimaryDisabled"
+               AccessibleName="@PrimaryAccessibleName" Click="@PrimaryClick">
+        @PrimaryContent
+    </BzsButton>
+    <BzsMenu Class="bzs-split-button__menu"
+             TriggerAccessibleName="@MenuAccessibleName" Placement="@Placement"
+             TriggerVariant="@Variant" TriggerColor="@Color" TriggerSize="@Size"
+             Disabled="@MenuDisabled" Open="@Open" OpenChanged="@OpenChanged">
+        <TriggerContent><BzsIcon Icon="BzsIcons.ChevronDown" Size="@Size" /></TriggerContent>
+        <ChildContent>@ChildContent</ChildContent>
+    </BzsMenu>
+</span>

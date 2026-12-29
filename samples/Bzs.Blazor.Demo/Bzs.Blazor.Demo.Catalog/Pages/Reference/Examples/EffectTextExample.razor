@@ -1,0 +1,7 @@
+<BzsTextInput Label="@L("标题文字", "Heading text")" UpdateMode="BzsInputUpdateMode.Input" @bind-Value="_text" />
+<h3><BzsEffectText Text="@(string.IsNullOrWhiteSpace(_text) ? L("海岸观测", "Coastal observations") : _text)"
+                   Treatment="@(Alternate ? BzsEffectTextTreatment.Type : BzsEffectTextTreatment.Reveal)" /></h3>
+
+@code {
+    private string? _text = L("海岸观测", "Coastal observations");
+}

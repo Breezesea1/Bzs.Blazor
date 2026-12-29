@@ -52,6 +52,8 @@ public sealed partial class BzsToast : BzsComponentBase
                 ["role"] = IsAssertive ? "alert" : "status",
                 ["aria-live"] = IsAssertive ? "assertive" : "polite",
                 ["aria-atomic"] = "true",
+                ["data-bzs-glass-layer"] = "true",
+                ["data-bzs-color"] = BzsSeverityNames.Color(Toast!.Severity),
                 ["data-bzs-toast-severity"] = SeverityName,
             };
 

@@ -1,0 +1,12 @@
+@inject NavigationManager Navigation
+
+<BzsLink Href="@FragmentLink(Alternate ? "chapter-b" : "chapter-a")">
+    @(Alternate ? L("查看明细", "View details") : L("查看摘要", "View summary"))
+</BzsLink>
+<h3 id="chapter-a" tabindex="-1">@L("摘要", "Summary")</h3>
+<h3 id="chapter-b" tabindex="-1">@L("明细", "Details")</h3>
+
+@code {
+    private string FragmentLink(string fragment) =>
+        new UriBuilder(Navigation.Uri) { Fragment = fragment }.Uri.AbsoluteUri;
+}

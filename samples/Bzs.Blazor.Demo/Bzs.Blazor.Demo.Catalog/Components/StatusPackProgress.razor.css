@@ -1,0 +1,10 @@
+.status-pack-progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--bzs-space-4);
+}
+
+@media (max-width: 34rem) {
+    .status-pack-progress { grid-template-columns: minmax(0, 1fr); }
+}

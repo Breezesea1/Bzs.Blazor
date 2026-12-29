@@ -41,6 +41,9 @@ public enum BzsDialogDismissReason
 
     /// <summary>The dialog was dismissed by application code.</summary>
     Programmatic,
+
+    /// <summary>Navigation completed while this request was pending.</summary>
+    Navigation,
 }
 
 /// <summary>
@@ -59,6 +62,9 @@ public sealed record BzsDialogOptions
     /// <summary>Gets or sets whether the dialog blocks interaction with its background.</summary>
     public bool Modal { get; init; } = true;
 
+    /// <summary>Dismiss this request on a completed navigation. Enabled for confirmations.</summary>
+    public bool DismissOnNavigation { get; init; }
+
     /// <summary>Gets or sets whether Escape may dismiss the dialog.</summary>
     public bool CloseOnEscape { get; init; } = true;
 
@@ -73,6 +79,9 @@ public sealed record BzsDialogOptions
     /// focus target. Invalid or unavailable targets fall back to the host default.
     /// </summary>
     public string? InitialFocusSelector { get; init; }
+
+    /// <summary>Overrides selected settings from the overlay host's theme for this dialog.</summary>
+    public BzsThemeOverrides? Appearance { get; init; }
 }
 
 /// <summary>

@@ -1,0 +1,73 @@
+@using static Bzs.Blazor.Demo.Client.Components.StructureText
+@inject NavigationManager Navigation
+
+<DemoShowcaseSection Class="demo-panel" HeadingId="structure-surfaces" Heading="@Translate("Delivery briefing", "交付简报")">
+    <BzsStack>
+        <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleMode" aria-pressed="@(_dark ? "true" : "false")">
+            @Translate("Dark briefing", "深色简报")
+        </BzsButton>
+        <BzsThemeScope Mode="@(_dark ? BzsThemeMode.Dark : BzsThemeMode.Light)">
+            <BzsGrid>
+                <BzsGridItem Xs="12" Md="6">
+                    <BzsPanel Title="@Translate("Dispatch planning", "发运计划")" data-testid="structure-briefing-panel">
+                        <BzsCard Title="@Translate("Tuesday handover", "周二交接")" data-testid="structure-briefing-card">
+                            <ChildContent>
+                                <BzsAspectRatio Class="briefing-preview" data-testid="structure-briefing-media">
+                                    <div class="briefing-map" role="img" aria-label="@Translate("Three routes connect the depot to the east hub", "三条线路连接仓库和东部枢纽")">
+                                        <span class="briefing-map__depot">@Translate("Depot", "仓库")</span>
+                                        <span class="briefing-map__hub">@Translate("East hub", "东部枢纽")</span>
+                                    </div>
+                                </BzsAspectRatio>
+                                <p>@Translate("Confirm the revised transfer window with the receiving team.", "与收货团队确认调整后的转运时间。")</p>
+                            </ChildContent>
+                            <Actions>
+                                <BzsButton Click="Confirm">@Translate("Confirm handover", "确认交接")</BzsButton>
+                                @if (_confirmed)
+                                {
+                                    <span role="status">@Translate("Handover confirmed", "交接已确认")</span>
+                                }
+                            </Actions>
+                        </BzsCard>
+                    </BzsPanel>
+                </BzsGridItem>
+                <BzsGridItem Xs="12" Md="6">
+                    <BzsPanel Title="@Translate("Dispatch log", "发运日志")">
+                        <BzsScrollArea AccessibleName="@Translate("Dispatch checkpoints", "发运检查点")" Class="briefing-log">
+                            @foreach (var checkpoint in Checkpoints)
+                            {
+                                <article class="briefing-log__item" @key="checkpoint.English">
+                                    <h4>@Translate(checkpoint.English, checkpoint.Chinese)</h4>
+                                    <p>@Translate(checkpoint.Note, checkpoint.NoteChinese)</p>
+                                </article>
+                            }
+                            <BzsButton Click="RecordReview">@Translate("Record log review", "记录日志审核")</BzsButton>
+                            @if (_reviewed)
+                            {
+                                <p role="status">@Translate("Log review recorded", "已记录日志审核")</p>
+                            }
+                        </BzsScrollArea>
+                    </BzsPanel>
+                </BzsGridItem>
+            </BzsGrid>
+        </BzsThemeScope>
+        <a href="@(new UriBuilder(Navigation.Uri) { Fragment = "structure-surfaces" }.Uri.AbsoluteUri)">@Translate("Back to briefing heading", "返回简报标题")</a>
+    </BzsStack>
+</DemoShowcaseSection>
+
+@code {
+    private static readonly (string English, string Chinese, string Note, string NoteChinese)[] Checkpoints =
+    [
+        ("Gate booked", "已预约出入口", "Use gate 4 before the first shift.", "第一班开始前使用 4 号门。"),
+        ("Trailer inspected", "挂车已检查", "Safety checks cleared at the depot.", "仓库已完成安全检查。"),
+        ("Manifest matched", "清单已核对", "All consignments match the transfer list.", "全部货件与转运清单一致。"),
+        ("Transfer queued", "转运已排队", "The receiving team will phone before loading.", "收货团队将在装载前来电。"),
+        ("Receiving window confirmed", "收货时间已确认", "The east hub reserved the final slot.", "东部枢纽已预留最后一个时段。"),
+    ];
+    private bool _dark;
+    private bool _confirmed;
+    private bool _reviewed;
+
+    private void ToggleMode() => _dark = !_dark;
+    private void Confirm() => _confirmed = true;
+    private void RecordReview() => _reviewed = true;
+}

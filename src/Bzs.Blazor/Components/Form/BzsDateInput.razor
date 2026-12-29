@@ -8,22 +8,24 @@
 <BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
     @if (!_isInteractive)
     {
-        <input @attributes="NativeInputAttributes" value="@NativeValueAsString" @onchange="OnNativeChanged" />
+        <input @attributes="NativeInputAttributes" @bind:get="NativeValueAsString" @bind:set="CommitTextAsync" />
     }
     else
     {
         <div class="bzs-date-picker"
              data-bzs-anchored-keys="calendar"
+             data-bzs-size="@BzsAppearanceNames.Name(Size)"
+             data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"
+             data-bzs-density="@(Density is { } density ? BzsAppearanceNames.Name(density) : null)"
              lang="@ExplicitCultureName"
              dir="@ExplicitCultureDirection"
              @ref="_rootReference">
-            <div class="bzs-date-picker__input-shell">
+            <div class="bzs-date-picker__input-shell" data-bzs-field-frame>
                 <input @attributes="TextInputAttributes"
                        data-bzs-date-picker-input="true"
                        data-bzs-anchor="true"
                        data-bzs-inline-overlay-owner="@_instanceId"
-                       value="@CurrentValueAsString"
-                       @onchange="OnTextChanged"
+                       @bind:get="DisplayedValue" @bind:set="CommitTextAsync"
                        @onclick="OpenAtPointer"
                        @onkeydown="HandleInputKeyDownAsync" />
                 <button type="button"
@@ -97,7 +99,7 @@
                                                     class="@GetPeriodOptionClass(selected, month == PeriodMenu.ActiveMonth)"
                                                     aria-selected="@(selected ? "true" : "false")"
                                                     @onmousedown:preventDefault="true"
-                                                    @onmouseenter="() => ActivateMonth(month)"
+                                                    @onpointerdown="() => ActivateMonth(month)"
                                                     @onclick="() => SelectMonth(month)">
                                                 <span>@GetMonthName(month)</span>
                                                 @if (selected)
@@ -144,7 +146,7 @@
                                                     class="@GetPeriodOptionClass(selected, year == PeriodMenu.ActiveYear)"
                                                     aria-selected="@(selected ? "true" : "false")"
                                                     @onmousedown:preventDefault="true"
-                                                    @onmouseenter="() => ActivateYear(year)"
+                                                    @onpointerdown="() => ActivateYear(year)"
                                                     @onclick="() => SelectYear(year)">
                                                 <span>@year</span>
                                                 @if (selected)
@@ -223,7 +225,7 @@
                             {
                                 <button type="button"
                                         class="bzs-date-picker__action"
-                                        disabled="@string.IsNullOrWhiteSpace(CurrentValueAsString)"
+                                        disabled="@string.IsNullOrWhiteSpace(DisplayedValue)"
                                         @onclick="ClearAsync">@LocalizeDatePicker("DatePickerClear")</button>
                             }
                             @if (ShowToday)

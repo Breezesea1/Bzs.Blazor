@@ -1,16 +1,32 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using Bzs.Blazor.Components.Form;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging;
 
 namespace Bzs.Blazor;
 
 /// <summary>Renders native file selection with metadata validation and EditContext integration.</summary>
-public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserFile>>
+public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserFile>>, IAsyncDisposable
 {
-    private readonly string _fallbackInputKey = Guid.NewGuid().ToString("N");
-    private ValidationMessageStore? _validationMessages;
+    private static readonly IReadOnlyDictionary<string, object> RetainedPickerAttributes =
+        new Dictionary<string, object> { ["hidden"] = true, ["disabled"] = true };
+
+    private const string ModulePath = "./_content/Bzs.Blazor/Components/Form/BzsFileUpload.razor.js";
+    private ElementReference _root;
+    private BzsJsModule? _interop;
+    private bool _attached;
+    private bool _disposed;
+
+    [Inject] private IJSRuntime JsRuntime { get; set; } = default!;
+    [Inject] private ILoggerFactory? LoggerFactory { get; set; }
+
+    private readonly List<Picker> _pickers = [new()];
     private EditContext? _subscribedEditContext;
-    private string? _localValidationError;
-    private int _inputKeyVersion;
+    private IReadOnlyList<IBrowserFile>? _rejectedSelection;
+
+    [Inject]
+    private IStringLocalizer<BzsFileUploadResources> UploadLocalizer { get; set; } = default!;
 
     /// <summary>Gets or sets whether the browser may select more than one file.</summary>
     [Parameter] public bool Multiple { get; set; }
@@ -72,14 +88,41 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
     /// <summary>Gets or sets the total-size validation message. The <c>{0}</c> token is replaced with the limit.</summary>
     [Parameter] public string? MaximumTotalSizeValidationMessage { get; set; }
 
+    /// <summary>Gets or sets the message when a file does not match <see cref="Accept"/>.</summary>
+    [Parameter] public string? FileTypeValidationMessage { get; set; }
+
     private IReadOnlyList<IBrowserFile> SelectedFiles => Value ?? Array.Empty<IBrowserFile>();
-    private string CurrentError => _localValidationError ?? FieldError ?? string.Empty;
     private string EffectiveEmptyText => GetText(EmptyText, "FileUploadEmpty");
     private string EffectiveFilesLabel => GetText(FilesLabel, "FileUploadFilesLabel");
     private string EffectiveProgressLabel => GetText(ProgressLabel, "FileUploadProgressLabel");
     private string EffectiveRemoveText => GetText(RemoveText, "FileUploadRemove");
     private string EffectiveClearText => GetText(ClearText, "FileUploadClear");
-    private string InputKey => $"{_fallbackInputKey}-{_inputKeyVersion}";
+    private Picker ActivePicker => _pickers[0];
+
+    // A parent can remove, reorder or decline files. Match browser handles by
+    // identity, including when different files have the same name and size.
+    private string? NativeSelection
+    {
+        get
+        {
+            if (_pickers.Count == 1 || SelectedFiles.Count == 0)
+            {
+                return null;
+            }
+
+            var positions = new Dictionary<IBrowserFile, string>(ReferenceEqualityComparer.Instance);
+            for (var picker = 1; picker < _pickers.Count; picker++)
+            {
+                var files = _pickers[picker].Files;
+                for (var index = 0; index < files.Count; index++)
+                {
+                    positions[files[index]] = FormattableString.Invariant($"{picker}:{index}");
+                }
+            }
+
+            return string.Join(',', SelectedFiles.Where(positions.ContainsKey).Select(file => positions[file]));
+        }
+    }
 
     private IReadOnlyDictionary<string, object> InputAttributes
     {
@@ -90,6 +133,13 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
                 StringComparer.OrdinalIgnoreCase);
             attributes.Remove("accept");
             attributes.Remove("multiple");
+            attributes["data-bzs-file-picker"] = "true";
+
+            // The accepted list can be backed by a different input element.
+            if (SelectedFiles.Count > 0)
+            {
+                attributes.Remove("required");
+            }
 
             if (!string.IsNullOrWhiteSpace(Accept))
             {
@@ -120,6 +170,7 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
     protected override void OnParametersSet()
     {
         base.OnParametersSet();
+        PruneUnusedPickers();
 
         if (MaximumFileCount is <= 0)
         {
@@ -162,14 +213,35 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
     }
 
     /// <inheritdoc />
-    protected override void Dispose(bool disposing)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (disposing && _validationMessages is not null)
+        if (_disposed || _attached || !RendererInfo.IsInteractive)
         {
-            _validationMessages.Clear(FieldIdentifier);
-            EditContext?.NotifyValidationStateChanged();
+            return;
         }
 
+        _interop ??= new BzsJsModule(JsRuntime, ModulePath, LoggerFactory,
+            new BzsJsModuleOptions(TreatInvalidOperationDuringImportAsTransient: true));
+        _attached = await _interop.TryInvokeVoidAsync("attach", _root);
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        _disposed = true;
+        ((IDisposable)this).Dispose();
+        if (_interop is not null)
+        {
+            if (_attached)
+            {
+                await _interop.TryInvokeVoidAsync("detach", _root);
+            }
+            await _interop.DisposeAsync();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
         if (disposing && _subscribedEditContext is not null)
         {
             _subscribedEditContext.OnValidationRequested -= OnValidationRequested;
@@ -179,31 +251,52 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
         base.Dispose(disposing);
     }
 
-    private async Task OnInputChangedAsync(InputFileChangeEventArgs args)
+    private async Task OnInputChangedAsync(Picker picker, InputFileChangeEventArgs args)
     {
-        if (Disabled || ReadOnly)
+        if (Disabled || ReadOnly || picker != ActivePicker || args.FileCount == 0)
         {
             return;
         }
 
-        var files = args.GetMultipleFiles(Math.Max(args.FileCount, 1)).ToArray();
-        var selected = Multiple ? files : files.Take(1).ToArray();
-        CurrentValue = selected;
-        SetValidation(selected, files.Length > 1 && !Multiple);
-        await SelectionChanged.InvokeAsync(selected);
+        var files = args.GetMultipleFiles(args.FileCount).ToArray();
+        var errors = GetErrors(files);
+        _rejectedSelection = errors.Count > 0 ? files : null;
+        SetEntryErrors(errors);
+        if (errors.Count > 0)
+        {
+            EditContext?.NotifyFieldChanged(FieldIdentifier);
+            return;
+        }
+
+        // A new change on an InputFile invalidates its previous file handles.
+        // Keep accepted handles readable by retaining their original element.
+        PruneUnusedPickers();
+        picker.Files = files;
+        picker.Pending = true;
+        _pickers.Insert(0, new Picker());
+        try
+        {
+            await ProposeValueAsync(files);
+            await SelectionChanged.InvokeAsync(files);
+        }
+        finally
+        {
+            picker.Pending = false;
+        }
     }
 
     private async Task RemoveAsync(int index, IBrowserFile file)
     {
-        if (Disabled || ReadOnly || index < 0 || index >= SelectedFiles.Count)
+        if (Disabled || ReadOnly || index < 0 || index >= SelectedFiles.Count
+            || !ReferenceEquals(SelectedFiles[index], file))
         {
             return;
         }
 
         var selected = SelectedFiles.Where((_, itemIndex) => itemIndex != index).ToArray();
-        CurrentValue = selected;
-        _inputKeyVersion++;
-        SetValidation(selected);
+        _rejectedSelection = null;
+        SetEntryErrors(GetErrors(selected));
+        await ProposeValueAsync(selected);
         await FileRemoved.InvokeAsync(file);
     }
 
@@ -214,13 +307,14 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
             return;
         }
 
-        CurrentValue = Array.Empty<IBrowserFile>();
-        _inputKeyVersion++;
-        SetValidation(Array.Empty<IBrowserFile>());
+        _rejectedSelection = null;
+        var selected = Array.Empty<IBrowserFile>();
+        SetEntryErrors(GetErrors(selected));
+        await ProposeValueAsync(selected);
         await Cleared.InvokeAsync();
     }
 
-    private void SetValidation(IReadOnlyList<IBrowserFile> files, bool singleSelectionError = false)
+    private List<string> GetErrors(IReadOnlyList<IBrowserFile> files)
     {
         var errors = new List<string>();
         if (Required && files.Count == 0)
@@ -231,7 +325,7 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
         }
 
         var countLimit = Multiple ? MaximumFileCount : 1;
-        if (singleSelectionError || countLimit is int maximumCount && files.Count > maximumCount)
+        if (countLimit is int maximumCount && files.Count > maximumCount)
         {
             var template = string.IsNullOrWhiteSpace(MaximumFileCountValidationMessage)
                 ? Localize("FileUploadMaximumCount", countLimit ?? 1)
@@ -262,22 +356,37 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
                 : ApplyLimit(template, maximumTotalSize));
         }
 
-        _localValidationError = errors.Count == 0 ? null : string.Join(" ", errors);
-        if (EditContext is not null)
+        if (!string.IsNullOrWhiteSpace(Accept))
         {
-            _validationMessages ??= new ValidationMessageStore(EditContext);
-            _validationMessages.Clear(FieldIdentifier);
-            foreach (var error in errors)
+            var filters = Accept.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (filters.Length > 0 && files.Any(file => !filters.Any(filter => MatchesFilter(file, filter))))
             {
-                _validationMessages.Add(FieldIdentifier, error);
+                errors.Add(string.IsNullOrWhiteSpace(FileTypeValidationMessage)
+                    ? UploadLocalizer["FileTypeValidation"].Value
+                    : FileTypeValidationMessage.Trim());
             }
-
-            EditContext.NotifyValidationStateChanged();
         }
+
+        return errors;
     }
 
     private void OnValidationRequested(object? sender, ValidationRequestedEventArgs args) =>
-        SetValidation(SelectedFiles);
+        SetEntryErrors(Disabled || ReadOnly ? [] : GetErrors(_rejectedSelection ?? SelectedFiles));
+
+    private void PruneUnusedPickers() => _pickers.RemoveAll(picker => picker != ActivePicker
+        && !picker.Pending && !picker.Files.Any(file => SelectedFiles.Any(selected => ReferenceEquals(file, selected))));
+
+    private static bool MatchesFilter(IBrowserFile file, string filter)
+    {
+        if (filter.StartsWith('.'))
+        {
+            return file.Name.EndsWith(filter, StringComparison.OrdinalIgnoreCase);
+        }
+
+        return filter == "*/*" || (filter.EndsWith("/*", StringComparison.Ordinal)
+            ? file.ContentType.StartsWith(filter[..^1], StringComparison.OrdinalIgnoreCase)
+            : string.Equals(file.ContentType, filter, StringComparison.OrdinalIgnoreCase));
+    }
 
     private static bool ExceedsTotalSize(IReadOnlyList<IBrowserFile> files, long maximumTotalSize)
     {
@@ -312,4 +421,10 @@ public sealed partial class BzsFileUpload : BzsInputBase<IReadOnlyList<IBrowserF
 
     private string GetText(string? suppliedText, string resourceKey) =>
         string.IsNullOrWhiteSpace(suppliedText) ? Localize(resourceKey) : suppliedText.Trim();
+
+    private sealed class Picker
+    {
+        internal IReadOnlyList<IBrowserFile> Files { get; set; } = [];
+        internal bool Pending { get; set; }
+    }
 }

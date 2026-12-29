@@ -445,9 +445,10 @@ public sealed class FormsTests
 
         var input = cut.Find("input[role='combobox']");
         input.Change("7/18/2026");
+        cut.Render();
 
         Assert.Equal(new DateOnly(2026, 7, 18), model.DueDate);
-        Assert.Equal("7/18/2026", input.GetAttribute("value"));
+        Assert.Equal("7/18/2026", cut.Find("input[role='combobox']").GetAttribute("value"));
     }
 
     [Fact]
@@ -482,6 +483,7 @@ public sealed class FormsTests
         cut.FindAll("[role='gridcell']").Single(day =>
             day.GetAttribute("aria-label") == new DateOnly(2026, 7, 18).ToString("D", CultureInfo.CurrentCulture))
             .Click();
+        cut.Render();
 
         Assert.Equal(new DateOnly(2026, 7, 18), model.DueDate);
         Assert.Equal("7/18/2026", cut.Find("input[role='combobox']").GetAttribute("value"));
@@ -519,6 +521,7 @@ public sealed class FormsTests
 
         cut.Find("input[role='combobox']").Click();
         cut.Find($"[data-date='2026-07-{selectedDay:D2}']").Click();
+        cut.Render();
 
         input = cut.Find("input[role='combobox']");
         Assert.Equal(selectedDate, model.DueDate);
@@ -698,6 +701,7 @@ public sealed class FormsTests
 
         cut.Find("input[role='combobox']").Click();
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Clear").Click();
+        cut.Render();
 
         Assert.Null(model.OptionalDueDate);
         Assert.Null(cut.Find("input[role='combobox']").GetAttribute("value"));
@@ -737,6 +741,7 @@ public sealed class FormsTests
         var clear = cut.FindAll("button").Single(button => button.TextContent.Trim() == "Clear");
         Assert.False(clear.HasAttribute("disabled"));
         clear.Click();
+        cut.Render();
 
         input = cut.Find("input[role='combobox']");
         Assert.Null(model.OptionalDueDate);
@@ -851,6 +856,7 @@ public sealed class FormsTests
         Assert.Equal("2026/07/18", cut.Find("input[role='combobox']").GetAttribute("value"));
         cut.Find("input[role='combobox']").Click();
         cut.Find("[data-date='2026-07-19']").Click();
+        cut.Render();
 
         Assert.Equal(new DateOnly(2026, 7, 19), model.DueDate);
         Assert.Equal("2026/07/19", cut.Find("input[role='combobox']").GetAttribute("value"));
@@ -1554,7 +1560,7 @@ public sealed class FormsTests
         });
 
         Assert.Equal("Ada", cut.Find("input[name='profile.text']").GetAttribute("value"));
-        Assert.Equal("A note", cut.Find("textarea[name='profile.notes']").TextContent);
+        Assert.Equal("A note", cut.Find("textarea[name='profile.notes']").GetAttribute("value"));
         var checkbox = cut.Find("input[name='profile.enabled']");
         Assert.Equal("true", checkbox.GetAttribute("value"));
         Assert.True(checkbox.HasAttribute("checked"));

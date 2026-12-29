@@ -1,0 +1,15 @@
+<BzsRating Label="@L("服务评分", "Service rating")" Maximum="@(Alternate ? 3 : 5)"
+           ClearText="@L("清除评分", "Clear rating")" @bind-Value="_rating" />
+<output>@L("评分", "Rating") · @(_rating?.ToString() ?? L("未评分", "Not rated"))</output>
+
+@code {
+    private int? _rating;
+
+    protected override void OnParametersSet()
+    {
+        if (Alternate && _rating > 3)
+        {
+            _rating = null;
+        }
+    }
+}

@@ -1,0 +1,43 @@
+.bzs-accordion { min-inline-size: 0; }
+.bzs-accordion__section + .bzs-accordion__section { border-block-start: var(--bzs-border-width) solid var(--bzs-hairline); }
+.bzs-accordion__heading { padding-block: var(--bzs-space-1); }
+
+.bzs-accordion__toggle {
+    display: flex;
+    inline-size: 100%;
+    min-block-size: var(--bzs-control-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bzs-control-gap);
+    padding: var(--bzs-space-2) var(--bzs-control-padding-inline);
+    border: 1px solid transparent;
+    border-radius: var(--bzs-radius-control);
+    background: transparent;
+    color: var(--bzs-text);
+    font: inherit;
+    font-weight: var(--bzs-font-weight-semibold);
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.bzs-accordion__toggle:not(:disabled) {
+    background-color: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+
+.bzs-accordion__toggle ::deep .bzs-icon { flex: none; inline-size: 1em; block-size: 1em; }
+.bzs-accordion__toggle[aria-expanded="true"] ::deep .bzs-icon { rotate: 180deg; }
+.bzs-accordion__toggle:disabled[aria-expanded="true"] { background-color: var(--bzs-surface-inset); }
+.bzs-accordion__toggle:not(:disabled)[aria-expanded="true"],
+.bzs-accordion__toggle:not(:disabled):hover { background-color: var(--bzs-field-fill); }
+.bzs-accordion__toggle:focus-visible { outline: 2px solid var(--bzs-focus-ring); outline-offset: -2px; }
+.bzs-accordion__toggle:disabled { color: var(--bzs-disabled-text); cursor: default; }
+.bzs-accordion__panel { min-inline-size: 0; padding: var(--bzs-layout-spacing-medium) var(--bzs-control-padding-inline); overflow-wrap: anywhere; }
+
+@media (forced-colors: active) {
+    .bzs-accordion__section + .bzs-accordion__section { border-block-start-color: CanvasText; }
+    .bzs-accordion__toggle { border-color: ButtonText; }
+    .bzs-accordion__toggle:focus-visible { outline-color: Highlight; }
+    .bzs-accordion__toggle:disabled { border-color: GrayText; }
+}

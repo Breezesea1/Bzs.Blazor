@@ -262,7 +262,9 @@ internal sealed class BzsDatePeriodMenuState
         {
             var index = (startIndex + offset) % options.Count;
             var option = options[index];
-            if (!compareInfo.IsPrefix(_optionText(menu, option), prefix, TypeaheadCompareOptions))
+            if (!compareInfo.IsPrefix(_optionText(menu, option), prefix, TypeaheadCompareOptions)
+                && !(menu == BzsDatePeriodMenu.Month
+                    && option.ToString(CultureInfo.InvariantCulture).StartsWith(prefix, StringComparison.Ordinal)))
             {
                 continue;
             }

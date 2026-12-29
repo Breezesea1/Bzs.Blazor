@@ -7,6 +7,28 @@ namespace Bzs.Blazor.Tests;
 
 public sealed class AnchoredOverlaySessionTests
 {
+    private static readonly ElementReference RenderedRoot = new("test-anchor");
+
+    [Fact]
+    public async Task AnEarlyRenderWaitsForTheInteractiveRootBeforeBindingTheOverlay()
+    {
+        using var context = new BunitContext();
+        var module = SetupModule(context);
+        await using var session = CreateSession(context, () => Task.CompletedTask);
+        session.SetDesiredState(OpenState with { Open = false });
+
+        await session.AfterRenderAsync(default);
+        Assert.Empty(module.Invocations[BzsAnchoredOverlaySession.InitializeMethod]);
+        Assert.Empty(module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod]);
+
+        session.SetDesiredState(OpenState);
+        await session.AfterRenderAsync(RenderedRoot);
+        var initialize = Assert.Single(module.Invocations[BzsAnchoredOverlaySession.InitializeMethod]);
+        Assert.Contains(RenderedRoot, initialize.Arguments);
+        var synchronize = Assert.Single(module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod]);
+        Assert.Equal(true, synchronize.Arguments[1]);
+    }
+
     [Fact]
     public async Task OwnerFacingStateOverloadBuildsPlacementPointAndBrowserFocusPolicy()
     {
@@ -32,7 +54,7 @@ public sealed class AnchoredOverlaySessionTests
                 closeOnEscape: true,
                 invocationPoint: new BzsAnchoredOverlayInvocationPoint(42, 24),
                 restoreFocusOnBrowserClose: false);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var synchronization = Assert.Single(
                 module.Invocations[BzsAnchoredOverlaySession.SetOpenAtMethod]);
@@ -41,7 +63,7 @@ public sealed class AnchoredOverlaySessionTests
             Assert.Contains(24d, synchronization.Arguments);
 
             await session.CloseFromBrowserAsync(restoreFocus: true);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var closeSynchronization = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].Last();
             Assert.Contains(false, closeSynchronization.Arguments);
@@ -70,10 +92,10 @@ public sealed class AnchoredOverlaySessionTests
         var module = SetupModule(context);
         var session = CreateSession(context, static () => Task.CompletedTask);
         session.SetDesiredState(OpenState);
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         await session.DisposeAsync();
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         Assert.Single(module.Invocations[BzsAnchoredOverlaySession.InitializeMethod]);
         Assert.Single(module.Invocations[BzsAnchoredOverlaySession.DisposeMethod]);
@@ -91,7 +113,7 @@ public sealed class AnchoredOverlaySessionTests
             Placement: BzsPopoverPlacement.TopEnd,
             CloseOnOutsideInteraction: true,
             CloseOnEscape: true));
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         Assert.Single(module.Invocations[BzsAnchoredOverlaySession.InitializeMethod]);
         var elementSynchronization = Assert.Single(
@@ -105,7 +127,7 @@ public sealed class AnchoredOverlaySessionTests
             CloseOnOutsideInteraction: true,
             CloseOnEscape: true,
             InvocationPoint: new BzsAnchoredOverlayInvocationPoint(120, 80)));
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         Assert.Single(module.Invocations[BzsAnchoredOverlaySession.SetOpenAtMethod]);
         var pointSynchronization = module.Invocations[BzsAnchoredOverlaySession.SetOpenAtMethod].Single();
@@ -127,11 +149,11 @@ public sealed class AnchoredOverlaySessionTests
         await using (session)
         {
             session.SetDesiredState(OpenState);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             await session.RequestCloseAsync(restoreFocus: true);
-            await session.AfterRenderAsync(default);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var synchronizations = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].ToArray();
             Assert.Equal(2, synchronizations.Length);
@@ -147,11 +169,11 @@ public sealed class AnchoredOverlaySessionTests
         var module = SetupModule(context);
         await using var session = CreateSession(context, static () => Task.CompletedTask);
         session.SetDesiredState(OpenState);
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         await session.RequestCloseAsync(restoreFocus: true);
         session.SetDesiredState(OpenState with { Open = false });
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         var closeSynchronization = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].Last();
         Assert.Contains(false, closeSynchronization.Arguments);
@@ -177,7 +199,7 @@ public sealed class AnchoredOverlaySessionTests
         await using (session)
         {
             session.SetDesiredState(OpenState);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var firstClose = session.RequestCloseAsync(restoreFocus: false);
             await closeStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
@@ -186,7 +208,7 @@ public sealed class AnchoredOverlaySessionTests
             Assert.Equal(1, closeRequestCount);
             releaseClose.TrySetResult();
             await Task.WhenAll(firstClose, secondClose);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             Assert.Equal(1, closeRequestCount);
             var closeSynchronization = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].Last();
@@ -211,15 +233,15 @@ public sealed class AnchoredOverlaySessionTests
         await using (session)
         {
             session.SetDesiredState(OpenState);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var close = session.RequestCloseAsync(restoreFocus: true);
             await closeStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
             session.SetDesiredState(OpenState);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
             releaseClose.TrySetResult();
             await close;
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var closeSynchronization = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].Last();
             Assert.Equal(false, closeSynchronization.Arguments.ElementAt(1));
@@ -239,13 +261,13 @@ public sealed class AnchoredOverlaySessionTests
         await using var session = CreateSession(context, static () => Task.CompletedTask);
         session.SetDesiredState(OpenState);
 
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
         initialize.VerifyInvoke(
             BzsAnchoredOverlaySession.InitializeMethod,
             BzsAnchoredOverlaySession.ImmediateAttemptLimit);
 
         initialize.SetVoidResult();
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         initialize.VerifyInvoke(
             BzsAnchoredOverlaySession.InitializeMethod,
@@ -265,13 +287,13 @@ public sealed class AnchoredOverlaySessionTests
         await using var session = CreateSession(context, static () => Task.CompletedTask);
         session.SetDesiredState(OpenState);
 
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
         setOpen.VerifyInvoke(
             BzsAnchoredOverlaySession.SetOpenMethod,
             BzsAnchoredOverlaySession.ImmediateAttemptLimit);
 
         setOpen.SetVoidResult();
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         setOpen.VerifyInvoke(
             BzsAnchoredOverlaySession.SetOpenMethod,
@@ -289,7 +311,7 @@ public sealed class AnchoredOverlaySessionTests
         await using var session = CreateSession(context, static () => Task.CompletedTask);
         session.SetDesiredState(OpenState);
 
-        var synchronization = session.AfterRenderAsync(default).AsTask();
+        var synchronization = session.AfterRenderAsync(RenderedRoot).AsTask();
         await WaitUntilAsync(
             () => module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].Count == 1);
         session.SetDesiredState(OpenState with { Open = false });
@@ -326,13 +348,13 @@ public sealed class AnchoredOverlaySessionTests
         await using (session)
         {
             session.SetDesiredState(OpenState);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
             await session.RequestCloseAsync(restoreFocus: true);
 
-            var firstRender = session.AfterRenderAsync(default).AsTask();
+            var firstRender = session.AfterRenderAsync(RenderedRoot).AsTask();
             await WaitUntilAsync(() => module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod]
                 .Count(invocation => invocation.Arguments.ElementAt(1) is false) == 1);
-            var secondRender = session.AfterRenderAsync(default).AsTask();
+            var secondRender = session.AfterRenderAsync(RenderedRoot).AsTask();
 
             Assert.Single(
                 module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod],
@@ -371,10 +393,10 @@ public sealed class AnchoredOverlaySessionTests
         await using (session)
         {
             session.SetDesiredState(OpenState);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
             await session.RequestCloseAsync(restoreFocus: true);
 
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var closeInvocations = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod]
                 .Where(invocation => invocation.Arguments.ElementAt(1) is false)
@@ -393,12 +415,12 @@ public sealed class AnchoredOverlaySessionTests
             context,
             static () => throw new InvalidOperationException("Close failed."));
         session.SetDesiredState(OpenState);
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         await Assert.ThrowsAsync<InvalidOperationException>(
             () => session.RequestCloseAsync(restoreFocus: true));
         session.SetDesiredState(OpenState with { Open = false });
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         var closeSynchronization = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].Last();
         Assert.DoesNotContain(true, closeSynchronization.Arguments.Skip(5));
@@ -416,7 +438,7 @@ public sealed class AnchoredOverlaySessionTests
             return Task.CompletedTask;
         });
         session.SetDesiredState(OpenState);
-        await session.AfterRenderAsync(default);
+        await session.AfterRenderAsync(RenderedRoot);
 
         await session.DisposeAsync();
         await session.DisposeAsync();
@@ -454,10 +476,10 @@ public sealed class AnchoredOverlaySessionTests
             {
                 RestoreFocusOnBrowserClose = restoreFocusOnBrowserClose,
             });
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             await session.CloseFromBrowserAsync(restoreFocus: true);
-            await session.AfterRenderAsync(default);
+            await session.AfterRenderAsync(RenderedRoot);
 
             var closeSynchronization = module.Invocations[BzsAnchoredOverlaySession.SetOpenMethod].Last();
             Assert.Equal(expectedRestoreFocus, closeSynchronization.Arguments.ElementAt(5));

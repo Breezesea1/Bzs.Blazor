@@ -9,7 +9,13 @@ public sealed partial class BzsSurface : BzsComponentBase
     /// Gets or sets the semantic depth treatment applied to the surface.
     /// </summary>
     [Parameter]
-    public BzsSurfaceLevel Level { get; set; } = BzsSurfaceLevel.Base;
+    public BzsSurfaceLevel Level { get; set; } = BzsSurfaceLevel.Flat;
+
+    /// <summary>Material override for this surface and its content.</summary>
+    [Parameter] public BzsMaterial? Material { get; set; }
+
+    /// <summary>Local geometry in place of the level's default.</summary>
+    [Parameter] public BzsShape? Shape { get; set; }
 
     /// <summary>
     /// Gets or sets the content rendered inside the surface.
@@ -30,6 +36,13 @@ public sealed partial class BzsSurface : BzsComponentBase
                 ["data-bzs-surface"] = LevelName,
             };
 
+            if (Level is BzsSurfaceLevel.Raised or BzsSurfaceLevel.Elevated or BzsSurfaceLevel.Floating or BzsSurfaceLevel.Modal)
+            {
+                attributes["data-bzs-glass-layer"] = LevelName;
+            }
+
+            BzsAppearanceNames.Set(attributes, "material", Material);
+            BzsAppearanceNames.Set(attributes, "shape", Shape);
             return attributes;
         }
     }

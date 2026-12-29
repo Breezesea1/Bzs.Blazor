@@ -2,7 +2,16 @@
 @inherits BzsInputBase<bool>
 
 <BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
-    <input @attributes="InputAttributes" checked="@CurrentValue" value="true" @onchange="OnChanged" />
+    <span class="bzs-checkbox__control">
+        <input @attributes="InputAttributes" type="checkbox" value="true"
+               data-bzs-checked="@(_isInteractive ? (Value ? "true" : "false") : null)"
+               data-bzs-choice-revision="@(_isInteractive ? _changeRevision : (long?)null)"
+               @bind:get="Value" @bind:set="RequestChangeAsync" />
+        <span class="bzs-checkbox__surface" aria-hidden="true"
+              data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"
+              data-bzs-shape="@(Shape is { } shape ? BzsAppearanceNames.Name(shape) : null)"
+              data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"></span>
+    </span>
     @if (ReadOnly && !Disabled)
     {
         <input type="hidden" name="@InputName" value="@CurrentValue.ToString().ToLowerInvariant()" />

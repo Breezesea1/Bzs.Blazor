@@ -1,0 +1,52 @@
+@using System.ComponentModel.DataAnnotations
+
+<h1>Project review</h1>
+<p data-testid="core-form-renderer">@RendererInfo.Name</p>
+
+<EditForm Model="FormModel"
+          FormName="@ReviewFormName"
+          OnValidSubmit="SubmitReview">
+    <DataAnnotationsValidator />
+    <ValidationSummary data-testid="core-form-validation" />
+
+    <BzsTextInput @bind-Value="FormModel.ProjectName"
+                  Name="Form.ProjectName"
+                  Label="Project name"
+                  Required="true"
+                  autocomplete="off"
+                  aria-describedby="core-project-help" />
+    <p id="core-project-help">Use the name from your review request.</p>
+
+    <BzsNumberInput TValue="int"
+                    @bind-Value="FormModel.ReviewerCount"
+                    Name="Form.ReviewerCount"
+                    Label="Reviewer count" />
+
+    <BzsButton Type="BzsButtonType.Submit">
+        <span>Submit project review</span>
+    </BzsButton>
+    <p role="status" data-testid="core-form-result">@_submission</p>
+</EditForm>
+
+@code {
+    private const string ReviewFormName = "core-project-review";
+
+    [SupplyParameterFromForm(FormName = ReviewFormName)]
+    private ReviewForm? Form { get; set; }
+
+    private ReviewForm FormModel => Form ??= new();
+
+    private string _submission = "No project review submitted.";
+
+    private void SubmitReview() =>
+        _submission = $"Submitted {FormModel.ProjectName} with {FormModel.ReviewerCount} reviewers.";
+
+    private sealed class ReviewForm
+    {
+        [Required(ErrorMessage = "Project name is required.")]
+        public string ProjectName { get; set; } = "Foundation review";
+
+        [Range(1, 20, ErrorMessage = "Reviewer count must be between 1 and 20.")]
+        public int ReviewerCount { get; set; } = 2;
+    }
+}

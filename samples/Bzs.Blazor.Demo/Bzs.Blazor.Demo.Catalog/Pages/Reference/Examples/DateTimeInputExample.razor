@@ -1,0 +1,6 @@
+<BzsDateTimeInput Label="@L("预约", "Appointment")" Disabled="@Alternate" @bind-Value="_appointment" />
+<output>@L("预约", "Appointment") · @(_appointment?.ToString("yyyy-MM-dd HH:mm") ?? L("未设置", "Not scheduled"))</output>
+
+@code {
+    private DateTime? _appointment = new DateTime(2026, 6, 12, 14, 30, 0);
+}

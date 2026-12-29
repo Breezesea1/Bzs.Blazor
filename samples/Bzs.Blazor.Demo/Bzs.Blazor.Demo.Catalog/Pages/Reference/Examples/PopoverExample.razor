@@ -1,0 +1,9 @@
+<BzsPopover @bind-Open="_open" ContentRole="region" ContentAccessibleName="@L("版本详情", "Version details")"
+            Placement="@(Alternate ? BzsPopoverPlacement.BottomEnd : BzsPopoverPlacement.BottomStart)">
+    <TriggerContent>@L("检查版本", "Check version")</TriggerContent>
+    <ChildContent>@L("当前使用预览版。", "You’re using a preview release.")</ChildContent>
+</BzsPopover>
+
+@code {
+    private bool _open;
+}

@@ -31,11 +31,6 @@ public sealed partial class BzsTextArea : BzsInputBase<string?>
         return true;
     }
 
-    private void OnChanged(ChangeEventArgs args)
-    {
-        if (!Disabled && !ReadOnly)
-        {
-            CurrentValueAsString = args.Value?.ToString();
-        }
-    }
+    private Task CommitAsync(string? value) =>
+        Disabled || ReadOnly ? Task.CompletedTask : ProposeValueAsync(value);
 }

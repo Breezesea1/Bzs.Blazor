@@ -1,0 +1,9 @@
+<BzsPanel Title="@L("项目状态", "Project status")">
+    <HeaderContent>
+        @if (Alternate)
+        {
+            <BzsBadge Severity="BzsSeverity.Success">@L("正常", "On track")</BzsBadge>
+        }
+    </HeaderContent>
+    <ChildContent><p>@L("已完成三项检查。", "Three checks completed.")</p></ChildContent>
+</BzsPanel>

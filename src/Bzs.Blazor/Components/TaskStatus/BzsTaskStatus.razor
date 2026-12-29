@@ -1,0 +1,25 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<div @attributes="RootAttributes">
+    <div class="bzs-task-status__summary" tabindex="-1" @ref="_summary">
+        <BzsIcon Icon="StatusIcon" Size="BzsSize.Medium" Class="bzs-task-status__icon" />
+        <div>
+            <span class="bzs-task-status__message" role="status" aria-atomic="true">@(State != BzsTaskStatusState.Failed ? EffectiveMessage : null)</span>
+            <span class="bzs-task-status__message" role="alert" aria-atomic="true">@(State == BzsTaskStatusState.Failed ? EffectiveMessage : null)</span>
+        </div>
+    </div>
+    <div class="bzs-task-status__actions" aria-busy="@(State == BzsTaskStatusState.Pending ? "true" : "false")">
+        @if (State == BzsTaskStatusState.Failed && RetryRequested.HasDelegate)
+        {
+            <BzsButton Variant="BzsButtonVariant.Secondary"
+                       Color="BzsColor.Error"
+                       aria-disabled="@(_retryInProgress ? "true" : null)"
+                       Click="RequestRetryAsync">@EffectiveRetryText</BzsButton>
+        }
+        @if (State == BzsTaskStatusState.Succeeded)
+        {
+            @ResultContent
+        }
+    </div>
+</div>

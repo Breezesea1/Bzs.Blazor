@@ -1,0 +1,95 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="selection-feedback-title" Heading="@Text("选择状态", "Selection feedback")">
+    <BzsThemeScope Motion="_motion" data-testid="selection-demo">
+        <EditForm EditContext="_editContext">
+            <div class="choice-selection-demo">
+                <div class="choice-selection-demo__controls">
+                    <label>
+                        @Text("动效", "Selection motion")
+                        <select @bind="_motion">
+                            <option value="@BzsMotion.Smooth">@Text("平滑", "Smooth")</option>
+                            <option value="@BzsMotion.Off">@Text("关闭", "Off")</option>
+                        </select>
+                    </label>
+                    <label>
+                        <input type="checkbox" @bind="_decline" />
+                        @Text("保留当前选择", "Keep accepted choices")
+                    </label>
+                </div>
+                <BzsCheckbox Id="choice-confirmation" Label="@Text("确认发布", "Confirm publishing")"
+                             @bind-Value:get="_model.Confirmed" @bind-Value:set="value => Apply(() => _model.Confirmed = value)" />
+                <BzsToggle Id="choice-notifications" Label="@Text("发布通知", "Publishing notifications")"
+                           @bind-Value:get="_model.Notifications" @bind-Value:set="value => Apply(() => _model.Notifications = value)" />
+                <BzsRadioGroup Id="choice-workflow" TValue="string" Label="@Text("发布流程", "Publishing workflow")"
+                               Variant="BzsRadioGroupVariant.Segmented" Options="WorkflowOptions"
+                               @bind-Value:get="_model.Workflow" @bind-Value:set="value => Apply(() => _model.Workflow = value)" />
+                <BzsRadioGroup Id="choice-channel" TValue="string" Label="@Text("发布渠道", "Publishing channel")"
+                               Options="ChannelOptions" @bind-Value="_model.Channel" />
+                <div class="choice-selection-demo__controls">
+                    <BzsButton Click="Validate">@Text("检查发布规则", "Check publishing rules")</BzsButton>
+                    <span role="status">@Text("选择请求", "Choice requests") · @_requests</span>
+                </div>
+            </div>
+        </EditForm>
+    </BzsThemeScope>
+</DemoShowcaseSection>
+
+@code {
+    private readonly ChoiceValues _model = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _messages = default!;
+    private BzsMotion _motion = BzsMotion.Smooth;
+    private bool _decline;
+    private int _requests;
+
+    private static IReadOnlyList<BzsSelectOption<string>> WorkflowOptions =>
+    [
+        new("draft", Text("草稿", "Draft")),
+        new("review", Text("待审阅", "In review"), disabled: true),
+        new("published", Text("已发布并归档", "Published and archived")),
+    ];
+
+    private static IReadOnlyList<BzsSelectOption<string>> ChannelOptions =>
+    [
+        new("web", Text("网站", "Website")),
+        new("newsletter", Text("订阅邮件", "Newsletter")),
+    ];
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _messages = new ValidationMessageStore(_editContext);
+    }
+
+    private void Apply(Action accept)
+    {
+        _requests++;
+        if (!_decline)
+        {
+            accept();
+            _messages.Clear();
+            _editContext.NotifyValidationStateChanged();
+        }
+    }
+
+    private void Validate()
+    {
+        _messages.Clear();
+        _messages.Add(() => _model.Confirmed, Text("需要批准后才能确认发布。", "Approval is required to confirm publishing."));
+        _messages.Add(() => _model.Notifications, Text("发送通知前需要获得同意。", "Consent is required to send notifications."));
+        _messages.Add(() => _model.Workflow, Text("当前流程需要发布权限。", "The current workflow requires publishing permission."));
+        _editContext.NotifyValidationStateChanged();
+    }
+
+    private static string Text(string chinese, string english) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+
+    private sealed class ChoiceValues
+    {
+        public bool Confirmed { get; set; } = true;
+        public bool Notifications { get; set; }
+        public string Workflow { get; set; } = "draft";
+        public string Channel { get; set; } = "web";
+    }
+}

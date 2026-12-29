@@ -1,0 +1,11 @@
+.bzs-description-item {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.bzs-description-item dt {
+    color: var(--bzs-text-muted);
+    font-weight: var(--bzs-font-weight-medium);
+}
+
+.bzs-description-item dd { margin-inline: 0; }

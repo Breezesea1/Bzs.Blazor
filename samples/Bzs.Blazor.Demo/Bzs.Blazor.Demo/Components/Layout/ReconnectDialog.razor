@@ -1,0 +1,16 @@
+@* Blazor uses its own inline stylesheet if the host supplies no reconnection UI.
+   These controls must work while the server circuit is unavailable. *@
+<dialog id="components-reconnect-modal" data-permanent data-nosnippet aria-label="@DemoText.Chrome.ConnectionStatus">
+    <p role="status">
+        <span data-state="connecting">@DemoText.Chrome.Reconnecting</span>
+        <span data-state="paused" hidden>@DemoText.Chrome.SessionPaused</span>
+        <span data-state="failed" hidden>@DemoText.Chrome.ConnectionFailed</span>
+        <span data-state="rejected" hidden>@DemoText.Chrome.SessionExpired</span>
+    </p>
+    <div class="connection-actions">
+        <button type="button" data-retry hidden>@DemoText.Chrome.RetryConnection</button>
+        <button type="button" data-resume hidden>@DemoText.Chrome.ResumeSession</button>
+        <button type="button" data-reload>@DemoText.Chrome.Reload</button>
+    </div>
+</dialog>
+<script type="module" src="@Assets["Components/Layout/ReconnectDialog.razor.js"]"></script>

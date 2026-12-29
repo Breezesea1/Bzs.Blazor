@@ -1,0 +1,48 @@
+@using static Bzs.Blazor.Demo.Client.CollectionDemoCopy
+
+<DemoShowcaseSection HeadingId="collection-tags-title" HeadingLevel="3"
+                     Heading="@Copy("Project tags", "项目标签")"
+                     Description="@Copy("Press Enter to add your text or use the arrow keys to choose a suggestion. Paste comma-separated or multiline tags.", "按 Enter 添加文字，或用方向键选择建议。可粘贴用逗号或换行分隔的标签。")">
+    <EditForm Model="_project" FormName="collection-tags" OnValidSubmit="Submit" OnInvalidSubmit="Reject">
+        <BzsTagInput Id="collection-tag-entry" Label="@Copy("Tags to add", "要添加的标签")"
+                     Required="true" Suggestions="Suggestions"
+                     Value="_project.Tags" ValueChanged="Propose" ValueExpression="() => _project.Tags" />
+        <div class="demo-form-actions">
+            <label><input type="checkbox" @bind="_hold" /> @Copy("Keep accepted tags", "保留已接受的标签")</label>
+            <BzsButton Type="BzsButtonType.Submit">@Copy("Check tags", "检查标签")</BzsButton>
+        </div>
+        <p role="status" data-testid="collection-tag-result">@_result</p>
+    </EditForm>
+</DemoShowcaseSection>
+
+@code {
+    private readonly Project _project = new();
+    private bool _hold;
+    private string? _result;
+
+    private static IReadOnlyList<string> Suggestions =>
+        [Copy("Ready", "待发布"), Copy("Review", "待审核"), Copy("Archived", "已归档")];
+
+    private void Propose(IReadOnlyList<string> proposed)
+    {
+        if (_hold)
+        {
+            _result = Copy("Tag change declined.", "标签变更未获接受。");
+            return;
+        }
+        _project.Tags = proposed;
+        _result = null;
+    }
+
+    private void Submit()
+    {
+        var count = _project.Tags.Count;
+        _result = Copy(count == 1 ? "Checked 1 tag." : $"Checked {count} tags.", $"已检查 {count} 个标签。");
+    }
+    private void Reject() => _result = null;
+
+    private sealed class Project
+    {
+        public IReadOnlyList<string> Tags { get; set; } = [];
+    }
+}

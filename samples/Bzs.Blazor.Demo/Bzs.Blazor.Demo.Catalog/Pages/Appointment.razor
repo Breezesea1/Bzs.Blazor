@@ -1,0 +1,22 @@
+@inject DemoDestinationLinks Links
+
+<PageTitle>@DemoText.Chrome.Appointment · Bzs.Blazor</PageTitle>
+
+<article class="demo-page appointment-page" aria-labelledby="appointment-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.ScenariosSection</p>
+        <h1 id="appointment-title">@DemoText.Chrome.Appointment</h1>
+        <p class="demo-page-summary">@DemoText.Chrome.AppointmentSummary</p>
+    </header>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="appointment-form-title" Heading="@T("填写预约", "Schedule an appointment")"
+                         Description="@T("使用虚构的预约编号。此表单仅在当前页面显示结果。", "Use a fictional booking code. The result stays on this page.")">
+        <AppointmentForm />
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="appointment-usage-title" Heading="@T("Razor 用法", "Razor usage")">
+        <p>@T("将示例复制到交互式组件。将开始日期设为晚于结束日期，再输入 ME-x。提交后按字段提示更正日期范围，并填写 ME-42。", "Copy the example into an interactive component. Set a start date after the end date and enter ME-x. After submitting, follow the field messages to fix the range and enter ME-42.")</p>
+        <DemoRazorSnippet Code="@AppointmentSource.Code" />
+        <a href="@Links.To(DemoCatalogDestinations.Forms)">@DemoText.Chrome.Forms</a>
+    </DemoShowcaseSection>
+</article>

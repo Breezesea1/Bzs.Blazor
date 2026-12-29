@@ -1,0 +1,40 @@
+.bzs-panel {
+    --bzs-panel-inset: var(--bzs-layout-spacing-medium);
+    --bzs-panel-radius: var(--bzs-radius-modal);
+    display: grid;
+    gap: var(--bzs-panel-inset);
+    min-inline-size: 0;
+    padding: var(--bzs-panel-inset);
+    border-radius: var(--bzs-panel-radius);
+    background-color: var(--bzs-surface-raised);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    color: var(--bzs-text);
+    overflow-wrap: anywhere;
+}
+
+.bzs-panel__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--bzs-control-gap);
+    padding-inline: var(--bzs-space-1);
+}
+
+.bzs-panel__title {
+    margin: 0;
+    font-size: var(--bzs-heading-4);
+    font-weight: var(--bzs-font-weight-semibold);
+}
+
+.bzs-panel__body {
+    --bzs-panel-inner-radius: max(0px, calc(var(--bzs-panel-radius) - var(--bzs-panel-inset)));
+    min-inline-size: 0;
+}
+
+@media (forced-colors: active) {
+    .bzs-panel {
+        box-shadow: none;
+        outline: 1px solid CanvasText;
+    }
+}

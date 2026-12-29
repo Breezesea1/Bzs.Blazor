@@ -1,0 +1,10 @@
+<BzsRadioGroup TValue="string" Label="@L("交付方式", "Fulfilment method")" Options="@Methods"
+               Variant="@(Alternate ? BzsRadioGroupVariant.Segmented : BzsRadioGroupVariant.Standard)" @bind-Value="_method" />
+<output>@L("方式", "Method") · @Methods.First(option => option.Value == _method).Label</output>
+
+@code {
+    private string _method = "pickup";
+
+    private IReadOnlyList<BzsSelectOption<string>> Methods =>
+        [new("pickup", L("自提", "Pickup")), new("delivery", L("送货", "Delivery"))];
+}

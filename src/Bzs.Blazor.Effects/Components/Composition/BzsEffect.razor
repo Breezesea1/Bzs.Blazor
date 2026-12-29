@@ -1,0 +1,30 @@
+@namespace Bzs.Blazor.Effects
+
+<div @attributes="AdditionalAttributes" class="@RootClass">
+    @if (_layers.Length > 0)
+    {
+        <link rel="stylesheet" href="_content/Bzs.Blazor.Effects/halo.css" />
+    }
+    <bzs-effect-runtime hidden @ref="_runtime"
+                        data-revision="@_sequenceRevision"
+                        data-reverse="@(Reverse ? "true" : null)"
+                        data-motion="@(MotionOff ? "off" : "on")">
+        @foreach (var layer in _layers)
+        {
+            <span @key="layer.Kind" data-kind="@layer.Kind"
+                  data-duration="@layer.DurationMs"
+                  data-delay="@layer.DelayMs"
+                  data-strength="@Invariant(layer.Strength)"
+                  data-stagger="@layer.StaggerMs"></span>
+        }
+    </bzs-effect-runtime>
+    <div class="bzs-effect-content">
+        @ChildContent
+    </div>
+    <div class="bzs-effect-decoration" aria-hidden="true">
+        @foreach (var layer in _layers.Where(HasDecoration))
+        {
+            <span @key="layer.Kind" data-kind="@layer.Kind"></span>
+        }
+    </div>
+</div>

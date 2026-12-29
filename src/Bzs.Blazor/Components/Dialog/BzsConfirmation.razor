@@ -1,0 +1,10 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<div @attributes="RootAttributes">
+    <p>@Options.Message</p>
+    <div class="bzs-confirmation__actions">
+        <BzsButton Variant="BzsButtonVariant.Secondary" data-bzs-confirm-cancel="true" Click="Cancel">@CancelLabel</BzsButton>
+        <BzsButton Color="@Options.Color" Click="Confirm">@ConfirmLabel</BzsButton>
+    </div>
+</div>

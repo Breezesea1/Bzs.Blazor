@@ -1,0 +1,27 @@
+<BzsSlider Label="@L("透镜强度", "Lens strength")" Min="0" Max="100" Step="10" @bind-Value="_strength" />
+<output>@L("强度", "Strength") · @_strength%</output>
+<p>@(Alternate ? L("已移除画布源", "Source removed") : L("本地渐变", "Local gradient"))</p>
+
+@if (!Alternate)
+{
+    <BzsShaderSurface CanvasId="@_canvasId" Background="BzsShaderBackground.Gradient" Animate="false"
+                      Color="#213e86" SecondaryColor="#66bfc7" Quality="BzsEffectQuality.Low"
+                      role="group" aria-label="@L("原始渐变", "Original gradient")">
+        <FallbackContent>
+            <p>@L("画布源使用蓝绿色渐变。", "The source canvas uses a blue and teal gradient.")</p>
+        </FallbackContent>
+    </BzsShaderSurface>
+}
+
+<BzsLensSurface SourceCanvasId="@(Alternate ? null : _canvasId)" Treatment="BzsLensTreatment.Dispersion"
+                Strength="@((double)_strength / 100)" Animate="false" Quality="BzsEffectQuality.Low"
+                role="group" aria-label="@L("色散透镜", "Dispersion lens")">
+    <FallbackContent>
+        <p>@L("透镜需要本地画布和 WebGL 2。", "The lens surface needs a local canvas and WebGL 2.")</p>
+    </FallbackContent>
+</BzsLensSurface>
+
+@code {
+    private readonly string _canvasId = $"lens-gradient-{Guid.NewGuid():N}";
+    private decimal _strength = 50;
+}

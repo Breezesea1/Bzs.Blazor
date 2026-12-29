@@ -1,0 +1,4 @@
+.collection-examples {
+    display: grid;
+    gap: var(--bzs-space-4);
+}

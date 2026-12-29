@@ -1,0 +1,57 @@
+@inject DemoDestinationLinks Links
+
+<DemoShowcaseSection HeadingId="structure-navigation" Heading="@Text("Review archive", "审核档案")">
+    <BzsBreadcrumbs Items="@Trail" />
+    <BzsNavMenu AccessibleName="@Text("Archive destinations", "档案位置")">
+        <BzsNavItem Label="@LayoutLabel" Href="@LayoutHref" Match="Microsoft.AspNetCore.Components.Routing.NavLinkMatch.All" />
+        <BzsNavItem Label="@RecordsLabel" Href="@RecordsHref" Match="Microsoft.AspNetCore.Components.Routing.NavLinkMatch.All" />
+    </BzsNavMenu>
+    @if (!OnLayoutPage)
+    {
+        <BzsTabs ActiveValue="records" ActiveValueChanged="SelectArchiveTab" ActivationMode="BzsTabActivationMode.Manual"
+                 AccessibleName="@Text("Archive access", "档案权限")">
+            <BzsTabItem Value="records" Title="@Text("Published records", "已发布记录")">
+                <BzsPagination Page="@_page" PageCount="4" PageChanged="SelectPage" AccessibleName="@Text("Archive pages", "档案分页")" />
+                <p role="status">@(_declined ? Text("Page 3 requires approval.", "第 3 页需要审批。") : Text($"Showing archive page {_page}.", $"正在查看档案第 {_page} 页。"))</p>
+            </BzsTabItem>
+            <BzsTabItem Value="drafts" Title="@Text("Unpublished drafts", "未发布草稿")" Disabled="true" />
+            <BzsTabItem Value="restricted" Title="@Text("Restricted records", "受限记录")">
+                <p>@Text("Confidential records are visible to reviewers.", "审核员可以查看机密记录。")</p>
+            </BzsTabItem>
+        </BzsTabs>
+        @if (_tabDeclined)
+        {
+            <p role="status">@Text("Reviewer access is required.", "需要审核员权限。")</p>
+        }
+    }
+</DemoShowcaseSection>
+
+@code {
+    [Parameter] public bool OnLayoutPage { get; set; }
+
+    private int _page = 1;
+    private bool _declined;
+    private bool _tabDeclined;
+    private string LayoutLabel => Text("Documentation and collaborative project history", "文档和协作项目历史");
+    private string RecordsLabel => Text("Approved records for the international operations review", "国际运营审核的已批准记录");
+    private string LayoutHref => Links.To(DemoCatalogDestinations.Layout);
+    private string RecordsHref => Links.To(DemoCatalogDestinations.Tabs);
+
+    private IReadOnlyList<BzsBreadcrumbItem> Trail => OnLayoutPage
+        ? [new(LayoutLabel)]
+        : [new(LayoutLabel, LayoutHref), new(RecordsLabel)];
+
+    private void SelectArchiveTab(string value) => _tabDeclined = value == "restricted";
+
+    private void SelectPage(int page)
+    {
+        _declined = page == 3;
+        if (!_declined)
+        {
+            _page = page;
+        }
+    }
+
+    private static string Text(string english, string chinese) =>
+        System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+}

@@ -1,0 +1,44 @@
+.material-controls, .material-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-control-gap);
+}
+
+.material-controls label {
+    display: flex;
+    gap: var(--bzs-control-gap);
+    align-items: center;
+}
+
+.material-controls select {
+    padding-inline: var(--bzs-control-padding-inline);
+    min-block-size: var(--bzs-control-height);
+    color: var(--bzs-text);
+    background: var(--bzs-surface-inset);
+    border: 1px solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+}
+
+.material-backdrop {
+    padding: clamp(1rem, 4vw, 3rem);
+    background: radial-gradient(ellipse 52% 110% at 22% 80%, #8bd6dc 0%, transparent 72%),
+        radial-gradient(ellipse 42% 94% at 85% 0%, #ffc6be, transparent 75%),
+        linear-gradient(115deg, #6485d3, #9f91f2 64%, #6065b5);
+    border-radius: var(--bzs-radius-modal);
+}
+
+.material-backdrop ::deep .material-panel {
+    display: grid;
+    gap: var(--bzs-space-3);
+    padding: var(--bzs-space-6);
+    margin-inline: auto;
+    max-inline-size: 25rem;
+}
+
+.material-actions { padding-block-start: var(--bzs-space-3); }
+
+.material-backdrop ::deep .bzs-theme-provider.bzs-theme-provider {
+    display: contents;
+}

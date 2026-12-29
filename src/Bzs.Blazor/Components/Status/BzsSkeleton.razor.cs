@@ -20,7 +20,7 @@ public sealed partial class BzsSkeleton : BzsComponentBase
     /// Gets or sets the preset placeholder size.
     /// </summary>
     [Parameter]
-    public BzsSkeletonSize Size { get; set; } = BzsSkeletonSize.Medium;
+    public BzsSize Size { get; set; } = BzsSize.Medium;
 
     /// <summary>
     /// Gets or sets whether the placeholder uses a loading animation.
@@ -36,7 +36,7 @@ public sealed partial class BzsSkeleton : BzsComponentBase
         _ => throw new ArgumentOutOfRangeException(nameof(Shape), Shape, "The skeleton shape is not supported."),
     };
 
-    private string SizeName => BzsSizeNames.Skeleton(Size);
+    private string SizeName => BzsAppearanceNames.Name(Size);
 
     private IReadOnlyDictionary<string, object> RootAttributes
     {
@@ -49,6 +49,7 @@ public sealed partial class BzsSkeleton : BzsComponentBase
                 ["aria-hidden"] = "true",
                 ["data-bzs-skeleton-shape"] = ShapeName,
                 ["data-bzs-skeleton-size"] = SizeName,
+                ["data-bzs-size"] = SizeName,
                 ["data-bzs-skeleton-animated"] = Animated ? "true" : "false",
             };
 
@@ -87,19 +88,4 @@ public enum BzsSkeletonShape
 
     /// <summary>Represents circular content such as an avatar.</summary>
     Circle,
-}
-
-/// <summary>
-/// Selects a preset size for a <see cref="BzsSkeleton" />.
-/// </summary>
-public enum BzsSkeletonSize
-{
-    /// <summary>Uses the compact placeholder size.</summary>
-    Small,
-
-    /// <summary>Uses the default placeholder size.</summary>
-    Medium,
-
-    /// <summary>Uses the large placeholder size.</summary>
-    Large,
 }

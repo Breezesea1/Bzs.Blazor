@@ -1,0 +1,14 @@
+<BzsVirtualList TItem="int" TKey="int" Label="@L("包裹", "Parcels")" Items="@Parcels"
+                ItemKey="number => number" ItemName="ParcelName"
+                Settings="@(Alternate ? Tall : Compact)"
+                ItemActivated="parcel => _picked = parcel.Item" IsItemSelected="number => number == _picked" />
+<output>@L("已选", "Picked") · @(_picked is int number ? ParcelName(number) : L("无", "None"))</output>
+
+@code {
+    private static readonly int[] Parcels = Enumerable.Range(1, 200).ToArray();
+    private static readonly BzsListVirtualization Compact = new(viewportHeight: 144, itemHeight: 36);
+    private static readonly BzsListVirtualization Tall = new(viewportHeight: 252, itemHeight: 36);
+    private int? _picked;
+
+    private static string ParcelName(int number) => L($"包裹 {number}", $"Parcel {number}");
+}

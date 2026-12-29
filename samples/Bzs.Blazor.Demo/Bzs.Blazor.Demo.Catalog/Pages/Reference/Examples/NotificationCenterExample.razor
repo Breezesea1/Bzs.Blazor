@@ -1,0 +1,18 @@
+@inject IBzsToastService Toasts
+
+<BzsStack Row="true" Wrap="BzsStackWrap.Wrap" AlignItems="BzsAlignItems.Center">
+    <BzsButton Click="Send">@L("添加通知", "Add notice")</BzsButton>
+    <BzsNotificationCenter Title="@L("同步记录", "Sync history")" />
+</BzsStack>
+<BzsOverlayHost />
+
+@code {
+    private int _number;
+
+    private void Send() => Toasts.Show(new BzsToastOptions
+    {
+        Message = $"{L("同步完成", "Sync complete")} {++_number}",
+        KeepInHistory = !Alternate,
+        Severity = BzsSeverity.Success
+    });
+}

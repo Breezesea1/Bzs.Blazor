@@ -1,0 +1,62 @@
+@page "/shader-background-smoke"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Animated backgrounds</h1>
+<button type="button" disabled="@(!_interactive)" @onclick="() => _shown = !_shown">@(_shown ? "Remove shader" : "Add shader")</button>
+<label>
+    Background
+    <select @bind="_background">
+        @foreach (var mode in Modes)
+        {
+            <option value="@mode">@mode</option>
+        }
+    </select>
+</label>
+<label>Primary color <input type="color" @bind="_color" @bind:event="oninput" /></label>
+<label>Intensity <input type="range" min="0" max="1" step="0.1" @bind="_intensity" @bind:event="oninput" /></label>
+<label>Animate background <input type="checkbox" @bind="_animate" /></label>
+<label>
+    Render quality
+    <select @bind="_quality">
+        @foreach (var quality in Enum.GetValues<BzsEffectQuality>())
+        {
+            <option value="@quality">@quality</option>
+        }
+    </select>
+</label>
+
+@if (_shown)
+{
+    <BzsShaderSurface Background="@Background" CanvasId="shader-smoke-canvas" Color="@_color"
+                      Intensity="@_intensity" Animate="@_animate" Quality="@_quality">
+        <FallbackContent><p>Static background alternative</p></FallbackContent>
+        <ChildContent>
+            <BzsSurface Material="BzsMaterial.Solid">
+                <label>Background draft <input /></label>
+            </BzsSurface>
+        </ChildContent>
+    </BzsShaderSurface>
+}
+
+@code {
+    private static readonly string[] Modes = ["Gradient", "Aurora", "Beams", "Waves", "Grid", "Noise", "Fluid"];
+    private string _background = "Gradient";
+    private string _color = "#3664c2";
+    private double _intensity = .7;
+    private BzsEffectQuality _quality = BzsEffectQuality.Medium;
+    private bool _interactive;
+    private bool _shown;
+    private bool _animate;
+
+    private BzsShaderBackground Background => Enum.TryParse<BzsShaderBackground>(_background, out var mode) ? mode : default;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
+}

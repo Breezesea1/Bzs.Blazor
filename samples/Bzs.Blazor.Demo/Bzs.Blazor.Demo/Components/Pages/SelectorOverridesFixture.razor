@@ -1,0 +1,62 @@
+@page "/test/selector-overrides"
+@rendermode InteractiveServer
+
+<h1>Selector appearance fixture</h1>
+
+<BzsThemeScope Mode="BzsThemeMode.Light" Material="BzsMaterial.Glass" Density="BzsDensity.Compact">
+    <div @onkeydown="HandleKeyDown">
+        <p>Press F2 to remove the selector appearance overrides.</p>
+        @if (_ready)
+        {
+            <p role="status">@(_useOverrides ? "Selector overrides active" : "Selector overrides removed")</p>
+        }
+
+        <BzsSelect Label="Single choice" Options="Options" SearchEnabled="false"
+                   Material="@Material" Density="@Density" @bind-Value="_singleValue" />
+        <BzsMultiSelect Label="Multiple choices" Options="Options" SearchEnabled="false"
+                        Material="@Material" Density="@Density" @bind-Value="_multipleValues" />
+        <BzsAutocomplete Label="Suggest a choice" Provider="_provider"
+                         Material="@Material" Density="@Density" @bind-Value="_suggestedValue" />
+        <BzsSelect Label="Neighbouring choice" Options="Options" SearchEnabled="false"
+                   @bind-Value="_neighbourValue" />
+    </div>
+</BzsThemeScope>
+
+@code {
+    private static readonly IReadOnlyList<BzsSelectOption<string>> Options = [new("Studio", "Studio")];
+
+    private readonly Suggestions _provider = new();
+    private string _singleValue = "Studio";
+    private IReadOnlyList<string> _multipleValues = ["Studio"];
+    private string _suggestedValue = "Studio";
+    private string _neighbourValue = "Studio";
+    private bool _ready;
+    private bool _useOverrides = true;
+
+    private BzsMaterial? Material => _useOverrides ? BzsMaterial.Solid : null;
+    private BzsDensity? Density => _useOverrides ? BzsDensity.Comfortable : null;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "F2")
+        {
+            _useOverrides = false;
+        }
+    }
+
+    private sealed class Suggestions : IBzsAutocompleteProvider<string>
+    {
+        public ValueTask<IReadOnlyList<BzsAutocompleteOption<string>>> GetSuggestionsAsync(
+            string query, CancellationToken cancellationToken) =>
+            ValueTask.FromResult<IReadOnlyList<BzsAutocompleteOption<string>>>([new("Studio", "Studio")]);
+    }
+}

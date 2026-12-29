@@ -1,0 +1,39 @@
+@namespace Bzs.Blazor.Demo.Client.Components
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="chronos-date-title"
+                     Heading="@Copy("Schedule a review", "安排评审")">
+    <BzsButton Click="() => _open = true">@Copy("Edit review date", "编辑评审日期")</BzsButton>
+    <BzsThemeScope Mode="BzsThemeMode.Dark" Material="BzsMaterial.Solid">
+        <BzsDialog @bind-Open="_open" Title="@Copy("Review schedule", "评审安排")">
+            <EditForm Model="_model" OnValidSubmit="Save" FormName="chronos-date">
+                <BzsDateInput Id="chronos-review-date" @bind-Value="_model.ReviewDate"
+                              Label="@Copy("Review date", "评审日期")"
+                              Description="@Copy("Choose a date in the scheduling window.", "请选择安排时段内的日期。")"
+                              Min="@(new DateOnly(2024, 2, 10))" Max="@(new DateOnly(2026, 11, 20))" />
+                <BzsButton Type="BzsButtonType.Submit">@Copy("Save schedule", "保存安排")</BzsButton>
+            </EditForm>
+        </BzsDialog>
+    </BzsThemeScope>
+    <p role="status" data-testid="chronos-date-status">@_saved?.ToString("d", CultureInfo.CurrentCulture)</p>
+</DemoShowcaseSection>
+
+@code {
+    private readonly ReviewModel _model = new();
+    private bool _open;
+    private DateOnly? _saved;
+
+    private void Save()
+    {
+        _saved = _model.ReviewDate;
+        _open = false;
+    }
+
+    private static string Copy(string english, string chinese) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+
+    private sealed class ReviewModel
+    {
+        public DateOnly ReviewDate { get; set; } = new(2025, 2, 15);
+    }
+}

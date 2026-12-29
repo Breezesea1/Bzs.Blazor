@@ -62,7 +62,7 @@ internal sealed class BzsDataGridProviderSession<TItem> : IDisposable
     /// Gets whether the grid is waiting for a page, which includes the state before the first
     /// request has been started so that the first render is not mistaken for an empty result.
     /// </summary>
-    internal bool IsLoading => _loading || _acceptedResult is null && _error is null;
+    internal bool IsLoading => _loading || _startedRequest is null && _acceptedResult is null && _error is null;
 
     /// <summary>
     /// Queues a refresh of <paramref name="request" />, superseding any refresh already waiting or
@@ -89,6 +89,31 @@ internal sealed class BzsDataGridProviderSession<TItem> : IDisposable
         _queuedRefresh = refresh;
         _callbacks.StateChanged();
         return refresh.Completion.Task;
+    }
+
+    /// <summary>
+    /// Stops obsolete work as soon as a new query or viewport is accepted. Starting
+    /// the replacement still waits for the interactive render and column validation.
+    /// </summary>
+    internal void ObserveRequest(BzsDataGridRequest request)
+    {
+        if (_disposed) return;
+        if (_queuedRefresh is { } queued && !BzsDataGridRequestEquality.RequestsEqual(queued.Request, request))
+        {
+            _queuedRefresh = null;
+            Supersede(queued);
+        }
+
+        if (_startedRequest is null || BzsDataGridRequestEquality.RequestsEqual(_startedRequest, request))
+        {
+            return;
+        }
+
+        _startedRequest = null;
+        _loading = true;
+        _error = null;
+        Supersede(_activeRefresh);
+        _providerAdapter.Cancel();
     }
 
     /// <summary>
@@ -185,7 +210,8 @@ internal sealed class BzsDataGridProviderSession<TItem> : IDisposable
         _error = null;
         _callbacks.StateChanged();
         var outcome = await _providerAdapter.LoadAsync(request);
-        if (_disposed || outcome is BzsCurrentProviderCallOutcome<BzsDataGridResult<TItem>>.Superseded)
+        if (_disposed || !ReferenceEquals(_startedRequest, request)
+            || outcome is BzsCurrentProviderCallOutcome<BzsDataGridResult<TItem>>.Superseded)
         {
             return;
         }
@@ -209,7 +235,7 @@ internal sealed class BzsDataGridProviderSession<TItem> : IDisposable
             return;
         }
 
-        if (result.TotalCount is int totalCount)
+        if (request.Window is null && result.TotalCount is int totalCount)
         {
             var pageCount = totalCount == 0
                 ? 0
@@ -243,6 +269,21 @@ internal sealed class BzsDataGridProviderSession<TItem> : IDisposable
 
     private static void ValidateResult(BzsDataGridRequest request, BzsDataGridResult<TItem> result)
     {
+        if (request.Window is { } window)
+        {
+            if (result.TotalCount is not int windowTotal)
+            {
+                throw new InvalidOperationException("A virtual DataGrid provider must return a known total for every window.");
+            }
+
+            var expectedCount = Math.Min(window.Count, Math.Max(0, windowTotal - window.StartIndex));
+            if (result.Items.Count != expectedCount)
+            {
+                throw new InvalidOperationException("The DataGrid provider returned an incomplete or oversized virtual window.");
+            }
+            return;
+        }
+
         if (result.Items.Count > request.PageSize)
         {
             throw new InvalidOperationException("The DataGrid provider returned more items than the requested page size.");

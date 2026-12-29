@@ -1,77 +1,133 @@
 :root,
 [data-bzs-theme="light"] {
     color-scheme: light;
-    --bzs-canvas: #dde2e9;
-    --bzs-surface: #dde2e9;
-    --bzs-surface-raised: #fafbfc;
-    --bzs-surface-inset: #d9dde3;
-    --bzs-surface-overlay: #ffffff;
-    --bzs-text: #20252d;
-    --bzs-text-muted: #59616d;
-    --bzs-border: #5c6570;
-    --bzs-border-subtle: #8b939c;
-    --bzs-focus-ring: #4b5968;
-    --bzs-primary: #303741;
-    --bzs-on-primary: #ffffff;
-    --bzs-success: #2f7d62;
-    --bzs-warning: #9a641f;
-    --bzs-error: #b42318;
-    --bzs-info: #336881;
-    --bzs-disabled-surface: #c9ced6;
-    --bzs-disabled-text: #89919c;
-    --bzs-scrim: rgb(23 32 51 / 0.42);
-    --bzs-shadow-raised: 5px 7px 19px rgb(112 116 122 / 0.29), -5px -5px 14px rgb(255 255 255 / 0.72);
-    --bzs-shadow-inset: inset 2px 2px 9px rgb(112 116 122 / 0.3), inset -2px -2px 8px rgb(255 255 255 / 0.68);
-    --bzs-shadow-overlay: 0 17px 34px rgb(45 48 54 / 0.2);
-    --bzs-shadow-focus: 0 0 0 3px rgb(75 89 104 / 0.26);
+    --bzs-canvas: #F3F5FA;
+    --bzs-surface: #FAFAFD;
+    --bzs-surface-raised: #FFFFFF;
+    --bzs-surface-inset: #EAEDF5;
+    --bzs-surface-overlay: #FCFDFF;
+    --bzs-text: #191E31;
+    --bzs-text-muted: #4B546B;
+    --bzs-border: #69738B;
+    --bzs-border-subtle: #B8C0D0;
+    --bzs-focus-ring: #4834CD;
+    --bzs-primary: #584BE4;
+    --bzs-on-primary: #FFFFFF;
+    --bzs-success: #126649;
+    --bzs-warning: #864509;
+    --bzs-error: #AE2438;
+    --bzs-info: #165895;
+    --bzs-disabled-surface: #E3E7EF;
+    --bzs-disabled-text: #697184;
+    --bzs-scrim: rgb(21 25 50 / 0.38);
+    --bzs-shadow-raised: 0 1px 3px rgb(38 38 69 / 0.07), 0 4px 12px rgb(44 40 85 / 0.06);
+    --bzs-shadow-inset: inset 0 2px 5px rgb(32 36 75 / 0.08), inset 0 -1px 0 rgb(255 255 255 / 0.68);
+    --bzs-shadow-focus: 0 0 0 3px rgb(88 75 228 / 0.24);
+    --bzs-shadow-elevated: 0 8px 28px rgb(44 39 86 / 0.09), 0 2px 5px rgb(21 21 51 / 0.05);
+    --bzs-shadow-floating: 0 2px 6px rgb(22 21 56 / 0.09), 0 16px 42px rgb(33 31 84 / 0.17);
+    --bzs-shadow-modal: 0 28px 80px rgb(15 22 64 / 0.24), 0 4px 18px rgb(25 34 79 / 0.12);
+    --bzs-success-text: #0F5C3F;
+    --bzs-success-fill: #E6F7EF;
+    --bzs-success-edge: #238364;
+    --bzs-success-hover: #CCF1DE;
+    --bzs-warning-text: #753B07;
+    --bzs-warning-fill: #FFF4DF;
+    --bzs-warning-edge: #9A5613;
+    --bzs-warning-hover: #FFE7BB;
+    --bzs-error-text: #991C31;
+    --bzs-error-fill: #FFEBEE;
+    --bzs-error-edge: #BF4154;
+    --bzs-error-hover: #FFD9E0;
+    --bzs-info-text: #124C85;
+    --bzs-info-fill: #E6F3FF;
+    --bzs-info-edge: #2169AA;
+    --bzs-info-hover: #CDE8FF;
 }
 
 [data-bzs-theme="dark"] {
     color-scheme: dark;
-    --bzs-canvas: #0c0f14;
-    --bzs-surface: #141920;
-    --bzs-surface-raised: #20272f;
-    --bzs-surface-inset: #0a0d11;
-    --bzs-surface-overlay: #262d37;
-    --bzs-text: #f3f4f6;
-    --bzs-text-muted: #aeb4bd;
-    --bzs-border: #7d8894;
-    --bzs-border-subtle: #636d78;
-    --bzs-focus-ring: #d3dae4;
-    --bzs-primary: #d9dee5;
-    --bzs-on-primary: #171c22;
-    --bzs-success: #5fc69e;
-    --bzs-warning: #e8b45c;
-    --bzs-error: #f27d88;
-    --bzs-info: #7ab9d6;
-    --bzs-disabled-surface: #242b34;
-    --bzs-disabled-text: #7f8996;
-    --bzs-scrim: rgb(4 6 10 / 0.62);
-    --bzs-shadow-raised: 5px 5px 14px rgb(2 4 7 / 0.56), -4px -4px 11px rgb(56 66 79 / 0.4);
-    --bzs-shadow-inset: inset 2px 2px 8px rgb(2 4 7 / 0.56), inset -2px -2px 6px rgb(56 66 79 / 0.32);
-    --bzs-shadow-overlay: 0 16px 36px rgb(0 0 0 / 0.5);
-    --bzs-shadow-focus: 0 0 0 3px rgb(211 218 228 / 0.28);
+    --bzs-canvas: #0B0C10;
+    --bzs-surface: #111217;
+    --bzs-surface-raised: #1D1E25;
+    --bzs-surface-inset: #0C0D12;
+    --bzs-surface-overlay: #1D1E26;
+    --bzs-text: #F6F6FA;
+    --bzs-text-muted: #B9BAC7;
+    --bzs-border: #8996B1;
+    --bzs-border-subtle: #464955;
+    --bzs-focus-ring: #C3BFFF;
+    --bzs-primary: #A9A2FF;
+    --bzs-on-primary: #171C22;
+    --bzs-success: #72D9B1;
+    --bzs-warning: #F6BD70;
+    --bzs-error: #FF96A1;
+    --bzs-info: #88C6FF;
+    --bzs-disabled-surface: #282932;
+    --bzs-disabled-text: #9396AA;
+    --bzs-scrim: rgb(3 5 15 / 0.64);
+    --bzs-shadow-raised: 0 2px 6px rgb(0 0 8 / 0.24), 0 7px 16px rgb(0 0 4 / 0.14);
+    --bzs-shadow-inset: inset 0 2px 5px rgb(0 0 0 / 0.4), inset 0 -1px 0 rgb(212 223 255 / 0.1);
+    --bzs-shadow-focus: 0 0 0 3px rgb(169 162 255 / 0.28);
+    --bzs-shadow-elevated: 0 6px 28px rgb(0 0 4 / 0.25), 0 2px 6px rgb(0 0 12 / 0.2);
+    --bzs-shadow-floating: 0 3px 8px rgb(0 4 17 / 0.38), 0 16px 36px rgb(0 4 17 / 0.45);
+    --bzs-shadow-modal: 0 30px 90px rgb(0 3 12 / 0.65), 0 2px 10px rgb(0 0 0 / 0.25);
+    --bzs-success-text: #97EFCB;
+    --bzs-success-fill: #12352F;
+    --bzs-success-edge: #59BD98;
+    --bzs-success-hover: #1B4840;
+    --bzs-warning-text: #FFD191;
+    --bzs-warning-fill: #3B2B1A;
+    --bzs-warning-edge: #E29D46;
+    --bzs-warning-hover: #53391B;
+    --bzs-error-text: #FFB5BE;
+    --bzs-error-fill: #411E2A;
+    --bzs-error-edge: #E87988;
+    --bzs-error-hover: #572837;
+    --bzs-info-text: #A4D5FF;
+    --bzs-info-fill: #152F48;
+    --bzs-info-edge: #6AADE4;
+    --bzs-info-hover: #1B4364;
 }
 
 :root,
 [data-bzs-theme] {
+    --bzs-space-1: 0.125rem;
+    --bzs-space-2: 0.25rem;
+    --bzs-space-3: 0.5rem;
+    --bzs-space-4: 0.75rem;
+    --bzs-space-5: 1rem;
+    --bzs-space-6: 1.25rem;
+    --bzs-space-7: 1.5rem;
+    --bzs-space-8: 2rem;
+    --bzs-space-9: 2.5rem;
+    --bzs-space-10: 3rem;
+    --bzs-glass-opacity: 72%;
+    --bzs-glass-blur: 18px;
+    --bzs-glass-saturation: 135%;
+    --bzs-glass-intensity: 65%;
+    --bzs-glass-radius: 60px;
+    --bzs-glass-refraction: 10px;
+    --bzs-radius-small: 0.375rem;
     --bzs-radius-control: 0.625rem;
-    --bzs-radius-container: 0.625rem;
-    --bzs-radius-overlay: 0.625rem;
+    --bzs-radius-container: 0.875rem;
+    --bzs-radius-floating: 0.875rem;
+    --bzs-radius-modal: 1.25rem;
+    --bzs-radius-pill: 999px;
     --bzs-border-width: 1px;
-    --bzs-font-family: "Segoe UI Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --bzs-font-family: system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
     --bzs-font-size: 0.875rem;
     --bzs-font-size-small: 0.75rem;
-    --bzs-line-height: 1.4;
+    --bzs-line-height: 1.5;
     --bzs-font-weight-regular: 400;
     --bzs-font-weight-medium: 500;
-    --bzs-font-weight-bold: 600;
-    --bzs-motion-fast: 180ms;
-    --bzs-motion-normal: 240ms;
-    --bzs-motion-slow: 320ms;
+    --bzs-font-weight-semibold: 600;
+    --bzs-font-weight-bold: 700;
+    --bzs-motion-fast: 120ms;
+    --bzs-motion-normal: 180ms;
+    --bzs-motion-slow: 240ms;
     --bzs-motion-easing: cubic-bezier(0.2, 0, 0, 1);
     --bzs-control-height: 2.25rem;
-    --bzs-control-padding-inline: 0.75rem;
+    --bzs-control-padding-inline: var(--bzs-space-4);
     --bzs-control-gap: 0.5rem;
     --bzs-layout-spacing-extra-small: 0.25rem;
     --bzs-layout-spacing-small: 0.5rem;
@@ -80,19 +136,311 @@
     --bzs-layout-spacing-extra-large: 1.5rem;
 }
 
+/* A coarse primary pointer also covers mixed-input devices in tablet mode. */
+:root, [data-bzs-density="auto"], [data-bzs-density="compact"] {
+    --bzs-control-height: 2.25rem;
+    --bzs-control-padding-inline: var(--bzs-space-4);
+    --bzs-control-gap: 0.5rem;
+    --bzs-row-gap: 0.375rem;
+    --bzs-panel-padding: var(--bzs-space-4);
+}
+
 [data-bzs-density="comfortable"] {
     --bzs-control-height: 2.75rem;
-    --bzs-control-padding-inline: 1rem;
+    --bzs-control-padding-inline: var(--bzs-space-5);
     --bzs-control-gap: 0.625rem;
+    --bzs-row-gap: 0.625rem;
+    --bzs-panel-padding: var(--bzs-space-5);
+}
+
+@media (pointer: coarse) {
+    :root, [data-bzs-density="auto"] {
+        --bzs-control-height: 2.75rem;
+        --bzs-control-padding-inline: var(--bzs-space-5);
+        --bzs-control-gap: 0.625rem;
+        --bzs-row-gap: 0.625rem;
+        --bzs-panel-padding: var(--bzs-space-5);
+    }
+}
+
+:root {
+    --bzs-heading-1: 2rem;
+    --bzs-heading-2: 1.5rem;
+    --bzs-heading-3: 1.25rem;
+    --bzs-heading-4: 1rem;
+}
+
+/* Intent belongs to the individual control. Resolve the current palette here
+   so that nested themes and custom colours are reflected at the point of use. */
+[data-bzs-color="primary"] {
+    --bzs-intent: var(--bzs-primary);
+    --bzs-intent-text: var(--bzs-primary);
+    --bzs-intent-edge: var(--bzs-primary);
+    --bzs-intent-fill: color-mix(in srgb, var(--bzs-primary) 6%, var(--bzs-surface-raised));
+    --bzs-intent-hover: color-mix(in srgb, var(--bzs-primary) 9%, var(--bzs-surface-raised));
+}
+
+[data-bzs-color="neutral"] {
+    --bzs-intent: var(--bzs-text);
+    --bzs-intent-text: var(--bzs-text);
+    --bzs-intent-edge: var(--bzs-border);
+    --bzs-intent-fill: var(--bzs-surface-raised);
+    --bzs-intent-hover: var(--bzs-surface-inset);
+}
+
+[data-bzs-color="success"] {
+    --bzs-intent: var(--bzs-success);
+    --bzs-intent-text: var(--bzs-success-text);
+    --bzs-intent-edge: var(--bzs-success-edge);
+    --bzs-intent-fill: var(--bzs-success-fill);
+    --bzs-intent-hover: var(--bzs-success-hover);
+}
+
+[data-bzs-color="warning"] {
+    --bzs-intent: var(--bzs-warning);
+    --bzs-intent-text: var(--bzs-warning-text);
+    --bzs-intent-edge: var(--bzs-warning-edge);
+    --bzs-intent-fill: var(--bzs-warning-fill);
+    --bzs-intent-hover: var(--bzs-warning-hover);
+}
+
+[data-bzs-color="error"] {
+    --bzs-intent: var(--bzs-error);
+    --bzs-intent-text: var(--bzs-error-text);
+    --bzs-intent-edge: var(--bzs-error-edge);
+    --bzs-intent-fill: var(--bzs-error-fill);
+    --bzs-intent-hover: var(--bzs-error-hover);
+}
+
+[data-bzs-color="info"] {
+    --bzs-intent: var(--bzs-info);
+    --bzs-intent-text: var(--bzs-info-text);
+    --bzs-intent-edge: var(--bzs-info-edge);
+    --bzs-intent-fill: var(--bzs-info-fill);
+    --bzs-intent-hover: var(--bzs-info-hover);
+}
+
+[data-bzs-size="extra-small"] { --bzs-size-height: calc(var(--bzs-control-height) - 0.75rem); }
+[data-bzs-size="small"] { --bzs-size-height: calc(var(--bzs-control-height) - 0.375rem); }
+[data-bzs-size="medium"] { --bzs-size-height: var(--bzs-control-height); }
+[data-bzs-size="large"] { --bzs-size-height: calc(var(--bzs-control-height) + 0.375rem); }
+[data-bzs-size="extra-large"] { --bzs-size-height: calc(var(--bzs-control-height) + 0.75rem); }
+
+[data-bzs-shape="small"] { --bzs-shape: var(--bzs-radius-small); }
+[data-bzs-shape="medium"] { --bzs-shape: var(--bzs-radius-control); }
+[data-bzs-shape="large"] { --bzs-shape: var(--bzs-radius-container); }
+[data-bzs-shape="extra-large"] { --bzs-shape: var(--bzs-radius-modal); }
+[data-bzs-shape="pill"] { --bzs-shape: var(--bzs-radius-pill); }
+[data-bzs-shape="circle"] { --bzs-shape: 50%; }
+
+/* Resolve material and detail separately. A local glass choice can undo an
+   inherited solid choice without reapplying the entire colour scheme. */
+:root, [data-bzs-material="glass"] {
+    --bzs-glass-enabled: 1;
+    --bzs-solid-filter: initial;
+    --bzs-solid-opacity: initial;
+}
+
+[data-bzs-material="solid"] {
+    --bzs-glass-enabled: 0;
+    --bzs-solid-filter: none;
+    --bzs-solid-opacity: 100%;
+}
+
+:root, [data-bzs-quality="advanced"], [data-bzs-quality="optical"] {
+    --bzs-light-enabled: 1;
+}
+
+[data-bzs-quality="basic"] { --bzs-light-enabled: 0; }
+
+/* Directional highlights belong to the material. Structural dividers and
+   focus indicators keep their own contrast in solid and forced colours. */
+:root, [data-bzs-theme], [data-bzs-material], [data-bzs-quality] {
+    --bzs-glass-edge: color-mix(in srgb, var(--bzs-border) var(--bzs-solid-opacity, 12%), transparent);
+    --bzs-hairline: color-mix(in srgb, var(--bzs-text) 10%, transparent);
+    --bzs-field-edge: color-mix(in srgb, var(--bzs-border) var(--bzs-solid-opacity, 17%), transparent);
+    --bzs-control-fill: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-solid-opacity, 76%), transparent);
+    --bzs-field-fill: color-mix(in srgb, var(--bzs-surface-inset) var(--bzs-solid-opacity, 78%), transparent);
+    --bzs-glass-rim: var(--bzs-material-rim);
+    --bzs-material-rim:
+        inset 0 1px 0 rgb(255 255 255 / calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled) * var(--bzs-rim-alpha))),
+        inset 0 -1px 0 rgb(255 255 255 / calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled) * var(--bzs-rim-alpha) * .32));
+}
+
+:root, [data-bzs-theme="light"] {
+    --bzs-rim-alpha: .76;
+    --bzs-lustre: .38;
+}
+
+[data-bzs-theme="dark"] {
+    --bzs-rim-alpha: .13;
+    --bzs-lustre: .09;
+}
+
+@media (forced-colors: active) {
+    :root, [data-bzs-theme], [data-bzs-material], [data-bzs-quality] {
+        --bzs-field-edge: CanvasText;
+        --bzs-glass-edge: CanvasText;
+        --bzs-hairline: CanvasText;
+        --bzs-control-fill: Canvas;
+        --bzs-field-fill: Canvas;
+        --bzs-material-rim: inset 0 0 transparent;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root, [data-bzs-material] {
+        --bzs-solid-opacity: 100%;
+    }
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    /* A free-standing field or action has its own backing. Inside a shared
+       glass sheet the panel already supplies the filtered pixels. */
+    :where(.bzs-input[data-bzs-light="field"]:not(:focus, [readonly]),
+        [data-bzs-glass-control], [data-bzs-nav-item="link"] > a[aria-current="page"],
+        button[data-bzs-light="action"]:is([data-bzs-variant="primary"], [data-bzs-variant="secondary"], [data-bzs-variant="outline"], [aria-haspopup]:not([data-bzs-variant]))
+    ):not(:disabled, [aria-disabled="true"], [data-bzs-optical-active]) {
+        --bzs-control-filter: var(--bzs-shared-filter, var(--bzs-solid-filter, blur(var(--bzs-glass-blur)) saturate(var(--bzs-glass-saturation))));
+        -webkit-backdrop-filter: var(--bzs-control-filter);
+        backdrop-filter: var(--bzs-control-filter);
+    }
+
+    /* Inheritance follows the nearest backing. A nested scene paints new
+       pixels above its parent and needs its own filter, even without WebGL. */
+    :is([data-bzs-glass-layer], [data-bzs-glass-control], [data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel],
+        :where(button[data-bzs-light="action"]:not([data-bzs-variant="ghost"]))) > * {
+        --bzs-shared-filter: none;
+    }
+
+    [data-bzs-optical-scene] > * {
+        --bzs-shared-filter: initial;
+    }
+
+    :is([data-bzs-glass-layer], [data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel]):not(:disabled):not([hidden]) {
+        --bzs-panel-tint: var(--bzs-solid-opacity, var(--bzs-glass-opacity));
+        --bzs-panel-filter: var(--bzs-solid-filter, blur(var(--bzs-glass-blur)) saturate(var(--bzs-glass-saturation)));
+        -webkit-backdrop-filter: var(--bzs-panel-filter);
+        backdrop-filter: var(--bzs-panel-filter);
+        background-color: color-mix(in srgb, var(--bzs-surface-overlay) var(--bzs-panel-tint), transparent);
+    }
+
+    [data-bzs-glass-layer]:not(:disabled):not([hidden]) {
+        -webkit-backdrop-filter: var(--bzs-shared-filter, var(--bzs-panel-filter));
+        backdrop-filter: var(--bzs-shared-filter, var(--bzs-panel-filter));
+    }
+}
+
+/* A negative-z backing needs a containing block. Leave authored position
+   rules in control, including classes applied after the initial draw. */
+:where([data-bzs-optical-position]) {
+    position: relative;
+}
+
+/* A filter would anchor a fixed toast or scrim to the panel. Drop optical
+   isolation immediately too, even before the next scene measurement. */
+:is([data-bzs-glass-layer], [data-bzs-glass-control], [data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel]):has(
+    [data-bzs-overlay-root]:not([popover]), [data-bzs-overlay-host] [data-bzs-toast-severity]) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    isolation: auto;
+}
+
+/* A single lower edge locates a detached sheet over an unpredictable
+   scene. Its sides can remain clear for light and refraction. */
+:is([data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel],
+    [data-bzs-glass-layer="floating"], [data-bzs-glass-layer="modal"], [data-bzs-toast-severity]):not([hidden]):not(:disabled) {
+    border-block-end-color: var(--bzs-border);
+}
+
+/* The optical renderer filters the source in the same pass as refraction.
+   Do not soften that image again behind the panel. */
+[data-bzs-optical-active]:not(:disabled):not([hidden]) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* The shader owns the rim. Retain semantic strokes such as a toast's
+   status stripe, an explicit outline and the focus ring. */
+[data-bzs-optical-active] {
+    isolation: isolate;
+    --bzs-glass-rim: inset 0 0 transparent;
+    --bzs-glass-edge: transparent;
+    background-clip: padding-box;
+}
+
+:where([data-bzs-optical-active]) > * {
+    --bzs-glass-rim: var(--bzs-material-rim);
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    :root, [data-bzs-material] {
+        --bzs-glass-enabled: 0;
+        --bzs-solid-filter: none;
+        --bzs-solid-opacity: 100%;
+    }
+}
+
+:root, [data-bzs-motion="smooth"], [data-bzs-motion="spring"] {
+    --bzs-motion-press: 80ms;
+    --bzs-motion-return: 180ms;
+    --bzs-motion-dropdown: 160ms;
+    --bzs-motion-dialog: 240ms;
+    --bzs-motion-drawer: 280ms;
+    --bzs-motion-enabled: 1;
+    --bzs-static-transition: initial;
+    --bzs-return-easing: var(--bzs-motion-easing);
+}
+
+[data-bzs-motion="spring"] {
+    --bzs-motion-return: 260ms;
+    --bzs-return-easing: cubic-bezier(.22, 1.5, .42, 1);
+}
+
+[data-bzs-motion="off"] {
+    --bzs-static-transition: none;
+    --bzs-motion-enabled: 0;
+    --bzs-motion-press: 0ms;
+    --bzs-motion-return: 0ms;
+    --bzs-motion-dropdown: 0ms;
+    --bzs-motion-dialog: 0ms;
+    --bzs-motion-drawer: 0ms;
+    --bzs-motion-fast: 0ms !important;
+    --bzs-motion-normal: 0ms !important;
+    --bzs-motion-slow: 0ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
     :root,
-    [data-bzs-theme] {
+    [data-bzs-theme],
+    [data-bzs-motion] {
+        --bzs-motion-enabled: 0;
+        --bzs-motion-press: 0ms;
+        --bzs-motion-return: 0ms;
+        --bzs-motion-dropdown: 0ms;
+        --bzs-motion-dialog: 0ms;
+        --bzs-motion-drawer: 0ms;
         --bzs-motion-fast: 0ms;
         --bzs-motion-normal: 0ms;
         --bzs-motion-slow: 0ms;
     }
+}
+
+[data-bzs-anchored-panel] {
+    animation: bzs-dropdown-enter var(--bzs-motion-dropdown) var(--bzs-motion-easing);
+}
+
+/* Preserve the measured, edge-clamped rectangle throughout the transition. */
+[data-bzs-anchored-panel] > :where(div, label, ul, button) {
+    animation: bzs-dropdown-content var(--bzs-motion-dropdown) var(--bzs-motion-easing);
+}
+
+@keyframes bzs-dropdown-enter {
+    from { opacity: 0; }
+}
+
+@keyframes bzs-dropdown-content {
+    from { translate: 0 -0.25rem; }
 }
 
 @media (forced-colors: active) {
@@ -103,7 +451,9 @@
         --bzs-focus-ring: Highlight;
         --bzs-shadow-raised: none;
         --bzs-shadow-inset: none;
-        --bzs-shadow-overlay: none;
+        --bzs-shadow-elevated: none;
+        --bzs-shadow-floating: none;
+        --bzs-shadow-modal: none;
         --bzs-shadow-focus: 0 0 0 2px Highlight;
     }
 }
@@ -112,15 +462,81 @@
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
-    min-block-size: var(--bzs-control-height);
-    border: var(--bzs-border-width) solid var(--bzs-border);
-    border-radius: var(--bzs-radius-control);
+    min-block-size: var(--bzs-size-height, var(--bzs-control-height));
+    border: var(--bzs-border-width) solid var(--bzs-field-edge);
+    border-block-end-color: var(--bzs-border);
+    border-radius: var(--bzs-shape, var(--bzs-radius-control));
     padding-inline: var(--bzs-control-padding-inline);
     background: var(--bzs-surface-inset);
+    background-image: var(--bzs-field-reflections, none);
     box-shadow: var(--bzs-shadow-inset);
     color: var(--bzs-text);
     font: inherit;
-    transition: box-shadow var(--bzs-motion-fast) var(--bzs-motion-easing);
+    transition: var(--bzs-static-transition, box-shadow var(--bzs-motion-fast) var(--bzs-motion-easing),
+        background-color var(--bzs-motion-fast) var(--bzs-motion-easing));
+}
+
+.bzs-input[data-bzs-light="field"]:not(:disabled):not([readonly]):not(:focus) {
+    --bzs-well-light: calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled));
+    background-color: var(--bzs-field-fill);
+    --bzs-field-reflections:
+        radial-gradient(circle var(--bzs-glass-radius) at var(--bzs-light-x, -100vw) var(--bzs-light-y, -100vh),
+            rgb(255 255 255 / calc(.24 * var(--bzs-light-power, 0) * var(--bzs-well-light))), transparent),
+        linear-gradient(165deg, transparent 20%, rgb(255 255 255 / calc(var(--bzs-lustre) * var(--bzs-well-light) * .55)));
+}
+
+/* The isolated optical sheet needs a containing block. A zero-specificity
+   default leaves the author's positioning intact when an editor gains focus. */
+:where([data-bzs-field-frame]:has(> .bzs-optical-field-image)) {
+    position: relative;
+    isolation: isolate;
+}
+
+/* Let the refracted backing supply the idle field tint. Keep the
+   reflection, validation and focus on the native control. */
+.bzs-input[data-bzs-light="field"][data-bzs-optical-active]:not(:disabled):not([readonly]):not(:focus) {
+    background-color: transparent;
+}
+
+.bzs-input[data-bzs-light="field"]:focus,
+:where([data-bzs-optical-scene]) .bzs-input[data-bzs-light="field"] {
+    transition-property: box-shadow;
+}
+
+/* A selector already identifies its action with a chevron. Give it
+   a raised fill in place of the typing line used on text fields. */
+button.bzs-input[aria-haspopup]:where(:not(:disabled, :focus-visible)) {
+    background-color: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+
+button.bzs-input[aria-haspopup]:where(:not(:disabled, .invalid, [aria-invalid="true"])) {
+    border-color: var(--bzs-field-edge);
+}
+
+/* Popup triggers share one moving highlight with ordinary actions. Paint
+   above the optical image without brightening text or drawing a full rim. */
+button.bzs-input[data-bzs-light="action"]:not(:disabled, [aria-disabled="true"]) {
+    position: relative;
+    --bzs-reflection: light-dark(var(--bzs-primary), white);
+}
+
+button.bzs-input[data-bzs-light="action"]:not(:disabled, [aria-disabled="true"])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    opacity: calc(.84 * var(--bzs-glass-enabled) * var(--bzs-light-enabled) * var(--bzs-light-power, 0));
+    background: radial-gradient(circle var(--bzs-glass-radius) at var(--bzs-light-x) var(--bzs-light-y),
+        var(--bzs-reflection), transparent 86%);
+    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+}
+
+.bzs-input:focus {
+    background-color: var(--bzs-surface-inset);
+    border-color: var(--bzs-focus-ring);
 }
 
 .bzs-input:focus-visible {
@@ -137,5 +553,8 @@
 .bzs-checkbox { inline-size: 1.125rem; min-block-size: 1.125rem; accent-color: var(--bzs-primary); box-shadow: none; }
 
 @media (forced-colors: active) {
-    .bzs-input { box-shadow: none; }
+    .bzs-input { box-shadow: none; border-color: CanvasText; }
+    .bzs-input:disabled { color: GrayText; border-color: GrayText; }
+    .bzs-input[aria-invalid="true"] { border-style: double; border-width: 3px; }
+    .bzs-input:focus-visible { outline-color: Highlight; }
 }

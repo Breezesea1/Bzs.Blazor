@@ -1,0 +1,14 @@
+<BzsEffectCard Title="@L("研究看板", "Research board")" Attraction="@(!Alternate)">
+    <ChildContent><p>@L("收集本周要讨论的研究问题。", "Collect research questions for this week.")</p></ChildContent>
+    <Actions>
+        <BzsButton Click="() => _saved = !_saved" aria-pressed="@(_saved ? "true" : "false")">
+            @(_saved ? L("取消保存看板", "Remove saved board") : L("保存看板", "Save board"))
+        </BzsButton>
+    </Actions>
+</BzsEffectCard>
+<p>@(Alternate ? L("静止卡片", "Steady card") : L("指针吸附", "Pointer attraction"))</p>
+<output>@(_saved ? L("已保存看板", "Board saved") : L("看板未保存", "Board unsaved"))</output>
+
+@code {
+    private bool _saved;
+}

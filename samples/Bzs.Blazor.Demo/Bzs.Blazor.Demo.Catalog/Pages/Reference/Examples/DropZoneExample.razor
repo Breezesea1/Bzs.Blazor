@@ -1,0 +1,15 @@
+@using Microsoft.AspNetCore.Components.Forms
+
+<BzsDropZone Label="@L("拖放文件", "Drop a document")" Description="@Instructions">
+    <BzsFileUpload Label="@L("选择文件", "Choose a file")" Accept="@(Alternate ? ".png" : ".txt")"
+                   @bind-Value="_files" />
+</BzsDropZone>
+<output>@L("所选文件", "Selected file") · @(_files.FirstOrDefault()?.Name ?? L("无", "None"))</output>
+
+@code {
+    private IReadOnlyList<IBrowserFile> _files = [];
+
+    private string Instructions => Alternate
+        ? L("将 PNG 图片拖到此处，或通过文件选择器选择。", "Drop a PNG image here or choose one with the file picker.")
+        : L("将文本文件拖到此处，或通过文件选择器选择。", "Drop a text file here or choose one with the file picker.");
+}

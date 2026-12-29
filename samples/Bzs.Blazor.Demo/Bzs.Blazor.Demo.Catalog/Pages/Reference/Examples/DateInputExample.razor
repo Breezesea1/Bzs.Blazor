@@ -1,0 +1,7 @@
+<BzsDateInput TValue="DateOnly?" Label="@L("发货日期", "Dispatch date")" DateFormat="yyyy-MM-dd"
+              Clearable="@Alternate" @bind-Value="_date" />
+<output>@L("发货日期", "Dispatch date") · @(_date?.ToString("yyyy-MM-dd") ?? L("未选择日期", "No date selected"))</output>
+
+@code {
+    private DateOnly? _date = new DateOnly(2026, 6, 10);
+}

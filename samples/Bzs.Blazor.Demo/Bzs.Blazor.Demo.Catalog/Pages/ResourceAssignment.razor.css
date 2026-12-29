@@ -1,0 +1,2 @@
+.assignment-page { max-inline-size: 62rem; }
+.assignment-page ::deep .demo-panel { min-inline-size: 0; }

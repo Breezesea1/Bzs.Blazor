@@ -5,7 +5,7 @@
     gap: 0.75rem;
     inline-size: 100%;
     min-inline-size: 0;
-    border: var(--bzs-border-width) dashed var(--bzs-border);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     border-radius: var(--bzs-radius-container);
     padding: clamp(1.25rem, 5%, 2.5rem);
     background-color: var(--bzs-surface);
@@ -21,14 +21,9 @@
     inline-size: 2.5rem;
     block-size: 2.5rem;
     border-radius: var(--bzs-radius-control);
-    background: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
+    background: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-primary);
-}
-
-.bzs-empty-state__icon-surface ::deep .bzs-empty-state__icon {
-    inline-size: 1.25rem;
-    block-size: 1.25rem;
 }
 
 .bzs-empty-state__content {

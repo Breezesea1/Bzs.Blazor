@@ -1,0 +1,16 @@
+<BzsPinInput Label="@L("验证码", "Verification code")" Length="@PinLength" @bind-Value="_code" />
+<output>@L("已输入位数", "Digits entered") · @(_code?.Length ?? 0)</output>
+
+@code {
+    private string? _code;
+
+    private int PinLength => Alternate ? 6 : 4;
+
+    protected override void OnParametersSet()
+    {
+        if (_code is not null && _code.Length > PinLength)
+        {
+            _code = _code[..PinLength];
+        }
+    }
+}

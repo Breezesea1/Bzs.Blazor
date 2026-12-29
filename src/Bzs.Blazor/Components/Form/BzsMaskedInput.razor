@@ -1,0 +1,7 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<string?>
+
+<BzsField InputId="@InputId" Label="@Label" Description="@Instructions" Error="@FieldError" Required="@Required">
+    <input @ref="_input" @attributes="InputAttributes" value="@MarkupValue" data-bzs-mask-state="@BrowserState"
+           @oninput="FallbackInput" />
+</BzsField>

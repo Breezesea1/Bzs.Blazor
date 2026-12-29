@@ -113,6 +113,32 @@ public sealed class OverlayDemoTests(DemoServerFixture server) : BrowserGatePage
         await Expect(dialog).ToHaveCountAsync(0);
     }
 
+    [Theory]
+    [InlineData(false, "Controlled dialog", "open-controlled-dialog", "0.24s")]
+    [InlineData(false, "Modal drawer", "open-modal-drawer", "0.28s")]
+    [InlineData(true, "Controlled dialog", "open-controlled-dialog", "0s")]
+    [InlineData(true, "Modal drawer", "open-modal-drawer", "0s")]
+    public async Task PanelDepthAndMotionFollowTheUserPreference(bool reduce, string name, string id, string duration)
+    {
+        BeginBrowserGateTest();
+        await Page.EmulateMediaAsync(new() { ReducedMotion = reduce ? ReducedMotion.Reduce : ReducedMotion.NoPreference });
+        await GoToOverlaysAsync();
+        var trigger = Page.GetByTestId(id);
+        await trigger.FocusAsync();
+        await trigger.PressAsync("Enter");
+        var panel = Page.GetByRole(AriaRole.Dialog, new() { Name = name });
+        await Expect(panel).ToBeVisibleAsync();
+        var initialFocus = id == "open-modal-drawer" ? "close-modal-drawer" : "controlled-dialog-primary";
+        await Expect(panel.GetByTestId(initialFocus)).ToBeFocusedAsync();
+        Assert.Equal(duration, await panel.EvaluateAsync<string>("el => getComputedStyle(el).animationDuration"));
+        Assert.NotEqual("none", await panel.EvaluateAsync<string>("el => getComputedStyle(el).boxShadow"));
+        Assert.Equal("20px", await panel.EvaluateAsync<string>("el => getComputedStyle(el).borderTopLeftRadius"));
+        await Page.Keyboard.PressAsync("Escape");
+        await Expect(panel).ToHaveCountAsync(0);
+        await Expect(trigger).ToBeFocusedAsync();
+        await Page.WaitForFunctionAsync("() => document.body.style.overflow === ''");
+    }
+
     [Fact]
     public async Task DrawersExposePlacementModalSemanticsAndScrollLocking()
     {
@@ -188,6 +214,35 @@ public sealed class OverlayDemoTests(DemoServerFixture server) : BrowserGatePage
         var toast = Page.GetByRole(AriaRole.Status, new() { Name = "Overlay host toast" });
         await Expect(toast).ToBeVisibleAsync();
         await Expect(Page.GetByTestId("overlays-host")).ToContainTextAsync("Host toast");
+    }
+
+    [Fact]
+    public async Task EscapeDuringMountBelongsToTheNewlyRenderedDialog()
+    {
+        BeginBrowserGateTest();
+        await GoToOverlaysAsync();
+        await Page.GetByTestId("open-controlled-dialog").ClickAsync();
+        var first = Page.GetByRole(AriaRole.Dialog, new() { Name = "Controlled dialog" });
+        await Expect(first.GetByTestId("controlled-dialog-primary")).ToBeFocusedAsync();
+
+        // Press Escape as the new content enters the document, before the
+        // server's next post-render interop call can register the inner panel.
+        await Page.EvaluateAsync("""
+            () => {
+                const observer = new MutationObserver(() => {
+                    const inner = document.querySelector('[data-testid=service-dialog-content]')?.closest('[role=dialog]');
+                    if (!inner) return;
+                    observer.disconnect();
+                    inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                });
+                observer.observe(document.body, { childList: true, subtree: true });
+            }
+            """);
+        await first.GetByTestId("open-nested-service-dialog").ClickAsync();
+        await Expect(Page.GetByTestId("service-dialog-result")).ToContainTextAsync("Dismissed", new() { Timeout = 5000 });
+        await Expect(Page.GetByRole(AriaRole.Dialog, new() { Name = "Service dialog" })).ToHaveCountAsync(0);
+        await Expect(first).ToBeVisibleAsync();
+        await Expect(first.GetByTestId("open-nested-service-dialog")).ToBeFocusedAsync();
     }
 
     [Fact]

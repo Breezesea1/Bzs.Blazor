@@ -1,0 +1,12 @@
+<BzsMultiSelect TValue="string" Label="@L("主题", "Topics")" Options="@Topics" SearchEnabled="@Alternate"
+                SearchPlaceholder="@L("查找主题", "Find a topic")" @bind-Value="_topics" />
+<output>@L("主题", "Topics") · @SelectedTopics</output>
+
+@code {
+    private IReadOnlyList<string> _topics = [];
+
+    private IReadOnlyList<BzsSelectOption<string>> Topics =>
+        [new("design", L("设计", "Design")), new("research", L("研究", "Research")), new("planning", L("规划", "Planning"))];
+    private string SelectedTopics => _topics.Count == 0 ? L("未选择", "None selected")
+        : string.Join(L("、", ", "), Topics.Where(option => _topics.Contains(option.Value)).Select(option => option.Label));
+}

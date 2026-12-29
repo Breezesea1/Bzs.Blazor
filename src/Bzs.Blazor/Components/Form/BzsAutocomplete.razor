@@ -6,9 +6,12 @@
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
 <BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
-    <div class="bzs-autocomplete" @ref="_rootElement">
+    <div class="bzs-autocomplete"
+         data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"
+         data-bzs-density="@(Density is { } density ? BzsAppearanceNames.Name(density) : null)"
+         @ref="_rootElement">
         <input type="hidden" name="@InputName" value="@FormValueText" />
-        <div class="bzs-autocomplete__input-wrap">
+        <div class="bzs-autocomplete__input-wrap" data-bzs-field-frame>
             <input @attributes="InputAttributes"
                    value="@_query"
                    @oninput="OnInputAsync"
@@ -32,6 +35,7 @@
         {
             <div id="@ListboxId"
                  class="bzs-autocomplete__panel"
+                 popover="manual"
                  data-bzs-anchored-panel="true"
                  role="listbox"
                  aria-busy="@(_loading ? "true" : "false")">
@@ -59,6 +63,7 @@
                 {
                     @for (var index = 0; index < _optionList.Options.Count; index++)
                     {
+                        var visibleIndex = index;
                         var option = _optionList.Options[index];
                         <button id="@GetOptionId(index)"
                                 @key="GetOptionId(index)"
@@ -68,7 +73,7 @@
                                 class="@GetOptionClass(index, option)"
                                 aria-selected="@(IsSelected(option) ? "true" : "false")"
                                 disabled="@option.Disabled"
-                                @onmouseenter="() => Activate(index)"
+                                @onpointerdown="() => Activate(visibleIndex)"
                                 @onpointerdown:preventDefault
                                 @onclick="() => SelectAsync(option)">
                             @if (ResultTemplate is not null)

@@ -99,6 +99,13 @@ internal sealed class BzsAnchoredOverlaySession : IAsyncDisposable
 
     internal async ValueTask AfterRenderAsync(ElementReference root)
     {
+        // A parent render can finish while a field still shows its passive input.
+        // Bind only after the interactive child has captured its element reference.
+        if (string.IsNullOrEmpty(root.Id))
+        {
+            return;
+        }
+
         CancellationToken cancellationToken;
         lock (_gate)
         {

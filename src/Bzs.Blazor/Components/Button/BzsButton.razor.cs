@@ -17,7 +17,25 @@ public sealed partial class BzsButton : BzsComponentBase
     /// Gets or sets the size adjustment applied on top of the active density.
     /// </summary>
     [Parameter]
-    public BzsButtonSize Size { get; set; } = BzsButtonSize.Medium;
+    public BzsSize Size { get; set; } = BzsSize.Medium;
+
+    /// <summary>Semantic intent. Overrides the default colour of the treatment.</summary>
+    [Parameter] public BzsColor? Color { get; set; }
+
+    /// <summary>Optional corner geometry.</summary>
+    [Parameter] public BzsShape? Shape { get; set; }
+
+    /// <summary>Optional local override of the inherited material.</summary>
+    [Parameter] public BzsMaterial? Material { get; set; }
+
+    /// <summary>Optional local density independent of Size.</summary>
+    [Parameter] public BzsDensity? Density { get; set; }
+
+    private BzsColor EffectiveColor => Color ?? Variant switch
+    {
+        BzsButtonVariant.Secondary => BzsColor.Neutral,
+        _ => BzsColor.Primary,
+    };
 
     /// <summary>
     /// Gets or sets the native button behavior. The default is <see cref="BzsButtonType.Button" />.
@@ -67,6 +85,8 @@ public sealed partial class BzsButton : BzsComponentBase
     [Parameter]
     public EventCallback<MouseEventArgs> Click { get; set; }
 
+    private bool _pending;
+
     private bool IsInteractionDisabled => Disabled || Loading;
 
     private string VariantName => Variant switch
@@ -75,7 +95,6 @@ public sealed partial class BzsButton : BzsComponentBase
         BzsButtonVariant.Secondary => "secondary",
         BzsButtonVariant.Outline => "outline",
         BzsButtonVariant.Ghost => "ghost",
-        BzsButtonVariant.Danger => "danger",
         _ => throw new ArgumentOutOfRangeException(nameof(Variant), Variant, "The button variant is not supported."),
     };
 
@@ -100,8 +119,13 @@ public sealed partial class BzsButton : BzsComponentBase
                 ["type"] = TypeName,
                 ["data-bzs-variant"] = VariantName,
                 ["data-bzs-size"] = SizeName,
+                ["data-bzs-light"] = "action",
             };
 
+            attributes["data-bzs-color"] = BzsAppearanceNames.Name(EffectiveColor);
+            BzsAppearanceNames.Set(attributes, "shape", Shape);
+            BzsAppearanceNames.Set(attributes, "density", Density);
+            BzsAppearanceNames.Set(attributes, "material", Material);
             attributes.Remove("onclick");
             if (IsInteractionDisabled)
             {
@@ -186,12 +210,22 @@ public sealed partial class BzsButton : BzsComponentBase
 
     private async Task HandleClickAsync(MouseEventArgs eventArgs)
     {
-        if (IsInteractionDisabled)
+        // An async handler can await a dialog. Its activator must stay focusable
+        // until the overlay restores focus, even while we reject re-entry.
+        if (IsInteractionDisabled || _pending)
         {
             return;
         }
 
-        await Click.InvokeAsync(eventArgs);
+        _pending = true;
+        try
+        {
+            await Click.InvokeAsync(eventArgs);
+        }
+        finally
+        {
+            _pending = false;
+        }
     }
 
     private bool HasAccessibleName()

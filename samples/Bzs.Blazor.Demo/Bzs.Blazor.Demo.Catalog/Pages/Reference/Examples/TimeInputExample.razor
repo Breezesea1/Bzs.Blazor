@@ -1,0 +1,18 @@
+@using System.Globalization
+
+<BzsTimeInput Label="@L("提醒时间", "Reminder time")" Culture="@ClockCulture" @bind-Value="_time" />
+<output>@L("提醒时间", "Reminder time") · @(_time?.ToString("HH:mm") ?? L("未设置", "Not set"))</output>
+
+@code {
+    private TimeOnly? _time = new TimeOnly(14, 30);
+
+    private CultureInfo ClockCulture
+    {
+        get
+        {
+            var culture = new CultureInfo(L("zh-CN", "en-US"));
+            culture.DateTimeFormat.ShortTimePattern = Alternate ? "HH:mm" : L("tt h:mm", "h:mm tt");
+            return culture;
+        }
+    }
+}

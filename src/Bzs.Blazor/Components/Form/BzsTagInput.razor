@@ -1,0 +1,51 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<IReadOnlyList<string>>
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+
+<BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
+    <div class="bzs-tag-input" data-bzs-field-frame @ref="_root"
+         data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"
+         data-bzs-density="@(Density is { } density ? BzsAppearanceNames.Name(density) : null)">
+        @if (_tags.Length > 0)
+        {
+            <ul role="list" class="bzs-tag-input__tags" aria-label="@Text["Tags"]">
+                @for (var index = 0; index < _tags.Length; index++)
+                {
+                    var tag = _tags[index];
+                    <li @key="tag">
+                        <input type="hidden" name="@($"{InputName}[{index}]")" value="@tag" disabled="@Disabled" />
+                        <span>@tag</span>
+                        @if (Editable)
+                        {
+                            <button type="button" class="bzs-tag-input__remove" aria-label="@Text["RemoveTag", tag]" @onclick="() => RemoveAsync(tag)">
+                                <span aria-hidden="true">×</span>
+                            </button>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        <input @attributes="InputAttributes" value="@_draft" @ref="_entry"
+               @oninput="OnInput" @onkeydown="OnKeyDownAsync" @onblur="CloseSuggestions" />
+
+        @if (_options.IsOpen)
+        {
+            <div id="@OptionsId" role="listbox" aria-label="@Text["TagSuggestions"]"
+                 class="bzs-tag-input__options" popover="manual"
+                 data-bzs-anchored-panel="true" data-bzs-anchored-width="match">
+                @for (var index = 0; index < _options.Options.Count; index++)
+                {
+                    var option = _options.Options[index];
+                    <button @key="option" id="@OptionId(index)" type="button" role="option" tabindex="-1"
+                            aria-selected="@((index == ActiveIndex).ToString().ToLowerInvariant())"
+                            @onpointerdown:preventDefault @onclick="() => CommitAsync([option])">
+                        @option
+                    </button>
+                }
+            </div>
+        }
+    </div>
+</BzsField>

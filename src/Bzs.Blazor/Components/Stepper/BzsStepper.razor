@@ -1,0 +1,49 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<div @attributes="RootAttributes">
+    <nav aria-label="@NavigationLabel">
+        <ol class="bzs-stepper__steps">
+            @for (var position = 0; position < Steps.Count; position++)
+            {
+                var step = Steps[position];
+                var completed = _completed.Contains(step.Id);
+                <li @key="step.Id">
+                    <button class="bzs-stepper__step" type="button" disabled="@step.Disabled"
+                            aria-current="@(step.Id == CurrentId ? "step" : null)"
+                            aria-controls="@(StepContent is null ? null : PanelId(position))"
+                            @onclick="() => RequestStepAsync(step)">
+                        <span class="bzs-stepper__index" aria-hidden="true"
+                              data-bzs-glass-control="@(!step.Disabled ? string.Empty : null)">
+                            @if (completed)
+                            {
+                                <BzsIcon Icon="BzsIcons.Check" />
+                            }
+                            else
+                            {
+                                @(position + 1)
+                            }
+                        </span>
+                        <span class="bzs-stepper__label">
+                            <span>@step.Label</span>
+                            @if (completed)
+                            {
+                                <span class="bzs-stepper__status">@CompletedLabel</span>
+                            }
+                        </span>
+                    </button>
+                </li>
+            }
+        </ol>
+    </nav>
+    @if (StepContent is not null)
+    {
+        @for (var position = 0; position < Steps.Count; position++)
+        {
+            var step = Steps[position];
+            <div @key="step.Id" id="@PanelId(position)" class="bzs-stepper__panel" hidden="@(step.Id != CurrentId)">
+                @StepContent(step)
+            </div>
+        }
+    }
+</div>

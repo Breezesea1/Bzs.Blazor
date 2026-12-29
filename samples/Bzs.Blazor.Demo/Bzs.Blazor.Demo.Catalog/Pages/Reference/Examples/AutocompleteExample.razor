@@ -1,0 +1,23 @@
+<BzsAutocomplete TValue="string" Label="@L("城市", "City")" Provider="_provider"
+                  MinimumQueryLength="@(Alternate ? 2 : 1)" @bind-Value="_city" />
+<output>@L("城市", "City") · @(_city ?? L("未选择", "None selected"))</output>
+
+@code {
+    private readonly CityProvider _provider = new();
+    private string? _city;
+
+    private sealed class CityProvider : IBzsAutocompleteProvider<string>
+    {
+        public ValueTask<IReadOnlyList<BzsAutocompleteOption<string>>> GetSuggestionsAsync(
+            string query, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string[] cities = [L("港湾", "Harbor"), L("松岭", "Pinecrest")];
+            IReadOnlyList<BzsAutocompleteOption<string>> matches = cities
+                .Where(city => city.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                .Select(city => new BzsAutocompleteOption<string>(city, city))
+                .ToArray();
+            return ValueTask.FromResult(matches);
+        }
+    }
+}

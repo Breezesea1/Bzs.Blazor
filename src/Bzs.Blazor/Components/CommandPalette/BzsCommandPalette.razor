@@ -1,0 +1,39 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+@inject IJSRuntime JS
+
+@* An external trigger can reference the palette before the dialog is mounted. *@
+<div @ref="_host" id="@(Open ? null : PanelId)" data-bzs-command-palette="@PanelId" data-bzs-command-open="@Aria(Open)"
+     data-bzs-command-shortcut="@Aria(EnableShortcut)">
+    <button type="button" hidden data-bzs-command-trigger @onclick="RequestOpenAsync"></button>
+    <BzsDialog Open="Open" OpenChanged="OpenChanged" Title="@EffectiveTitle"
+               InitialFocusSelector="@($"#{_searchId}")" AdditionalAttributes="DialogAttributes">
+        <div class="bzs-command-palette__filter">
+            <BzsIcon Icon="BzsIcons.Search" />
+            <input id="@_searchId" data-bzs-command-search type="text" role="combobox"
+                   aria-label="@SearchLabel" aria-autocomplete="list" aria-expanded="true"
+                   aria-controls="@_listId" aria-activedescendant="@ActiveOptionId" autocomplete="off"
+                   value="@_query" @oninput="Filter" @onkeydown="HandleSearchKeyAsync" />
+        </div>
+        <ul id="@_listId" class="bzs-command-palette__results" role="listbox"
+            aria-label="@ResultsLabel" aria-busy="@Aria(_executing)">
+            @foreach (var option in _results)
+            {
+                <li @key="option.Command.Id" id="@option.ElementId" class="bzs-command-palette__option"
+                    role="option" aria-selected="@Aria(option.Command.Id == _activeId)"
+                    aria-disabled="@(option.Command.Disabled || _executing ? "true" : null)"
+                    @onmousedown:preventDefault="true" @onclick="() => ExecuteAsync(option.Command)">
+                    <span class="bzs-command-palette__label">@option.Command.Label</span>
+                    @if (!string.IsNullOrWhiteSpace(option.Command.Description))
+                    {
+                        <span class="bzs-command-palette__description">@option.Command.Description</span>
+                    }
+                </li>
+            }
+        </ul>
+        @if (_results.Count == 0)
+        {
+            <p class="bzs-command-palette__empty" role="status">@EmptyLabel</p>
+        }
+    </BzsDialog>
+</div>

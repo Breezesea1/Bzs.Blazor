@@ -8,6 +8,10 @@ namespace Bzs.Blazor;
 /// </summary>
 public sealed partial class BzsOverlayHost : BzsComponentBase, IAsyncDisposable
 {
+    private static readonly BzsThemeOverrides InheritedAppearance = new();
+
+    private readonly HashSet<(BzsToastId Id, BzsToastPauseReason Reason)> _toastPauses = [];
+
     private IReadOnlyList<BzsOverlayDialogSnapshot> _dialogs = [];
     private IReadOnlyList<BzsToastSnapshot> _toasts = [];
     private bool _registered;
@@ -48,11 +52,11 @@ public sealed partial class BzsOverlayHost : BzsComponentBase, IAsyncDisposable
     {
         HostRegistry.RegisterStaticHost();
         _registered = true;
-        _dialogs = Coordinator.Snapshot;
-        _toasts = Toasts.Snapshot;
         Coordinator.Changed += HandleCoordinatorChanged;
         Toasts.Changed += HandleToastsChanged;
         _subscribed = true;
+        _dialogs = Coordinator.Snapshot;
+        _toasts = Toasts.Snapshot;
     }
 
     /// <inheritdoc />
@@ -79,12 +83,12 @@ public sealed partial class BzsOverlayHost : BzsComponentBase, IAsyncDisposable
             {
                 if (!_disposed)
                 {
-                    _dialogs = args.Snapshot;
+                    _dialogs = Coordinator.Snapshot;
                     StateHasChanged();
                 }
             });
         }
-        catch (Exception exception) when (!_disposed)
+        catch (Exception exception)
         {
             await DispatchExceptionAsync(exception);
         }
@@ -103,12 +107,14 @@ public sealed partial class BzsOverlayHost : BzsComponentBase, IAsyncDisposable
             {
                 if (!_disposed)
                 {
-                    _toasts = args.Snapshot;
+                    // Dismissal subscribers can publish a newer snapshot before this event arrives.
+                    _toasts = Toasts.Snapshot;
+                    _toastPauses.RemoveWhere(pause => !_toasts.Any(toast => toast.Id == pause.Id));
                     StateHasChanged();
                 }
             });
         }
-        catch (Exception exception) when (!_disposed)
+        catch (Exception exception)
         {
             await DispatchExceptionAsync(exception);
         }
@@ -136,9 +142,9 @@ public sealed partial class BzsOverlayHost : BzsComponentBase, IAsyncDisposable
 
     private Task PauseToastAsync(BzsToastId id, BzsToastPauseReason reason)
     {
-        if (!_disposed)
+        if (!_disposed && Toasts.Pause(id, reason))
         {
-            Toasts.Pause(id, reason);
+            _toastPauses.Add((id, reason));
         }
 
         return Task.CompletedTask;
@@ -148,6 +154,7 @@ public sealed partial class BzsOverlayHost : BzsComponentBase, IAsyncDisposable
     {
         if (!_disposed)
         {
+            _toastPauses.Remove((id, reason));
             Toasts.Resume(id, reason);
         }
 
@@ -176,6 +183,21 @@ public sealed partial class BzsOverlayHost : BzsComponentBase, IAsyncDisposable
             _registered = false;
         }
 
+        try
+        {
+            foreach (var (id, reason) in _toastPauses)
+            {
+                Toasts.Resume(id, reason);
+            }
+        }
+        catch (ObjectDisposedException)
+        {
+            // Service scope teardown has already completed the pending toasts.
+        }
+
+        _toastPauses.Clear();
+        _dialogs = [];
+        _toasts = [];
         return ValueTask.CompletedTask;
     }
 }

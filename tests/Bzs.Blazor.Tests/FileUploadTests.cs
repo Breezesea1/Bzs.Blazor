@@ -87,12 +87,14 @@ public sealed class FileUploadTests
     }
 
     [Fact]
-    public async Task CountAndSizeFailuresAreAddedToTheEditContext()
+    public async Task RejectedBatchKeepsAcceptedFilesAndReportsEveryLimitWithoutASelectionCallback()
     {
         using var context = CreateContext();
-        var model = new UploadModel();
+        var accepted = new TestBrowserFile("accepted.bin", 20);
+        var model = new UploadModel { Files = [accepted] };
         var editContext = new EditContext(model);
         var field = editContext.Field(nameof(UploadModel.Files));
+        var selectionCallbacks = 0;
         var cut = RenderUpload(context, editContext, model, (builder, sequence) =>
         {
             builder.AddAttribute(sequence, nameof(BzsFileUpload.Multiple), true);
@@ -102,6 +104,8 @@ public sealed class FileUploadTests
             builder.AddAttribute(sequence + 4, nameof(BzsFileUpload.MaximumFileCountValidationMessage), "At most {0} files.");
             builder.AddAttribute(sequence + 5, nameof(BzsFileUpload.MaximumFileSizeValidationMessage), "Each file is limited to {0} bytes.");
             builder.AddAttribute(sequence + 6, nameof(BzsFileUpload.MaximumTotalSizeValidationMessage), "All files are limited to {0} bytes.");
+            builder.AddAttribute(sequence + 7, nameof(BzsFileUpload.SelectionChanged),
+                EventCallback.Factory.Create<IReadOnlyList<IBrowserFile>>(model, _ => selectionCallbacks++));
         });
         var files = new IBrowserFile[]
         {
@@ -112,7 +116,9 @@ public sealed class FileUploadTests
 
         await RaiseSelectionAsync(cut, files);
 
-        Assert.Equal(files, model.Files);
+        Assert.Equal(new[] { accepted }, model.Files);
+        Assert.Equal(0, selectionCallbacks);
+        Assert.Contains("accepted.bin", cut.Find("li").TextContent, StringComparison.Ordinal);
         var messages = editContext.GetValidationMessages(field).ToArray();
         Assert.Equal(3, messages.Length);
         Assert.Contains("At most 2 files.", messages);
@@ -152,8 +158,6 @@ public sealed class FileUploadTests
                     EventCallback.Factory.Create(model, () => cleared++));
             },
             _ => valueCallbacks++);
-        var inputBeforeRemoval = cut.FindComponent<InputFile>().Instance;
-
         await cut.FindAll("button").First(button => button.TextContent == "Remove").ClickAsync(new());
 
         Assert.Same(first, removed);
@@ -161,7 +165,8 @@ public sealed class FileUploadTests
         Assert.Same(second, model.Files[0]);
         Assert.Equal(1, valueCallbacks);
         Assert.Equal(1, fieldNotifications);
-        Assert.NotSame(inputBeforeRemoval, cut.FindComponent<InputFile>().Instance);
+        Assert.DoesNotContain("first.txt", cut.Markup, StringComparison.Ordinal);
+        Assert.Contains("second.txt", cut.Markup, StringComparison.Ordinal);
 
         await cut.FindAll("button").Single(button => button.TextContent == "Clear files").ClickAsync(new());
 
@@ -298,6 +303,7 @@ public sealed class FileUploadTests
         var context = new BunitContext();
         context.Services.AddBzsBlazor();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
+        context.Renderer.SetRendererInfo(new RendererInfo("Server", isInteractive: true));
         return context;
     }
 
@@ -307,39 +313,48 @@ public sealed class FileUploadTests
         UploadModel model,
         Action<RenderTreeBuilder, int>? addAttributes = null,
         Action<IReadOnlyList<IBrowserFile>>? onValueChanged = null)
-    {
-        RenderFragment childContent = builder =>
-        {
-            builder.OpenComponent<BzsFileUpload>(0);
-            builder.AddAttribute(1, nameof(BzsFileUpload.Value), model.Files);
-            builder.AddAttribute(
-                2,
-                nameof(BzsFileUpload.ValueChanged),
-                EventCallback.Factory.Create<IReadOnlyList<IBrowserFile>>(
-                    model,
-                    files =>
-                    {
-                        model.Files = files;
-                        onValueChanged?.Invoke(files);
-                    }));
-            builder.AddAttribute(
-                3,
-                nameof(BzsFileUpload.ValueExpression),
-                (Expression<Func<IReadOnlyList<IBrowserFile>>>)(() => model.Files));
-            addAttributes?.Invoke(builder, 4);
-            builder.CloseComponent();
-        };
-
-        return context.Render<EditForm>(parameters => parameters
-            .Add(component => component.EditContext, editContext)
-            .Add(component => component.ChildContent, (RenderFragment<EditContext>)(_ => childContent)));
-    }
+        => context.Render<UploadHarness>(parameters => parameters
+            .Add(component => component.Context, editContext)
+            .Add(component => component.Model, model)
+            .Add(component => component.InputAttributes, addAttributes)
+            .Add(component => component.OnValueChanged, onValueChanged))
+            .FindComponent<EditForm>();
 
     private static Task RaiseSelectionAsync(
         IRenderedComponent<EditForm> cut,
         params IBrowserFile[] files) =>
-        cut.InvokeAsync(() => cut.FindComponent<InputFile>().Instance.OnChange.InvokeAsync(
+        cut.InvokeAsync(() => cut.FindComponents<InputFile>().Single(input => !input.Find("input").HasAttribute("hidden")).Instance.OnChange.InvokeAsync(
             new InputFileChangeEventArgs(files)));
+
+    private sealed class UploadHarness : ComponentBase
+    {
+        [Parameter] public EditContext Context { get; set; } = default!;
+        [Parameter] public UploadModel Model { get; set; } = default!;
+        [Parameter] public Action<RenderTreeBuilder, int>? InputAttributes { get; set; }
+        [Parameter] public Action<IReadOnlyList<IBrowserFile>>? OnValueChanged { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<EditForm>(0);
+            builder.AddAttribute(1, nameof(EditForm.EditContext), Context);
+            builder.AddAttribute(2, nameof(EditForm.ChildContent), (RenderFragment<EditContext>)(_ => input =>
+            {
+                input.OpenComponent<BzsFileUpload>(0);
+                input.AddAttribute(1, nameof(BzsFileUpload.Value), Model.Files);
+                input.AddAttribute(2, nameof(BzsFileUpload.ValueChanged),
+                    EventCallback.Factory.Create<IReadOnlyList<IBrowserFile>>(this, files =>
+                    {
+                        Model.Files = files;
+                        OnValueChanged?.Invoke(files);
+                    }));
+                input.AddAttribute(3, nameof(BzsFileUpload.ValueExpression),
+                    (Expression<Func<IReadOnlyList<IBrowserFile>>>)(() => Model.Files));
+                InputAttributes?.Invoke(input, 4);
+                input.CloseComponent();
+            }));
+            builder.CloseComponent();
+        }
+    }
 
     private sealed class UploadModel
     {

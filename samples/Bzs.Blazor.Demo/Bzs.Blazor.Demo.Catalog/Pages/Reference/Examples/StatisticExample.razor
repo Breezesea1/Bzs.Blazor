@@ -1,0 +1,7 @@
+<BzsNumberInput TValue="decimal" Label="@L("记录重量", "Recorded weight")" Step="0.01" @bind-Value="_weight" />
+<BzsStatistic Label="@L("包裹重量", "Package weight")" Value="@_weight" Unit="@L("千克", "kg")"
+              Format="@(Alternate ? "F2" : "F0")" />
+
+@code {
+    private decimal _weight = 18.75m;
+}

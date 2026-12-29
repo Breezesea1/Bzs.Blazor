@@ -30,7 +30,7 @@
 }
 
 .demo-navigation-drawer-showcase__status div {
-    border-block-start: var(--bzs-border-width) solid var(--bzs-border-subtle);
+    border-block-start: var(--bzs-border-width) solid var(--bzs-hairline);
     padding-block-start: var(--bzs-layout-spacing-medium);
 }
 

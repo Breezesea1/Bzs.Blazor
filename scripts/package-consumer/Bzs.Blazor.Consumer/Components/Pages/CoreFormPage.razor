@@ -1,0 +1,16 @@
+@page "/core-form/{Mode}"
+
+<CoreForm @rendermode="FormRenderMode" />
+
+@code {
+    [Parameter]
+    public string Mode { get; set; } = "static";
+
+    private IComponentRenderMode? FormRenderMode => Mode switch
+    {
+        "server" => InteractiveServer,
+        "wasm" => InteractiveWebAssembly,
+        "auto" => InteractiveAuto,
+        _ => null,
+    };
+}

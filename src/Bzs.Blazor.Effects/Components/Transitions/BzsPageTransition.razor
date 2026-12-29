@@ -1,0 +1,10 @@
+@namespace Bzs.Blazor.Effects
+
+<link rel="stylesheet" href="_content/Bzs.Blazor.Effects/Components/Transitions/BzsPageTransition.razor.css" />
+<bzs-page-transition @ref="_element" @attributes="AdditionalAttributes"
+                     data-destination="@Destination" data-kind="@Kind" data-duration="@Math.Clamp(DurationMs, 0, 2000)"
+                     data-enter="@(AnimateOnMount || _navigated ? "yes" : "no")" data-focus="@FocusSelector"
+                     data-motion="@(Enabled && Theme?.Motion != BzsMotion.Off ? "on" : "off")">
+    @ChildContent
+    <span class="bzs-page-transition-decoration" aria-hidden="true" hidden></span>
+</bzs-page-transition>

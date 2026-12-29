@@ -1,0 +1,34 @@
+.bzs-optical-background,
+.bzs-optical-background__content {
+    position: relative;
+}
+
+.bzs-optical-background__image,
+.bzs-optical-background ::deep .bzs-optical-surface-image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.bzs-optical-background__image {
+    z-index: 0;
+}
+
+.bzs-optical-background ::deep .bzs-optical-field-image {
+    inset: 0 auto auto 0;
+}
+
+.bzs-optical-background ::deep .bzs-optical-surface-image {
+    z-index: -1;
+    list-style: none;
+}
+
+.bzs-optical-background ::deep .bzs-optical-surface-image > canvas {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+}

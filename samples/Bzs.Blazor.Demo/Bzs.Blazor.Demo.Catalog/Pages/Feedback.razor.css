@@ -21,7 +21,7 @@
 
 .demo-feedback-toast-list {
     justify-items: start;
-    border-top: var(--bzs-border-width) solid var(--demo-border-subtle);
+    border-top: var(--bzs-border-width) solid var(--bzs-hairline);
     padding-top: 1rem;
 }
 

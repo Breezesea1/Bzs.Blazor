@@ -1,0 +1,14 @@
+<BzsFluidMenu Label="@L("工作区视图", "Workspace views")" Destinations="@Destinations"
+              @bind-Current="_current" Motion="@(!Alternate)" />
+<output>@L("当前视图", "Current view") · @Destinations.First(item => item.Id == _current).Label</output>
+
+@code {
+    private string? _current = "overview";
+
+    private IReadOnlyList<BzsDockAction> Destinations =>
+    [
+        new("overview", L("概览", "Overview")),
+        new("activity", L("活动", "Activity")),
+        new("notes", L("笔记", "Notes")),
+    ];
+}

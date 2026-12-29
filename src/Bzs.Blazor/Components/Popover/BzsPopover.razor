@@ -4,16 +4,16 @@
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
 <span @ref="_rootElement" @attributes="RootAttributes">
-    <button type="button"
-            class="bzs-popover__trigger"
-            data-bzs-anchor="true"
-            aria-controls="@_panelId"
-            aria-expanded="@(Open ? "true" : "false")"
-            aria-label="@EffectiveTriggerAccessibleName"
-            disabled="@Disabled"
-            @onclick="ToggleAsync">
+    <BzsButton Class="bzs-popover__trigger"
+               Variant="BzsButtonVariant.Secondary"
+               AccessibleName="@EffectiveTriggerAccessibleName"
+               Disabled="@Disabled"
+               Click="ToggleAsync"
+               data-bzs-anchor="true"
+               aria-controls="@(Open ? _panelId : null)"
+               aria-expanded="@(Open ? "true" : "false")">
         @TriggerContent
-    </button>
+    </BzsButton>
     @if (Open)
     {
         <span id="@_panelId"

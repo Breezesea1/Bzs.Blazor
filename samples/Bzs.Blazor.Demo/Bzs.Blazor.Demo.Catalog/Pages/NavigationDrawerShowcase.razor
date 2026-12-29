@@ -20,16 +20,16 @@
             <fieldset class="demo-navigation-drawer-showcase__group">
                 <legend>@DemoText.NavigationDrawer.Variant</legend>
                 <div class="demo-control-row">
-                    <BzsButton Variant="BzsButtonVariant.Outline"
-                               aria-pressed="@(_variant == BzsNavigationDrawerVariant.Temporary)"
+                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                               aria-pressed="@(_variant == BzsNavigationDrawerVariant.Temporary ? "true" : "false")"
                                Click="() => SetVariant(BzsNavigationDrawerVariant.Temporary)"
                                data-testid="navigation-drawer-variant-temporary">@DemoText.NavigationDrawer.Temporary</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Outline"
-                               aria-pressed="@(_variant == BzsNavigationDrawerVariant.Persistent)"
+                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                               aria-pressed="@(_variant == BzsNavigationDrawerVariant.Persistent ? "true" : "false")"
                                Click="() => SetVariant(BzsNavigationDrawerVariant.Persistent)"
                                data-testid="navigation-drawer-variant-persistent">@DemoText.NavigationDrawer.Persistent</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Outline"
-                               aria-pressed="@(_variant == BzsNavigationDrawerVariant.Responsive)"
+                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                               aria-pressed="@(_variant == BzsNavigationDrawerVariant.Responsive ? "true" : "false")"
                                Click="() => SetVariant(BzsNavigationDrawerVariant.Responsive)"
                                data-testid="navigation-drawer-variant-responsive">@DemoText.NavigationDrawer.Responsive</BzsButton>
                 </div>
@@ -38,12 +38,12 @@
             <fieldset class="demo-navigation-drawer-showcase__group">
                 <legend>@DemoText.NavigationDrawer.Position</legend>
                 <div class="demo-control-row">
-                    <BzsButton Variant="BzsButtonVariant.Outline"
-                               aria-pressed="@(_position == BzsNavigationDrawerPosition.Start)"
+                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                               aria-pressed="@(_position == BzsNavigationDrawerPosition.Start ? "true" : "false")"
                                Click="() => SetPosition(BzsNavigationDrawerPosition.Start)"
                                data-testid="navigation-drawer-position-start">@DemoText.NavigationDrawer.Start</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Outline"
-                               aria-pressed="@(_position == BzsNavigationDrawerPosition.End)"
+                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                               aria-pressed="@(_position == BzsNavigationDrawerPosition.End ? "true" : "false")"
                                Click="() => SetPosition(BzsNavigationDrawerPosition.End)"
                                data-testid="navigation-drawer-position-end">@DemoText.NavigationDrawer.End</BzsButton>
                 </div>
@@ -125,7 +125,7 @@
                 <BzsButton Id="navigation-drawer-primary-action"
                            Variant="BzsButtonVariant.Secondary"
                            data-testid="navigation-drawer-primary-action">@DemoText.NavigationDrawer.PrimaryAction</BzsButton>
-                <BzsButton Variant="BzsButtonVariant.Outline"
+                <BzsButton Variant="BzsButtonVariant.Secondary"
                            StartIcon="BzsIcons.Info"
                            Click="OpenNestedDialogAsync"
                            data-testid="navigation-drawer-open-dialog">@DemoText.NavigationDrawer.OpenDialog</BzsButton>

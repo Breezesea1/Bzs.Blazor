@@ -1,0 +1,17 @@
+<BzsRangeSlider Label="@L("温度范围", "Temperature band")" Min="0" Max="100" Step="@(Alternate ? 10 : 5)"
+                @bind-Value="_band" />
+<output>@L("温度范围", "Temperature band") · @($"{_band.Lower}–{_band.Upper} °C")</output>
+
+@code {
+    private BzsSliderRange _band = new(20, 80);
+
+    protected override void OnParametersSet()
+    {
+        if (Alternate)
+        {
+            var lower = Math.Round(_band.Lower / 10, MidpointRounding.AwayFromZero) * 10;
+            var upper = Math.Round(_band.Upper / 10, MidpointRounding.AwayFromZero) * 10;
+            _band = new BzsSliderRange(lower, upper);
+        }
+    }
+}

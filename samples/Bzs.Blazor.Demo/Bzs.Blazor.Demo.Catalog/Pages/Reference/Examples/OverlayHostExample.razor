@@ -1,0 +1,12 @@
+@inject IBzsToastService Toasts
+
+<BzsButton Click="Notify">@L("发送本地通知", "Show local message")</BzsButton>
+<BzsOverlayHost />
+
+@code {
+    private void Notify() => Toasts.Show(new BzsToastOptions
+    {
+        Severity = Alternate ? BzsSeverity.Warning : BzsSeverity.Success,
+        Message = Alternate ? L("请检查草稿。", "Review the draft.") : L("草稿已保存。", "Draft saved.")
+    });
+}

@@ -1,0 +1,17 @@
+::deep .structure-workflow-field {
+    box-sizing: border-box;
+    display: block;
+    inline-size: min(100%, 36rem);
+    min-block-size: var(--bzs-control-height);
+    margin-block: var(--bzs-layout-spacing-small);
+    padding-inline: var(--bzs-control-padding-inline);
+    border: 1px solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+    background: var(--bzs-surface-inset);
+    color: var(--bzs-text);
+    font: inherit;
+}
+
+::deep .structure-workflow-field[aria-invalid="true"] { border-color: var(--bzs-error); }
+::deep .validation-message { color: var(--bzs-error); }

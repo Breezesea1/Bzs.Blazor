@@ -27,6 +27,8 @@ class CatalogNavigationController {
         this.handleViewportChange = this.handleViewportChange.bind(this);
         this.wire = this.wire.bind(this);
 
+        document.addEventListener('focusin', event => this.rememberReferenceLink(event.target));
+        this.rememberReferenceLink(document.activeElement);
         document.addEventListener('click', this.handleClick);
         document.addEventListener('keydown', this.handleKeyDown);
         document.addEventListener('enhancedload', this.wire);
@@ -199,7 +201,8 @@ class CatalogNavigationController {
             return;
         }
 
-        const backdrop = event.target.closest('.bzs-navigation-drawer__backdrop');
+        // The catalog can contain independent drawer examples with their own backdrop policy.
+        const backdrop = event.target.closest('#demo-navigation-drawer > [data-bzs-backdrop="navigation-drawer"]');
         if (backdrop && this.callback === null) {
             if (this.mobileQuery.matches) {
                 void this.closeMobileNavigation();
@@ -281,7 +284,39 @@ class CatalogNavigationController {
         });
     }
 
+    // Activation replaces the prerendered links. Keep an unfinished
+    // keyboard gesture on the same destination in the interactive view.
+    rememberReferenceLink(link) {
+        this.pendingLink = null;
+        if (!(link instanceof HTMLAnchorElement)) return;
+        const view = link.closest('[data-demo-reference="prerender"]');
+        if (!view) return;
+
+        const href = link.href;
+        const links = [...view.querySelectorAll('a[href]')].filter(a => a.href === href);
+        const pending = { link, href, index: links.indexOf(link), address: location.href };
+        this.pendingLink = pending;
+        // Some engines fire blur while the old link is still connected.
+        // An intentional blur leaves the link in the document.
+        link.addEventListener('blur', () => queueMicrotask(() => {
+            if (this.pendingLink === pending && link.isConnected) this.pendingLink = null;
+        }), { once: true });
+    }
+
+    restoreReferenceLink() {
+        const pending = this.pendingLink;
+        if (!pending || pending.link.isConnected) return;
+        this.pendingLink = null;
+        if (location.href !== pending.address || document.activeElement !== document.body) return;
+
+        const view = this.shell?.querySelector('[data-demo-reference="interactive"]');
+        if (!view) return;
+        const links = [...view.querySelectorAll('a[href]')].filter(a => a.href === pending.href);
+        links[pending.index]?.focus({ preventScroll: true });
+    }
+
     wire() {
+        this.restoreReferenceLink();
         this.shell?.querySelectorAll('#demo-navigation-drawer')
             .forEach((drawer) => this.observeDrawer(drawer));
         this.applyStaticState();

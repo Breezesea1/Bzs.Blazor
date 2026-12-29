@@ -5,10 +5,12 @@ namespace Bzs.Blazor.Tests;
 public sealed class SurfaceTests
 {
     [Theory]
-    [InlineData(BzsSurfaceLevel.Base, "base")]
+    [InlineData(BzsSurfaceLevel.Flat, "flat")]
     [InlineData(BzsSurfaceLevel.Raised, "raised")]
     [InlineData(BzsSurfaceLevel.Inset, "inset")]
-    [InlineData(BzsSurfaceLevel.Overlay, "overlay")]
+    [InlineData(BzsSurfaceLevel.Elevated, "elevated")]
+    [InlineData(BzsSurfaceLevel.Floating, "floating")]
+    [InlineData(BzsSurfaceLevel.Modal, "modal")]
     public void SurfaceRendersItsSemanticLevelAndForwardedAttributes(
         BzsSurfaceLevel level,
         string expectedLevel)

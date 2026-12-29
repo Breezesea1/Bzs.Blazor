@@ -1,0 +1,47 @@
+.demo-reference-snippet {
+    display: grid;
+    min-inline-size: 0;
+    margin: 0;
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    border-radius: var(--bzs-radius-container);
+    background: var(--bzs-surface-raised);
+    color: var(--bzs-text);
+}
+
+.demo-reference-snippet figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--bzs-text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.demo-reference-snippet pre {
+    margin: 0;
+    padding: 0.875rem;
+    overflow: auto;
+    max-block-size: 26rem;
+    min-inline-size: 0;
+    background: var(--bzs-surface-inset);
+    color: inherit;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.demo-reference-snippet pre:focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: -2px;
+}
+
+.demo-reference-snippet p {
+    min-block-size: 1.25em;
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    color: var(--bzs-text-muted);
+    font-size: 0.8125rem;
+}

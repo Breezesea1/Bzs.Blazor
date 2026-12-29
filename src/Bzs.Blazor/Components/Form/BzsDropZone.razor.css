@@ -1,0 +1,32 @@
+.bzs-drop-zone {
+    --bzs-action-opacity: 84%;
+    display: grid;
+    gap: var(--bzs-control-gap);
+    min-inline-size: 0;
+    padding: 1rem;
+    border: 1px dashed var(--bzs-border);
+    border-radius: var(--bzs-radius-container);
+    background-color: var(--bzs-field-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-inset);
+    color: var(--bzs-text);
+}
+
+.bzs-drop-zone__description {
+    margin: 0;
+}
+
+.bzs-drop-zone[data-bzs-drag-active] {
+    border-color: var(--bzs-primary);
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .bzs-drop-zone {
+        border-color: CanvasText;
+        background-color: Canvas;
+        box-shadow: none;
+    }
+
+    .bzs-drop-zone[data-bzs-drag-active] { border-color: Highlight; outline-color: Highlight; }
+}

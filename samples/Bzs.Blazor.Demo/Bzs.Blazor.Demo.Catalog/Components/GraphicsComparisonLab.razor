@@ -1,0 +1,141 @@
+@namespace Bzs.Blazor.Demo.Client.Components
+@using System.Globalization
+@using Bzs.Blazor.Effects
+
+<DemoShowcaseSection id="graphics-comparison" HeadingId="graphics-comparison-title"
+                     Heading="@Text("图形效果对比", "Graphics comparison")"
+                     Description="@Text("在同一尺寸和配色下比较光学材质、粒子、流体和三维画廊。", "Compare optical material, particles, fluid, and a 3D gallery at the same size and palette.")">
+    <bzs-graphics-comparison class="bzs-graphics-comparison"
+                             data-revision="@_revision"
+                             data-running="@(_running && !_fallback ? "yes" : "no")"
+                             data-paused="@(_fallback ? "yes" : "no")"
+                             data-fluid="@(_scene == Scene.Fluid ? "yes" : "no")"
+                             data-locale="@CultureInfo.CurrentUICulture.Name"
+                             data-idle="@Text("空闲 · 对比预览已停止", "Idle · comparison stopped")"
+                             data-motion-off="@Text("已暂停 · 动画关闭或预览不可见", "Paused · motion is off or the preview is out of view")"
+                             data-collecting="@Text("正在采集绘制样本", "Collecting draw sample")"
+                             data-unsupported="@Text("无法测量 · 当前使用替代展示", "Unavailable · showing fallback")"
+                             data-inconclusive="@Text("无法测量 · 绘制次数不足", "Unavailable · too few draws")"
+                             data-fluid-idle="@Text("空闲 · 移动指针或在触屏上拖动以测量流体", "Idle · move the pointer or drag on touch to measure fluid")"
+                             data-fps="@Text("帧/秒", "frames/s")"
+                             data-interval="@Text("毫秒/帧", "ms/frame")"
+                             data-ms="@Text("毫秒", "ms")"
+                             data-draws="@Text("次绘制", "draws")">
+        <fieldset class="bzs-graphics-comparison__controls" disabled="@(!_interactive)">
+            <legend>@Text("对比设置", "Comparison settings")</legend>
+            <label>
+                @Text("图形场景", "Graphics scene")
+                <select @bind="_scene" @bind:after="RestartSample">
+                    @foreach (var scene in Enum.GetValues<Scene>())
+                    {
+                        <option value="@scene">@SceneName(scene)</option>
+                    }
+                </select>
+            </label>
+            <label>
+                @Text("对比画质", "Comparison quality")
+                <select @bind="_quality" @bind:after="RestartSample">
+                    @foreach (var quality in Enum.GetValues<BzsEffectQuality>())
+                    {
+                        <option value="@quality">@QualityName(quality)</option>
+                    }
+                </select>
+            </label>
+            <label>
+                @Text("对比主题", "Comparison theme")
+                <select @bind="_theme" @bind:after="RestartSample">
+                    <option value="@BzsThemeMode.Light">@Text("浅色", "Light")</option>
+                    <option value="@BzsThemeMode.Dark">@Text("深色", "Dark")</option>
+                </select>
+            </label>
+            @if (_scene == Scene.Optical)
+            {
+                <label class="bzs-graphics-comparison__toggle">
+                    <input type="checkbox" @bind="_sourceAvailable" @bind:after="RestartSample" />
+                    @Text("提供共享画布", "Supply shared canvas")
+                </label>
+            }
+            <div class="bzs-graphics-comparison__actions">
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleRunning">
+                    @(_running ? Text("停止对比", "Stop comparison") : Text("开始对比", "Start comparison"))
+                </BzsButton>
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleFallback" Disabled="@(!_running)">
+                    @(_fallback ? Text("恢复图形渲染", "Restore graphics") : Text("查看替代展示", "Show fallback"))
+                </BzsButton>
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="Retry" Disabled="@(!_running || _fallback)">
+                    @Text("重新加载图形", "Reload graphics")
+                </BzsButton>
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="RestartSample"
+                           Disabled="@(!_running || _fallback || _measurementUnavailable)">
+                    @Text("重新采集样本", "Resample comparison")
+                </BzsButton>
+            </div>
+        </fieldset>
+
+        <BzsThemeScope Mode="@_theme" Motion="@(_fallback || !_running ? BzsMotion.Off : BzsMotion.Smooth)">
+            <div class="bzs-graphics-comparison__stage">
+                <div class="bzs-graphics-comparison__scene" @key="(_scene, _instance)">
+                    @if (_scene == Scene.Gallery)
+                    {
+                        <div class="bzs-graphics-comparison__gallery" data-comparison-target>
+                            <BzsGallery Items="@GalleryItems" CurrentId="@_currentId" CurrentIdChanged="SelectItem"
+                                        Quality="@_quality" AccessibleName="@GalleryName" EnableGraphics="@(_running && !_fallback)" />
+                        </div>
+                    }
+                    else if (!_running || _fallback)
+                    {
+                        @Fallback
+                    }
+                    else
+                    {
+                        @switch (_scene)
+                        {
+                            case Scene.Optical:
+                                @if (_sourceAvailable)
+                                {
+                                    <BzsShaderSurface CanvasId="@SourceId" Background="BzsShaderBackground.Waves"
+                                                      Quality="@_quality" Color="@BaseColor" SecondaryColor="@AccentColor"
+                                                      class="bzs-graphics-comparison__source" aria-hidden="true" />
+                                }
+                                <BzsLensSurface SourceCanvasId="@SourceId" Treatment="BzsLensTreatment.LiquidGlass"
+                                                Quality="@_quality" FallbackContent="@Fallback" data-comparison-target />
+                                break;
+                            case Scene.Particles:
+                                <BzsParticleSurface Presentation="BzsParticlePresentation.Stars" BackgroundColor="@BaseColor"
+                                                    Color="@AccentColor" Quality="@_quality" FallbackContent="@Fallback"
+                                                    data-comparison-target />
+                                break;
+                            case Scene.Fluid:
+                                <BzsShaderSurface Background="BzsShaderBackground.Fluid" Quality="@_quality" Color="@BaseColor"
+                                                  SecondaryColor="@AccentColor" FallbackContent="@Fallback" data-comparison-target />
+                                break;
+                        }
+                    }
+                </div>
+            </div>
+        </BzsThemeScope>
+
+        <p class="bzs-graphics-comparison__hint">@SceneHint</p>
+        <div role="group" aria-labelledby="graphics-comparison-measurements">
+            <h3 id="graphics-comparison-measurements">@Text("场景测量", "Scene measurements")</h3>
+            <p><strong>@SceneName(_scene) · @QualityName(_quality)</strong></p>
+            <p role="status" aria-atomic="true" data-comparison-reading>
+                @(_measurementUnavailable ? Text("无法测量 · 测量模块未加载", "Unavailable · measurement module could not load")
+                    : Text("空闲 · 对比预览已停止", "Idle · comparison stopped"))
+            </p>
+            <p>@Text("浏览器时钟统计约 1.5 秒内提交的绘制。每帧毫秒数是绘制间隔，像素为画布缓冲区尺寸。画质会限制帧率。读数随设备、浏览器和输入而变，GPU 耗时需另行分析。光学场景的读数仅涵盖镜面画布。",
+                      "The browser clock counts draw submissions over about 1.5 seconds. Milliseconds per frame is the interval between draws. Pixels describe the canvas buffer. Quality can cap draw rate. Readings vary with device, browser and input. GPU time requires separate profiling. The optical sample covers the lens canvas.")</p>
+        </div>
+
+        <details>
+            <summary>@Text("当前场景源码", "Current scene source")</summary>
+            <p><a href="@SourceLink" download>@Text("下载渲染模块", "Download rendering module")</a></p>
+            <DemoRazorSnippet Code="@RazorSource" />
+            @if (_scene == Scene.Optical)
+            {
+                <p>@Text("将样式表保存到应用的 wwwroot/optical-stage.css。", "Save the stylesheet as wwwroot/optical-stage.css in your app.")</p>
+                <DemoRazorSnippet Code="@OpticalCss" Language="optical-stage.css" />
+            }
+        </details>
+    </bzs-graphics-comparison>
+</DemoShowcaseSection>

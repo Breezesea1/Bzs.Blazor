@@ -1,5 +1,6 @@
 using Bzs.Blazor;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Bzs.Blazor.Demo.Client.Components;
 
@@ -23,23 +24,48 @@ public partial class DemoLanguageSwitcher : ComponentBase
     [Parameter]
     public bool UseStaticHostRootReload { get; set; }
 
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
     private bool _isInteractive;
+    private string? _pendingCulture;
 
     private string SelectedCulture => DemoCulture.IsEnglish(new Uri(Navigation.Uri))
         ? EnglishCulture
         : ChineseCulture;
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             _isInteractive = true;
             StateHasChanged();
         }
+
+        // Let the browser acknowledge the radio change before unloading
+        // the document and closing its Interactive Server connection.
+        if (_pendingCulture is { } culture)
+        {
+            _pendingCulture = null;
+            var url = GetCultureUrl(culture);
+            try
+            {
+                await using var module = await JS.InvokeAsync<IJSObjectReference>(
+                    "import", "./_content/Bzs.Blazor.Demo.Catalog/Components/DemoLanguageSwitcher.razor.js");
+                await module.InvokeVoidAsync("reload", url);
+            }
+            catch (JSDisconnectedException)
+            {
+                // The old document has already disconnected.
+            }
+            catch (JSException)
+            {
+                Navigation.NavigateTo(url, forceLoad: true);
+            }
+        }
     }
 
-    private void ChangeCulture(string culture) =>
-        Navigation.NavigateTo(GetCultureUrl(culture), forceLoad: true);
+    private void ChangeCulture(string culture) => _pendingCulture = culture;
 
     private string GetCultureUrl(string culture)
     {

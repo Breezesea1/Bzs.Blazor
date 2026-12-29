@@ -1,0 +1,7 @@
+<BzsIconButton Icon="BzsIcons.Refresh" AccessibleName="@L("刷新数据", "Refresh data")"
+               Size="@(Alternate ? BzsSize.Large : BzsSize.Medium)" Click="() => _refreshes++" />
+<output>@L("刷新次数", "Refreshes") @_refreshes</output>
+
+@code {
+    private int _refreshes;
+}

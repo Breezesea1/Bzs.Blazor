@@ -26,26 +26,52 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         Array.AsReadOnly(new[] { 10, 25, 50 });
     private readonly string _instanceId = $"bzs-data-grid-{Guid.NewGuid():N}";
     private readonly List<BzsDataGridColumn<TItem>> _columns = [];
-    private readonly Dictionary<BzsDataGridColumn<TItem>, ColumnState> _columnStates = [];
+    private readonly Dictionary<BzsDataGridColumn<TItem>, (ColumnState Column, ColumnPresentation Presentation)> _columnStates = [];
     private readonly Dictionary<string, string> _filterDrafts = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyList<string>> _choiceDrafts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, int> _filterOperatorDrafts = new(StringComparer.Ordinal);
     private readonly Dictionary<string, BzsDataGridFilter> _observedFilters = new(StringComparer.Ordinal);
-    private ElementReference _selectAllReference;
     private ElementReference _tableReference;
     private BzsJsModule? _interop;
     private DotNetObjectReference<BzsDataGrid<TItem>>? _selfReference;
     private HashSet<object?>? _selectedItemKeys;
     private HashSet<object?>? _expandedItemKeys;
     private IReadOnlyList<TItem>? _queriedItems;
+    private IReadOnlyList<TItem>? _sortedItems;
     private BzsDataGridProviderSession<TItem>? _providerSession;
     private IBzsDataGridProvider<TItem>? _sessionProvider;
     private string? _openColumnMenuKey;
+    private string? _searchDraft;
     private bool _pageSizeMenuOpen;
     private bool _columnChooserOpen;
     private string? _columnLayoutFingerprint;
     private int _nextColumnCompositionOrder;
-    private int _interactionBatchDepth;
+    private long _columnRevision;
     private bool _disposed;
+
+    /// <summary>Gets or sets the accepted Grid Query.</summary>
+    [Parameter]
+    public BzsGridQuery? Query { get; set; }
+
+    /// <summary>Gets or sets the callback that proposes a complete Grid Query.</summary>
+    [Parameter]
+    public EventCallback<BzsGridQuery> QueryChanged { get; set; }
+
+    /// <summary>Gets or sets the accepted Grid Selection.</summary>
+    [Parameter]
+    public BzsGridSelection<TItem>? Selection { get; set; }
+
+    /// <summary>Gets or sets the callback that proposes a complete Grid Selection.</summary>
+    [Parameter]
+    public EventCallback<BzsGridSelection<TItem>> SelectionChanged { get; set; }
+
+    /// <summary>Gets or sets the accepted Grid Layout.</summary>
+    [Parameter]
+    public BzsGridLayout? Layout { get; set; }
+
+    /// <summary>Gets or sets the callback that proposes a complete Grid Layout.</summary>
+    [Parameter]
+    public EventCallback<BzsGridLayout> LayoutChanged { get; set; }
 
     [Inject]
     private IStringLocalizer<BzsBlazorResources> Localizer { get; set; } = default!;
@@ -60,14 +86,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     /// <summary>Gets or sets the asynchronous page provider used instead of <see cref="Items" />.</summary>
     [Parameter]
     public IBzsDataGridProvider<TItem>? Provider { get; set; }
-
-    /// <summary>Gets or sets the controlled filters combined with logical AND.</summary>
-    [Parameter]
-    public IReadOnlyList<BzsDataGridFilter> Filters { get; set; } = Array.Empty<BzsDataGridFilter>();
-
-    /// <summary>Gets or sets the callback that requests a new immutable filter snapshot.</summary>
-    [Parameter]
-    public EventCallback<IReadOnlyList<BzsDataGridFilter>> FiltersChanged { get; set; }
 
     /// <summary>Gets or sets the callback invoked for the current provider request failure.</summary>
     [Parameter]
@@ -92,22 +110,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     /// <summary>Gets or sets the table accessible name used when no caption is supplied.</summary>
     [Parameter]
     public string? AccessibleName { get; set; }
-
-    /// <summary>Gets or sets the controlled one-based page.</summary>
-    [Parameter]
-    public int Page { get; set; } = 1;
-
-    /// <summary>Gets or sets the callback that requests a one-based page.</summary>
-    [Parameter]
-    public EventCallback<int> PageChanged { get; set; }
-
-    /// <summary>Gets or sets the controlled number of rows per page.</summary>
-    [Parameter]
-    public int PageSize { get; set; } = 10;
-
-    /// <summary>Gets or sets the callback that requests a page-size change.</summary>
-    [Parameter]
-    public EventCallback<int> PageSizeChanged { get; set; }
 
     /// <summary>Gets or sets the positive page sizes exposed in the footer.</summary>
     [Parameter]
@@ -135,14 +137,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     [Parameter]
     public bool ShowFilterSummary { get; set; } = true;
 
-    /// <summary>Gets or sets the controlled global search text used by client-side and provider queries.</summary>
-    [Parameter]
-    public string? SearchText { get; set; }
-
-    /// <summary>Gets or sets the callback that requests a global search text change.</summary>
-    [Parameter]
-    public EventCallback<string?> SearchTextChanged { get; set; }
-
     /// <summary>Gets or sets the accessible label of the global search field.</summary>
     [Parameter]
     public string? SearchTextLabel { get; set; }
@@ -150,18 +144,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     /// <summary>Gets or sets whether the toolbar displays the global search field.</summary>
     [Parameter]
     public bool ShowSearch { get; set; }
-
-    /// <summary>Gets or sets whether client-side filtering and searching are applied to Items.</summary>
-    [Parameter]
-    public bool ClientFiltering { get; set; }
-
-    /// <summary>Gets or sets the controlled visible-column keys.</summary>
-    [Parameter]
-    public IReadOnlyList<string> HiddenColumnKeys { get; set; } = Array.Empty<string>();
-
-    /// <summary>Gets or sets the callback that requests a visible-column snapshot.</summary>
-    [Parameter]
-    public EventCallback<IReadOnlyList<string>> HiddenColumnKeysChanged { get; set; }
 
     /// <summary>Gets or sets whether the toolbar displays the column chooser.</summary>
     [Parameter]
@@ -171,9 +153,13 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     [Parameter]
     public string? ColumnChooserText { get; set; }
 
-    /// <summary>Gets or sets the table density.</summary>
+    /// <summary>Gets or sets the shared density override. Null inherits the surrounding density.</summary>
     [Parameter]
-    public BzsDataGridDensity Density { get; set; }
+    public BzsDensity? Density { get; set; }
+
+    /// <summary>Gets or sets the material of the grid toolbar. The table body uses a solid surface.</summary>
+    [Parameter]
+    public BzsMaterial? ToolbarMaterial { get; set; }
 
     /// <summary>Gets or sets whether alternating rows receive a striped treatment.</summary>
     [Parameter]
@@ -229,33 +215,13 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     [Parameter]
     public bool ResizableColumns { get; set; }
 
-    /// <summary>Gets or sets the callback invoked after a browser-owned column resize completes.</summary>
+    /// <summary>Gets or sets whether column menus offer freezing controls.</summary>
     [Parameter]
-    public EventCallback<BzsDataGridColumnResizeEventArgs> ColumnResized { get; set; }
+    public bool FreezableColumns { get; set; }
 
-    /// <summary>Gets or sets the precedence-ordered controlled sorts used when <see cref="MultiSort" /> is enabled.</summary>
-    [Parameter]
-    public IReadOnlyList<BzsDataGridSort> Sorts { get; set; } = Array.Empty<BzsDataGridSort>();
-
-    /// <summary>Gets or sets the callback that requests a precedence-ordered sort snapshot.</summary>
-    [Parameter]
-    public EventCallback<IReadOnlyList<BzsDataGridSort>> SortsChanged { get; set; }
-
-    /// <summary>Gets or sets whether sorting accumulates across columns through <see cref="Sorts" />.</summary>
+    /// <summary>Gets or sets whether sorting accumulates across columns through the column menu.</summary>
     [Parameter]
     public bool MultiSort { get; set; }
-
-    /// <summary>Gets or sets the controlled single-column sort.</summary>
-    [Parameter]
-    public BzsDataGridSort? Sort { get; set; }
-
-    /// <summary>Gets or sets the callback that requests a sort change.</summary>
-    [Parameter]
-    public EventCallback<BzsDataGridSort?> SortChanged { get; set; }
-
-    /// <summary>Gets or sets the controlled row-selection mode.</summary>
-    [Parameter]
-    public BzsDataGridSelectionMode SelectionMode { get; set; }
 
     /// <summary>Gets or sets whether multiple selection includes a current-page select-all control.</summary>
     [Parameter]
@@ -272,22 +238,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     /// <summary>Gets or sets the comparer used for row keys.</summary>
     [Parameter]
     public IEqualityComparer<object?>? ItemKeyComparer { get; set; }
-
-    /// <summary>Gets or sets the controlled item used by single selection.</summary>
-    [Parameter]
-    public TItem? SelectedItem { get; set; }
-
-    /// <summary>Gets or sets the callback that requests a single selected item.</summary>
-    [Parameter]
-    public EventCallback<TItem?> SelectedItemChanged { get; set; }
-
-    /// <summary>Gets or sets the controlled items used by multiple selection.</summary>
-    [Parameter]
-    public IReadOnlyList<TItem> SelectedItems { get; set; } = Array.Empty<TItem>();
-
-    /// <summary>Gets or sets the callback that requests multiple selected items.</summary>
-    [Parameter]
-    public EventCallback<IReadOnlyList<TItem>> SelectedItemsChanged { get; set; }
 
     /// <summary>Gets or sets whether loading content replaces the current rows.</summary>
     [Parameter]
@@ -377,9 +327,22 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         return _providerSession?.QueueRefresh(CreateProviderRequest(), RendererInfo.IsInteractive);
     }
 
+    private int QueryPage => Query?.Page ?? 1;
+    private int QueryPageSize => Query?.PageSize ?? 10;
+    private IReadOnlyList<int> CurrentPageSizeOptions => PageSizeOptions.Contains(QueryPageSize)
+        ? PageSizeOptions
+        : [.. PageSizeOptions.Append(QueryPageSize).Order()];
+    private IReadOnlyList<BzsDataGridFilter> QueryFilters => Query?.Filters ?? [];
+    private BzsGridFilterGroup? QueryFilterGroup => Query?.FilterGroup;
+    private int FilterCount => QueryFilters.Count + (QueryFilterGroup?.GetFilters().Count() ?? 0);
+    private BzsDataGridSelectionMode CurrentSelectionMode => Selection?.Mode ?? BzsDataGridSelectionMode.None;
+    private IReadOnlyList<TItem> CurrentSelectedItems => Selection?.Items ?? [];
+
     internal IReadOnlyList<BzsDataGridColumn<TItem>> Columns => _columns;
 
-    private IReadOnlyList<BzsDataGridColumn<TItem>> VisibleColumns
+    private IReadOnlyList<BzsDataGridColumn<TItem>> VisibleColumns => OrderedColumns.Where(IsColumnVisible).ToArray();
+
+    private IReadOnlyList<BzsDataGridColumn<TItem>> OrderedColumns
     {
         get
         {
@@ -388,34 +351,30 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 return Array.Empty<BzsDataGridColumn<TItem>>();
             }
 
-            var visible = new List<BzsDataGridColumn<TItem>>(_columns.Count);
-            foreach (var column in _columns)
+            var ordered = new List<BzsDataGridColumn<TItem>>(_columns.Count);
+            if (Layout is { ColumnOrder.Count: > 0 } layout)
             {
-                if (IsColumnVisible(column))
+                var columnsByKey = _columns.ToDictionary(column => column.EffectiveKey, StringComparer.Ordinal);
+                foreach (var key in layout.ColumnOrder)
                 {
-                    visible.Add(column);
+                    if (columnsByKey.Remove(key, out var column))
+                    {
+                        ordered.Add(column);
+                    }
                 }
+
+                ordered.AddRange(_columns.Where(column => columnsByKey.ContainsKey(column.EffectiveKey)));
             }
-            return visible;
-        }
-    }
-
-    private bool IsColumnVisible(BzsDataGridColumn<TItem> column)
-    {
-        if (!column.Visible)
-        {
-            return false;
-        }
-
-        foreach (var key in HiddenColumnKeys)
-        {
-            if (string.Equals(key, column.EffectiveKey, StringComparison.Ordinal))
+            else
             {
-                return false;
+                ordered.AddRange(_columns);
             }
+            return ordered;
         }
-        return true;
     }
+
+    private bool IsColumnVisible(BzsDataGridColumn<TItem> column) =>
+        GetColumnLayout(column.EffectiveKey)?.Visible ?? column.Visible;
 
     private IReadOnlyList<BzsDataGridColumn<TItem>> HideableColumns
     {
@@ -444,7 +403,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     {
         get
         {
-            if (Provider is not null || !ClientFiltering)
+            if (Provider is not null || Query is null)
             {
                 return SourceItems;
             }
@@ -456,8 +415,8 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     private IReadOnlyList<TItem> BuildQueriedItems()
     {
         var items = SourceItems;
-        var predicates = new List<Func<TItem, bool>>(Filters.Count + 1);
-        foreach (var filter in Filters)
+        var predicates = new List<Func<TItem, bool>>(QueryFilters.Count + 1);
+        foreach (var filter in QueryFilters)
         {
             var column = FindColumn(filter.ColumnKey);
             if (column is null)
@@ -470,21 +429,21 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             predicates.Add(item => BzsDataGridOperations.Matches(captured, capturedColumn.GetFilterValue(item)));
         }
 
+        if (QueryFilterGroup is { } group)
+        {
+            var columns = _columns.ToDictionary(static column => column.EffectiveKey, StringComparer.Ordinal);
+            predicates.Add(item => group.Matches(key => columns.GetValueOrDefault(key)?.GetFilterValue(item)));
+        }
+
         if (EffectiveSearchText is { } search)
         {
-            var searchColumns = new List<BzsDataGridColumn<TItem>>(_columns.Count);
-            foreach (var column in _columns)
-            {
-                if (IsColumnVisible(column))
-                {
-                    searchColumns.Add(column);
-                }
-            }
+            // Search belongs to the query, so column visibility and order do not change its scope.
+            var searchColumns = _columns.ToArray();
 
             predicates.Add(item =>
             {
-                var texts = new string?[searchColumns.Count];
-                for (var index = 0; index < searchColumns.Count; index++)
+                var texts = new string?[searchColumns.Length];
+                for (var index = 0; index < searchColumns.Length; index++)
                 {
                     texts[index] = searchColumns[index].GetSearchText(item);
                 }
@@ -499,11 +458,17 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     {
         get
         {
-            var queried = QueriedItems;
-            var steps = BuildSortSteps();
-            return steps.Count == 0
-                ? queried
-                : BzsDataGridOperations.Sort(queried, steps);
+            if (_sortedItems is null)
+            {
+                var queried = QueriedItems;
+                var steps = BuildSortSteps();
+                _sortedItems = steps.Count == 0 ? queried : BzsDataGridOperations.Sort(queried, steps);
+                if (Grouping is { } grouping && Provider is null)
+                {
+                    _sortedItems = _sortedItems.GroupBy(grouping.KeySelector).SelectMany(group => group).ToArray();
+                }
+            }
+            return _sortedItems;
         }
     }
 
@@ -538,7 +503,9 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 return SourceItems;
             }
 
-            return BzsDataGridOperations.Paginate(SortedItems, ClientPage, PageSize);
+            return Virtualization is null
+                ? BzsDataGridOperations.Paginate(SortedItems, ClientPage, QueryPageSize)
+                : GetLocalVirtualRows();
         }
     }
 
@@ -546,21 +513,10 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private int PageCount => ClientItemCount == 0
         ? 0
-        : (int)((ClientItemCount + (long)PageSize - 1) / PageSize);
+        : (int)((ClientItemCount + (long)QueryPageSize - 1) / QueryPageSize);
 
-    /// <summary>
-    /// Gets the page count derived from the unfiltered items, which is the range a consumer
-    /// can validate <see cref="Page" /> against before client filtering narrows the result.
-    /// </summary>
-    private int SourcePageCount => SourceItems.Count == 0
-        ? 0
-        : (int)((SourceItems.Count + (long)PageSize - 1) / PageSize);
-
-    /// <summary>
-    /// Gets the page actually rendered, which client filtering may clamp below the controlled
-    /// <see cref="Page" /> until the consumer accepts the requested correction.
-    /// </summary>
-    private int ClientPage => Math.Min(Page, Math.Max(1, PageCount));
+    // A smaller result renders its last available page while the application retains the query.
+    private int ClientPage => Math.Min(QueryPage, Math.Max(1, PageCount));
 
     private bool EffectiveLoading => Provider is null
         ? Loading
@@ -575,9 +531,9 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private int? AcceptedTotalCount => _providerSession?.AcceptedTotalCount;
 
-    private int AcceptedPage => AcceptedRequest?.Page ?? Page;
+    private int AcceptedPage => AcceptedRequest?.Page ?? QueryPage;
 
-    private int AcceptedPageSize => AcceptedRequest?.PageSize ?? PageSize;
+    private int AcceptedPageSize => AcceptedRequest?.PageSize ?? QueryPageSize;
 
     private BzsDataGridRequest? AcceptedRequest => _providerSession?.AcceptedRequest;
 
@@ -587,24 +543,18 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private bool AcceptedHasNextPage => _providerSession?.AcceptedHasNextPage == true;
 
-    private BzsDataGridSort? DisplayedSort => Provider is null ? Sort : AcceptedRequest?.Sort;
-
     private IReadOnlyList<BzsDataGridSort> DisplayedSorts => Provider is null
         ? EffectiveSorts
         : AcceptedRequest?.Sorts ?? Array.Empty<BzsDataGridSort>();
 
-    /// <summary>Gets the precedence-ordered controlled sorts, projecting single sort when multi-sort is off.</summary>
-    private IReadOnlyList<BzsDataGridSort> EffectiveSorts => MultiSort
-        ? Sorts
-        : Sort is null
-            ? Array.Empty<BzsDataGridSort>()
-            : [Sort];
+    private IReadOnlyList<BzsDataGridSort> EffectiveSorts => Query?.Sorts ?? [];
 
     private int ColumnSpan => Math.Max(1, VisibleColumns.Count + LeadingColumnCount);
 
     private int LeadingColumnCount =>
-        (SelectionMode == BzsDataGridSelectionMode.None ? 0 : 1)
-        + (DetailTemplate is null ? 0 : 1);
+        (CurrentSelectionMode == BzsDataGridSelectionMode.None ? 0 : 1)
+        + (DetailTemplate is null ? 0 : 1)
+        + (TreeChildren is null ? 0 : 1);
 
     private string CaptionId => $"{_instanceId}-caption";
 
@@ -612,19 +562,23 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private bool HasCaption => CaptionContent is not null || !string.IsNullOrWhiteSpace(Caption);
 
-    private bool ShowToolbarControls => ShowSearch || ShowColumnChooser && HideableColumns.Count > 0;
+    private bool ShowToolbarControls => ShowCsvExport || ShowSearch || ShowColumnChooser && HideableColumns.Count > 0;
 
     private bool ShowCaptionArea => ToolbarContent is not null
         || ShowToolbarControls
         || SelectedCount > 0
-        || ShowFilterSummary && Filters.Count > 0
+        || ShowFilterSummary && FilterCount > 0
         || CaptionContent is null && HasCaption;
 
     private bool ShowFooterRow => VisibleColumns.Any(static column => column.HasFooter);
 
-    private string DensityName => Density == BzsDataGridDensity.Comfortable ? "comfortable" : "compact";
+    private string? ToolbarMaterialName => ToolbarMaterial is { } material ? BzsAppearanceNames.Name(material) : null;
 
-    private string? EffectiveSearchText => Normalize(SearchText);
+    private string? EffectiveSearchText => Query?.SearchText;
+
+    private string? SearchInputText => _searchDraft is not null && Normalize(_searchDraft) == EffectiveSearchText
+        ? _searchDraft
+        : EffectiveSearchText;
 
     private string? TableAccessibleName => HasCaption
         ? null
@@ -632,12 +586,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private string? TableLabelledBy => HasCaption ? CaptionId : null;
 
-    private int SelectedCount => SelectionMode switch
-    {
-        BzsDataGridSelectionMode.Single => SelectedItem is null ? 0 : 1,
-        BzsDataGridSelectionMode.Multiple => SelectedItems.Count,
-        _ => 0,
-    };
+    private int SelectedCount => CurrentSelectedItems.Count;
 
     private string? ResultSummary
     {
@@ -660,7 +609,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             }
 
             var page = Provider is null ? ClientPage : AcceptedPage;
-            var pageSize = Provider is null ? PageSize : AcceptedPageSize;
+            var pageSize = Provider is null ? QueryPageSize : AcceptedPageSize;
             var first = (page - 1L) * pageSize + 1;
             var last = Math.Min(totalCount.Value, first + rows.Count - 1L);
             return Localize("DataGridResultSummaryText", first, last, totalCount.Value);
@@ -716,18 +665,18 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     {
         get
         {
-            var classes = $"bzs-data-grid bzs-data-grid--{DensityName}";
             var attributes = new Dictionary<string, object>(
-                BuildAttributes(classes),
+                BuildAttributes("bzs-data-grid"),
                 StringComparer.OrdinalIgnoreCase)
             {
                 ["data-bzs-data-grid"] = "true",
-                ["data-bzs-density"] = DensityName,
+
                 ["data-bzs-striped"] = Striped ? "true" : "false",
                 ["data-bzs-bordered"] = Bordered ? "true" : "false",
                 ["data-bzs-sticky-header"] = StickyHeader ? "true" : "false",
                 ["data-bzs-resizable-columns"] = ResizableColumns ? "true" : "false",
             };
+            BzsAppearanceNames.Set(attributes, "density", Density);
             return attributes;
         }
     }
@@ -746,29 +695,15 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 "Provider mode owns loading and error state; Loading and Error cannot also be supplied.");
         }
 
-        if (Filters is null)
+        ArgumentNullException.ThrowIfNull(ExpandedItemKeys);
+        if (ToolbarMaterial is { } material && !Enum.IsDefined(material))
         {
-            throw new InvalidOperationException("BzsDataGrid Filters cannot be null.");
+            throw new ArgumentOutOfRangeException(nameof(ToolbarMaterial));
         }
 
-        if (Sorts is null || HiddenColumnKeys is null || ExpandedItemKeys is null)
-        {
-            throw new InvalidOperationException("BzsDataGrid collection parameters cannot be null.");
-        }
-
-        if (!Enum.IsDefined(Density))
+        if (Density is { } density && !Enum.IsDefined(density))
         {
             throw new ArgumentOutOfRangeException(nameof(Density), Density, "The DataGrid density is not supported.");
-        }
-
-        if (!MultiSort && Sorts.Count > 1)
-        {
-            throw new InvalidOperationException("BzsDataGrid Sorts requires MultiSort when more than one sort is supplied.");
-        }
-
-        if (Provider is null && Filters.Count > 0 && !ClientFiltering)
-        {
-            throw new InvalidOperationException("DataGrid filters in Items mode require ClientFiltering.");
         }
 
         if (ChildContent is null)
@@ -781,51 +716,32 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             throw new InvalidOperationException("BzsDataGrid accepts Caption or CaptionContent, but not both.");
         }
 
-        if (PageSize <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(PageSize), PageSize, "PageSize must be positive.");
-        }
-
         if (PageSizeOptions is null
             || PageSizeOptions.Count == 0
             || PageSizeOptions.Any(static option => option <= 0)
             || PageSizeOptions.Distinct().Count() != PageSizeOptions.Count
-            || !PageSizeOptions.Contains(PageSize))
+            || Virtualization is null && !ReferenceEquals(PageSizeOptions, DefaultPageSizeOptions) && !PageSizeOptions.Contains(QueryPageSize))
         {
             throw new ArgumentException(
-                "PageSizeOptions must contain distinct positive values including PageSize.",
+                "PageSizeOptions must contain distinct positive values including the accepted page size.",
                 nameof(PageSizeOptions));
         }
 
-        if (!Enum.IsDefined(SelectionMode))
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(SelectionMode),
-                SelectionMode,
-                "The DataGrid selection mode is not supported.");
-        }
-
-        if (SelectionMode != BzsDataGridSelectionMode.None && ItemKey is null)
+        if (CurrentSelectionMode != BzsDataGridSelectionMode.None && ItemKey is null)
         {
             throw new InvalidOperationException("BzsDataGrid requires ItemKey when row selection is enabled.");
         }
 
-        if (SelectedItems is null)
-        {
-            throw new InvalidOperationException("BzsDataGrid SelectedItems cannot be null.");
-        }
-
-        if (Provider is null)
-        {
-            _queriedItems = null;
-            ValidatePage();
-        }
-        else if (Page < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(Page), Page, "A provider page must be positive.");
-        }
-
+        _nextColumnCompositionOrder = 0;
+        _columnRevision++;
+        InvalidateLocalQuery();
+        SynchronizeTreeParameters();
+        SynchronizeVirtualParameters();
+        SynchronizeRangeState();
+        SynchronizeGrouping();
+        SynchronizeEditingParameters();
         SynchronizeProvider();
+        _providerSession?.ObserveRequest(DesiredProviderRequest());
         ValidateItemKeys();
         _selectedItemKeys = CreateSelectedItemKeys();
         _expandedItemKeys = CreateExpandedItemKeys();
@@ -835,29 +751,29 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (_disposed)
+        if (_disposed || !RendererInfo.IsInteractive)
         {
             return;
         }
 
-        if (ShowCurrentPageSelectAll && RendererInfo.IsInteractive)
+        // Supersede an obsolete request before awaiting browser interop.
+        var load = _providerSession?.Submit(CreateProviderRequest());
+        if (CurrentSelectionMode != BzsDataGridSelectionMode.None)
         {
-            await SynchronizeSelectAllAsync();
+            await GetInterop().TryInvokeVoidAsync("synchronizeSelection", _tableReference, CanSelectRange);
         }
 
-        if (RendererInfo.IsInteractive)
+        if (Virtualization is not null || _virtualInterop)
         {
-            await SynchronizeColumnLayoutAsync();
+            await SynchronizeVirtualViewportAsync();
         }
+        await SynchronizeColumnLayoutAsync();
+        await SynchronizeKeyboardAsync();
+        await SynchronizeTreeKeyboardAsync();
+        await SynchronizeEditFocusAsync();
+        await SynchronizeGroupFocusAsync();
 
-        if (Provider is null
-            || !RendererInfo.IsInteractive
-            || _interactionBatchDepth > 0)
-        {
-            return;
-        }
-
-        if (_providerSession?.Submit(CreateProviderRequest()) is { } load)
+        if (load is not null)
         {
             await load;
         }
@@ -882,15 +798,27 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                     ResultAccepted: () => _selectedItemKeys = CreateSelectedItemKeys(),
                     ValidateItemKeys: items => ValidateItemKeys(items),
                     ProviderFailed: error => ProviderFailed.InvokeAsync(error),
-                    PageCorrectionRequested: page => PageChanged.InvokeAsync(page),
+                    PageCorrectionRequested: RequestPageAsync,
                     UnhandledError: DispatchExceptionAsync));
         }
     }
+
+    private RenderFragment ColumnDefinitions => builder =>
+    {
+        builder.OpenComponent<GridColumnComposition>(0);
+        builder.AddComponentParameter(1, nameof(GridColumnComposition.Revision), _columnRevision);
+        builder.AddComponentParameter(2, nameof(GridColumnComposition.ChildContent), ChildContent);
+        builder.CloseComponent();
+    };
 
     internal void RegisterOrUpdate(BzsDataGridColumn<TItem> column)
     {
         var compositionOrder = _nextColumnCompositionOrder++;
         var state = ColumnState.Create(column);
+        var presentation = new ColumnPresentation(
+            column.Aggregate, column.AggregateValueSelector, column.FooterTemplate,
+            column.EditorTemplate, column.ExportTextSelector, column.Visible, column.Hideable,
+            column.Resizable, column.Align, column.Sticky, column.Width, column.MinWidth, column.FilterChoices);
         foreach (var existing in _columns)
         {
             if (!ReferenceEquals(existing, column)
@@ -901,7 +829,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             }
         }
 
-        var stateChanged = !_columnStates.TryGetValue(column, out var current) || current != state;
+        var stateChanged = !_columnStates.TryGetValue(column, out var current) || current.Column != state;
         var previousOrder = _columns.IndexOf(column);
         if (previousOrder >= 0)
         {
@@ -909,9 +837,14 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         }
         var nextOrder = Math.Min(compositionOrder, _columns.Count);
         _columns.Insert(nextOrder, column);
-        _columnStates[column] = state;
-        _queriedItems = null;
-        if (stateChanged || previousOrder != nextOrder)
+        _columnStates[column] = (state, presentation);
+        var invalidateQuery = stateChanged || previousOrder != nextOrder;
+        if (invalidateQuery)
+        {
+            InvalidateLocalQuery();
+        }
+
+        if (invalidateQuery || current.Presentation != presentation)
         {
             StateHasChanged();
         }
@@ -925,40 +858,14 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         }
 
         _columns.Remove(column);
-        _queriedItems = null;
+        InvalidateLocalQuery();
         StateHasChanged();
     }
 
-    private BzsDataGridColumn<TItem>? GetSortColumn()
+    private void InvalidateLocalQuery()
     {
-        if (Sort is null)
-        {
-            return null;
-        }
-
-        if (!Enum.IsDefined(Sort.Direction))
-        {
-            throw new ArgumentOutOfRangeException(nameof(Sort), Sort.Direction, "The DataGrid sort direction is not supported.");
-        }
-
-        var column = _columns.FirstOrDefault(candidate =>
-            string.Equals(candidate.EffectiveKey, Sort.ColumnKey, StringComparison.Ordinal));
-        if (column is null)
-        {
-            if (_columns.Count == 0)
-            {
-                return null;
-            }
-
-            throw new InvalidOperationException($"The DataGrid sort column '{Sort.ColumnKey}' is not registered.");
-        }
-
-        if (!column.Sortable)
-        {
-            throw new InvalidOperationException($"The DataGrid column '{Sort.ColumnKey}' is not sortable.");
-        }
-
-        return column;
+        _queriedItems = null;
+        _sortedItems = null;
     }
 
     private Task RequestSortAsync(BzsDataGridColumn<TItem> column)
@@ -966,7 +873,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         // The cycle follows the direction the column currently renders, so a multi-sort
         // grid that supplies only Sorts still advances the column a consumer can see.
         var current = GetSortDirection(column);
-        if (MultiSort && EffectiveSorts.Count > 1)
+        if (EffectiveSorts.Count > 1)
         {
             return current is null
                 ? RequestMultiSortAsync(column)
@@ -993,19 +900,14 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 ? new BzsDataGridSort(column.EffectiveKey, direction)
                 : sort)
             .ToArray();
-        await RequestStateWithPageResetAsync(async () =>
-        {
-            IReadOnlyList<BzsDataGridSort> snapshot = Array.AsReadOnly(replaced);
-            await SortsChanged.InvokeAsync(snapshot);
-            await SortChanged.InvokeAsync(snapshot.Count == 0 ? null : snapshot[0]);
-        });
+        await RequestSortsAsync(replaced);
     }
 
     private async Task RequestSpecificSortAsync(
         BzsDataGridColumn<TItem> column,
         BzsDataGridSortDirection direction)
     {
-        if (MultiSort && GetSortDirection(column) is not null && EffectiveSorts.Count > 1)
+        if (GetSortDirection(column) is not null && EffectiveSorts.Count > 1)
         {
             await RequestReplaceColumnSortAsync(column, direction);
         }
@@ -1026,7 +928,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     /// <summary>Removes one column from the controlled sort, keeping other multi-sort entries.</summary>
     private async Task RequestClearColumnSortAsync(BzsDataGridColumn<TItem> column)
     {
-        if (!MultiSort)
+        if (!MultiSort && EffectiveSorts.Count <= 1)
         {
             await RequestClearSortAsync();
             return;
@@ -1040,12 +942,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             return;
         }
 
-        await RequestStateWithPageResetAsync(async () =>
-        {
-            IReadOnlyList<BzsDataGridSort> snapshot = Array.AsReadOnly(remaining);
-            await SortsChanged.InvokeAsync(snapshot);
-            await SortChanged.InvokeAsync(snapshot.Count == 0 ? null : snapshot[0]);
-        });
+        await RequestSortsAsync(remaining);
         _openColumnMenuKey = null;
     }
 
@@ -1056,26 +953,17 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         ? $"detail-{rowIndex}"
         : new DetailKey(GetItemKey(item), KeyComparer);
 
-    private Task RequestSortChangeAsync(BzsDataGridSort? requested)
+    private Task RequestSortChangeAsync(BzsDataGridSort? requested) =>
+        RequestSortsAsync(requested is null ? [] : [requested]);
+
+    private Task RequestSortsAsync(BzsDataGridSort[] sorts)
     {
-        var currentSorts = EffectiveSorts;
-        var requestedSorts = requested is null
-            ? Array.Empty<BzsDataGridSort>()
-            : new[] { requested };
-        if (BzsDataGridRequestEquality.SortListsEqual(currentSorts, requestedSorts))
+        if (BzsDataGridRequestEquality.SortListsEqual(EffectiveSorts, sorts))
         {
             return Task.CompletedTask;
         }
 
-        return RequestStateWithPageResetAsync(async () =>
-        {
-            if (MultiSort)
-            {
-                await SortsChanged.InvokeAsync(Array.AsReadOnly(requestedSorts));
-            }
-
-            await SortChanged.InvokeAsync(requested);
-        });
+        return QueryChanged.InvokeAsync(new(1, QueryPageSize, EffectiveSearchText, QueryFilters, sorts, QueryFilterGroup));
     }
 
     private async Task RequestMultiSortAsync(BzsDataGridColumn<TItem> column)
@@ -1100,60 +988,47 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             current.RemoveAt(index);
         }
 
-        await RequestStateWithPageResetAsync(async () =>
-        {
-            IReadOnlyList<BzsDataGridSort> snapshot = Array.AsReadOnly(current.ToArray());
-            await SortsChanged.InvokeAsync(snapshot);
-            await SortChanged.InvokeAsync(snapshot.Count == 0 ? null : snapshot[0]);
-        });
+        await RequestSortsAsync(current.ToArray());
         _openColumnMenuKey = null;
     }
 
     private async Task RequestPageSizeAsync(int requested)
     {
         _pageSizeMenuOpen = false;
-        if (!PageSizeOptions.Contains(requested) || requested == PageSize)
+        if (!CurrentPageSizeOptions.Contains(requested) || requested == QueryPageSize)
         {
             return;
         }
 
-        _interactionBatchDepth++;
-        try
-        {
-            if (Page != 1)
-            {
-                await PageChanged.InvokeAsync(1);
-            }
-            await PageSizeChanged.InvokeAsync(requested);
-        }
-        finally
-        {
-            _interactionBatchDepth--;
-            if (_interactionBatchDepth == 0 && !_disposed)
-            {
-                StateHasChanged();
-            }
-        }
+        await QueryChanged.InvokeAsync(new(1, requested, EffectiveSearchText, QueryFilters, EffectiveSorts, QueryFilterGroup));
     }
 
-    private Task RequestPageAsync(int requestedPage) =>
-        requestedPage < 1
-            ? Task.CompletedTask
-            : requestedPage == Page
-                ? Provider is not null && _providerSession?.Error is not null
-                    ? RetryProviderAsync()
-                    : Task.CompletedTask
-                : PageChanged.InvokeAsync(requestedPage);
+    private Task RequestPageAsync(int requestedPage)
+    {
+        if (requestedPage < 1)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (requestedPage == QueryPage)
+        {
+            return Provider is not null && _providerSession?.Error is not null
+                ? RetryProviderAsync()
+                : Task.CompletedTask;
+        }
+
+        return QueryChanged.InvokeAsync(new(requestedPage, QueryPageSize, EffectiveSearchText, QueryFilters, EffectiveSorts, QueryFilterGroup));
+    }
 
     private async Task RequestSelectionAsync(TItem item)
     {
-        if (SelectionMode == BzsDataGridSelectionMode.Single)
+        if (CurrentSelectionMode == BzsDataGridSelectionMode.Single)
         {
-            await SelectedItemChanged.InvokeAsync(item);
+            await SelectionChanged.InvokeAsync(new(CurrentSelectionMode, [item]));
             return;
         }
 
-        if (SelectionMode != BzsDataGridSelectionMode.Multiple)
+        if (CurrentSelectionMode != BzsDataGridSelectionMode.Multiple)
         {
             return;
         }
@@ -1161,14 +1036,14 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         var selectedKeys = _selectedItemKeys ?? CreateSelectedItemKeys()!;
         var requestedKey = GetItemKey(item);
         var removeRequestedItem = selectedKeys.Contains(requestedKey);
-        var selected = new List<TItem>(SelectedItems.Count + (removeRequestedItem ? 0 : 1));
+        var selected = new List<TItem>(CurrentSelectedItems.Count + (removeRequestedItem ? 0 : 1));
         var currentItemsByKey = new Dictionary<object, TItem>(KeyComparer);
-        foreach (var currentItem in SourceItems)
+        foreach (var currentItem in TreeChildren is null ? SourceItems : EnumerateTreeItems(SourceItems))
         {
             currentItemsByKey[GetItemKey(currentItem)] = currentItem;
         }
 
-        foreach (var selectedItem in SelectedItems)
+        foreach (var selectedItem in CurrentSelectedItems)
         {
             var selectedKey = GetItemKey(selectedItem);
             if (removeRequestedItem && KeyComparer.Equals(selectedKey, requestedKey))
@@ -1186,7 +1061,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             selected.Add(item);
         }
 
-        await SelectedItemsChanged.InvokeAsync(selected);
+        await SelectionChanged.InvokeAsync(new(CurrentSelectionMode, selected));
     }
 
     private async Task RequestCurrentPageSelectionAsync(ChangeEventArgs args)
@@ -1196,12 +1071,15 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             return;
         }
 
-        var rows = Rows;
+        var rows = PageSelectionRows(Rows);
         if (rows.Count == 0)
         {
             return;
         }
 
+        _rangeCall?.Cancel();
+        _rangeLoading = false;
+        _failedRange = null;
         var selectCurrentPage = args.Value is bool isChecked
             ? isChecked
             : !AreAllCurrentRowsSelected(rows);
@@ -1211,9 +1089,9 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             currentItemsByKey.Add(GetItemKey(row), row);
         }
 
-        var selected = new List<TItem>(SelectedItems.Count + rows.Count);
+        var selected = new List<TItem>(CurrentSelectedItems.Count + rows.Count);
         var selectedCurrentPageKeys = new HashSet<object?>(KeyComparer);
-        foreach (var selectedItem in SelectedItems)
+        foreach (var selectedItem in CurrentSelectedItems)
         {
             var selectedKey = GetItemKey(selectedItem);
             if (currentItemsByKey.TryGetValue(selectedKey, out var currentItem))
@@ -1226,7 +1104,10 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 continue;
             }
 
-            selected.Add(selectedItem);
+            if (selectedCurrentPageKeys.Add(selectedKey))
+            {
+                selected.Add(selectedItem);
+            }
         }
 
         if (selectCurrentPage)
@@ -1240,7 +1121,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             }
         }
 
-        await SelectedItemsChanged.InvokeAsync(selected);
+        await SelectionChanged.InvokeAsync(new(CurrentSelectionMode, selected));
     }
 
     private bool IsColumnMenuOpen(BzsDataGridColumn<TItem> column) =>
@@ -1280,7 +1161,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         GetSortDirection(column) == direction;
 
     private BzsDataGridFilter? GetFilter(BzsDataGridColumn<TItem> column) =>
-        Filters.FirstOrDefault(filter => string.Equals(
+        QueryFilters.FirstOrDefault(filter => string.Equals(
             filter.ColumnKey,
             column.EffectiveKey,
             StringComparison.Ordinal));
@@ -1330,25 +1211,11 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         return !Enum.IsDefined(@operator) || BzsDataGridTextFilter.RequiresValue(@operator);
     }
 
-    private IReadOnlyList<string> GetChoiceDraft(BzsDataGridColumn<TItem> column)
-    {
-        var draft = GetFilterDraft(column);
-        return draft.Length == 0
-            ? Array.Empty<string>()
-            : draft.Split('\u001f', StringSplitOptions.RemoveEmptyEntries);
-    }
+    private IReadOnlyList<string> GetChoiceDraft(BzsDataGridColumn<TItem> column) =>
+        _choiceDrafts.GetValueOrDefault(column.EffectiveKey, Array.Empty<string>());
 
-    private bool IsChoiceSelected(BzsDataGridColumn<TItem> column, string choice)
-    {
-        foreach (var value in GetChoiceDraft(column))
-        {
-            if (string.Equals(value, choice, StringComparison.Ordinal))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
+    private bool IsChoiceSelected(BzsDataGridColumn<TItem> column, string choice) =>
+        GetChoiceDraft(column).Contains(choice, StringComparer.Ordinal);
 
     private void ToggleChoiceDraft(BzsDataGridColumn<TItem> column, string choice)
     {
@@ -1363,7 +1230,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             selected.Add(choice);
         }
 
-        _filterDrafts[column.EffectiveKey] = string.Join('\u001f', selected);
+        _choiceDrafts[column.EffectiveKey] = selected;
     }
 
     private Task HandleFilterKeyDownAsync(
@@ -1373,6 +1240,15 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private async Task RequestApplyFilterAsync(BzsDataGridColumn<TItem> column)
     {
+        if (column.FilterKind == BzsDataGridFilterKind.Choice)
+        {
+            var values = GetChoiceDraft(column);
+            await RequestFilterChangeAsync(column.EffectiveKey, values.Count == 0
+                ? null : new BzsDataGridChoiceFilter(column.EffectiveKey, values));
+            _openColumnMenuKey = null;
+            return;
+        }
+
         var draft = GetFilterDraft(column);
         if (column.FilterKind == BzsDataGridFilterKind.Text && !TextFilterDraftRequiresValue(column))
         {
@@ -1410,8 +1286,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 CreateDateFilter(column, date),
             BzsDataGridFilterKind.Boolean when bool.TryParse(draft, out var boolean) =>
                 new BzsDataGridBooleanFilter(column.EffectiveKey, boolean),
-            BzsDataGridFilterKind.Choice =>
-                new BzsDataGridChoiceFilter(column.EffectiveKey, draft.Split('\u001f', StringSplitOptions.RemoveEmptyEntries)),
             _ => GetFilter(column),
         };
 
@@ -1433,13 +1307,12 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private async Task RequestClearAllFiltersAsync()
     {
-        if (Filters.Count == 0)
+        if (FilterCount == 0)
         {
             return;
         }
 
-        await RequestStateWithPageResetAsync(
-            () => FiltersChanged.InvokeAsync(Array.Empty<BzsDataGridFilter>()));
+        await QueryChanged.InvokeAsync(new(1, QueryPageSize, EffectiveSearchText, [], EffectiveSorts));
         _openColumnMenuKey = null;
     }
 
@@ -1451,6 +1324,18 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             column?.EffectiveAccessibleName ?? columnKey,
             GetFilterOperatorText(filter),
             FormatFilterSummaryValue(filter));
+    }
+
+    private string GetFilterGroupSummary(BzsGridFilterGroup group)
+    {
+        var terms = group.Conditions.Select(condition => condition switch
+        {
+            BzsDataGridFilter filter => GetFilterSummary(filter.ColumnKey, filter),
+            BzsGridFilterGroup nested => GetFilterGroupSummary(nested),
+            _ => string.Empty,
+        });
+        var join = GridLocalizer[group.Join == BzsGridFilterJoin.All ? "FilterAnd" : "FilterOr"].Value;
+        return $"({string.Join(join, terms)})";
     }
 
     private string GetFilterOperatorText(BzsDataGridFilter filter) => filter switch
@@ -1508,42 +1393,23 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private Task RequestFilterChangeAsync(string columnKey, BzsDataGridFilter? requested)
     {
-        var filters = Filters
+        var filters = QueryFilters
             .Where(filter => !string.Equals(filter.ColumnKey, columnKey, StringComparison.Ordinal))
             .Append(requested)
             .Where(static filter => filter is not null)
             .Cast<BzsDataGridFilter>()
             .OrderBy(static filter => filter.ColumnKey, StringComparer.Ordinal)
             .ToArray();
-        if (BzsDataGridRequestEquality.FilterListsEqual(Filters, filters))
+        if (BzsDataGridRequestEquality.FilterListsEqual(QueryFilters, filters))
         {
             return Task.CompletedTask;
         }
 
-        IReadOnlyList<BzsDataGridFilter> snapshot = Array.AsReadOnly(filters);
-        return RequestStateWithPageResetAsync(() => FiltersChanged.InvokeAsync(snapshot));
+        return RequestFiltersAsync(filters);
     }
 
-    private async Task RequestStateWithPageResetAsync(Func<Task> requestStateChange)
-    {
-        _interactionBatchDepth++;
-        try
-        {
-            if (Page != 1)
-            {
-                await PageChanged.InvokeAsync(1);
-            }
-            await requestStateChange();
-        }
-        finally
-        {
-            _interactionBatchDepth--;
-            if (_interactionBatchDepth == 0 && !_disposed)
-            {
-                StateHasChanged();
-            }
-        }
-    }
+    private Task RequestFiltersAsync(BzsDataGridFilter[] filters) =>
+        QueryChanged.InvokeAsync(new(1, QueryPageSize, EffectiveSearchText, filters, EffectiveSorts, QueryFilterGroup));
 
     private Task RetryProviderAsync()
     {
@@ -1557,20 +1423,21 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         return Task.CompletedTask;
     }
 
-    private Task RequestSearchTextAsync(ChangeEventArgs args)
+    private Task RequestSearchTextAsync(string? value)
     {
-        var requested = Normalize(args.Value?.ToString());
+        var requested = Normalize(value);
         if (string.Equals(requested, EffectiveSearchText, StringComparison.Ordinal))
         {
+            // Preserve whitespace used to type the next term without proposing an equivalent query.
+            _searchDraft = value;
             return Task.CompletedTask;
         }
 
-        return RequestStateWithPageResetAsync(() => SearchTextChanged.InvokeAsync(requested));
+        _searchDraft = null;
+        return QueryChanged.InvokeAsync(new(1, QueryPageSize, requested, QueryFilters, EffectiveSorts, QueryFilterGroup));
     }
 
-    private Task ClearSearchTextAsync() => EffectiveSearchText is null
-        ? Task.CompletedTask
-        : RequestStateWithPageResetAsync(() => SearchTextChanged.InvokeAsync(null));
+    private Task ClearSearchTextAsync() => RequestSearchTextAsync(null);
 
     private Task RequestColumnVisibilityAsync(BzsDataGridColumn<TItem> column, bool visible)
     {
@@ -1579,31 +1446,29 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             return Task.CompletedTask;
         }
 
-        var hidden = new List<string>(HiddenColumnKeys.Count + 1);
-        foreach (var key in HiddenColumnKeys)
-        {
-            if (!string.Equals(key, column.EffectiveKey, StringComparison.Ordinal))
-            {
-                hidden.Add(key);
-            }
-        }
-
-        if (!visible)
-        {
-            hidden.Add(column.EffectiveKey);
-        }
-
-        if (hidden.Count == HiddenColumnKeys.Count && visible)
-        {
-            return Task.CompletedTask;
-        }
-
-        IReadOnlyList<string> snapshot = Array.AsReadOnly(hidden.ToArray());
-        return HiddenColumnKeysChanged.InvokeAsync(snapshot);
+        var current = GetColumnLayout(column.EffectiveKey);
+        return RequestColumnLayoutAsync(new(column.EffectiveKey, current?.Width, visible, current?.Sticky));
     }
 
-    private Task ToggleColumnVisibilityAsync(BzsDataGridColumn<TItem> column) =>
-        RequestColumnVisibilityAsync(column, !IsColumnVisible(column));
+    internal BzsGridColumnLayout? GetColumnLayout(string columnKey) => Layout?.Find(columnKey);
+
+    private Task RequestColumnLayoutAsync(BzsGridColumnLayout requested)
+    {
+        var columns = Layout?.Columns ?? [];
+        var overrides = columns.Where(column => !string.Equals(
+            column.ColumnKey, requested.ColumnKey, StringComparison.Ordinal));
+        return LayoutChanged.InvokeAsync(new([.. overrides, requested], Layout?.ColumnOrder));
+    }
+
+    private async Task RequestColumnStickyAsync(BzsDataGridColumn<TItem> column, BzsDataGridColumnSticky sticky)
+    {
+        if (FreezableColumns && column.EffectiveSticky != sticky)
+        {
+            var current = GetColumnLayout(column.EffectiveKey);
+            await RequestColumnLayoutAsync(new(column.EffectiveKey, current?.Width, current?.Visible, sticky));
+        }
+        _openColumnMenuKey = null;
+    }
 
     private bool IsRowExpanded(TItem item)
     {
@@ -1667,13 +1532,15 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         return custom is null ? "bzs-data-grid__row" : $"bzs-data-grid__row {custom}";
     }
 
-    private string GetExpandRowLabel(TItem item, int rowIndex) => IsRowExpanded(item)
-        ? Localize("DataGridCollapseRowText", GetRowOrdinal(rowIndex))
-        : Localize("DataGridExpandRowText", GetRowOrdinal(rowIndex));
+    private string GetExpandRowLabel(TItem item, int rowIndex) => TreeChildren is not null
+        ? GridLocalizer[IsRowExpanded(item) ? "TreeHideDetails" : "TreeShowDetails", GetTreeRecordName(item)].Value
+        : IsRowExpanded(item) ? Localize("DataGridCollapseRowText", GetRowOrdinal(rowIndex))
+            : Localize("DataGridExpandRowText", GetRowOrdinal(rowIndex));
 
-    private long GetRowOrdinal(int rowIndex) =>
-        ((long)(Provider is null ? ClientPage : AcceptedPage) - 1)
-            * (Provider is null ? PageSize : AcceptedPageSize)
+    private long GetRowOrdinal(int rowIndex) => Virtualization is not null
+        ? (long)VirtualStart + rowIndex + 1
+        : ((long)(Provider is null ? ClientPage : AcceptedPage) - 1)
+            * (Provider is null ? QueryPageSize : AcceptedPageSize)
         + rowIndex
         + 1;
 
@@ -1693,13 +1560,16 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             "applyColumnLayout",
             _tableReference,
             ResizableColumns,
-            _selfReference);
+            _selfReference,
+            ReorderableColumns);
     }
 
     private string CreateColumnLayoutFingerprint()
     {
         var builder = new System.Text.StringBuilder();
-        builder.Append(ResizableColumns ? '1' : '0').Append(LeadingColumnCount);
+        builder.Append(ResizableColumns ? '1' : '0')
+            .Append(ReorderableColumns ? '1' : '0')
+            .Append(LeadingColumnCount);
         foreach (var column in VisibleColumns)
         {
             builder
@@ -1722,17 +1592,21 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     [JSInvokable]
     public Task ReportColumnResizedAsync(string columnKey, double width)
     {
-        if (_disposed || string.IsNullOrWhiteSpace(columnKey) || width <= 0)
+        if (_disposed || !ResizableColumns || string.IsNullOrWhiteSpace(columnKey) || !double.IsFinite(width) || width <= 0
+            || FindColumn(columnKey.Trim()) is not { Resizable: true } column || !IsColumnVisible(column))
         {
             return Task.CompletedTask;
         }
 
-        return ColumnResized.InvokeAsync(new BzsDataGridColumnResizeEventArgs(columnKey.Trim(), width));
+        var current = GetColumnLayout(column.EffectiveKey);
+        return current?.Width == width
+            ? Task.CompletedTask
+            : RequestColumnLayoutAsync(new(column.EffectiveKey, width, current?.Visible, current?.Sticky));
     }
 
-    private bool IsSelected(TItem item) => SelectionMode switch
+    private bool IsSelected(TItem item) => CurrentSelectionMode switch
     {
-        BzsDataGridSelectionMode.Single => SelectedItem is not null && KeysEqual(SelectedItem, item),
+        BzsDataGridSelectionMode.Single => CurrentSelectedItems.Count != 0 && KeysEqual(CurrentSelectedItems[0], item),
         BzsDataGridSelectionMode.Multiple => IsSelectedMultiple(item),
         _ => false,
     };
@@ -1741,7 +1615,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         _selectedItemKeys?.Contains(GetItemKey(item)) == true;
 
     private bool ShowCurrentPageSelectAll =>
-        ShowSelectAll && SelectionMode == BzsDataGridSelectionMode.Multiple;
+        ShowSelectAll && CurrentSelectionMode == BzsDataGridSelectionMode.Multiple;
 
     private bool AreAllCurrentRowsSelected(IReadOnlyList<TItem> rows) =>
         rows.Count > 0 && rows.All(IsSelectedMultiple);
@@ -1754,18 +1628,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         }
 
         return AreAllCurrentRowsSelected(rows) ? "true" : "mixed";
-    }
-
-    private ValueTask<bool> SynchronizeSelectAllAsync()
-    {
-        var rows = Rows;
-        var allSelected = AreAllCurrentRowsSelected(rows);
-        var indeterminate = !allSelected && rows.Any(IsSelectedMultiple);
-        return GetInterop().TryInvokeVoidAsync(
-            "synchronize",
-            _selectAllReference,
-            allSelected,
-            indeterminate);
     }
 
     private BzsJsModule GetInterop() => _interop ??= new BzsJsModule(
@@ -1785,8 +1647,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
     private object GetRenderKey(TItem item, int rowIndex) => ItemKey is null
         ? rowIndex
         : new RendererKey(GetItemKey(item), KeyComparer);
-
-    private void BeginColumnComposition() => _nextColumnCompositionOrder = 0;
 
     private string GetSelectionLabel(TItem item, int rowIndex)
     {
@@ -1838,21 +1698,6 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         return 0;
     }
 
-    private void ValidatePage()
-    {
-        // Client filtering can narrow the result below the controlled page, which is a
-        // transient state the consumer resets on its own; only the unfiltered range is a
-        // configuration error.
-        var pageCount = SourcePageCount;
-        if (Page < 1 || pageCount == 0 && Page != 1 || pageCount > 0 && Page > pageCount)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(Page),
-                Page,
-                "Page must be one when there are no items and within the available one-based range otherwise.");
-        }
-    }
-
     private void ValidateItemKeys(IReadOnlyList<TItem>? items = null)
     {
         if (ItemKey is null)
@@ -1862,7 +1707,8 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
         var comparer = ItemKeyComparer ?? EqualityComparer<object?>.Default;
         var keys = new HashSet<object?>(comparer);
-        foreach (var item in items ?? SourceItems)
+        var source = items ?? SourceItems;
+        foreach (var item in TreeChildren is null ? source : EnumerateTreeItems(source))
         {
             var key = ItemKey(item)
                 ?? throw new InvalidOperationException("BzsDataGrid ItemKey returned null.");
@@ -1875,13 +1721,13 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private HashSet<object?>? CreateSelectedItemKeys()
     {
-        if (SelectionMode != BzsDataGridSelectionMode.Multiple)
+        if (CurrentSelectionMode != BzsDataGridSelectionMode.Multiple)
         {
             return null;
         }
 
         var keys = new HashSet<object?>(KeyComparer);
-        foreach (var item in SelectedItems)
+        foreach (var item in CurrentSelectedItems)
         {
             keys.Add(GetItemKey(item));
         }
@@ -1906,10 +1752,24 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         return keys;
     }
 
-    private BzsDataGridRequest CreateProviderRequest()
+    private BzsDataGridRequest DesiredProviderRequest()
     {
         var sorts = EffectiveSorts;
-        foreach (var sort in sorts)
+        return new BzsDataGridRequest(
+            QueryPage,
+            QueryPageSize,
+            sorts.Count == 0 ? null : sorts[0],
+            QueryFilters.OrderBy(static filter => filter.ColumnKey, StringComparer.Ordinal).ToArray(),
+            sorts,
+            EffectiveSearchText,
+            QueryFilterGroup,
+            ProviderWindow);
+    }
+
+    private BzsDataGridRequest CreateProviderRequest()
+    {
+        var request = DesiredProviderRequest();
+        foreach (var sort in request.Sorts)
         {
             var column = _columns.FirstOrDefault(candidate => string.Equals(
                 candidate.EffectiveKey,
@@ -1923,10 +1783,7 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             }
         }
 
-        var filters = Filters
-            .OrderBy(static filter => filter.ColumnKey, StringComparer.Ordinal)
-            .ToArray();
-        foreach (var filter in filters)
+        foreach (var filter in request.Filters.Concat(request.FilterGroup?.GetFilters() ?? []))
         {
             var column = _columns.FirstOrDefault(candidate => string.Equals(
                 candidate.EffectiveKey,
@@ -1941,18 +1798,12 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             }
         }
 
-        return new BzsDataGridRequest(
-            Page,
-            PageSize,
-            sorts.Count == 0 ? null : sorts[0],
-            filters,
-            sorts,
-            EffectiveSearchText);
+        return request;
     }
 
     private void SynchronizeFilterDrafts()
     {
-        var current = Filters.ToDictionary(static filter => filter.ColumnKey, StringComparer.Ordinal);
+        var current = QueryFilters.ToDictionary(static filter => filter.ColumnKey, StringComparer.Ordinal);
         foreach (var observed in _observedFilters.ToArray())
         {
             if (current.ContainsKey(observed.Key))
@@ -1960,7 +1811,8 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 continue;
             }
 
-            _filterDrafts[observed.Key] = string.Empty;
+            _filterDrafts.Remove(observed.Key);
+            _choiceDrafts.Remove(observed.Key);
             _filterOperatorDrafts.Remove(observed.Key);
             _observedFilters.Remove(observed.Key);
         }
@@ -1973,7 +1825,15 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
                 continue;
             }
 
-            _filterDrafts[filter.ColumnKey] = FormatFilterValue(filter);
+            if (filter is BzsDataGridChoiceFilter choice)
+            {
+                _choiceDrafts[filter.ColumnKey] = choice.Values;
+            }
+            else
+            {
+                _choiceDrafts.Remove(filter.ColumnKey);
+                _filterDrafts[filter.ColumnKey] = FormatFilterValue(filter);
+            }
             _filterOperatorDrafts[filter.ColumnKey] = GetFilterOperator(filter);
             _observedFilters[filter.ColumnKey] = filter;
         }
@@ -2024,11 +1884,27 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         }
 
         _disposed = true;
+        _downloadCancellation?.Cancel();
+        _rangeCall?.Dispose();
+        _editCall?.Dispose();
+        _batchCall?.Dispose();
         _providerSession?.Dispose();
         _providerSession = null;
         _sessionProvider = null;
         if (_interop is not null)
         {
+            if (_keyboardInterop)
+            {
+                await _interop.TryInvokeVoidAsync("disposeKeyboard", _tableReference);
+            }
+            if (_treeInterop)
+            {
+                await _interop.TryInvokeVoidAsync("disposeTreeKeyboard", _tableReference);
+            }
+            if (_virtualInterop)
+            {
+                await _interop.TryInvokeVoidAsync("disposeViewport", _viewport);
+            }
             if (_columnLayoutFingerprint is not null)
             {
                 await _interop.TryInvokeVoidAsync("disposeColumnLayout", _tableReference);
@@ -2049,6 +1925,21 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
 
     private sealed record FilterOption(int Value, string Label);
 
+    private readonly record struct ColumnPresentation(
+        BzsDataGridAggregate Aggregate,
+        Func<TItem, decimal?>? AggregateValueSelector,
+        RenderFragment<BzsDataGridFooterContext<TItem>>? FooterTemplate,
+        RenderFragment<BzsDataGridEditorContext<TItem>>? EditorTemplate,
+        Func<TItem, string?>? ExportTextSelector,
+        bool Visible,
+        bool Hideable,
+        bool Resizable,
+        BzsDataGridAlignment Align,
+        BzsDataGridColumnSticky Sticky,
+        string? Width,
+        string? MinWidth,
+        IReadOnlyList<string> FilterChoices);
+
     private sealed record ColumnState(
         string Key,
         string? Title,
@@ -2056,6 +1947,8 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
         bool Sortable,
         BzsDataGridFilterKind FilterKind,
         string? Format,
+        Func<TItem, object?>? FilterValueSelector,
+        Func<TItem, string?>? SearchTextSelector,
         Func<TItem, object?>? ValueSelector,
         RenderFragment<TItem>? CellTemplate,
         RenderFragment? HeaderTemplate,
@@ -2072,6 +1965,8 @@ public sealed partial class BzsDataGrid<TItem> : BzsComponentBase
             column.Sortable,
             column.FilterKind,
             column.Format,
+            column.FilterValueSelector,
+            column.SearchTextSelector,
             column.ValueSelector,
             column.CellTemplate,
             column.HeaderTemplate,

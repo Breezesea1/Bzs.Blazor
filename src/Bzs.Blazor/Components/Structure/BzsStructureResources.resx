@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="ScrollArea" xml:space="preserve"><value>Scrollable content</value></data>
+  <data name="ResizeNavigation" xml:space="preserve"><value>Resize navigation drawer</value></data>
+  <data name="Pixels" xml:space="preserve"><value>{0} pixels</value></data>
+  <data name="Tree" xml:space="preserve"><value>Navigation tree</value></data>
+  <data name="Dock" xml:space="preserve"><value>Quick actions</value></data>
+  <data name="CommandPalette" xml:space="preserve"><value>Command palette</value></data>
+  <data name="SearchCommands" xml:space="preserve"><value>Search commands</value></data>
+  <data name="CommandResults" xml:space="preserve"><value>Matching commands</value></data>
+  <data name="NoCommands" xml:space="preserve"><value>No matching commands</value></data>
+  <data name="ResizePanes" xml:space="preserve"><value>Resize panes</value></data>
+  <data name="PaneSize" xml:space="preserve"><value>{0:P0}</value></data>
+  <data name="WorkflowSteps" xml:space="preserve"><value>Workflow steps</value></data>
+  <data name="CompletedStep" xml:space="preserve"><value>Completed</value></data>
+  <data name="CarouselRegion" xml:space="preserve"><value>Media gallery</value></data>
+  <data name="CarouselDescription" xml:space="preserve"><value>carousel</value></data>
+  <data name="SlideDescription" xml:space="preserve"><value>slide</value></data>
+  <data name="CarouselPosition" xml:space="preserve"><value>{0}, {1} of {2}</value></data>
+  <data name="NoCarouselItems" xml:space="preserve"><value>No items</value></data>
+  <data name="PreviousCarouselItem" xml:space="preserve"><value>Previous item</value></data>
+  <data name="NextCarouselItem" xml:space="preserve"><value>Next item</value></data>
+</root>

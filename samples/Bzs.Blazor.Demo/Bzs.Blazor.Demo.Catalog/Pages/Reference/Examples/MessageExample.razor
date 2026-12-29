@@ -1,0 +1,4 @@
+<BzsMessage Severity="@(Alternate ? BzsSeverity.Error : BzsSeverity.Success)"
+            Title="@(Alternate ? L("保存失败", "Save failed") : L("已保存", "Saved"))">
+    @(Alternate ? L("名称不能为空。", "A name is required.") : L("草稿已更新。", "The draft is up to date."))
+</BzsMessage>

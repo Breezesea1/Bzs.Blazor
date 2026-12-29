@@ -1,0 +1,22 @@
+.command-controls__content {
+    display: grid;
+    gap: var(--bzs-layout-spacing-small);
+    padding: var(--bzs-panel-padding);
+    border-radius: var(--bzs-radius-container);
+    background: var(--bzs-surface-inset);
+    color: var(--bzs-text);
+}
+
+.command-controls__content ::deep .command-controls__save {
+    margin-inline-start: auto;
+}
+
+.command-controls__settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bzs-control-gap);
+}
+
+.command-controls__content > p {
+    margin: 0;
+}

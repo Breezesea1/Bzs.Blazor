@@ -1,6 +1,8 @@
 using System.Globalization;
 using Bzs.Blazor;
+using Bzs.Blazor.Demo.Client.Components;
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 
 namespace Bzs.Blazor.Demo.Client.Pages;
 
@@ -8,13 +10,17 @@ public partial class LandingPage : ComponentBase, IAsyncDisposable
 {
     // The install command pins the version a visitor should actually take, which is the newest one
     // the release catalog knows about, so a release does not have to remember to edit it here too.
-    private static readonly string InstallSnippet =
-        $"dotnet add package Bzs.Blazor --version {DemoReleaseCatalog.Latest.Version}\nbuilder.Services.AddBzsBlazor();";
+    private static string InstallSnippet => GuideExamples.InstallCore;
+
 
     private readonly LandingDemoForm _demoForm = new();
     private LandingPageInterop? _interop;
     private bool _isInteractive;
     private bool _dialogOpen;
+    private bool _heroGlass = true;
+    private bool _lensReady;
+    private ElementReference _slider;
+    private BzsMaterial HeroMaterial => _heroGlass ? BzsMaterial.Glass : BzsMaterial.Solid;
     private bool _copied;
     private bool _disposed;
 
@@ -51,12 +57,26 @@ public partial class LandingPage : ComponentBase, IAsyncDisposable
     private DemoCatalogSection RuntimeSection =>
         DemoCatalogChrome.GetRuntimeSection(IncludesServerRenderModes);
 
-    protected override void OnAfterRender(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (firstRender)
+        if (!firstRender) return;
+        _isInteractive = true;
+        StateHasChanged();
+        _interop ??= new LandingPageInterop(JS);
+        try
         {
-            _isInteractive = true;
-            StateHasChanged();
+            await _interop.AttachLensAsync(_slider);
+            if (!_disposed)
+            {
+                _lensReady = true;
+                StateHasChanged();
+            }
+        }
+        catch (Exception exception) when (exception is JSException
+            || DemoJsInteropExceptions.IsTransientInitializationFailure(exception)
+            || exception is ObjectDisposedException)
+        {
+            // The stationary preview and both lab links still work without the controller.
         }
     }
 
@@ -72,7 +92,7 @@ public partial class LandingPage : ComponentBase, IAsyncDisposable
         {
             Title = DemoText.Landing.ToastTitle,
             Message = DemoText.Landing.ToastMessage,
-            Severity = BzsToastSeverity.Success,
+            Severity = BzsSeverity.Success,
             Duration = TimeSpan.FromSeconds(10),
             AccessibleName = DemoText.Landing.ToastAccessibleName,
         });
@@ -110,7 +130,8 @@ public partial class LandingPage : ComponentBase, IAsyncDisposable
         {
             copied = await _interop.CopyTextAsync(InstallSnippet);
         }
-        catch (Exception exception) when (DemoJsInteropExceptions.IsTransientInitializationFailure(exception)
+        catch (Exception exception) when (exception is JSException
+            || DemoJsInteropExceptions.IsTransientInitializationFailure(exception)
             || exception is ObjectDisposedException)
         {
         }

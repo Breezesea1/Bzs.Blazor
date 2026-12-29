@@ -1,0 +1,14 @@
+@page "/particle-static-smoke"
+@using Bzs.Blazor.Effects
+
+<h1>Static creative graphics</h1>
+
+<BzsParticleSurface Presentation="BzsParticlePresentation.Text" Text="Polar light">
+    <FallbackContent><p>Still illustration of the particle field</p></FallbackContent>
+    <ChildContent><label>Particle title <input /></label></ChildContent>
+</BzsParticleSurface>
+
+<BzsLensSurface>
+    <FallbackContent><p>Still illustration of the lens</p></FallbackContent>
+    <ChildContent><label>Lens title <input /></label></ChildContent>
+</BzsLensSurface>

@@ -12,7 +12,7 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     gap: 1rem;
     align-items: center;
-    border-block: var(--bzs-border-width) solid var(--demo-border-subtle);
+    border-block: var(--bzs-border-width) solid var(--bzs-hairline);
     padding-block: 1rem;
 }
 
@@ -35,7 +35,7 @@
     display: grid;
     min-inline-size: 0;
     gap: 1rem;
-    border-block-end: var(--bzs-border-width) solid var(--demo-border-subtle);
+    border-block-end: var(--bzs-border-width) solid var(--bzs-hairline);
     padding-block-end: 1.25rem;
 }
 
@@ -61,7 +61,7 @@
     color: var(--bzs-success);
 }
 
-.demo-render-catalog__form {
+.demo-render-catalog ::deep .demo-render-catalog__form {
     display: grid;
     min-inline-size: 0;
     gap: 1rem;

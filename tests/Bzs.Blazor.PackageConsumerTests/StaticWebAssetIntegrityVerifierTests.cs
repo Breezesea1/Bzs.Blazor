@@ -30,6 +30,30 @@ public sealed class StaticWebAssetIntegrityVerifierTests
         StaticWebAssetIntegrityVerifier.Verify(packagePath, manifestPath);
     }
 
+    [Theory]
+    [InlineData("Components/Gallery/BzsGallery.razor.css")]
+    [InlineData("Bzs.Blazor.Effects.j2cs2og46v.bundle.scp.css")]
+    public void VerifiesEffectsAssetsUsingNuspecIdentity(string stylesheet)
+    {
+        using var workspace = new TestWorkspace();
+        var css = Encoding.UTF8.GetBytes(".gallery {}");
+        var script = Encoding.UTF8.GetBytes("export function open() {}");
+        const string scriptPath = "Components/Gallery/BzsGallery.razor.js";
+        var packagePath = workspace.CreatePackage(
+            "Bzs.Blazor.Effects",
+            ($"staticwebassets/{stylesheet}", css),
+            ($"staticwebassets/{scriptPath}", script));
+        var manifestPath = workspace.CreateManifest(
+            Endpoint("_content/Bzs.Blazor/bzs.blazor.css", Integrity(css)),
+            Endpoint($"_content/Bzs.Blazor.Effects/{stylesheet}", Integrity(css)),
+            Endpoint(
+                $"_content/Bzs.Blazor.Effects/{scriptPath}",
+                Integrity(script),
+                route: "_content/Bzs.Blazor.Effects/Components/Gallery/BzsGallery.abc1234567.razor.js"));
+
+        StaticWebAssetIntegrityVerifier.Verify(packagePath, manifestPath);
+    }
+
     [Fact]
     public void IgnoresContentEncodedEndpointsThatReferenceLogicalAssetFiles()
     {
@@ -66,20 +90,42 @@ public sealed class StaticWebAssetIntegrityVerifierTests
         Assert.Contains("has no uncompressed endpoint integrity metadata", exception.Message);
     }
 
-    [Fact]
-    public void RejectsMetadataForMissingPackageAsset()
+    [Theory]
+    [InlineData("Bzs.Blazor", "bzs.blazor.css")]
+    [InlineData("Bzs.Blazor.Effects", "halo.css")]
+    public void RejectsMetadataForMissingPackageAsset(string packageId, string stylesheet)
     {
         using var workspace = new TestWorkspace();
         var css = Encoding.UTF8.GetBytes("body {}");
-        var packagePath = workspace.CreatePackage(("staticwebassets/bzs.blazor.css", css));
+        var packagePath = workspace.CreatePackage(packageId, ($"staticwebassets/{stylesheet}", css));
         var manifestPath = workspace.CreateManifest(
-            Endpoint("_content/Bzs.Blazor/bzs.blazor.css", Integrity(css)),
-            Endpoint("_content/Bzs.Blazor/missing.js", Integrity(Encoding.UTF8.GetBytes("missing"))));
+            Endpoint($"_content/{packageId}/{stylesheet}", Integrity(css)),
+            Endpoint($"_content/{packageId}/missing.js", Integrity(Encoding.UTF8.GetBytes("missing"))));
 
         var exception = Assert.Throws<InvalidDataException>(
             () => StaticWebAssetIntegrityVerifier.Verify(packagePath, manifestPath));
 
         Assert.Contains("references missing package entry", exception.Message);
+    }
+
+    [Theory]
+    [InlineData("{", "is not valid JSON")]
+    [InlineData("[]", "has no Endpoints array")]
+    [InlineData("""{"Endpoints":{}}""", "has no Endpoints array")]
+    [InlineData("""{"Endpoints":[null]}""", "has an endpoint without an AssetFile")]
+    [InlineData("""{"Endpoints":[{}]}""", "has an endpoint without an AssetFile")]
+    public void RejectsCorruptEndpointManifest(string contents, string error)
+    {
+        using var workspace = new TestWorkspace();
+        var packagePath = workspace.CreatePackage(
+            "Bzs.Blazor.Effects",
+            ("staticwebassets/halo.css", Encoding.UTF8.GetBytes(".halo {}")));
+        var manifestPath = workspace.WriteManifest(contents);
+
+        var exception = Assert.Throws<InvalidDataException>(
+            () => StaticWebAssetIntegrityVerifier.Verify(packagePath, manifestPath));
+
+        Assert.Contains(error, exception.Message);
     }
 
     [Fact]
@@ -97,14 +143,16 @@ public sealed class StaticWebAssetIntegrityVerifierTests
         Assert.Contains("must declare exactly one integrity value", exception.Message);
     }
 
-    [Fact]
-    public void RejectsIntegrityThatDoesNotMatchPackageBytes()
+    [Theory]
+    [InlineData("Bzs.Blazor", "bzs.blazor.css")]
+    [InlineData("Bzs.Blazor.Effects", "halo.css")]
+    public void RejectsIntegrityThatDoesNotMatchPackageBytes(string packageId, string stylesheet)
     {
         using var workspace = new TestWorkspace();
         var css = Encoding.UTF8.GetBytes("body {}");
-        var packagePath = workspace.CreatePackage(("staticwebassets/bzs.blazor.css", css));
+        var packagePath = workspace.CreatePackage(packageId, ($"staticwebassets/{stylesheet}", css));
         var manifestPath = workspace.CreateManifest(
-            Endpoint("_content/Bzs.Blazor/bzs.blazor.css", "sha256-invalid"));
+            Endpoint($"_content/{packageId}/{stylesheet}", Integrity(Encoding.UTF8.GetBytes("body { margin: 0; }"))));
 
         var exception = Assert.Throws<InvalidDataException>(
             () => StaticWebAssetIntegrityVerifier.Verify(packagePath, manifestPath));
@@ -166,10 +214,27 @@ public sealed class StaticWebAssetIntegrityVerifierTests
             Directory.CreateDirectory(root);
         }
 
-        public string CreatePackage(params (string Name, byte[] Content)[] entries)
+        public string CreatePackage(params (string Name, byte[] Content)[] entries) =>
+            CreatePackage("Bzs.Blazor", entries);
+
+        public string CreatePackage(string packageId, params (string Name, byte[] Content)[] entries)
         {
             var path = Path.Combine(root, $"package-{Guid.NewGuid():N}.nupkg");
             using var archive = ZipFile.Open(path, ZipArchiveMode.Create);
+            using (var nuspec = new StreamWriter(archive.CreateEntry($"{packageId}.nuspec").Open()))
+            {
+                nuspec.Write($"""
+                    <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
+                      <metadata>
+                        <id>{packageId}</id>
+                        <version>1.0.0</version>
+                        <authors>Bzs</authors>
+                        <description>Static web asset integrity test package.</description>
+                      </metadata>
+                    </package>
+                    """);
+            }
+
             foreach (var (name, content) in entries)
             {
                 var entry = archive.CreateEntry(name);
@@ -180,10 +245,13 @@ public sealed class StaticWebAssetIntegrityVerifierTests
             return path;
         }
 
-        public string CreateManifest(params object[] endpoints)
+        public string CreateManifest(params object[] endpoints) =>
+            WriteManifest(JsonSerializer.Serialize(new { Endpoints = endpoints }));
+
+        public string WriteManifest(string contents)
         {
             var path = Path.Combine(root, $"endpoints-{Guid.NewGuid():N}.json");
-            File.WriteAllText(path, JsonSerializer.Serialize(new { Endpoints = endpoints }));
+            File.WriteAllText(path, contents);
             return path;
         }
 

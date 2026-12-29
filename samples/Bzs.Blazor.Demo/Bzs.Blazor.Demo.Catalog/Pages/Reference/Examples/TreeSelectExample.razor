@@ -1,0 +1,27 @@
+<BzsTreeSelect Label="@L("项目文件夹", "Project folder")" Nodes="@Folders" @bind-Value="_folder" />
+<output>@L("文件夹", "Folder") · @FolderName</output>
+
+@code {
+    private string? _folder;
+
+    private static BzsTreeNode Project => new("project", L("项目", "Project"),
+        [new("drafts", L("草稿", "Drafts")), new("published", L("已发布", "Published"))]);
+    private IReadOnlyList<BzsTreeNode> Folders => Alternate
+        ? [Project, new("archive", L("归档", "Archive"))] : [Project];
+
+    private string FolderName => _folder switch
+    {
+        "drafts" => L("草稿", "Drafts"),
+        "published" => L("已发布", "Published"),
+        "archive" => L("归档", "Archive"),
+        _ => L("未选择", "None selected")
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (!Alternate && _folder == "archive")
+        {
+            _folder = null;
+        }
+    }
+}

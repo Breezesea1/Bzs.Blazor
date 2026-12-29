@@ -1,0 +1,39 @@
+<BzsCascader Label="@L("配送路线", "Delivery route")" LevelLabels="@LevelLabels" RootOptions="@Regions"
+             OptionsProvider="LoadDepotsAsync" @bind-Value="_path" />
+<output>@L("路线", "Route") · @RouteText</output>
+
+@code {
+    private IReadOnlyList<string> _path = [];
+
+    private string[] LevelLabels => [L("区域", "Region"), L("配送站", "Depot")];
+    private IReadOnlyList<BzsSelectOption<string>> Regions => Alternate
+        ? [new("coast", Place("coast")), new("mountains", Place("mountains"))]
+        : [new("coast", Place("coast"))];
+    private string RouteText => _path.Count == 0 ? L("未选择", "None selected") : string.Join(" / ", _path.Select(Place));
+
+    protected override void OnParametersSet()
+    {
+        if (!Alternate && _path.FirstOrDefault() == "mountains")
+        {
+            _path = [];
+        }
+    }
+
+    private static ValueTask<IReadOnlyList<BzsSelectOption<string>>> LoadDepotsAsync(
+        IReadOnlyList<string> path, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var depot = path[0] == "coast" ? "harbor" : "summit";
+        IReadOnlyList<BzsSelectOption<string>> options = [new(depot, Place(depot))];
+        return ValueTask.FromResult(options);
+    }
+
+    private static string Place(string id) => id switch
+    {
+        "coast" => L("沿海", "Coast"),
+        "mountains" => L("山区", "Mountains"),
+        "harbor" => L("港湾站", "Harbor depot"),
+        "summit" => L("山顶站", "Summit depot"),
+        _ => id
+    };
+}

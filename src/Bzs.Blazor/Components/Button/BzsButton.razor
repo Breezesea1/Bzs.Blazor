@@ -2,21 +2,22 @@
 @inherits BzsComponentBase
 
 <button @attributes="ButtonAttributes" @onclick="HandleClickAsync">
+    <span class="bzs-button__content">
+        @if (StartIcon is not null)
+        {
+            <BzsIcon Icon="StartIcon" Class="bzs-button__icon" />
+        }
+
+        @ChildContent
+
+        @if (EndIcon is not null)
+        {
+            <BzsIcon Icon="EndIcon" Class="bzs-button__icon" />
+        }
+    </span>
     @if (Loading)
     {
-        <BzsIcon Icon="BzsIcons.Loader"
-                 Class="bzs-button__loading-icon"
+        <BzsIcon Icon="BzsIcons.Loader" Class="bzs-button__loading-icon"
                  data-bzs-button-loading-icon="true" />
-    }
-    else if (StartIcon is not null)
-    {
-        <BzsIcon Icon="StartIcon" Class="bzs-button__icon" />
-    }
-
-    @ChildContent
-
-    @if (!Loading && EndIcon is not null)
-    {
-        <BzsIcon Icon="EndIcon" Class="bzs-button__icon" />
     }
 </button>

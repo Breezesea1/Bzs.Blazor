@@ -11,7 +11,7 @@ public sealed partial class BzsBadge : BzsComponentBase
     /// Gets or sets the semantic treatment of the badge.
     /// </summary>
     [Parameter]
-    public BzsMessageSeverity Severity { get; set; } = BzsMessageSeverity.Information;
+    public BzsSeverity Severity { get; set; } = BzsSeverity.Information;
 
     /// <summary>
     /// Gets or sets the count displayed by the badge. Values greater than
@@ -58,11 +58,14 @@ public sealed partial class BzsBadge : BzsComponentBase
                 BuildAttributes($"bzs-badge bzs-badge--{SeverityName}"),
                 StringComparer.OrdinalIgnoreCase)
             {
+                ["data-bzs-color"] = BzsSeverityNames.Color(Severity),
+                ["data-bzs-glass-control"] = string.Empty,
                 ["data-bzs-badge-severity"] = SeverityName,
             };
 
             if (!string.IsNullOrWhiteSpace(AccessibleName))
             {
+                attributes.TryAdd("role", "group");
                 attributes["aria-label"] = AccessibleName.Trim();
             }
 

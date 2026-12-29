@@ -1,0 +1,55 @@
+@page "/shader-smoke"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Shader surface</h1>
+<a href="static-smoke">Plain package page</a>
+<button type="button" disabled="@(!_interactive)" @onclick="ToggleSurface">@(_shown ? "Remove shader" : "Add shader")</button>
+
+@if (_shown)
+{
+    <button type="button" @onclick='() => _color = "#0000ff"'>Change color</button>
+    <button type="button" @onclick="() => _source = InvalidShader">Break shader</button>
+    <button type="button" @onclick="() => _source = ValidShader">Fix shader</button>
+    <BzsShaderSurface CanvasId="shader-smoke-canvas" FragmentShader="@_source" Color="@_color" Animate="false">
+        <FallbackContent><p>Static shader alternative</p></FallbackContent>
+        <ChildContent>
+            <BzsSurface Material="BzsMaterial.Solid">
+                <label>Scene draft <input /></label>
+            </BzsSurface>
+        </ChildContent>
+    </BzsShaderSurface>
+}
+
+@code {
+    private bool _interactive;
+    private bool _shown;
+    private string _color = "#ff0000";
+    private string _source = ValidShader;
+
+    private const string ValidShader = """
+        #version 300 es
+        precision highp float;
+        uniform vec3 u_color;
+        out vec4 fragment;
+        void main() { fragment = vec4(u_color, 1.0); }
+        """;
+
+    private const string InvalidShader = """
+        #version 300 es
+        precision highp float;
+        out vec4 fragment;
+        void main() { fragment = missingValue; }
+        """;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
+
+    private void ToggleSurface() => _shown = !_shown;
+}

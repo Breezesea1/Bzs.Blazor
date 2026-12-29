@@ -1,4 +1,5 @@
 @inject NavigationManager Navigation
+@inject DemoDestinationLinks Links
 
 <PageTitle>@DemoText.Releases.PageTitle</PageTitle>
 
@@ -9,6 +10,7 @@
         <p class="demo-eyebrow">@DemoText.Releases.Eyebrow</p>
         <h1 id="releases-title">@DemoText.Releases.Title</h1>
         <p class="demo-page-summary">@DemoText.Releases.Summary</p>
+        <a href="@Links.To(DemoCatalogDestinations.Upgrade)">@DemoText.Chrome.Upgrade</a>
     </header>
 
     <div class="demo-release-history">
@@ -20,7 +22,7 @@
                      data-testid="@($"release-{release.Version}")"
                      @key="release.Id">
                 <aside class="demo-release-entry-meta">
-                    <BzsBadge Severity="BzsMessageSeverity.Information">
+                    <BzsBadge Severity="BzsSeverity.Information">
                         @release.Version
                     </BzsBadge>
                     <strong>@release.Status.Resolve(IsChinese)</strong>

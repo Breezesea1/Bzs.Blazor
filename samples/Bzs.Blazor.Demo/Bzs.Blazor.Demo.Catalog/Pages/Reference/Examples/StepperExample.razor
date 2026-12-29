@@ -1,0 +1,16 @@
+<BzsStepper Steps="@Steps" AccessibleName="@L("发布步骤", "Release stages")" @bind-CurrentId="_current">
+    <StepContent Context="step">
+        <p>@L("当前步骤", "Current step") · @step.Label</p>
+    </StepContent>
+</BzsStepper>
+
+@code {
+    private string _current = "details";
+
+    private IReadOnlyList<BzsStep> Steps =>
+    [
+        new("details", L("详情", "Details")),
+        new("review", L("审核", "Review")),
+        new("publish", L("发布", "Publish"), Disabled: Alternate)
+    ];
+}

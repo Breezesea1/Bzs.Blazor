@@ -5,9 +5,12 @@
     min-inline-size: 0;
     min-block-size: var(--bzs-app-bar-height, 4rem);
     align-items: center;
+    flex-wrap: wrap;
     gap: var(--bzs-control-gap);
     border: 0;
-    padding-inline: var(--bzs-app-bar-gutter, 1rem);
+    border-radius: var(--bzs-radius-container);
+    padding-block: var(--bzs-space-2, 0.25rem);
+    padding-inline: var(--bzs-app-bar-gutter, var(--bzs-panel-padding));
     background: var(--bzs-surface);
     color: var(--bzs-text);
     transition:
@@ -21,7 +24,7 @@
 }
 
 .bzs-app-bar--dense {
-    --bzs-app-bar-height: 3rem;
+    --bzs-app-bar-height: calc(var(--bzs-control-height) + 0.75rem);
 }
 
 .bzs-app-bar--no-gutters {
@@ -38,9 +41,18 @@
     box-shadow: var(--bzs-shadow-inset);
 }
 
-.bzs-app-bar--level-overlay {
+.bzs-app-bar--level-elevated {
+    box-shadow: var(--bzs-app-bar-shadow, var(--bzs-shadow-elevated));
+}
+
+.bzs-app-bar--level-modal {
     background: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-overlay);
+    box-shadow: var(--bzs-shadow-modal);
+}
+
+.bzs-app-bar--level-floating {
+    background: var(--bzs-surface-overlay);
+    box-shadow: var(--bzs-shadow-floating);
 }
 
 .bzs-app-bar--primary {

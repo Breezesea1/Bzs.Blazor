@@ -1,0 +1,21 @@
+.bzs-timeline {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.bzs-timeline__empty { color: var(--bzs-text-muted); }
+
+.bzs-timeline__events {
+    margin: 0;
+    padding-inline-start: 2em;
+    list-style: decimal;
+}
+
+.bzs-timeline__events > li + li { margin-block-start: var(--bzs-space-4); }
+
+.bzs-timeline time {
+    display: block;
+    color: var(--bzs-text-muted);
+}
+
+.bzs-timeline p { margin: 0; }

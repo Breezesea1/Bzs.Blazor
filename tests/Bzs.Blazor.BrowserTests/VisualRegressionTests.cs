@@ -2,8 +2,6 @@ using Bzs.Blazor.Demo.Client;
 using System.Security.Cryptography;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
 
 namespace Bzs.Blazor.BrowserTests;
 
@@ -162,6 +160,7 @@ public sealed class VisualRegressionTests(DemoServerFixture server) : BrowserGat
         await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync(
             new() { Timeout = InteractiveReadinessTimeout });
 
+        await SetFixedDeliveryDateAsync();
         var workspace = Page.GetByRole(AriaRole.Combobox, new() { Name = "Workspace" });
         await workspace.ClickAsync();
         await Expect(workspace).ToHaveAttributeAsync("aria-expanded", "true");
@@ -180,18 +179,24 @@ public sealed class VisualRegressionTests(DemoServerFixture server) : BrowserGat
         await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync(
             new() { Timeout = InteractiveReadinessTimeout });
 
-        // The demo seeds the delivery date from today, and the calendar marks today's cell, so the
-        // capture pins a date whose six-week grid can never contain the day the test runs.
-        var deliveryDate = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
-        await deliveryDate.FillAsync("6/15/2020");
-        await deliveryDate.PressAsync("Enter");
-        await Expect(deliveryDate).ToHaveValueAsync("6/15/2020");
+        var deliveryDate = await SetFixedDeliveryDateAsync();
 
         await deliveryDate.ClickAsync();
         await Expect(deliveryDate).ToHaveAttributeAsync("aria-expanded", "true");
         await Expect(Page.Locator("[data-bzs-date-picker-panel='true']")).ToBeVisibleAsync();
 
         await AssertMatchesBaselineAsync("forms-calendar-light-desktop.png", blurActiveElement: false);
+    }
+
+    private async Task<ILocator> SetFixedDeliveryDateAsync()
+    {
+        // The field is visible behind the workspace list too. Both captures need a stable
+        // value and a calendar month that cannot include today's marker.
+        var deliveryDate = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        await deliveryDate.FillAsync("6/15/2020");
+        await deliveryDate.PressAsync("Enter");
+        await Expect(deliveryDate).ToHaveValueAsync("6/15/2020");
+        return deliveryDate;
     }
 
     private async Task PrepareLandingVisualAsync()
@@ -212,6 +217,11 @@ public sealed class VisualRegressionTests(DemoServerFixture server) : BrowserGat
         await Expect(Page.GetByRole(
             AriaRole.Radiogroup,
             new() { Name = languageSwitcherAccessibleName, Exact = true })).ToBeVisibleAsync();
+
+        // A new browser context has one unread announcement. The catalog shell
+        // loads its read state independently of the page's interactive marker.
+        await Expect(Page.GetByTestId("demo-release-announcement").GetByText("1", new() { Exact = true }))
+            .ToBeVisibleAsync(new() { Timeout = InteractiveReadinessTimeout });
 
         // An open anchored surface holds focus, and blurring it would close the surface, so a
         // capture of an open panel keeps its focus ring rather than losing the panel.
@@ -272,8 +282,8 @@ public sealed class VisualRegressionTests(DemoServerFixture server) : BrowserGat
 
     private static PixelComparison ComparePixels(byte[] expected, byte[] actual)
     {
-        using var expectedImage = Image.Load<Rgba32>(expected);
-        using var actualImage = Image.Load<Rgba32>(actual);
+        var expectedImage = PngScreenshot.Load(expected);
+        var actualImage = PngScreenshot.Load(actual);
         if (expectedImage.Width != actualImage.Width || expectedImage.Height != actualImage.Height)
         {
             return new PixelComparison(false, int.MaxValue, 0, 0);

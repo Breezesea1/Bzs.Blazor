@@ -1,0 +1,104 @@
+.bzs-graphics-comparison {
+    display: grid;
+    gap: var(--bzs-layout-spacing-medium);
+    min-inline-size: 0;
+}
+
+.bzs-graphics-comparison__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--bzs-control-gap);
+    min-inline-size: 0;
+    padding: .75rem;
+    margin: 0;
+    border: 0;
+    background: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    border-radius: var(--bzs-radius-container);
+}
+
+.bzs-graphics-comparison__controls label {
+    display: grid;
+    gap: .25rem;
+}
+
+.bzs-graphics-comparison__controls .bzs-graphics-comparison__toggle {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--bzs-control-height);
+}
+
+.bzs-graphics-comparison__controls select {
+    min-block-size: var(--bzs-control-height);
+    max-inline-size: 100%;
+    padding-inline: .5rem;
+    border: 1px solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+    background: var(--bzs-surface);
+    color: var(--bzs-text);
+    font: inherit;
+}
+
+.bzs-graphics-comparison__controls :is(select, input):focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}
+
+.bzs-graphics-comparison__actions {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: var(--bzs-control-gap);
+}
+
+.bzs-graphics-comparison__stage {
+    max-inline-size: 46rem;
+    border-radius: var(--bzs-radius-container);
+    color: var(--bzs-text);
+    background: var(--bzs-surface-inset);
+}
+
+.bzs-graphics-comparison__scene {
+    display: grid;
+    isolation: isolate;
+    min-inline-size: 0;
+}
+
+.bzs-graphics-comparison__scene ::deep > bzs-graphics-surface,
+.bzs-graphics-comparison__scene > .bzs-graphics-comparison__fallback {
+    display: flow-root;
+    grid-area: 1 / 1;
+    aspect-ratio: 16 / 9;
+    min-block-size: 0;
+    min-inline-size: 0;
+    border-radius: var(--bzs-radius-container);
+}
+
+.bzs-graphics-comparison__scene ::deep > .bzs-graphics-comparison__source {
+    pointer-events: none;
+}
+
+.bzs-graphics-comparison__scene ::deep > [data-background="Fluid"] {
+    touch-action: pan-y pinch-zoom;
+}
+
+.bzs-graphics-comparison__scene ::deep > bzs-graphics-surface > [role="status"]:not(:empty) {
+    margin: .5rem;
+    padding: .4rem;
+    color: var(--bzs-text);
+    background: var(--bzs-surface);
+    border-radius: var(--bzs-radius-control);
+}
+
+.bzs-graphics-comparison__fallback {
+    margin: 0;
+    padding: .75rem;
+    background: repeating-linear-gradient(135deg, #10192b 0 12%, #223752 12% 24%);
+    color: #fff;
+}
+
+.bzs-graphics-comparison__hint {
+    margin: 0;
+}

@@ -6,7 +6,7 @@
      @onmouseleave="() => ResumeRequested.InvokeAsync(BzsToastPauseReason.Hover)"
      @onfocusin="() => PauseRequested.InvokeAsync(BzsToastPauseReason.Focus)"
      @onfocusout="() => ResumeRequested.InvokeAsync(BzsToastPauseReason.Focus)">
-    <BzsIcon Icon="SeverityIcon" Class="bzs-toast__icon" />
+    <BzsIcon Icon="SeverityIcon" Size="BzsSize.Medium" Class="bzs-toast__icon" />
     <div class="bzs-toast__content">
         @if (!string.IsNullOrWhiteSpace(Toast!.Title))
         {
@@ -19,7 +19,7 @@
         <BzsButton StartIcon="BzsIcons.Close"
                    AccessibleName="@EffectiveDismissLabel"
                    Variant="BzsButtonVariant.Ghost"
-                   Size="BzsButtonSize.Small"
+                   Size="BzsSize.Small"
                    Class="bzs-toast__dismiss"
                    Click="RequestDismissAsync" />
     }

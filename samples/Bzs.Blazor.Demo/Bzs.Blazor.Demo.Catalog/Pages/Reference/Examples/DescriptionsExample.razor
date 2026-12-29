@@ -1,0 +1,13 @@
+<BzsTextInput Label="@L("发布名称", "Release name")" @bind-Value="_name" />
+<BzsDescriptions>
+    <BzsDescriptionItem Label="@L("名称", "Name")" Value="@_name" />
+    <BzsDescriptionItem Label="@L("状态", "State")" Value="@L("草稿", "Draft")" />
+    @if (Alternate)
+    {
+        <BzsDescriptionItem Label="@L("负责人", "Owner")" Value="@L("平台团队", "Platform team")" />
+    }
+</BzsDescriptions>
+
+@code {
+    private string _name = L("春季发布", "Spring release");
+}

@@ -1,0 +1,24 @@
+.status-pack-primitives,
+.status-pack-primitives ::deep .status-pack-primitives__surface {
+    display: grid;
+    gap: var(--bzs-space-4);
+    min-inline-size: 0;
+}
+
+.status-pack-primitives ::deep .status-pack-primitives__surface {
+    border-radius: var(--bzs-radius-container);
+    padding: var(--bzs-space-4);
+    background: var(--bzs-surface);
+    color: var(--bzs-text);
+}
+
+.status-pack-primitives__controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bzs-space-3);
+}
+
+.status-pack-primitives__avatar {
+    display: inline-grid;
+}

@@ -9,11 +9,16 @@ internal static class BzsDataGridRequestEquality
 {
     internal static bool RequestsEqual(BzsDataGridRequest? left, BzsDataGridRequest right) =>
         left is not null
-        && left.Page == right.Page
-        && left.PageSize == right.PageSize
+        && left.Window == right.Window
+        && (right.Window is not null || (left.Page == right.Page && left.PageSize == right.PageSize))
+        && CriteriaEqual(left, right);
+
+    internal static bool CriteriaEqual(BzsDataGridRequest? left, BzsDataGridRequest right) =>
+        left is not null
         && SortListsEqual(left.Sorts, right.Sorts)
         && string.Equals(left.SearchText, right.SearchText, StringComparison.Ordinal)
-        && FilterListsEqual(left.Filters, right.Filters);
+        && FilterListsEqual(left.Filters, right.Filters)
+        && FilterExpressionsEqual(left.FilterGroup, right.FilterGroup);
 
     internal static bool SortsEqual(BzsDataGridSort? left, BzsDataGridSort? right) =>
         ReferenceEquals(left, right)
@@ -60,6 +65,24 @@ internal static class BzsDataGridRequestEquality
             }
         }
         return true;
+    }
+
+    private static bool FilterExpressionsEqual(BzsGridFilterExpression? left, BzsGridFilterExpression? right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+
+        return (left, right) switch
+        {
+            (BzsDataGridFilter first, BzsDataGridFilter second) => FiltersEqual(first, second),
+            (BzsGridFilterGroup first, BzsGridFilterGroup second) =>
+                first.Join == second.Join
+                && first.Conditions.Count == second.Conditions.Count
+                && first.Conditions.Zip(second.Conditions, FilterExpressionsEqual).All(static equal => equal),
+            _ => false,
+        };
     }
 
     internal static bool FiltersEqual(BzsDataGridFilter left, BzsDataGridFilter right) =>

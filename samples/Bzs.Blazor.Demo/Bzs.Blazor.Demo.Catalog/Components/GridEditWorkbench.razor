@@ -1,0 +1,145 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="grid-edit-workbench" Heading="@L("数据网格编辑", "Grid editing")"
+                     Description="@L("聚焦可编辑单元格后按 F2 或 Enter。批量编辑暂存后可以核对、修改和重试。", "Focus an editable cell and press F2 or Enter. Stage batch edits to review, revise, and retry them.")">
+    <div class="demo-control-row">
+        <label>
+            @L("编辑模式", "Editing mode")
+            <select @bind="_mode">
+                <option value="@BzsDataGridEditMode.Cell">@L("单元格", "Cell")</option>
+                <option value="@BzsDataGridEditMode.Row">@L("行", "Row")</option>
+                <option value="@BzsDataGridEditMode.Batch">@L("批量", "Batch")</option>
+            </select>
+        </label>
+        @if (_mode == BzsDataGridEditMode.Row)
+        {
+            <label>
+                <input type="checkbox" @bind="_codeFirst" />
+                @L("将代码列移到名称前", "Show code before name")
+            </label>
+        }
+        <output>@L("保存请求", "Save requests"): @_requests</output>
+        @if (_mode == BzsDataGridEditMode.Batch && _lastBatch is not null)
+        {
+            <output>@L("上次提交的记录", "Last batch"): @_lastBatch</output>
+        }
+    </div>
+    @if (_mode == BzsDataGridEditMode.Batch)
+    {
+        <p>@L("记录 42 的旧代码 C2 会冲突，请改为 C4。记录 43 的第一次保存会失败，可以重试。", "Record 42 conflicts on code C2. Change it to C4. Record 43 fails on the first save and can be retried.")</p>
+    }
+    else
+    {
+        <p>@L("名称 Reserved 会被服务器拒绝。", "The server declines the name Reserved.")</p>
+    }
+    <BzsDataGrid TItem="Invoice" Caption="@L("可编辑发票", "Editable invoices")" Items="_items"
+                 ItemKey="static row => row.Id" Editing="@Editing" KeyboardNavigation="true"
+                 Layout="@(_mode == BzsDataGridEditMode.Row && _codeFirst ? CodeFirst : null)">
+        <BzsDataGridColumn TItem="Invoice" Key="id" Title="ID" ValueSelector="static row => row.Id" />
+        <BzsDataGridColumn TItem="Invoice" Key="name" Title="@L("名称", "Name")" ValueSelector="static row => row.Name">
+            <EditorTemplate Context="editor"><GridEditField Editor="editor" /></EditorTemplate>
+        </BzsDataGridColumn>
+        <BzsDataGridColumn TItem="Invoice" Key="code" Title="@L("代码", "Code")" ValueSelector="static row => row.Code">
+            <EditorTemplate Context="editor"><GridEditField Editor="editor" /></EditorTemplate>
+        </BzsDataGridColumn>
+    </BzsDataGrid>
+</DemoShowcaseSection>
+
+@code {
+    private sealed record Invoice(int Id, string Name, string Code);
+
+    private static readonly BzsGridLayout CodeFirst = new(columnOrder: ["id", "code", "name"]);
+    private bool _codeFirst;
+    private Invoice[] _items = [];
+    private BzsDataGridEditMode _mode;
+    private int _requests;
+    private bool _failedDelivery;
+    private string? _lastBatch;
+
+    protected override void OnInitialized() => _items =
+    [
+        new(41, L("I 发票", "Invoice"), "I1"), new(42, L("C 贷项", "Credit"), "C2"),
+        new(43, L("D 交付", "Delivery"), "D3"), new(44, L("R 退货", "Return"), "R4"),
+    ];
+
+    private BzsDataGridEditing<Invoice> Editing => new()
+    {
+        Mode = _mode,
+        Validate = Validate,
+        SaveAsync = SaveAsync,
+        SaveBatchAsync = SaveBatchAsync,
+    };
+
+    private static IReadOnlyList<BzsDataGridEditError> Validate(BzsDataGridEditChange<Invoice> change)
+    {
+        var errors = new List<BzsDataGridEditError>();
+        var name = (string?)change.Values.GetValueOrDefault("name");
+        var code = (string?)change.Values.GetValueOrDefault("code");
+        if (change.Values.ContainsKey("name") && string.IsNullOrWhiteSpace(name))
+        {
+            errors.Add(new("name", L("请输入名称。", "Enter a name.")));
+        }
+        if (change.Values.ContainsKey("code") && string.IsNullOrWhiteSpace(code))
+        {
+            errors.Add(new("code", L("请输入代码。", "Enter a code.")));
+        }
+        if (!string.IsNullOrWhiteSpace(name) && !string.IsNullOrWhiteSpace(code)
+            && char.ToUpperInvariant(name[0]) != char.ToUpperInvariant(code[0]))
+        {
+            var message = L("名称和代码必须以同一字母开头。", "The name and code must start with the same letter.");
+            errors.Add(new("name", message));
+            errors.Add(new("code", message));
+        }
+        return errors;
+    }
+
+    private async Task<BzsDataGridEditResult> SaveAsync(BzsDataGridEditChange<Invoice> change, CancellationToken token)
+    {
+        _requests++;
+        await Task.Delay(50, token);
+        var name = (string?)change.Values.GetValueOrDefault("name") ?? change.OriginalItem.Name;
+        var code = (string?)change.Values.GetValueOrDefault("code") ?? change.OriginalItem.Code;
+        if (name.Equals("Reserved", StringComparison.OrdinalIgnoreCase))
+        {
+            await InvokeAsync(StateHasChanged);
+            return new([new("name", L("此名称已预留。", "This name is reserved."))]);
+        }
+        _items = _items.Select(row => row.Id == (int)change.ItemKey ? row with { Name = name, Code = code } : row).ToArray();
+        await InvokeAsync(StateHasChanged);
+        return new();
+    }
+
+    private async Task<IReadOnlyList<BzsDataGridBatchOutcome>> SaveBatchAsync(IReadOnlyList<BzsDataGridEditChange<Invoice>> changes, CancellationToken token)
+    {
+        _requests++;
+        _lastBatch = string.Join(", ", changes.Select(change => change.ItemKey));
+        await Task.Delay(50, token);
+        var accepted = new Dictionary<int, Invoice>();
+        var outcomes = new List<BzsDataGridBatchOutcome>();
+        foreach (var change in changes)
+        {
+            var id = (int)change.ItemKey;
+            var name = (string)change.Values["name"]!;
+            var code = (string)change.Values["code"]!;
+            if (id == 42 && code == "C2")
+            {
+                outcomes.Add(new(id, BzsDataGridBatchStatus.Conflict, [new("code", L("此记录现在使用代码 C4。", "This record now uses code C4."))]));
+            }
+            else if (id == 43 && !_failedDelivery)
+            {
+                _failedDelivery = true;
+                outcomes.Add(new(id, BzsDataGridBatchStatus.Failed, [new(null, L("保存服务暂时不可用。", "The save service is temporarily unavailable."))]));
+            }
+            else
+            {
+                accepted.Add(id, change.OriginalItem with { Name = name, Code = code });
+                outcomes.Add(new(id, BzsDataGridBatchStatus.Accepted));
+            }
+        }
+        _items = _items.Select(row => accepted.GetValueOrDefault(row.Id, row)).ToArray();
+        await InvokeAsync(StateHasChanged);
+        return outcomes;
+    }
+
+    private static string L(string zh, string en) => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+}

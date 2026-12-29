@@ -1,0 +1,23 @@
+@using System.Globalization
+
+<div class="status-pack-progress" role="group" aria-label="@Text("发布进度演示", "Publishing progress example")">
+    <BzsProgress Value="_progress" Label="@Text("发布进度", "Publishing progress")" />
+    <BzsButton Disabled="@(!Interactive)" Click="Advance">@Text("推进发布进度", "Advance publishing progress")</BzsButton>
+</div>
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+
+    private double? _progress = 0;
+
+    private void Advance() => _progress = _progress switch
+    {
+        0 => null,
+        null => 64,
+        64 => 100,
+        _ => 0,
+    };
+
+    private static string Text(string chinese, string english) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+}

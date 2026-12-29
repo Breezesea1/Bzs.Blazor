@@ -9,6 +9,7 @@
                  @onkeydown="HandleDisclosureKeyDownAsync">
             <summary @ref="_summaryElement"
                      @attributes="SummaryAttributes"
+                     data-bzs-glass-control="@(!Disabled ? string.Empty : null)"
                      @onclick="RequestToggleAsync"
                      @onclick:preventDefault="true">
                 @ItemContent

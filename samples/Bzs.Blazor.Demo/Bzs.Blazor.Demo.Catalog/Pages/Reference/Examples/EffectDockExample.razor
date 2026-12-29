@@ -1,0 +1,17 @@
+<BzsEffectDock Actions="@Actions" ActionInvoked="Open" AccessibleName="@L("项目命令", "Project commands")"
+               Size="@(Alternate ? BzsSize.Large : BzsSize.Medium)" />
+<output>@_result</output>
+
+@code {
+    private string? _result;
+
+    private IReadOnlyList<BzsDockAction> Actions =>
+    [
+        new("board", L("打开看板", "Open board"), BzsIcons.Columns),
+        new("notes", L("打开笔记", "Open notes"), BzsIcons.Info),
+    ];
+
+    private void Open(string id) => _result = id == "board"
+        ? L("已打开看板", "Board opened")
+        : L("已打开笔记", "Notes opened");
+}

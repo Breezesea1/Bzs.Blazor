@@ -1,0 +1,50 @@
+@page "/composition-text"
+@rendermode InteractiveServer
+@using System.Globalization
+@using Bzs.Blazor.Effects
+
+<h1>Readable text effects</h1>
+<button disabled="@(!_ready)" @onclick="() => _mounted = !_mounted">Toggle composition</button>
+<button disabled="@(!_ready)" @onclick="Next">Change text and total</button>
+<button disabled="@(!_ready)" @onclick="() => _motionOff = !_motionOff">Toggle motion</button>
+
+<BzsThemeScope Motion="@(_motionOff ? BzsMotion.Off : BzsMotion.Smooth)">
+    @if (_mounted)
+    {
+        <section aria-label="Text treatments">
+            <h2><BzsEffectText Text="@Copy" Treatment="BzsEffectTextTreatment.Reveal" DurationMs="1200" /></h2>
+            <p lang="zh-Hans"><BzsEffectText Text="工作进度" Treatment="BzsEffectTextTreatment.Disassemble" DurationMs="1200" /></p>
+            <p><BzsEffectText Text="Continue writing" Treatment="BzsEffectTextTreatment.Type" DurationMs="1200" /></p>
+            <p><BzsEffectText Text="Gradient text" Treatment="BzsEffectTextTreatment.Gradient" DurationMs="1200" /></p>
+            <p><BzsEffectText Text="Soft detail" Treatment="BzsEffectTextTreatment.Blur" DurationMs="1200" /></p>
+            <h3 lang="fr"><BzsEffectText Value="@Total" Format="N2" Culture="@French"
+                        Treatment="BzsEffectTextTreatment.Roll" DurationMs="1200" /></h3>
+        </section>
+    }
+</BzsThemeScope>
+
+@code {
+    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private bool _ready;
+    private bool _mounted = true;
+    private bool _motionOff;
+    private int _step;
+    private string Copy => _step switch
+    {
+        0 => "Welcome 欢迎",
+        1 => "Editing 编辑中",
+        _ => "Published 已发布",
+    };
+    private decimal Total => 1234.50m + (_step * 1000);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Next() => _step++;
+}

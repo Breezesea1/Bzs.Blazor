@@ -1,0 +1,14 @@
+<BzsSplitButton PrimaryDisabled="@Alternate" PrimaryClick="() => _drafts++"
+                MenuAccessibleName="@L("其他保存方式", "Other save options")" @bind-Open="_open">
+    <PrimaryContent>@L("保存", "Save")</PrimaryContent>
+    <ChildContent>
+        <BzsMenuItem Text="@L("另存副本", "Save a copy")" Activated="() => _copies++" />
+    </ChildContent>
+</BzsSplitButton>
+<output>@L("保存", "Saves") @_drafts · @L("副本", "Copies") @_copies</output>
+
+@code {
+    private bool _open;
+    private int _drafts;
+    private int _copies;
+}

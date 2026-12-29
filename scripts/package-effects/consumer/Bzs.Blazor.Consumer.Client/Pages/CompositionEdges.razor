@@ -1,0 +1,60 @@
+@page "/composition-edges"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using Bzs.Blazor.Effects
+
+<h1>Edge lighting</h1>
+<button disabled="@(!_ready)" @onclick="() => _enabled = !_enabled">Toggle composition</button>
+<button disabled="@(!_ready)" @onclick="() => _selected = (_selected + 1) % Treatments.Length">Next lighting</button>
+<button disabled="@(!_ready)" @onclick="() => _wide = !_wide">Resize card</button>
+<button disabled="@(!_ready)" @onclick="() => _dark = !_dark">Toggle dark theme</button>
+<output aria-label="Lighting treatment">@Treatments[_selected]</output>
+
+<BzsThemeScope Mode="@(_dark ? BzsThemeMode.Dark : BzsThemeMode.Light)">
+    <BzsEffect role="region" aria-label="Lit form" Enabled="_enabled" Preset="Lighting" style="@CardStyle">
+        <EditForm Model="_form" FormName="lit-form" novalidate>
+            <DataAnnotationsValidator />
+            <BzsTextInput @bind-Value="_form.Name" Label="Card name" />
+            <BzsButton Type="BzsButtonType.Submit">Check card</BzsButton>
+            <BzsButton Click="SaveDraft">Save draft</BzsButton>
+        </EditForm>
+    </BzsEffect>
+    <output aria-label="Draft saves">@_saves</output>
+</BzsThemeScope>
+
+@code {
+    private static readonly string[] Treatments = ["Travelling beam", "Luminous edge", "Gradient stroke", "Pulse", "Spotlight"];
+    private static readonly BzsEffectKind[] Kinds =
+        [BzsEffectKind.TravelingBeam, BzsEffectKind.LuminousEdge, BzsEffectKind.GradientStroke,
+         BzsEffectKind.Pulse, BzsEffectKind.Spotlight];
+    private readonly CardForm _form = new();
+    private bool _ready;
+    private bool _enabled = true;
+    private bool _wide;
+    private bool _dark;
+    private int _selected;
+    private int _saves;
+
+    private BzsEffectPreset Lighting => new([new(Kinds[_selected]) { DurationMs = 1800 }]);
+
+    private string CardStyle =>
+        $"inline-size: min(100%, {(_wide ? 30 : 20)}rem); border-radius: {(_wide ? 26 : 8)}px; " +
+        "border: 2px solid currentColor; padding: 1rem; color: var(--bzs-text); background: var(--bzs-surface);";
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void SaveDraft() => _saves++;
+
+    private sealed class CardForm
+    {
+        [Required(ErrorMessage = "Enter a card name.")]
+        public string? Name { get; set; }
+    }
+}

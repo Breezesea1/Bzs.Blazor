@@ -1,0 +1,79 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="design-scale" Heading="@Text("文字与色彩", "Type and colour")"
+                     Description="@Text("切换明暗主题，比较实际字号、状态边界和玻璃上的文字。", "Switch schemes to compare type, status borders and text on glass.")">
+    <div class="scale" data-testid="token-scales">
+        <div class="scale-sheet">
+            <div class="scale-type" data-testid="type-scale">
+                <span>@Text("项目概览", "Project overview")</span>
+                <span>@Text("本周交付", "This week")</span>
+                <span>@Text("团队进度", "Team progress")</span>
+                <span>@Text("上线前检查", "Preflight checks")</span>
+                <span>@Text("还有两项待复核。", "Two items are ready for review.")</span>
+                <span>@Text("最近更新 · 5 分钟前", "Updated 5 minutes ago")</span>
+            </div>
+            <div class="scale-line" data-testid="icon-scale">
+                <BzsIcon Icon="BzsIcons.Check" Size="BzsSize.Small" AccessibleName="@Text("小", "Small")" />
+                <BzsIcon Icon="BzsIcons.Check" Size="BzsSize.Medium" AccessibleName="@Text("中", "Medium")" />
+                <BzsIcon Icon="BzsIcons.Check" Size="BzsSize.Large" AccessibleName="@Text("大", "Large")" />
+                <small>16 · 20 · 24 px</small>
+            </div>
+            <div class="scale-line" data-testid="space-scale" aria-label="@Text("间距（像素）", "Spacing in pixels")" role="group">
+                @foreach (var step in Steps)
+                {
+                    <span><i aria-hidden="true"></i>@step</span>
+                }
+            </div>
+        </div>
+        <div class="scale-backdrop">
+            <BzsSurface Class="scale-example" Level="BzsSurfaceLevel.Elevated" data-testid="painted-sample">
+                <strong data-testid="glass-label">@Text("发布检查", "Release checks")</strong>
+                @foreach (var status in Statuses)
+                {
+                    <div class="scale-status" data-testid="scheme-pair" data-bzs-color="@status.Color">
+                        <BzsIcon Icon="@status.Icon" Size="BzsSize.Small" />@Text(status.Chinese, status.English)
+                    </div>
+                }
+                <BzsButton Click="() => _showDetails = !_showDetails" aria-expanded="@(_showDetails ? "true" : "false")">
+                    @(_showDetails ? Text("收起详情", "Hide details") : Text("查看详情", "Show details"))
+                </BzsButton>
+                @if (_showDetails)
+                {
+                    <p>@Text("请先更新附件，再提交审核。", "Replace the attachment before sending for review.")</p>
+                }
+            </BzsSurface>
+        </div>
+        <div class="scale-line scale-corners" data-testid="corner-scale" role="group" aria-label="@Text("圆角", "Corner shapes")">
+            @foreach (var shape in Shapes)
+            {
+                <BzsButton Variant="BzsButtonVariant.Secondary" Shape="@shape.Shape" aria-pressed="@(_selected == shape.Shape ? "true" : "false")"
+                           Click="() => _selected = shape.Shape">@shape.Caption</BzsButton>
+            }
+            <BzsButton Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Circle" StartIcon="@BzsIcons.Check"
+                       aria-pressed="@(_selected == BzsShape.Circle ? "true" : "false")"
+                       Click="() => _selected = BzsShape.Circle" AccessibleName="@Text("圆形", "Circle")" />
+            <span>@Text("已选", "Selected") · @_selected</span>
+        </div>
+    </div>
+</DemoShowcaseSection>
+
+@code {
+    private static readonly int[] Steps = [2, 4, 8, 12, 16, 20, 24, 32, 40, 48];
+    private static readonly (BzsShape Shape, string Caption)[] Shapes =
+    [
+        (BzsShape.Small, "6 px"), (BzsShape.Medium, "10 px"), (BzsShape.Large, "14 px"),
+        (BzsShape.ExtraLarge, "20 px"), (BzsShape.Pill, "999 px"),
+    ];
+    private static readonly (string Color, BzsIconData Icon, string Chinese, string English)[] Statuses =
+    [
+        ("success", BzsIcons.Success, "资料已保存", "Draft saved"),
+        ("warning", BzsIcons.Warning, "需要复核", "Review needed"),
+        ("error", BzsIcons.Error, "附件已过期", "Attachment expired"),
+        ("info", BzsIcons.Info, "可重新上传", "Upload again to continue"),
+    ];
+    private bool _showDetails;
+    private BzsShape _selected = BzsShape.Medium;
+
+    private static string Text(string zh, string en) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+}

@@ -41,7 +41,7 @@
                                data-testid="open-modal-drawer"
                                Click="OpenModalDrawer">@DemoText.Overlays.OpenModalDrawer</BzsButton>
                     <BzsButton Disabled="@(!_isInteractive)"
-                               Variant="BzsButtonVariant.Outline"
+                               Variant="BzsButtonVariant.Secondary"
                                data-testid="open-nonmodal-drawer"
                                Click="OpenNonmodalDrawer">@DemoText.Overlays.OpenNonmodalDrawer</BzsButton>
                 </div>
@@ -88,7 +88,7 @@
                            Click="CompleteControlledDialog">@DemoText.Overlays.CompleteControlledDialog</BzsButton>
                 <BzsButton Id="controlled-dialog-cancel"
                            data-testid="controlled-dialog-cancel"
-                           Variant="BzsButtonVariant.Outline"
+                           Variant="BzsButtonVariant.Secondary"
                            Click="CancelControlledDialog">@DemoText.Overlays.CancelControlledDialog</BzsButton>
                 <BzsButton Id="controlled-dialog-nested-service"
                            data-testid="open-nested-service-dialog"
@@ -137,6 +137,10 @@
         </BzsDrawer>
 
         <BzsOverlayHost data-testid="overlays-host" />
+
+        <ScopedOverlayExample IsInteractive="@_isInteractive" />
+        <CommandControlsExample IsInteractive="@_isInteractive" />
+        <CommandControlsOverlays IsInteractive="@_isInteractive" />
     </section>
 </div>
 
@@ -274,7 +278,7 @@
         {
             Title = DemoText.Overlays.HostToastTitle,
             Message = DemoText.Overlays.HostToastMessage,
-            Severity = BzsToastSeverity.Success,
+            Severity = BzsSeverity.Success,
             Duration = Timeout.InfiniteTimeSpan,
             AccessibleName = DemoText.Overlays.HostToastAccessibleName,
         });

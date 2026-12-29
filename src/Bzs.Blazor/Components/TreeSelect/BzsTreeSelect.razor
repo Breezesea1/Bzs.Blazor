@@ -1,0 +1,41 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<string?>
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+
+<BzsField InputId="@InputId" LabelId="@LabelId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
+    <div @ref="_root" class="bzs-tree-select"
+         data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"
+         data-bzs-density="@(Density is { } density ? BzsAppearanceNames.Name(density) : null)">
+        <button @attributes="TriggerAttributes" data-bzs-light="@(Disabled || ReadOnly ? null : "action")" @onclick="ToggleAsync">
+            <span id="@PathId">@(_selected?.Path ?? Placeholder ?? Text["TreeSelectChoose"].Value)</span>
+            <BzsIcon Icon="BzsIcons.ChevronDown" />
+        </button>
+        @if (!Disabled)
+        {
+            <input type="hidden" name="@InputName" value="@Value" />
+        }
+        @if (_open)
+        {
+            <div @ref="_panel" id="@PanelId" class="bzs-tree-select__panel" popover="manual" role="dialog"
+                 aria-label="@EffectiveLabel" data-bzs-anchored-panel="true" data-bzs-anchored-width="match">
+                @if (_hasChoices)
+                {
+                    <BzsTreeView Nodes="Nodes" AccessibleName="@EffectiveLabel"
+                                 CurrentId="@_selected?.Id" CurrentIdChanged="SelectAsync"
+                                 ExpandedIds="_expanded" ExpandedIdsChanged="Expand" />
+                }
+                else
+                {
+                    <p role="status">@Text["TreeSelectEmpty"]</p>
+                }
+                <div class="bzs-tree-select__actions">
+                    <BzsButton Variant="BzsButtonVariant.Secondary" Size="@Size" Click="CancelAsync">
+                        @Text["TreeSelectCancel"]
+                    </BzsButton>
+                </div>
+            </div>
+        }
+    </div>
+</BzsField>

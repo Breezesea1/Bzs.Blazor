@@ -1,3 +1,6 @@
+using System.Globalization;
+using Bzs.Blazor.Components.Structure;
+
 namespace Bzs.Blazor;
 
 /// <summary>
@@ -6,7 +9,6 @@ namespace Bzs.Blazor;
 public sealed partial class BzsNavigationDrawer : BzsComponentBase
 {
     private const double DefaultDrawerWidth = 256;
-    private const string DefaultResizeHandleAccessibleName = "Resize navigation drawer";
     private static readonly TimeSpan InteropRetryInitialDelay = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan InteropRetryMaximumDelay = TimeSpan.FromSeconds(5);
 
@@ -14,6 +16,7 @@ public sealed partial class BzsNavigationDrawer : BzsComponentBase
     private readonly CancellationTokenSource _lifetimeCancellation = new();
     private BzsOverlayInterop? _interop;
     private BzsNavigationDrawerResizeInterop? _resizeInterop;
+    private BzsJsModule? _invokerInterop;
     private DotNetObjectReference<BzsNavigationDrawer>? _resizeReference;
     private ElementReference _rootElement;
     private ElementReference _panelElement;
@@ -25,6 +28,7 @@ public sealed partial class BzsNavigationDrawer : BzsComponentBase
     private BzsNavigationDrawerVariant _lastVariant;
     private BzsNavigationDrawerPosition _lastResizePosition;
     private bool _lastResizable;
+    private bool _watchingInvoker;
     private double _lastMinimumWidth;
     private double _lastMaximumWidth;
     private double _lastResizeStep;
@@ -129,7 +133,7 @@ public sealed partial class BzsNavigationDrawer : BzsComponentBase
     public RenderFragment? ChildContent { get; set; }
 
     private string EffectiveResizeHandleAccessibleName =>
-        Normalize(ResizeHandleAccessibleName) ?? DefaultResizeHandleAccessibleName;
+        Normalize(ResizeHandleAccessibleName) ?? BzsStructureResources.Get("ResizeNavigation");
 
     private string VariantName => Variant switch
     {
@@ -164,6 +168,8 @@ public sealed partial class BzsNavigationDrawer : BzsComponentBase
                 ["data-bzs-navigation-drawer-minimum-width"] = FormatWidth(MinimumWidth),
                 ["data-bzs-navigation-drawer-maximum-width"] = FormatWidth(MaximumWidth),
                 ["data-bzs-navigation-drawer-resize-step"] = FormatWidth(ResizeStep),
+                ["data-bzs-navigation-drawer-width-format"] = BzsStructureResources.Get("Pixels"),
+                ["data-bzs-navigation-drawer-locale"] = CultureInfo.CurrentCulture.Name,
             };
 
             if (!string.IsNullOrWhiteSpace(AccessibleName))
@@ -251,6 +257,14 @@ public sealed partial class BzsNavigationDrawer : BzsComponentBase
             return;
         }
 
+        if (!_watchingInvoker && (!string.IsNullOrWhiteSpace(Id) || AdditionalAttributes?.ContainsKey("id") == true)
+            && RendererInfo.IsInteractive)
+        {
+            _invokerInterop ??= new BzsJsModule(JS, BzsNavigationDrawerResizeInterop.ModulePath,
+                options: new(TreatInvalidOperationDuringImportAsTransient: true));
+            _watchingInvoker = await _invokerInterop.TryInvokeVoidAsync("watchInvoker", _rootElement);
+        }
+
         if (_interopSynchronizationPending || firstRender)
         {
             await SynchronizeInteropAsync();
@@ -330,6 +344,16 @@ public sealed partial class BzsNavigationDrawer : BzsComponentBase
                 _escapeTriggerElement,
                 _lastInitialFocusSelector,
                 VariantName);
+            // A close can arrive during the module import, before deactivation can reach the browser.
+            if (_disposed || !Open)
+            {
+                if (!_disposed && synchronized)
+                {
+                    await _interop.DeactivateAsync(_overlayId);
+                }
+                return;
+            }
+
             _interopSynchronizationPending = !synchronized;
             if (synchronized)
             {
@@ -546,6 +570,15 @@ public sealed partial class BzsNavigationDrawer : BzsComponentBase
         if (_resizeInterop is not null)
         {
             await _resizeInterop.DisposeAsync(_rootElement);
+        }
+
+        if (_invokerInterop is not null)
+        {
+            if (_invokerInterop.IsLoaded)
+            {
+                await _invokerInterop.TryInvokeVoidAsync("unwatchInvoker", _rootElement);
+            }
+            await _invokerInterop.DisposeAsync();
         }
 
         _resizeReference?.Dispose();

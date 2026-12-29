@@ -6,18 +6,20 @@
         <span class="bzs-avatar__fallback">
             @FallbackContent
         </span>
-        @if (HasImage)
+        @if (_imageSource is { } source && !_imageFailed)
         {
-            <img class="bzs-avatar__image"
-                 src="@ImageUrl!.Trim()"
+            <img @key="source"
+                 class="bzs-avatar__image"
+                 src="@source"
                  alt=""
                  aria-hidden="true"
-                 draggable="false" />
+                 draggable="false"
+                 @onerror="() => HandleImageError(source)" />
         }
     </span>
     @if (HasName)
     {
-        <span class="bzs-avatar__name"
+        <span class="bzs-avatar__name" title="@NormalizedName"
               aria-hidden="@(HasExplicitAccessibleName ? "true" : null)">@NormalizedName</span>
     }
     @if (HasAction)

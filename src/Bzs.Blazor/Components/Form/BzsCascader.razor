@@ -1,0 +1,59 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<IReadOnlyList<string>>
+@inject Microsoft.Extensions.Logging.ILogger<BzsCascader> Logger
+
+<fieldset class="bzs-cascader" aria-describedby="@(FieldError is null ? null : ErrorId)">
+    <legend>@(string.IsNullOrWhiteSpace(Label) ? Text["CascaderLabel"].Value : Label)</legend>
+    @if (!string.IsNullOrWhiteSpace(Description))
+    {
+        <div id="@DescriptionId" class="bzs-cascader__description">@Description</div>
+    }
+    @for (var index = 0; index < _accepted.Length; index++)
+    {
+        <input type="hidden" name="@($"{InputName}[{index}]")" value="@_accepted[index]" disabled="@Disabled" />
+    }
+    <div class="bzs-cascader__levels" aria-busy="@(_busy ? "true" : "false")">
+        @for (var index = 0; index < LevelLabels.Count; index++)
+        {
+            var level = index;
+            var options = level < _view.Levels.Length ? _view.Levels[level] : [];
+            <div>
+                <label for="@LevelId(level)">@LevelLabels[level]</label>
+                <div class="bzs-cascader__control" data-bzs-field-frame>
+                    <select @attributes="LevelAttributes(level, options.Count == 0)" @ref="_selects[level]"
+                            @bind:get="SelectionAt(level)" @bind:set="value => ChangeAsync(level, value)">
+                        <option value="">@PlaceholderAt(level, options.Count)</option>
+                        @foreach (var option in options)
+                        {
+                            <option @key="option.Value" value="@option.Value" disabled="@option.Disabled">@option.Label</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+    </div>
+    @if (_failed)
+    {
+        <div class="bzs-cascader__feedback">
+            @if (FieldError is null)
+            {
+                <p role="alert">@Text["CascaderFailed"]</p>
+            }
+            <BzsButton Size="@Size" Variant="BzsButtonVariant.Secondary" Disabled="@Disabled" Click="RetryAsync">
+                @Text["CollectionRetry"]
+            </BzsButton>
+        </div>
+    }
+    @if (_busy)
+    {
+        <p class="bzs-cascader__feedback" role="status">@Text["CascaderLoading"]</p>
+    }
+    else if (_view.Levels.Length > 0 && _view.Levels[^1].Count == 0)
+    {
+        <p class="bzs-cascader__feedback" role="status">@Text["CascaderEmpty"]</p>
+    }
+    @if (FieldError is { } error)
+    {
+        <p id="@ErrorId" class="bzs-cascader__error" role="alert">@error</p>
+    }
+</fieldset>

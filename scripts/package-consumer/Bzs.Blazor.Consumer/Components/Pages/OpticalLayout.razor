@@ -1,0 +1,68 @@
+@page "/optical-layout"
+@rendermode InteractiveServer
+@inject IBzsToastService Toasts
+
+<PageTitle>Project review</PageTitle>
+<BzsThemeProvider Material="@(_solid ? BzsMaterial.Solid : BzsMaterial.Glass)">
+    <h1>Project review</h1>
+    <button type="button" @onclick="() => _solid = !_solid" aria-pressed="@(_solid ? "true" : "false")">Solid</button>
+    <button type="button" @onclick="() => _pinned = !_pinned" aria-pressed="@(_pinned ? "true" : "false")">Pin</button>
+    <BzsThemeScope GlassQuality="BzsGlassQuality.Optical">
+        <BzsOpticalBackground Source="@Scene">
+            <div class="reviews">
+                <BzsCard Title="Activity">
+                    <BzsNotificationCenter Title="History" />
+                </BzsCard>
+                <BzsCard Title="Decisions">
+                    <BzsButton Click="Approve">Approve</BzsButton>
+                    <output>Approvals @_count</output>
+                </BzsCard>
+            </div>
+            <div class="editors">
+                <div class="topics">
+                    <BzsTagInput Label="Topics" Style="position:absolute;bottom:0" @bind-Value="_topics" />
+                </div>
+                <div>
+                    <BzsCascader Label="Origin" LevelLabels="@From" RootOptions="@Places" Style="inline-size:10rem"
+                                 @bind-Value="_origin" />
+                    <div dir="rtl">
+                        <BzsCascader Label="Destination" LevelLabels="@To" RootOptions="@Places" Style="inline-size:60%"
+                                     @bind-Value="_destination" />
+                    </div>
+                </div>
+            </div>
+            <section class="notes" aria-label="Notes" tabindex="0">
+                <BzsCard Title="Summary" Class="@(_pinned ? "pinned" : null)">Review required</BzsCard>
+                <p>Review the schedule and select a destination before approval.</p>
+            </section>
+        </BzsOpticalBackground>
+    </BzsThemeScope>
+    <div class="updates">
+        <BzsCard Title="Updates">
+            <BzsOverlayHost />
+            <BzsButton Click="Notify">Notify</BzsButton>
+        </BzsCard>
+    </div>
+</BzsThemeProvider>
+
+@code {
+    private static readonly BzsOpticalSource Scene = BzsOpticalSource.Gradient("#A6CBFF", "#EFC6FE");
+    private static readonly string[] From = ["From"];
+    private static readonly string[] To = ["To"];
+    private static readonly BzsSelectOption<string>[] Places = [new("east", "East"), new("west", "West")];
+    private IReadOnlyList<string> _topics = ["Planning"];
+    private IReadOnlyList<string> _origin = ["east"];
+    private IReadOnlyList<string> _destination = ["west"];
+    private bool _solid;
+    private bool _pinned;
+    private int _count;
+
+    private void Approve() => _count++;
+
+    private void Notify() => Toasts.Show(new BzsToastOptions
+    {
+        Message = "Review is ready",
+        AccessibleName = "Review update",
+        Duration = Timeout.InfiniteTimeSpan,
+    });
+}

@@ -1,14 +1,24 @@
 @namespace Bzs.Blazor
 @inherits BzsInputBase<bool>
 
+@{ var inputAttributes = InputAttributes; }
+
 <BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
     <label class="bzs-toggle__control">
-        <input @attributes="InputAttributes" checked="@CurrentValue" value="true" @onchange="OnChanged" />
-        <span class="bzs-toggle__track" aria-hidden="true">
+        <input @attributes="inputAttributes" type="checkbox" value="true"
+               aria-checked="@(_isInteractive ? (Value ? "true" : "false") : null)"
+               data-bzs-choice-revision="@(_isInteractive ? _changeRevision : (long?)null)"
+               @bind:get="Value" @bind:set="RequestChangeAsync" />
+        <span @attributes="GetTrackAttributes(inputAttributes)" class="bzs-toggle__track" aria-hidden="true"
+              data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)">
             <span class="bzs-toggle__thumb"></span>
-            @if (CurrentText is not null)
+            @if ((!_isInteractive || Value) && NormalizeText(OnText) is { } onText)
             {
-                <span class="bzs-toggle__text">@CurrentText</span>
+                <span class="bzs-toggle__text bzs-toggle__text--on">@onText</span>
+            }
+            @if ((!_isInteractive || !Value) && NormalizeText(OffText) is { } offText)
+            {
+                <span class="bzs-toggle__text bzs-toggle__text--off">@offText</span>
             }
         </span>
     </label>

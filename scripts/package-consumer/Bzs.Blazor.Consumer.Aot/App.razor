@@ -1,1 +1,13 @@
-<SmokeWorkbench Runtime="aot" />
+@using Microsoft.AspNetCore.Components.Routing
+
+<nav aria-label="Package consumer">
+    <a href="index.html">Package form</a>
+    <a href="package-details">Package details</a>
+</nav>
+
+<Router AppAssembly="typeof(App).Assembly">
+    <Found Context="route">
+        <RouteView RouteData="route" />
+        <FocusOnNavigate RouteData="route" Selector="h1" />
+    </Found>
+</Router>

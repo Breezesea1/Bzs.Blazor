@@ -1,0 +1,55 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<div @attributes="RootAttributes" @onkeydown:stopPropagation="_open">
+    <BzsButton Variant="BzsButtonVariant.Secondary"
+               AccessibleName="@($"{EffectiveTitle} · {UnreadText}")"
+               aria-haspopup="dialog"
+               aria-expanded="@(_open ? "true" : "false")"
+               Disabled="@(!_interactive)"
+               @onkeydown="TriggerKeyDown"
+               Click="OpenCenter">
+        @EffectiveTitle
+        <span aria-hidden="true"><BzsBadge Count="@UnreadCount" /></span>
+    </BzsButton>
+
+    <BzsDialog Open="_open" OpenChanged="open => _open = open" Title="@EffectiveTitle">
+        <p class="bzs-notification-center__summary" role="status" tabindex="-1" @ref="_summary">@UnreadText</p>
+        @if (_notifications.Count == 0)
+        {
+            <BzsEmptyState Title="@Localizer["HistoryEmpty"].Value" />
+        }
+        else
+        {
+            <ul class="bzs-notification-center__list" role="list">
+                @foreach (var item in _notifications)
+                {
+                    var toast = item.Toast;
+                    var name = toast.Title ?? toast.Message;
+                    <li class="bzs-notification-center__item" @key="toast.Id">
+                        <div class="bzs-notification-center__labels">
+                            <BzsBadge Severity="toast.Severity">@SeverityLabel(toast.Severity)</BzsBadge>
+                            <span>@Localizer[item.IsRead ? "HistoryRead" : "HistoryUnread"]</span>
+                        </div>
+                        @if (toast.Title is not null)
+                        {
+                            <strong>@toast.Title</strong>
+                        }
+                        <p>@toast.Message</p>
+                        <div class="bzs-notification-center__actions">
+                            <BzsButton Size="BzsSize.Small"
+                                       Variant="BzsButtonVariant.Ghost"
+                                       AccessibleName="@Localizer["HistoryMarkReadNamed", name].Value"
+                                       aria-disabled="@(item.IsRead ? "true" : null)"
+                                       Click="() => MarkRead(item)">@Localizer["HistoryMarkRead"]</BzsButton>
+                            <BzsButton Size="BzsSize.Small"
+                                       Variant="BzsButtonVariant.Ghost"
+                                       AccessibleName="@Localizer["HistoryDismissNamed", name].Value"
+                                       Click="() => DismissAsync(toast.Id)">@Localizer["HistoryDismiss"]</BzsButton>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </BzsDialog>
+</div>

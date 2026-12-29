@@ -1,37 +1,27 @@
 .bzs-badge {
+    --bzs-action-opacity: 84%;
     display: inline-flex;
     box-sizing: border-box;
     align-items: center;
     gap: 0.25rem;
     min-block-size: 1.375rem;
+    inline-size: fit-content;
+    min-inline-size: 0;
     max-inline-size: 100%;
-    border: var(--bzs-border-width) solid currentColor;
-    border-radius: var(--bzs-radius-control);
+    overflow: hidden;
+    border-radius: var(--bzs-radius-pill, 999px);
     padding-inline: 0.375rem;
-    background-color: var(--bzs-surface-raised);
-    color: var(--bzs-info);
+    background-color: color-mix(in srgb, var(--bzs-intent-fill) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
+    box-shadow: var(--bzs-glass-rim);
+    color: var(--bzs-intent-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size-small);
     font-weight: var(--bzs-font-weight-bold);
-    line-height: 1;
+    line-height: var(--bzs-line-height);
     vertical-align: middle;
 }
 
-.bzs-badge--success {
-    color: var(--bzs-success);
-}
-
-.bzs-badge--warning {
-    color: var(--bzs-warning);
-}
-
-.bzs-badge--error {
-    color: var(--bzs-error);
-}
-
 .bzs-badge ::deep .bzs-badge__icon {
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
     flex: 0 0 auto;
 }
 
@@ -42,8 +32,10 @@
 
 @media (forced-colors: active) {
     .bzs-badge {
-        border-color: CanvasText;
         background-color: Canvas;
+        box-shadow: none;
         color: CanvasText;
+        outline: var(--bzs-border-width) solid CanvasText;
+        outline-offset: calc(-1 * var(--bzs-border-width));
     }
 }

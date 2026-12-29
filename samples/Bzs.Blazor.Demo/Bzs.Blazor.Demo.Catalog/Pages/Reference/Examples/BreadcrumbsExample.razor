@@ -1,0 +1,18 @@
+@inject NavigationManager Navigation
+
+<BzsBreadcrumbs Items="@Path" AccessibleName="@L("项目路径", "Project path")" />
+<h3 id="workspace">@L("工作区", "Workspace")</h3>
+<p id="project">Orion</p>
+<p>@L("周报", "Weekly report")</p>
+
+@code {
+    private string FragmentLink(string fragment) =>
+        new UriBuilder(Navigation.Uri) { Fragment = fragment }.Uri.AbsoluteUri;
+
+    private BzsBreadcrumbItem[] Path =>
+    [
+        new(L("工作区", "Workspace"), FragmentLink("workspace")),
+        .. Alternate ? new[] { new BzsBreadcrumbItem("Orion", FragmentLink("project")) } : Array.Empty<BzsBreadcrumbItem>(),
+        new(L("周报", "Weekly report"), current: true)
+    ];
+}

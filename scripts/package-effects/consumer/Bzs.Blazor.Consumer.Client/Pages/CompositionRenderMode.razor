@@ -1,0 +1,26 @@
+@using Bzs.Blazor.Effects
+
+<h1>Composition render mode</h1>
+<output aria-label="Composition renderer">@RendererInfo.Name</output>
+<button disabled="@(!RendererInfo.IsInteractive)" @onclick="Play">Play composition</button>
+
+<BzsEffect Preset="BzsEffectPreset.HaloFade" Enabled="_enabled"
+           Sequence="_sequence" SequenceCompleted="Complete">
+    <h2><BzsEffectText Text="本地组件" Treatment="BzsEffectTextTreatment.Reveal" Enabled="_enabled" /></h2>
+    <BzsEffectStatus State="BzsEffectStatusKind.Success" Text="Composition ready" Enabled="_enabled" />
+    <output aria-label="Completed sequences">@_completed</output>
+</BzsEffect>
+
+@code {
+    private bool _enabled;
+    private int _sequence;
+    private int _completed;
+
+    private void Play()
+    {
+        _enabled = true;
+        _sequence++;
+    }
+
+    private void Complete(int sequence) => _completed = sequence;
+}

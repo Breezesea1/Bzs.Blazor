@@ -1,0 +1,50 @@
+.bzs-batch-details-page,
+.bzs-batch-details-page ::deep .demo-panel,
+.bzs-batch-details-page ::deep .bzs-batch-details-workbench > section {
+    min-inline-size: 0;
+}
+
+.bzs-batch-details-measure {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
+}
+
+.bzs-batch-details-measure select,
+.bzs-batch-details-page ::deep .bzs-batch-details-editor {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+    font: inherit;
+    color: var(--bzs-text);
+    background-color: var(--bzs-surface-inset);
+}
+
+.bzs-batch-details-page ::deep .bzs-batch-details-editor[aria-invalid="true"] {
+    border-color: var(--bzs-error);
+}
+
+.bzs-batch-details-page ::deep .bzs-batch-details-workbench {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.bzs-batch-details-page ::deep .bzs-batch-details-workbench p,
+.bzs-batch-details-contracts dd {
+    overflow-wrap: anywhere;
+}
+
+.bzs-batch-details-contracts dt {
+    font-weight: 600;
+}
+
+.bzs-batch-details-contracts dd {
+    margin: 0.25rem 0 1rem;
+}

@@ -9,7 +9,7 @@
         </a>
         <BzsButton Class="demo-navigation-toggle demo-navigation-toggle--close"
                    Variant="BzsButtonVariant.Secondary"
-                   Size="BzsButtonSize.Small"
+                   Size="BzsSize.Small"
                    StartIcon="@BzsIcons.ChevronLeft"
                    AccessibleName="@DemoText.Chrome.CloseNavigation"
                    data-demo-navigation-toggle="true"
@@ -26,6 +26,7 @@
             {
                 <NavLink class="demo-nav-link"
                          href="@Links.To(entry.Destination)"
+                         data-enhance-nav="@(entry.Destination == DemoCatalogDestinations.MaterialLab ? "false" : null)"
                          Match="@(ReferenceEquals(entry.Destination, DemoCatalogDestinations.Overview) ? NavLinkMatch.All : NavLinkMatch.Prefix)"
                          @key="entry.Destination.Id">
                     <BzsIcon Icon="entry.Destination.Icon" />
@@ -38,7 +39,7 @@
     <div class="demo-user">
         <BzsAvatar Initials="@DemoText.Chrome.DemoUserAvatarInitial"
                    Name="@DemoText.Chrome.DemoUser"
-                   Size="BzsAvatarSize.Medium"
+                   Size="BzsSize.Medium"
                    Class="demo-user-identity">
             <ActionContent>
                 <a class="demo-user-action" href="@Links.To(DemoCatalogDestinations.Overview)" aria-label="@DemoText.Chrome.SignOutAccessibleName">

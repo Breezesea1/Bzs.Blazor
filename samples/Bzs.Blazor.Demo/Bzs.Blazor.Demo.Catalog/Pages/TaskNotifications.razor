@@ -1,0 +1,23 @@
+@using Bzs.Blazor.Demo.Client.Examples
+@inject DemoDestinationLinks Links
+
+<PageTitle>@DemoText.Chrome.TaskNotifications · Bzs.Blazor</PageTitle>
+
+<article class="demo-page" aria-labelledby="report-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.ScenariosSection</p>
+        <h1 id="report-title">@DemoText.Chrome.TaskNotifications</h1>
+        <p class="demo-page-summary">@DemoText.Chrome.TaskNotificationsSummary</p>
+    </header>
+    <DemoShowcaseSection Class="demo-panel" HeadingId="report-setup" Heading="@T("月度报表", "Monthly report")"
+                         Description="@T("示例在本地运行，不会发送或发布报表。", "The task runs locally. No report is sent or published.")">
+        <TaskNotificationsExample HistoryTitle="@T("目录通知历史", "Catalog notification history")" />
+        <p>@T("这里显示整个演示目录的通知。未读数包含其他示例的通知。", "History includes notifications from across the Demo Catalog. The unread count includes entries from other examples.")</p>
+    </DemoShowcaseSection>
+    <DemoShowcaseSection Class="demo-panel" HeadingId="report-usage" Heading="@T("处理结果", "Handling the decision")">
+        <p>@T("按 Enter 打开确认框，焦点先停在取消按钮。按 Tab 选择创建报表。取消、Esc、关闭或离开页面都不会开始任务。", "Press Enter to open the dialog. Focus starts on Cancel. Press Tab to select Create report. Cancel, Escape, closing the dialog and leaving the page all leave the task unstarted.")</p>
+        <p>@T("在交互根组件中放置一个 BzsOverlayHost。仅在明确确认后启动工作。重试沿用已确认的报表名称。", "Place one BzsOverlayHost in the interactive root. Start work only after explicit confirmation. A retry keeps the approved report name.")</p>
+        <DemoRazorSnippet Code="@ExampleSource" />
+        <a href="@Links.To(DemoCatalogDestinations.Feedback)">@DemoText.Chrome.Feedback</a>
+    </DemoShowcaseSection>
+</article>

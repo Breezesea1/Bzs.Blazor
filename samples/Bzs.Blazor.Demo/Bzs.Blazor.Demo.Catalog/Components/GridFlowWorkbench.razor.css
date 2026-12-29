@@ -1,0 +1,45 @@
+.grid-flow-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bzs-control-gap);
+    margin-block-end: .75rem;
+}
+
+.grid-flow-pattern {
+    background: repeating-linear-gradient(130deg,
+        color-mix(in srgb, var(--bzs-primary) 18%, var(--bzs-canvas)) 0 12px,
+        var(--bzs-canvas) 12px 24px);
+    border-radius: var(--bzs-radius-container);
+}
+
+.grid-flow-pattern ::deep form {
+    display: grid;
+    gap: .25rem;
+    justify-items: start;
+}
+
+.grid-flow-editor-hint {
+    font-size: var(--bzs-font-size-small);
+    color: var(--bzs-text-muted);
+}
+
+.grid-flow-views {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+    margin-block-start: .75rem;
+}
+
+.grid-flow-views label, .grid-flow-views textarea {
+    display: block;
+}
+
+.grid-flow-views textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: 6rem;
+    margin-block: .25rem .5rem;
+    background: var(--bzs-surface);
+    color: var(--bzs-text);
+}

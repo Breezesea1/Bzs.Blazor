@@ -291,6 +291,32 @@ public sealed class ProductivityDemoTests(DemoServerFixture server) : BrowserGat
 
         await Expect(selectAllRows).Not.ToBeCheckedAsync();
         await Expect(selectAllRows).ToHaveJSPropertyAsync("indeterminate", false);
+
+        var row = Page.GetByRole(AriaRole.Checkbox, new() { Name = "Select row 1", Exact = true });
+        await row.PressAsync("Space");
+        await Expect(row).Not.ToBeCheckedAsync();
+        await row.ClickAsync();
+        await Expect(row).Not.ToBeCheckedAsync();
+    }
+
+    [Fact]
+    public async Task ControlledSingleSelectionWorksThroughPointerAndKeyboard()
+    {
+        BeginBrowserGateTest("single-grid-selection");
+        var response = await Page.GotoAsync(server.Urls.ProductivityRenderMode("server", DemoDestinationUrls.English)
+            + "&singleGridSelection=true");
+        Assert.True(response?.Ok ?? false);
+        await Expect(Page.GetByTestId("productivity-workbench")).ToHaveAttributeAsync("data-bzs-interactive", "true");
+
+        var table = Page.GetByRole(AriaRole.Table, new() { Name = "Review queue", Exact = true });
+        var first = table.GetByRole(AriaRole.Radio, new() { Name = "Select row 1", Exact = true });
+        var second = table.GetByRole(AriaRole.Radio, new() { Name = "Select row 2", Exact = true });
+        await first.ClickAsync();
+        await Expect(first).ToBeCheckedAsync();
+        await first.PressAsync("ArrowDown");
+        await Expect(second).ToBeCheckedAsync();
+        await Expect(first).Not.ToBeCheckedAsync();
+        AssertNoUnexpectedBrowserErrors("single DataGrid selection");
     }
 
     [Theory]
@@ -489,16 +515,98 @@ public sealed class ProductivityDemoTests(DemoServerFixture server) : BrowserGat
         var gridRoot = Page.GetByTestId("productivity-workbench-grid");
         var handle = gridRoot.Locator("[data-bzs-data-grid-resize='owner']");
         await Expect(handle).ToHaveAttributeAsync("aria-label", "Resize Owner column");
+        await Expect(handle).ToHaveAttributeAsync("aria-valuenow", new Regex(@"^\d+$"));
 
         var header = gridRoot.Locator("thead th[data-bzs-data-grid-column='owner']");
         var before = await MeasureWidthAsync(header);
         await handle.PressAsync("ArrowRight");
-        await handle.PressAsync("ArrowRight");
+        await Expect(header).ToHaveAttributeAsync("data-bzs-width", new Regex(@"^\d+px$"));
         await Expect(gridRoot.Locator("colgroup col[data-bzs-data-grid-column='owner']"))
-            .ToHaveAttributeAsync("style", new Regex("width:"));
+            .ToHaveAttributeAsync("style", new Regex(@"width: \d+px"));
         Assert.True(await MeasureWidthAsync(header) > before);
 
         AssertNoUnexpectedBrowserErrors($"workbench DataGrid resize {renderMode}");
+    }
+
+    [Fact]
+    public async Task WorkbenchGridFreezesAdjacentColumnsAndKeepsCellsAlignedDuringHorizontalScroll()
+    {
+        BeginBrowserGateTest("workbench-freeze");
+        await Page.SetViewportSizeAsync(590, 900);
+        var response = await Page.GotoAsync(server.Urls.ProductivityRenderMode("server", DemoDestinationUrls.English));
+        Assert.True(response?.Ok ?? false);
+        await Expect(Page.GetByTestId("productivity-workbench")).ToHaveAttributeAsync("data-bzs-interactive", "true");
+
+        var grid = Page.GetByTestId("productivity-workbench-grid");
+        await grid.GetByRole(AriaRole.Button, new() { Name = "Owner column menu", Exact = true }).ClickAsync();
+        await grid.GetByRole(AriaRole.Button, new() { Name = "Freeze at start", Exact = true }).ClickAsync();
+        var header = grid.Locator("thead th[data-bzs-data-grid-column='owner']");
+        await Expect(header).ToHaveAttributeAsync("data-bzs-sticky", "start");
+
+        var viewport = grid.Locator(".bzs-data-grid__viewport");
+        Assert.True(await viewport.EvaluateAsync<bool>("element => element.scrollWidth > element.clientWidth"));
+        await viewport.EvaluateAsync("element => { element.scrollLeft = element.scrollWidth; }");
+        var title = grid.Locator("thead th[data-bzs-data-grid-column='title']");
+        var cell = grid.Locator("tbody tr").First.Locator("td[data-bzs-data-grid-column='owner']");
+        var titleBounds = (await title.BoundingBoxAsync())!;
+        var headerBounds = (await header.BoundingBoxAsync())!;
+        var cellBounds = (await cell.BoundingBoxAsync())!;
+        Assert.InRange(Math.Abs(headerBounds.X - cellBounds.X), 0, 1);
+        Assert.InRange(Math.Abs(titleBounds.X + titleBounds.Width - headerBounds.X), 0, 1);
+        AssertNoUnexpectedBrowserErrors("workbench DataGrid freeze");
+    }
+
+    [Fact]
+    public async Task RejectedGridLayoutKeepsNativeWidthAndVisibility()
+    {
+        BeginBrowserGateTest("workbench-reject-layout");
+        var response = await Page.GotoAsync(server.Urls.ProductivityRenderMode("server", DemoDestinationUrls.English)
+            + "&rejectGridLayout=true");
+        Assert.True(response?.Ok ?? false);
+        await Expect(Page.GetByTestId("productivity-workbench")).ToHaveAttributeAsync("data-bzs-interactive", "true");
+
+        var grid = Page.GetByTestId("productivity-workbench-grid");
+        var handle = grid.GetByRole(AriaRole.Separator, new() { Name = "Resize Owner column", Exact = true });
+        await Expect(handle).ToHaveAttributeAsync("aria-valuenow", new Regex(@"^\d+$"));
+        var header = grid.Locator("thead th[data-bzs-data-grid-column='owner']");
+        var width = await MeasureWidthAsync(header);
+        await handle.PressAsync("ArrowRight");
+        await Expect(header).ToHaveAttributeAsync("data-bzs-width", "10rem");
+        Assert.InRange(Math.Abs(await MeasureWidthAsync(header) - width), 0, 1);
+
+        await grid.GetByRole(AriaRole.Button, new() { Name = "Choose visible columns", Exact = true }).ClickAsync();
+        var owner = grid.GetByRole(AriaRole.Checkbox, new() { Name = "Owner", Exact = true });
+        await owner.ClickAsync();
+        await Expect(owner).ToBeCheckedAsync();
+        await Expect(header).ToBeVisibleAsync();
+        AssertNoUnexpectedBrowserErrors("workbench DataGrid rejected layout");
+    }
+
+    [Fact]
+    public async Task WorkbenchGridCommitsThePointerDragWidth()
+    {
+        BeginBrowserGateTest("workbench-pointer-resize");
+        var response = await Page.GotoAsync(server.Urls.ProductivityRenderMode("server", DemoDestinationUrls.English));
+        Assert.True(response?.Ok ?? false);
+        await Expect(Page.GetByTestId("productivity-workbench")).ToHaveAttributeAsync("data-bzs-interactive", "true");
+
+        var grid = Page.GetByTestId("productivity-workbench-grid");
+        var handle = grid.GetByRole(AriaRole.Separator, new() { Name = "Resize Owner column", Exact = true });
+        await Expect(handle).ToHaveAttributeAsync("aria-valuenow", new Regex(@"^\d+$"));
+        await handle.ScrollIntoViewIfNeededAsync();
+        var bounds = (await handle.BoundingBoxAsync())!;
+        var header = grid.Locator("thead th[data-bzs-data-grid-column='owner']");
+        var width = await MeasureWidthAsync(header);
+        var x = bounds.X + bounds.Width / 2;
+        var y = bounds.Y + bounds.Height / 2;
+        await Page.Mouse.MoveAsync(x, y);
+        await Page.Mouse.DownAsync();
+        await Page.Mouse.MoveAsync(x + 32, y, new() { Steps = 4 });
+        await Page.Mouse.UpAsync();
+
+        await Expect(header).ToHaveAttributeAsync("data-bzs-width", $"{Math.Round(width + 32)}px");
+        Assert.True(await MeasureWidthAsync(header) > width);
+        AssertNoUnexpectedBrowserErrors("workbench DataGrid pointer resize");
     }
 
     private static async Task<double> MeasureWidthAsync(ILocator locator) =>

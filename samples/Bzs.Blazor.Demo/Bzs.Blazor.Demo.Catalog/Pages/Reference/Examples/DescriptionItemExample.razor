@@ -1,0 +1,18 @@
+<BzsTextInput Label="@L("编辑批次编号", "Edit batch code")" @bind-Value="_code" />
+<BzsDescriptions>
+    @if (Alternate)
+    {
+        <BzsDescriptionItem Label="@L("批次编号", "Batch code")">
+            <code>@_code</code>
+            <div>@L("内部批次标识", "Internal batch identifier")</div>
+        </BzsDescriptionItem>
+    }
+    else
+    {
+        <BzsDescriptionItem Label="@L("批次编号", "Batch code")" Value="@_code" />
+    }
+</BzsDescriptions>
+
+@code {
+    private string _code = "BX-12";
+}

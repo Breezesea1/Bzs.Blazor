@@ -1,0 +1,92 @@
+@using System.Globalization
+@implements IDisposable
+
+<DemoShowcaseSection HeadingId="publish-task-title" Heading="@Text("发布任务", "Publishing task")">
+    <div class="status-pack-task">
+        <div class="status-pack-task__controls">
+            <label>
+                @Text("报告名称", "Report name")
+                <input @bind="_reportName" @bind:event="oninput" readonly="@IsPending" />
+            </label>
+            <BzsButton Disabled="@(!Interactive)"
+                       aria-disabled="@(IsPending ? "true" : null)"
+                       Click="PublishAsync">@Text("发布报告", "Publish report")</BzsButton>
+            <span>@Text("尝试次数", "Attempts") · @_attempts</span>
+        </div>
+
+        <BzsTaskStatus State="_state" Message="@TaskMessage"
+                       RetryText="@Text("重试发布", "Retry publishing")"
+                       RetryRequested="PublishAsync">
+            <ResultContent>
+                <BzsButton Click="OpenReport">@Text("查看发布的报告", "View published report")</BzsButton>
+                @if (_reportOpened)
+                {
+                    <p>@Text("已打开报告", "Report opened") · @_publishedName</p>
+                }
+            </ResultContent>
+        </BzsTaskStatus>
+    </div>
+</DemoShowcaseSection>
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+
+    private readonly CancellationTokenSource _lifetime = new();
+    private BzsTaskStatusState _state;
+    private string _reportName = Text("季度审阅", "Quarterly review");
+    private string? _publishedName;
+    private int _attempts;
+    private bool _reportOpened;
+
+    private bool IsPending => _state == BzsTaskStatusState.Pending;
+
+    private string TaskMessage => _state switch
+    {
+        BzsTaskStatusState.Pending => Text("正在发布报告…", "Publishing the report…"),
+        BzsTaskStatusState.Failed => Text("发布服务暂时不可用。请重试。", "The publishing service is temporarily unavailable. Try again."),
+        BzsTaskStatusState.Succeeded => Text("发布成功", "Publication complete") + $" · {_publishedName}",
+        _ => Text("报告已准备好发布。", "The report is ready to publish."),
+    };
+
+    private async Task PublishAsync()
+    {
+        if (IsPending)
+        {
+            return;
+        }
+
+        _state = BzsTaskStatusState.Pending;
+        _reportOpened = false;
+        var name = _reportName.Trim();
+        var attempt = ++_attempts;
+        var cancellationToken = _lifetime.Token;
+
+        try
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(1500), cancellationToken);
+            if (attempt == 1)
+            {
+                _state = BzsTaskStatusState.Failed;
+            }
+            else
+            {
+                _publishedName = name;
+                _state = BzsTaskStatusState.Succeeded;
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private void OpenReport() => _reportOpened = true;
+
+    public void Dispose()
+    {
+        _lifetime.Cancel();
+        _lifetime.Dispose();
+    }
+
+    private static string Text(string chinese, string english) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+}

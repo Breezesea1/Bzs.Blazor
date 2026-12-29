@@ -1,3 +1,4 @@
+@inject NavigationManager Navigation
 @inject IJSRuntime JS
 @inject IBzsToastService Toasts
 @implements IAsyncDisposable
@@ -9,30 +10,70 @@
          data-testid="landing-page"
          data-interactive="@(_isInteractive ? "true" : "false")">
     <header class="demo-landing-hero" data-testid="landing-hero">
-        <img class="demo-landing-hero-logo"
-             src="_content/Bzs.Blazor.Demo.Catalog/demo-logo.svg"
-             alt="@DemoText.Landing.HeroLogoAccessibleName"
-             width="72"
-             height="72" />
-        <p class="demo-eyebrow">@DemoText.Landing.HeroEyebrow</p>
-        <h1 id="landing-title">@DemoText.Landing.HeroTitle</h1>
-        <p class="demo-landing-hero-summary">@DemoText.Landing.HeroSummary</p>
-        <div class="demo-landing-cta-row">
-            <a class="demo-landing-cta demo-landing-cta--primary"
-               href="#landing-install"
-               data-enhance-nav="false"
-               data-testid="landing-cta-install">@DemoText.Landing.InstallCta</a>
-            <a class="demo-landing-cta demo-landing-cta--secondary"
-               href="#landing-component-groups"
-               data-enhance-nav="false"
-               data-testid="landing-cta-groups">@DemoText.Landing.GroupsCta</a>
-            <a class="demo-landing-github"
-               href="https://github.com/Breezesea1/Bzs.Blazor"
-               target="_blank"
-               rel="noopener noreferrer">
-                @DemoText.Landing.GitHubLink
-                <BzsIcon Icon="BzsIcons.ChevronRight" />
-            </a>
+        <div class="demo-landing-intro">
+            <div class="demo-landing-wordmark">
+                <img class="demo-landing-hero-logo"
+                     src="_content/Bzs.Blazor.Demo.Catalog/demo-logo.svg"
+                     alt="@DemoText.Landing.HeroLogoAccessibleName"
+                     width="44"
+                     height="44" />
+                <p class="demo-eyebrow">@DemoText.Landing.HeroEyebrow</p>
+            </div>
+            <h1 id="landing-title">@DemoText.Landing.HeroTitle</h1>
+            <p class="demo-landing-hero-summary">@DemoText.Landing.HeroSummary</p>
+            <div class="demo-landing-cta-row">
+                <a class="demo-landing-cta demo-landing-cta--primary"
+                   href="@FragmentLink("landing-install")"
+                   data-enhance-nav="false"
+                   data-testid="landing-cta-install">@DemoText.Landing.InstallCta</a>
+                <a class="demo-landing-cta demo-landing-cta--secondary"
+                   href="@FragmentLink("landing-component-groups")"
+                   data-enhance-nav="false"
+                   data-testid="landing-cta-groups">@DemoText.Landing.GroupsCta</a>
+                <a class="demo-landing-github"
+                   href="https://github.com/Breezesea1/Bzs.Blazor"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    @DemoText.Landing.GitHubLink
+                    <BzsIcon Icon="BzsIcons.ChevronRight" />
+                </a>
+            </div>
+        </div>
+        <div class="demo-landing-sample">
+            <BzsOpticalBackground Class="demo-landing-scene" Source="@GlassRibbon.Source">
+                <div class="demo-landing-instruments">
+                    <BzsThemeScope GlassQuality="BzsGlassQuality.Optical" Material="@HeroMaterial" Class="demo-lens-theme">
+                        <div class="demo-landing-track">
+                            <input @ref="_slider" type="range" min="0" max="100" step="1" value="56"
+                                   disabled="@(!_lensReady)" aria-label="@DemoText.Landing.LensPosition"
+                                   aria-describedby="landing-lens-help" />
+                            <BzsSurface Level="BzsSurfaceLevel.Elevated" Class="demo-landing-lens"
+                                        aria-hidden="true" data-testid="landing-lens">
+                                <span class="demo-landing-handle">
+                                    <BzsIcon Icon="BzsIcons.ChevronLeft" />
+                                    <BzsIcon Icon="BzsIcons.ChevronRight" />
+                                </span>
+                            </BzsSurface>
+                        </div>
+                    </BzsThemeScope>
+                    <BzsSurface Level="BzsSurfaceLevel.Elevated" Class="demo-landing-labs"
+                                Material="@HeroMaterial" role="group" aria-label="@DemoText.Landing.MaterialPreview">
+                        <div class="demo-landing-material">
+                            <label for="landing-material">@DemoText.Landing.GlassSurface</label>
+                            <BzsToggle Id="landing-material" @bind-Value="_heroGlass" Disabled="@(!_isInteractive)" />
+                        </div>
+                        <a href="@Links.To(DemoCatalogDestinations.MaterialLab)" data-enhance-nav="false">
+                            @DemoText.Chrome.MaterialLab
+                            <BzsIcon Icon="BzsIcons.ChevronRight" />
+                        </a>
+                        <a href="@Links.To(DemoCatalogDestinations.EffectsLab)">
+                            @DemoText.Chrome.EffectsLab
+                            <BzsIcon Icon="BzsIcons.ChevronRight" />
+                        </a>
+                    </BzsSurface>
+                </div>
+            </BzsOpticalBackground>
+            <p id="landing-lens-help">@DemoText.Landing.MoveLens</p>
         </div>
     </header>
 
@@ -52,7 +93,7 @@
                     <BzsButton Variant="BzsButtonVariant.Secondary">@DemoText.Landing.ButtonSecondary</BzsButton>
                     <BzsButton Variant="BzsButtonVariant.Outline">@DemoText.Landing.ButtonOutline</BzsButton>
                     <BzsButton Variant="BzsButtonVariant.Ghost">@DemoText.Landing.ButtonGhost</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Danger">@DemoText.Landing.ButtonDanger</BzsButton>
+                    <BzsButton Color="BzsColor.Error">@DemoText.Landing.ButtonDanger</BzsButton>
                 </div>
             </section>
             <section class="demo-landing-strip-panel" aria-label="@DemoText.Landing.StripFormHeading">
@@ -78,7 +119,7 @@
                                Disabled="@(!_isInteractive)"
                                Click="ShowToast"
                                data-testid="landing-show-toast">@DemoText.Landing.ShowToast</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Outline"
+                    <BzsButton Variant="BzsButtonVariant.Secondary"
                                Disabled="@(!_isInteractive)"
                                Click="OpenDialog"
                                data-testid="landing-open-dialog">@DemoText.Landing.OpenDialog</BzsButton>
@@ -91,18 +132,28 @@
         <header class="demo-landing-section-header">
             <h2 id="landing-install-title">@DemoText.Landing.InstallHeading</h2>
             <p>@DemoText.Landing.InstallSummary</p>
+            <p>@DemoText.Chrome.InstallationSummary</p>
+            <div class="demo-landing-cta-row" data-testid="landing-guides">
+                @foreach (var guide in DemoCatalogDestinations.Guides)
+                {
+                    <a class="demo-landing-cta demo-landing-cta--secondary" href="@Links.To(guide)">@DemoCatalogChrome.GetName(guide)</a>
+                }
+            </div>
         </header>
         <div class="demo-landing-install-card">
-            <pre class="demo-landing-snippet" data-testid="landing-install-snippet"><code>@InstallSnippet</code></pre>
+            <pre class="demo-landing-snippet" tabindex="0" data-testid="landing-install-snippet"><code>@InstallSnippet</code></pre>
             <div class="demo-landing-install-actions">
                 <BzsButton Variant="BzsButtonVariant.Secondary"
-                           Size="BzsButtonSize.Small"
+                           Size="BzsSize.Small"
                            Disabled="@(!_isInteractive)"
                            Click="CopyInstallAsync"
                            AccessibleName="@DemoText.Landing.CopyInstallAccessibleName"
                            data-testid="landing-copy">@DemoText.Landing.CopyInstall</BzsButton>
                 <span class="demo-landing-copy-status" role="status" data-testid="landing-copy-status">@(_copied ? DemoText.Landing.Copied : string.Empty)</span>
             </div>
+        </div>
+        <div data-testid="landing-registration">
+            <DemoRazorSnippet Code="@GuideExamples.Registration" Language="Program.cs" />
         </div>
     </section>
 
@@ -128,6 +179,7 @@
         <header class="demo-landing-section-header">
             <h2 id="landing-groups-title">@DemoText.Landing.GroupsHeading</h2>
             <p>@DemoText.Landing.GroupsSummary</p>
+            <a href="@Links.To(DemoCatalogDestinations.Components)">@DemoText.Chrome.AllComponents</a>
         </header>
         <div class="demo-landing-groups-grid">
             @for (var index = 0; index < ComponentGroups.Count; index++)
@@ -152,7 +204,7 @@
         </header>
         <article class="demo-landing-release-card">
             <div class="demo-release-entry-meta">
-                <BzsBadge Severity="BzsMessageSeverity.Information">
+                <BzsBadge Severity="BzsSeverity.Information">
                     <span data-testid="landing-release-version">@Latest.Version</span>
                 </BzsBadge>
                 <strong>@Latest.Status.Resolve(IsChinese)</strong>
@@ -208,10 +260,15 @@
     </ChildContent>
     <FooterContent>
         <BzsButton Variant="BzsButtonVariant.Primary"
-                   Size="BzsButtonSize.Small"
+                   Size="BzsSize.Small"
                    Click="CloseDialog"
                    data-testid="landing-dialog-close">@DemoText.Landing.DialogClose</BzsButton>
     </FooterContent>
 </BzsDialog>
 
 <BzsOverlayHost data-testid="landing-overlay-host" />
+
+@code {
+    private string FragmentLink(string fragment) =>
+        new UriBuilder(Navigation.Uri) { Fragment = fragment }.Uri.AbsoluteUri;
+}

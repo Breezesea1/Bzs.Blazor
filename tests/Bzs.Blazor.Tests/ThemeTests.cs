@@ -11,6 +11,22 @@ namespace Bzs.Blazor.Tests;
 public sealed class ThemeTests
 {
     [Fact]
+    public void BuiltInGlassIsIndependentOfModeAndCustomSettingsAreValidated()
+    {
+        using var context = new BunitContext();
+        var cut = context.Render<BzsThemeProvider>(p => p
+            .Add(x => x.Mode, BzsThemeMode.Dark)
+            .Add(x => x.ChildContent, "Preview"));
+        Assert.Equal("advanced", cut.Find("[data-bzs-theme]").GetAttribute("data-bzs-quality"));
+        Assert.DoesNotContain("<style", cut.Markup);
+        var adjusted = BzsThemes.Default with { Glass = new BzsGlassSettings { Opacity = 83 } };
+        cut.Render(p => p.Add(x => x.Theme, adjusted).Add(x => x.CspNonce, "nonce"));
+        Assert.Contains("--bzs-glass-opacity:83%", cut.Find("style").TextContent);
+        var invalid = adjusted with { Glass = adjusted.Glass with { Refraction = -1 } };
+        Assert.Throws<ArgumentOutOfRangeException>(() => cut.Render(p => p.Add(x => x.Theme, invalid)));
+    }
+
+    [Fact]
     public void BuiltInThemeRendersExternalCssSelectorsOnly()
     {
         using var context = new BunitContext();
@@ -86,6 +102,26 @@ public sealed class ThemeTests
                 GetContrastRatio(colors.Info, colors.Surface) >= 4.5,
                 $"{colors.Info} must contrast with surface {colors.Surface} by at least 4.5:1.");
         }
+    }
+
+    [Fact]
+    public void PaletteAndGeometryUseTheSharedRoleDefaults()
+    {
+        Assert.Equal("#584BE4", BzsThemes.Light.Primary);
+        Assert.Equal("#A9A2FF", BzsThemes.Dark.Primary);
+        foreach (var colors in new[] { BzsThemes.Light, BzsThemes.Dark })
+        {
+            Assert.True(GetContrastRatio(colors.Primary, colors.OnPrimary) >= 4.5);
+            foreach (var status in new[] { colors.SuccessColors, colors.WarningColors, colors.ErrorColors, colors.InfoColors })
+            {
+                Assert.True(GetContrastRatio(status.Text, status.Fill) >= 4.5);
+                Assert.True(GetContrastRatio(status.Edge, status.Fill) >= 3);
+                Assert.True(GetContrastRatio(status.Text, status.Hover) >= 4.5);
+            }
+        }
+        Assert.Equal("0.875rem", BzsThemes.Default.Shape.ContainerRadius);
+        Assert.Equal("1.25rem", BzsThemes.Default.Shape.ModalRadius);
+        Assert.NotEqual(BzsThemes.Default.DarkDepth.FloatingShadow, BzsThemes.Default.DarkDepth.ModalShadow);
     }
 
     [Fact]
@@ -294,7 +330,35 @@ public sealed class ThemeTests
         Assert.Equal(BzsThemeMode.Dark, requestedMode);
         Assert.Equal(BzsDensity.Comfortable, requestedDensity);
         Assert.Equal(BzsThemeMode.Light, cut.Instance.Mode);
-        Assert.Equal(BzsDensity.Compact, cut.Instance.Density);
+        Assert.Equal(BzsDensity.Auto, cut.Instance.Density);
+    }
+
+    [Fact]
+    public void PartialScopeKeepsLocalMaterialWhenParentPaletteAndDensityChange()
+    {
+        using var context = new BunitContext();
+        RenderFragment content = builder =>
+        {
+            builder.OpenComponent<BzsThemeScope>(0);
+            builder.AddAttribute(1, nameof(BzsThemeScope.Material), BzsMaterial.Solid);
+            builder.AddAttribute(2, nameof(BzsThemeScope.ChildContent), (RenderFragment)(child =>
+            {
+                child.OpenComponent<ThemeContextProbe>(0);
+                child.CloseComponent();
+            }));
+            builder.CloseComponent();
+        };
+        var cut = context.Render<BzsThemeProvider>(p => p.Add(x => x.ChildContent, content));
+        var probe = cut.FindComponent<ThemeContextProbe>();
+        Assert.Equal(BzsMaterial.Solid, probe.Instance.Context.Material);
+        Assert.Equal(BzsThemes.Light, probe.Instance.Context.Theme.LightColors);
+        var purple = BzsThemes.Default with { LightColors = BzsThemes.Light with { Primary = "#441198" } };
+        cut.Render(p => p.Add(x => x.Theme, purple).Add(x => x.CspNonce, "outer")
+            .Add(x => x.Density, BzsDensity.Comfortable));
+        Assert.Equal("#441198", probe.Instance.Context.Theme.LightColors.Primary);
+        Assert.Equal(BzsDensity.Comfortable, probe.Instance.Context.Density);
+        Assert.Equal(BzsMaterial.Solid, probe.Instance.Context.Material);
+        Assert.Single(cut.FindAll("style"));
     }
 
     [Fact]
@@ -461,15 +525,41 @@ public sealed class ThemeTests
         ("scrim", colors.Scrim),
         ("shadow-raised", depth.RaisedShadow),
         ("shadow-inset", depth.InsetShadow),
-        ("shadow-overlay", depth.OverlayShadow),
         ("shadow-focus", depth.FocusShadow),
+        ("shadow-elevated", depth.ElevatedShadow),
+        ("shadow-floating", depth.FloatingShadow),
+        ("shadow-modal", depth.ModalShadow),
+        ("success-text", colors.SuccessColors.Text),
+        ("success-fill", colors.SuccessColors.Fill),
+        ("success-edge", colors.SuccessColors.Edge),
+        ("success-hover", colors.SuccessColors.Hover),
+        ("warning-text", colors.WarningColors.Text),
+        ("warning-fill", colors.WarningColors.Fill),
+        ("warning-edge", colors.WarningColors.Edge),
+        ("warning-hover", colors.WarningColors.Hover),
+        ("error-text", colors.ErrorColors.Text),
+        ("error-fill", colors.ErrorColors.Fill),
+        ("error-edge", colors.ErrorColors.Edge),
+        ("error-hover", colors.ErrorColors.Hover),
+        ("info-text", colors.InfoColors.Text),
+        ("info-fill", colors.InfoColors.Fill),
+        ("info-edge", colors.InfoColors.Edge),
+        ("info-hover", colors.InfoColors.Hover),
     ];
 
     private static (string Name, string Value)[] SharedRecordTokens(BzsTheme theme) =>
     [
+        ("glass-opacity", $"{theme.Glass.Opacity}%"),
+        ("glass-blur", $"{theme.Glass.Blur}px"),
+        ("glass-saturation", $"{theme.Glass.Saturation}%"),
+        ("glass-intensity", $"{theme.Glass.Intensity}%"),
+        ("glass-radius", $"{theme.Glass.Radius}px"),
+        ("glass-refraction", $"{theme.Glass.Refraction}px"),
+        ("radius-small", theme.Shape.SmallRadius),
         ("radius-control", theme.Shape.ControlRadius),
         ("radius-container", theme.Shape.ContainerRadius),
-        ("radius-overlay", theme.Shape.OverlayRadius),
+        ("radius-floating", theme.Shape.FloatingRadius),
+        ("radius-modal", theme.Shape.ModalRadius),
         ("border-width", theme.Shape.BorderWidth),
         ("font-family", theme.Typography.FontFamily),
         ("font-size", theme.Typography.FontSize),
@@ -477,17 +567,29 @@ public sealed class ThemeTests
         ("line-height", theme.Typography.LineHeight),
         ("font-weight-regular", theme.Typography.FontWeightRegular),
         ("font-weight-medium", theme.Typography.FontWeightMedium),
+        ("font-weight-semibold", theme.Typography.FontWeightSemibold),
         ("font-weight-bold", theme.Typography.FontWeightBold),
         ("motion-fast", theme.Motion.FastDuration),
         ("motion-normal", theme.Motion.NormalDuration),
         ("motion-slow", theme.Motion.SlowDuration),
         ("motion-easing", theme.Motion.Easing),
+        ("space-1", "0.125rem"),
+        ("space-2", "0.25rem"),
+        ("space-3", "0.5rem"),
+        ("space-4", "0.75rem"),
+        ("space-5", "1rem"),
+        ("space-6", "1.25rem"),
+        ("space-7", "1.5rem"),
+        ("space-8", "2rem"),
+        ("space-9", "2.5rem"),
+        ("space-10", "3rem"),
     ];
 
     private static (string Name, string Value)[] CssOnlyStructuralTokens() =>
     [
+        ("radius-pill", "999px"),
         ("control-height", "2.25rem"),
-        ("control-padding-inline", "0.75rem"),
+        ("control-padding-inline", "var(--bzs-space-4)"),
         ("control-gap", "0.5rem"),
         ("layout-spacing-extra-small", "0.25rem"),
         ("layout-spacing-small", "0.5rem"),
@@ -535,7 +637,7 @@ public sealed class ThemeTests
         foreach (var name in (string[])
                  [
                      "border", "border-subtle", "focus-ring",
-                     "shadow-raised", "shadow-inset", "shadow-overlay", "shadow-focus",
+                     "shadow-raised", "shadow-inset", "shadow-floating", "shadow-modal", "shadow-elevated", "shadow-focus",
                  ])
         {
             Assert.Equal(

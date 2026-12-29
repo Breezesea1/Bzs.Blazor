@@ -1,0 +1,14 @@
+<BzsTextInput Label="@L("粒子文字", "Particle text")" UpdateMode="BzsInputUpdateMode.Input" @bind-Value="_text" />
+<p>@(Alternate ? L("文字粒子", "Text particles") : L("星空粒子", "Star field"))</p>
+
+<BzsParticleSurface Presentation="@(Alternate ? BzsParticlePresentation.Text : BzsParticlePresentation.Stars)"
+                    Text="@_text" Count="500" Quality="BzsEffectQuality.Low" role="group"
+                    aria-label="@L("粒子图案", "Particle pattern")">
+    <FallbackContent>
+        <p>@L("使用静态文字说明代替粒子场景。", "A static caption substitutes for the particle scene.")</p>
+    </FallbackContent>
+</BzsParticleSurface>
+
+@code {
+    private string? _text = L("轨道", "ORBIT");
+}

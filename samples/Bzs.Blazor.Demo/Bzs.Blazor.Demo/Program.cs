@@ -72,8 +72,17 @@ app.UseRequestLocalization();
 
 app.Use(async (context, next) =>
 {
+    // Only the live theme editor needs a response-specific style nonce.
+    var stylePolicy = "style-src 'self'";
+    if (context.Request.Path.StartsWithSegments("/labs/material"))
+    {
+        var nonce = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(24));
+        context.Items["BzsLabNonce"] = nonce;
+        stylePolicy += $" 'nonce-{nonce}'";
+    }
+
     context.Response.Headers.ContentSecurityPolicy =
-        "default-src 'self' data: blob:; style-src 'self'; " +
+        $"default-src 'self' data: blob:; {stylePolicy}; " +
         "script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; " +
         "connect-src 'self' ws: wss: blob:; worker-src 'self' blob:; img-src 'self' data:; font-src 'self'";
 

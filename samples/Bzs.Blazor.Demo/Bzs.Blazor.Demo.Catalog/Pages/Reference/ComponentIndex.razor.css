@@ -1,0 +1,177 @@
+.bzs-reference-index {
+    --bzs-reference-rule: var(--bzs-hairline);
+    min-inline-size: 0;
+}
+
+.bzs-reference-index-header {
+    gap: .75rem;
+}
+
+.bzs-reference-index .bzs-reference-index-header h1 {
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    line-height: 1.05;
+    letter-spacing: -.04em;
+}
+
+.bzs-reference-index .bzs-reference-index-header p {
+    max-inline-size: 56ch;
+}
+
+.bzs-reference-find {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .75rem 1rem;
+    padding: clamp(.875rem, 2.5vw, 1.5rem);
+    border-radius: var(--bzs-radius-container);
+    background:
+        radial-gradient(ellipse at 8% 100%, color-mix(in srgb, var(--bzs-primary) 12%, transparent), transparent 72%),
+        var(--bzs-surface-raised);
+    box-shadow: var(--bzs-shadow-elevated);
+}
+
+.bzs-reference-find ::deep label {
+    color: var(--bzs-text);
+}
+
+.bzs-reference-find ::deep > :first-child {
+    flex: 2 1 20rem;
+    min-inline-size: 0;
+}
+
+.bzs-reference-group-filter {
+    display: grid;
+    flex: 1 1 12rem;
+    gap: .375rem;
+    min-inline-size: 0;
+    font-size: .875rem;
+}
+
+.bzs-reference-group-filter select {
+    inline-size: 100%;
+    min-block-size: var(--bzs-control-height, 2.25rem);
+    padding-block: .375rem;
+    padding-inline: .625rem;
+    border: 1px solid var(--bzs-field-edge);
+    border-radius: var(--bzs-radius-control);
+    font: inherit;
+    color: var(--bzs-text);
+    background: var(--bzs-field-fill);
+}
+
+.bzs-reference-find output {
+    padding-block: .5rem;
+    color: var(--bzs-text);
+    font-size: .875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.bzs-reference-index ::deep .bzs-reference-index-group {
+    display: grid;
+    gap: .5rem;
+    min-inline-size: 0;
+    border-block-start: 1px solid var(--bzs-reference-rule);
+    padding-block-start: 1rem;
+}
+
+.bzs-reference-index ::deep .bzs-reference-index-group h2 {
+    margin: 0;
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    line-height: 1.3;
+    font-weight: 680;
+}
+
+.bzs-reference-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+    gap: .75rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bzs-reference-list li {
+    min-inline-size: 0;
+    padding: .125rem 0 .5rem;
+    overflow-wrap: anywhere;
+}
+
+.bzs-reference-list a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .125rem .5rem;
+    min-block-size: 2.75rem;
+    padding: .375rem .625rem;
+    border-radius: var(--bzs-radius-control);
+    color: var(--bzs-text);
+    text-decoration: none;
+}
+
+.bzs-reference-list a:hover {
+    background: var(--bzs-control-fill);
+}
+
+.bzs-reference-list a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.bzs-reference-list a:focus-visible,
+.bzs-reference-group-filter select:focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}
+
+.bzs-reference-list strong {
+    grid-column: 1;
+    font-size: 1rem;
+    font-weight: 680;
+}
+
+.bzs-reference-list code {
+    grid-column: 1;
+    color: var(--bzs-primary);
+    font-size: .8125rem;
+}
+
+.bzs-reference-list a ::deep svg {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--bzs-text-muted);
+}
+
+.bzs-reference-list p {
+    margin: .25rem .625rem 0;
+    max-inline-size: 45ch;
+    color: var(--bzs-text-muted);
+    line-height: 1.5;
+    font-size: .875rem;
+}
+
+@media (pointer: coarse) {
+    .bzs-reference-group-filter select {
+        min-block-size: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .bzs-reference-find {
+        background: var(--bzs-surface-raised);
+    }
+}
+
+@media (forced-colors: active) {
+    .bzs-reference-group-filter select {
+        border-color: CanvasText;
+    }
+
+    .bzs-reference-list a,
+    .bzs-reference-list code {
+        color: LinkText;
+    }
+
+    .bzs-reference-list strong {
+        text-decoration: underline;
+    }
+}

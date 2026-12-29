@@ -4,19 +4,21 @@
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
 <span @ref="_rootElement" @attributes="RootAttributes">
-    <button id="@_triggerId"
-            type="button"
-            class="bzs-menu__trigger"
-            data-bzs-anchor="true"
-            aria-haspopup="menu"
-            aria-expanded="@(Open ? "true" : "false")"
-            aria-controls="@_menuId"
-            aria-label="@EffectiveTriggerAccessibleName"
-            disabled="@Disabled"
-            @onclick="ToggleAsync"
-            @onkeydown="HandleTriggerKeyDownAsync">
+    <BzsButton Id="@_triggerId"
+               Class="bzs-menu__trigger"
+               Variant="@TriggerVariant"
+               Color="@TriggerColor"
+               Size="@TriggerSize"
+               Disabled="@Disabled"
+               AccessibleName="@EffectiveTriggerAccessibleName"
+               Click="ToggleAsync"
+               data-bzs-anchor="true"
+               aria-haspopup="menu"
+               aria-expanded="@(Open ? "true" : "false")"
+               aria-controls="@(Open ? _menuId : null)"
+               @onkeydown="HandleTriggerKeyDownAsync">
         @TriggerContent
-    </button>
+    </BzsButton>
     @if (Open)
     {
         <ul id="@_menuId"
@@ -25,6 +27,7 @@
             aria-label="@EffectiveAccessibleName"
             aria-labelledby="@MenuLabelledBy"
             data-bzs-anchored-panel="true"
+            popover="manual"
             data-bzs-placement="@PlacementName">
             <CascadingValue Value="@((IBzsMenuOwner)this)" IsFixed="true">
                 @ChildContent

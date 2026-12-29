@@ -27,7 +27,10 @@
     }
     else
     {
-    <div class="bzs-multi-select" data-bzs-anchored-keys="listbox" @ref="_rootReference">
+    <div class="bzs-multi-select" data-bzs-anchored-keys="listbox"
+         data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"
+         data-bzs-density="@(Density is { } density ? BzsAppearanceNames.Name(density) : null)"
+         @ref="_rootReference">
         <button @attributes="TriggerAttributes"
                 @onclick="ToggleAsync"
                 @onkeydown="HandleKeyDown">
@@ -54,6 +57,7 @@
         {
             <div class="bzs-multi-select__panel"
                  data-bzs-select-panel="true"
+                 popover="manual"
                  data-bzs-anchored-panel="true"
                  data-bzs-anchored-width="match">
                 @if (SearchEnabled)
@@ -93,6 +97,7 @@
                     {
                         @for (var index = 0; index < FilteredOptions.Count; index++)
                         {
+                            var visibleIndex = index;
                             var option = FilteredOptions[index];
                             var selected = IsSelected(option.Value);
                             <button id="@GetOptionId(option)"
@@ -103,7 +108,7 @@
                                     class="@GetOptionClass(index, selected, option.Disabled)"
                                     aria-selected="@(selected ? "true" : "false")"
                                     disabled="@option.Disabled"
-                                    @onmouseenter="() => Activate(index)"
+                                    @onpointerdown="() => Activate(visibleIndex)"
                                     @onclick="() => ToggleOptionAsync(option)">
                                 <span class="bzs-multi-select__check" aria-hidden="true">
                                     @if (selected)

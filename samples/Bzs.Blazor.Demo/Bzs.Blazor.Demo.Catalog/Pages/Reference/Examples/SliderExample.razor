@@ -1,0 +1,14 @@
+<BzsSlider Label="@L("音量", "Volume")" Min="0" Max="100" Step="@(Alternate ? 10 : 5)" @bind-Value="_volume" />
+<output>@L("音量", "Volume") · @_volume%</output>
+
+@code {
+    private decimal _volume = 40;
+
+    protected override void OnParametersSet()
+    {
+        if (Alternate)
+        {
+            _volume = Math.Round(_volume / 10, MidpointRounding.AwayFromZero) * 10;
+        }
+    }
+}

@@ -101,8 +101,41 @@ public sealed class SelectInteractionTests
         option.Click();
 
         Assert.Equal("review", model.Choice);
+        // The callback target is a plain model. Supply its accepted value as
+        // a component owner does on its next render.
+        cut.Render();
         Assert.Equal("false", cut.Find("[role='combobox']").GetAttribute("aria-expanded"));
         Assert.Equal("review", cut.Find("input[type='hidden']").GetAttribute("value"));
+    }
+
+    [Fact]
+    public void TypeaheadActivatesAnOptionWithoutCommittingAndTheOwnerCanDecline()
+    {
+        using var context = CreateContext();
+        var model = new SelectionModel { Choice = "production" };
+        var requests = new List<string>();
+        var cut = context.Render<BzsSelect<string>>(parameters => parameters
+            .Add(component => component.Value, model.Choice)
+            .Add(component => component.ValueExpression, () => model.Choice)
+            .Add(component => component.ValueChanged, (string candidate) => requests.Add(candidate))
+            .Add(component => component.SearchEnabled, false)
+            .Add(component => component.Options, Options));
+
+        var trigger = cut.Find("[role=combobox]");
+        trigger.KeyDown(new KeyboardEventArgs { Key = "r" });
+        var target = cut.FindAll("[role=option]").Single(option => option.TextContent.Contains("Review"));
+        Assert.Equal(target.Id, trigger.GetAttribute("aria-activedescendant"));
+        Assert.Empty(requests);
+        Assert.Contains("Production", trigger.TextContent);
+        trigger.KeyDown(new KeyboardEventArgs { Key = "Escape" });
+        Assert.Empty(requests);
+        trigger.KeyDown(new KeyboardEventArgs { Key = "ArrowDown" });
+        trigger.KeyDown(new KeyboardEventArgs { Key = "End" });
+        trigger.KeyDown(new KeyboardEventArgs { Key = "Enter" });
+        Assert.Equal(["review"], requests);
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Contains("Production", trigger.TextContent);
+        Assert.Equal("production", cut.Find("input[type=hidden]").GetAttribute("value"));
     }
 
     [Fact]
@@ -204,6 +237,30 @@ public sealed class SelectInteractionTests
 
         Assert.Equal(string.Empty, cut.Find("input[type='search']").GetAttribute("value"));
         Assert.Equal(Options.Count, cut.FindAll("[role='option']").Count);
+    }
+
+    [Fact]
+    public void DeclinedMultiSelectRequestKeepsAllAcceptedKeysIncludingUnloadedValues()
+    {
+        using var context = CreateContext();
+        var model = new SelectionModel { Choices = ["production", "archived"] };
+        var changes = new List<IReadOnlyList<string>>();
+        var cut = context.Render<BzsMultiSelect<string>>(parameters => parameters
+            .Add(p => p.Value, model.Choices)
+            .Add(p => p.ValueChanged, (IReadOnlyList<string> candidate) => changes.Add(candidate))
+            .Add(p => p.ValueExpression, () => model.Choices)
+            .Add(p => p.Options, Options)
+            .Add(p => p.SearchEnabled, false));
+        var trigger = cut.Find("[role=combobox]");
+        trigger.KeyDown("ArrowDown");
+        trigger.KeyDown("End");
+        trigger.KeyDown("Enter");
+        Assert.Equal(["production", "review", "archived"], Assert.Single(changes));
+        var selected = Assert.Single(cut.FindAll("[role=option][aria-selected=true]"));
+        Assert.Contains("Production", selected.TextContent);
+        trigger.KeyDown("Escape");
+        Assert.Equal("false", trigger.GetAttribute("aria-expanded"));
+        Assert.Equal("production", Assert.Single(cut.FindAll("input[type=hidden]")).GetAttribute("value"));
     }
 
     [Fact]
@@ -522,6 +579,7 @@ public sealed class SelectInteractionTests
         cut.Find("[role='combobox']").Click();
         cut.FindAll("[role='option']").Single(option => option.TextContent.Contains("Review", StringComparison.Ordinal)).Click();
 
+        cut.Render();
         Assert.NotSame(original, model.Choices);
         Assert.Equal(["production", "review"], model.Choices);
         Assert.Equal(
@@ -547,9 +605,11 @@ public sealed class SelectInteractionTests
         cut.Find("[role='combobox']").Click();
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Select all").Click();
         Assert.Equal(["production", "lighting", "review"], model.Choices);
+        cut.Render();
 
         cut.FindAll("button").Single(button => button.TextContent.Trim() == "Clear").Click();
         Assert.Equal(["lighting"], model.Choices);
+        cut.Render();
         Assert.True(cut.FindAll("button").Single(button => button.TextContent.Trim() == "Clear").HasAttribute("disabled"));
     }
 
@@ -585,13 +645,13 @@ public sealed class SelectInteractionTests
         var context = new BunitContext();
         context.Services.AddBzsBlazor();
         var overlayModule = context.JSInterop.SetupModule(BzsAnchoredOverlaySession.ModulePath);
-        overlayModule.SetupVoid("initialize", _ => true);
-        overlayModule.SetupVoid("setOpen", _ => true);
-        overlayModule.SetupVoid("setOpenAt", _ => true);
-        overlayModule.SetupVoid("dispose", _ => true);
+        overlayModule.SetupVoid("initialize", _ => true).SetVoidResult();
+        overlayModule.SetupVoid("setOpen", _ => true).SetVoidResult();
+        overlayModule.SetupVoid("setOpenAt", _ => true).SetVoidResult();
+        overlayModule.SetupVoid("dispose", _ => true).SetVoidResult();
         var module = context.JSInterop.SetupModule("./_content/Bzs.Blazor/Components/Form/BzsSelect.razor.js");
-        module.SetupVoid("initialize", _ => true);
-        module.SetupVoid("dispose", _ => true);
+        module.SetupVoid("initialize", _ => true).SetVoidResult();
+        module.SetupVoid("dispose", _ => true).SetVoidResult();
         return context;
     }
 

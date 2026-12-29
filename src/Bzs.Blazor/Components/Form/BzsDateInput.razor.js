@@ -25,7 +25,11 @@ function formatLocalDate(date) {
 export function focusActiveDay(instanceId) {
     const instance = instances.get(instanceId);
     if (!instance) return;
+    const document = instance.root.ownerDocument;
+    const source = document.activeElement;
+    if (source?.closest('[data-bzs-date-picker-period]')) return;
     requestAnimationFrame(() => {
+        if (document.activeElement !== source && document.activeElement !== document.body) return;
         instance.root
             .querySelector('[data-bzs-date-picker-day="true"][tabindex="0"]')
             ?.focus({ preventScroll: true });

@@ -1,0 +1,11 @@
+<BzsThemeProvider Mode="@(Dark ? BzsThemeMode.Dark : BzsThemeMode.Light)"
+                  Material="@OuterTheme.Material" GlassQuality="@OuterTheme.GlassQuality"
+                  Density="@(Alternate ? BzsDensity.Comfortable : BzsDensity.Compact)">
+    <BzsButton Click="() => _dark = !Dark">@L("切换内部配色", "Switch inner theme")</BzsButton>
+</BzsThemeProvider>
+
+@code {
+    [CascadingParameter] private BzsThemeContext OuterTheme { get; set; } = BzsThemeContext.Default;
+    private bool? _dark;
+    private bool Dark => _dark ?? OuterTheme.EffectiveMode == BzsThemeMode.Dark;
+}

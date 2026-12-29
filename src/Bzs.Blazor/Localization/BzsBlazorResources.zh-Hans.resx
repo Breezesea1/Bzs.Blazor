@@ -327,4 +327,15 @@
   <data name="BreadcrumbAccessibleName" xml:space="preserve">
     <value>面包屑导航</value>
   </data>
+  <data name="DataGridFreezeStartText" xml:space="preserve">
+    <value>固定到起始侧</value>
+  </data>
+  <data name="DataGridFreezeEndText" xml:space="preserve">
+    <value>固定到结束侧</value>
+  </data>
+  <data name="DataGridUnfreezeText" xml:space="preserve">
+    <value>取消固定列</value>
+  </data>
+  <data name="ConfirmationAccept" xml:space="preserve"><value>确认</value></data>
+  <data name="ConfirmationCancel" xml:space="preserve"><value>取消</value></data>
 </root>

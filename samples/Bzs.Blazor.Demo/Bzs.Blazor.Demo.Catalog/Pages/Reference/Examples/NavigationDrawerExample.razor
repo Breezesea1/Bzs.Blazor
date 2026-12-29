@@ -1,0 +1,27 @@
+<BzsAppShell>
+    <BzsNavigationDrawer Variant="BzsNavigationDrawerVariant.Temporary" @bind-Open="_open"
+                         AccessibleName="@L("项目导航", "Project navigation")"
+                         CloseOnBackdropClick="@(!Alternate)">
+        <BzsStack>
+            <BzsButton Click="() => _open = false">@L("关闭项目导航", "Close project navigation")</BzsButton>
+            <BzsButton Variant="BzsButtonVariant.Secondary" Click="() => ShowArchive(false)">@L("当前项目", "Current projects")</BzsButton>
+            <BzsButton Variant="BzsButtonVariant.Secondary" Click="() => ShowArchive(true)">@L("归档项目", "Archived projects")</BzsButton>
+        </BzsStack>
+    </BzsNavigationDrawer>
+    <BzsMainContent Landmark="false">
+        <BzsButton Click="() => _open = true">@L("打开项目导航", "Open project navigation")</BzsButton>
+        <h3>@(_archived ? L("归档项目", "Archived projects") : L("当前项目", "Current projects"))</h3>
+        <p>@(_archived ? L("冬季勘测", "Winter survey") : L("沿岸观测", "Coastal observations"))</p>
+    </BzsMainContent>
+</BzsAppShell>
+
+@code {
+    private bool _open;
+    private bool _archived;
+
+    private void ShowArchive(bool archived)
+    {
+        _archived = archived;
+        _open = false;
+    }
+}

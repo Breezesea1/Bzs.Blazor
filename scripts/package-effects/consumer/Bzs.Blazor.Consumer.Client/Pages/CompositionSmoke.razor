@@ -1,0 +1,66 @@
+@page "/composition-smoke"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Creative Effects composition</h1>
+<a href="static-smoke">Plain package page</a>
+<button disabled="@(!_ready)" @onclick="ToggleMount">Toggle composition</button>
+<button disabled="@(!_ready)" @onclick="Replay">Replay fade</button>
+<button disabled="@(!_ready)" @onclick="ToggleMotion">Toggle motion</button>
+
+<BzsThemeScope Motion="@(_motionOff ? BzsMotion.Off : BzsMotion.Smooth)">
+    @if (_mounted)
+    {
+        <BzsEffect role="region" aria-label="Composed card"
+                   Preset="CardPreset" Sequence="_sequence" SequenceCompleted="Complete">
+            <label for="card-note">Card note</label>
+            <input id="card-note" @onkeydown="ChangeLayers" />
+            <BzsButton Click="Save">Save changes</BzsButton>
+        </BzsEffect>
+    }
+    <output aria-label="Saved changes">@_saves</output>
+    <output aria-label="Completed sequences">@_completed</output>
+</BzsThemeScope>
+
+@code {
+    private bool _ready;
+    private bool _mounted = true;
+    private bool _halo = true;
+    private bool _motionOff;
+    private int _sequence;
+    private int _completed;
+    private int _saves;
+    private double _haloStrength = 0.8;
+
+    private BzsEffectPreset CardPreset => new([
+        new(BzsEffectKind.Halo) { Enabled = _halo, Strength = _haloStrength },
+        new(BzsEffectKind.Fade) { DurationMs = 340 },
+    ]);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void ChangeLayers(KeyboardEventArgs key)
+    {
+        if (key.Key == "F2")
+        {
+            _haloStrength = 0.25;
+        }
+        else if (key.Key == "F3")
+        {
+            _halo = !_halo;
+        }
+    }
+
+    private void ToggleMount() => _mounted = !_mounted;
+    private void Replay() => _sequence++;
+    private void Complete(int _) => _completed++;
+    private void ToggleMotion() => _motionOff = !_motionOff;
+    private void Save() => _saves++;
+}

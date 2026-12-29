@@ -115,6 +115,30 @@ public sealed class AutocompleteTests
     }
 
     [Fact]
+    public void DeclinedSuggestionNeverChangesTheAcceptedValueOrNativeFormPost()
+    {
+        using var context = CreateContext();
+        var provider = new DelegateProvider<string?>((_, _) =>
+            ValueTask.FromResult<IReadOnlyList<BzsAutocompleteOption<string?>>>([new("beta", "Beta")]));
+        var model = new AutocompleteModel { Choice = "existing" };
+        var proposed = new List<string?>();
+        var cut = context.Render<BzsAutocomplete<string?>>(parameters => parameters
+            .Add(p => p.Value, model.Choice)
+            .Add(p => p.ValueExpression, () => model.Choice)
+            .Add(p => p.Provider, provider)
+            .Add(p => p.DebounceDelay, TimeSpan.Zero)
+            .Add(p => p.ValueChanged, (string? candidate) => proposed.Add(candidate)));
+
+        var input = cut.Find("[role=combobox]");
+        input.Input("b");
+        Assert.Equal("existing", cut.Find("input[type=hidden]").GetAttribute("value"));
+        input.KeyDown("Enter");
+        Assert.Equal([null, "beta"], proposed);
+        Assert.Equal("existing", input.GetAttribute("value"));
+        Assert.Equal("existing", cut.Find("input[type=hidden]").GetAttribute("value"));
+    }
+
+    [Fact]
     public void StrictModeClearsTheOldSelectionAndRejectsUnmatchedText()
     {
         using var context = CreateContext();
@@ -158,6 +182,84 @@ public sealed class AutocompleteTests
         Assert.Equal("custom", cut.Find("[role='combobox']").GetAttribute("value"));
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("existing")]
+    public void ParentRerenderAfterTheInputCallbackPreservesThePendingSearch(string initial)
+    {
+        using var context = CreateContext();
+        var provider = new DelegateProvider<string?>((_, _) =>
+            ValueTask.FromResult<IReadOnlyList<BzsAutocompleteOption<string?>>>([new("alicia", "Alicia Santos")]));
+        var model = new AutocompleteModel { Choice = initial };
+        var cut = context.Render<BzsAutocomplete<string?>>(parameters => parameters
+            .Add(p => p.Value, model.Choice)
+            .Add(p => p.ValueExpression, () => model.Choice)
+            .Add(p => p.Provider, provider)
+            .Add(p => p.DebounceDelay, TimeSpan.Zero)
+            .Add(p => p.ValueChanged, value => model.Choice = value));
+
+        cut.Find("[role=combobox]").Input("Alicia");
+        Assert.Null(model.Choice);
+        cut.Render(parameters => parameters.Add(p => p.Value, model.Choice));
+        Assert.Equal("Alicia", cut.Find("[role=combobox]").GetAttribute("value"));
+        Assert.Equal("Alicia Santos", cut.Find("[role=option]").TextContent.Trim());
+        cut.Find("[role=combobox]").KeyDown("Enter");
+        cut.Render(parameters => parameters.Add(p => p.Value, model.Choice));
+        Assert.Equal("alicia", model.Choice);
+        Assert.Equal("Alicia Santos", cut.Find("[role=combobox]").GetAttribute("value"));
+        Assert.Equal("alicia", cut.Find("input[type=hidden]").GetAttribute("value"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DelayedClearDecisionAfterAnUnchangedParentRenderPreservesTheReplacementSearch(bool accept)
+    {
+        using var context = CreateContext();
+        var allowClear = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var clearRequested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var searches = new List<string>();
+        var provider = new DelegateProvider<string?>((query, _) =>
+        {
+            searches.Add(query);
+            return ValueTask.FromResult<IReadOnlyList<BzsAutocompleteOption<string?>>>([new("alicia", "Alicia Santos")]);
+        });
+        var model = new AutocompleteModel { Choice = "existing" };
+        IRenderedComponent<BzsAutocomplete<string?>>? cut = null;
+        cut = context.Render<BzsAutocomplete<string?>>(parameters => parameters
+            .Add(p => p.Value, model.Choice)
+            .Add(p => p.ValueExpression, () => model.Choice)
+            .Add(p => p.Provider, provider)
+            .Add(p => p.DebounceDelay, TimeSpan.Zero)
+            .Add(p => p.ValueChanged, async value =>
+            {
+                clearRequested.SetResult();
+                await allowClear.Task;
+                if (accept)
+                {
+                    model.Choice = value;
+                }
+                cut!.Render(updated => updated.Add(p => p.Value, model.Choice));
+            }));
+
+        var input = cut.Find("[role='combobox']").TriggerEventAsync("oninput", new ChangeEventArgs { Value = "Alicia" });
+        await clearRequested.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        cut.Render(updated => updated.Add(p => p.Value, model.Choice));
+        var postedValueWhilePending = cut.Find("input[type=hidden]").GetAttribute("value");
+        var queryWhilePending = cut.Find("[role='combobox']").GetAttribute("value");
+
+        allowClear.SetResult();
+        await input;
+
+        Assert.Equal("existing", postedValueWhilePending);
+        Assert.Equal("Alicia", queryWhilePending);
+        Assert.Equal(accept ? null : "existing", model.Choice);
+        Assert.Equal(accept ? "" : "existing", cut.Find("input[type=hidden]").GetAttribute("value"));
+        Assert.Equal("Alicia", cut.Find("[role='combobox']").GetAttribute("value"));
+        Assert.Equal(["Alicia"], searches);
+        Assert.Equal("Alicia Santos", cut.Find("[role='option']").TextContent.Trim());
+    }
+
     [Fact]
     public void KeyboardSelectionSkipsDisabledOptionsAndClearResetsTheValue()
     {
@@ -192,12 +294,14 @@ public sealed class AutocompleteTests
         input.KeyDown("Enter");
 
         Assert.Equal("beta", model.Choice);
+        cut.Render();
         Assert.Equal("Beta", cut.Find("[role='combobox']").GetAttribute("value"));
         Assert.Equal("false", cut.Find("[role='combobox']").GetAttribute("aria-expanded"));
 
         cut.Find("button[aria-label='Clear']").Click();
 
         Assert.Null(model.Choice);
+        cut.Render();
         Assert.Equal(string.Empty, cut.Find("[role='combobox']").GetAttribute("value"));
         Assert.Equal(2, changedFields.Count(field => field.Equals(new FieldIdentifier(model, nameof(model.Choice)))));
     }
@@ -343,6 +447,7 @@ public sealed class AutocompleteTests
         await cut.Find("[role='combobox']").TriggerEventAsync("onkeydown", new KeyboardEventArgs { Key = "Enter" });
 
         Assert.Equal("shared", model.Choice);
+        cut.Render();
         Assert.Equal("First enabled", cut.Find("[role='combobox']").GetAttribute("value"));
     }
 

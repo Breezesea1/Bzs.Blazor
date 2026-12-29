@@ -1,0 +1,21 @@
+@inject IBzsDialogService Dialogs
+
+<BzsButton Click="Review">@L("检查归档操作", "Review archive action")</BzsButton>
+<output>@_result</output>
+<BzsOverlayHost />
+
+@code {
+    private string? _result;
+
+    private async Task Review()
+    {
+        var answer = await Dialogs.ConfirmAsync(new BzsConfirmationOptions(
+            L("归档草稿？", "Archive draft?"), L("此示例只记录决定。", "Only the decision will be recorded."))
+        {
+            ConfirmText = L("归档", "Archive"),
+            Color = Alternate ? BzsColor.Error : BzsColor.Primary
+        });
+        _result = answer is { IsCompleted: true, Value: true }
+            ? L("已确认", "Confirmed") : L("未执行", "No action");
+    }
+}

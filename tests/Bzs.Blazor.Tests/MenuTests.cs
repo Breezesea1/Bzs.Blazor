@@ -12,6 +12,47 @@ namespace Bzs.Blazor.Tests;
 public sealed class MenuTests
 {
     [Fact]
+    public async Task PendingCommandIgnoresRepeatedActivationAndClosesOnce()
+    {
+        using var context = CreateContext();
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var activations = 0;
+        var closeRequests = new List<bool>();
+        var cut = context.Render<BzsMenu>(parameters => parameters
+            .Add(component => component.Open, true)
+            .Add(component => component.OpenChanged, value => closeRequests.Add(value))
+            .Add(component => component.TriggerContent, "Open actions")
+            .Add(component => component.ChildContent, (RenderFragment)(builder =>
+            {
+                builder.OpenComponent<BzsMenuItem>(0);
+                builder.AddAttribute(1, nameof(BzsMenuItem.Text), "Archive");
+                builder.AddAttribute(2, nameof(BzsMenuItem.Activated), EventCallback.Factory.Create(this, async () =>
+                {
+                    if (++activations == 1)
+                    {
+                        await completion.Task;
+                    }
+                }));
+                builder.CloseComponent();
+            })));
+
+        var item = cut.Find("[role='menuitem']");
+        var pending = item.ClickAsync(new MouseEventArgs());
+        try
+        {
+            await item.ClickAsync(new MouseEventArgs());
+            Assert.Equal(1, activations);
+        }
+        finally
+        {
+            completion.SetResult();
+            await pending;
+        }
+
+        Assert.Equal([false], closeRequests);
+    }
+
+    [Fact]
     public void NavigationSkipsDisabledItemsAndSupportsBoundariesAndTypeahead()
     {
         var disabled = new[] { false, true, false, false };
@@ -154,7 +195,7 @@ public sealed class MenuTests
     }
 
     [Fact]
-    public void PointerAndNativeKeyboardClicksInvokeCommandAndCheckRequestExactlyOnce()
+    public async Task PointerAndNativeKeyboardClicksInvokeCommandAndCheckRequestExactlyOnce()
     {
         using var context = CreateContext();
         var activationCount = 0;
@@ -172,7 +213,7 @@ public sealed class MenuTests
                     Activated: () => activationCount++,
                     CheckedChanged: value => checkedRequests.Add(value)))));
 
-        cut.Find("[role='menuitemcheckbox']").Click();
+        await cut.Find("[role='menuitemcheckbox']").ClickAsync(new MouseEventArgs());
         Assert.Equal(1, activationCount);
         Assert.Equal([true], checkedRequests);
         Assert.Equal(1, closeRequests);
@@ -180,7 +221,7 @@ public sealed class MenuTests
         var item = cut.Find("[role='menuitemcheckbox']");
         item.KeyDown("Enter");
         Assert.Equal(1, activationCount);
-        item.Click();
+        await item.ClickAsync(new MouseEventArgs());
         Assert.Equal(2, activationCount);
         Assert.Equal([true, true], checkedRequests);
         Assert.Equal(2, closeRequests);
@@ -188,7 +229,7 @@ public sealed class MenuTests
         item = cut.Find("[role='menuitemcheckbox']");
         item.KeyDown(" ");
         Assert.Equal(2, activationCount);
-        item.Click();
+        await item.ClickAsync(new MouseEventArgs());
         Assert.Equal(3, activationCount);
         Assert.Equal([true, true, true], checkedRequests);
         Assert.Equal(3, closeRequests);
@@ -306,6 +347,9 @@ public sealed class MenuTests
         module.SetupVoid(BzsAnchoredOverlaySession.SetOpenMethod, _ => true).SetVoidResult();
         module.SetupVoid(BzsAnchoredOverlaySession.SetOpenAtMethod, _ => true).SetVoidResult();
         module.SetupVoid(BzsAnchoredOverlaySession.DisposeMethod, _ => true).SetVoidResult();
+        var keyboardModule = context.JSInterop.SetupModule(BzsContextMenu.KeyboardModulePath);
+        keyboardModule.SetupVoid("attach", _ => true).SetVoidResult();
+        keyboardModule.SetupVoid("detach", _ => true).SetVoidResult();
         var openRequestCount = 0;
         var callbackEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var releaseCallback = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

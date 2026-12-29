@@ -34,7 +34,8 @@ public static class BzsBlazorServiceCollectionExtensions
         services.TryAddScoped<BzsToastService>(_ => new BzsToastService());
         services.TryAddScoped<IBzsToastService>(static provider =>
             provider.GetRequiredService<BzsToastService>());
-        services.TryAddScoped<BzsOverlayCoordinator>(_ => new BzsOverlayCoordinator());
+        services.TryAddScoped<BzsOverlayCoordinator>(static provider =>
+            new BzsOverlayCoordinator(provider.GetService<NavigationManager>()));
         services.TryAddScoped<BzsOverlayHostRegistry>(static provider =>
             new BzsOverlayHostRegistry(provider.GetRequiredService<BzsOverlayCoordinator>()));
         services.TryAddScoped<BzsDialogService>(static provider => new BzsDialogService(

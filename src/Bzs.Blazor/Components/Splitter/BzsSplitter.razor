@@ -1,0 +1,20 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+@inject IJSRuntime JS
+
+<div @attributes="RootAttributes">
+    @if (Toolbar is not null)
+    {
+        <div class="bzs-splitter__toolbar">@Toolbar</div>
+    }
+    <div @ref="_panes" class="bzs-splitter__panes" data-bzs-glass-layer="raised" data-bzs-splitter-axis="@(IsHorizontal ? "inline" : "block")"
+         data-bzs-splitter-size="@Number(AcceptedSize)" data-bzs-splitter-step="@Number(KeyboardStep)">
+        <div id="@_firstPaneId" class="bzs-splitter__pane"><div class="bzs-splitter__content">@FirstPane</div></div>
+        <div class="bzs-splitter__handle" role="separator" tabindex="0" aria-label="@EffectiveName"
+             aria-controls="@_firstPaneId" aria-orientation="@(IsHorizontal ? "vertical" : "horizontal")"
+             aria-valuemin="@Number(MinimumFirstPaneSize)" aria-valuemax="@Number(MaximumFirstPaneSize)"
+             aria-valuenow="@Number(AcceptedSize)" aria-valuetext="@SizeLabel"
+             aria-disabled="@(MinimumFirstPaneSize == MaximumFirstPaneSize ? "true" : null)"></div>
+        <div class="bzs-splitter__pane"><div class="bzs-splitter__content">@SecondPane</div></div>
+    </div>
+</div>

@@ -1,0 +1,97 @@
+.bzs-color-picker__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--bzs-space-2);
+    text-align: start;
+}
+
+.bzs-color-picker__trigger ::deep .bzs-icon {
+    margin-inline-start: auto;
+}
+
+.bzs-color-picker__panel {
+    box-sizing: border-box;
+    inline-size: min(20rem, calc(100vw - 1rem));
+    overflow: auto;
+    margin: 0;
+    padding: var(--bzs-panel-padding);
+    border: var(--bzs-border-width) solid var(--bzs-glass-edge);
+    border-radius: var(--bzs-radius-floating);
+    background-color: var(--bzs-surface-overlay);
+    color: var(--bzs-text);
+    box-shadow: var(--bzs-shadow-floating);
+}
+
+.bzs-color-picker__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bzs-space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.bzs-color-picker__swatches legend {
+    margin-block-end: var(--bzs-space-2);
+}
+
+.bzs-color-picker__swatch {
+    display: flex;
+    align-items: center;
+    gap: var(--bzs-space-2);
+    padding: var(--bzs-space-1) var(--bzs-space-2);
+    border: var(--bzs-border-width) solid transparent;
+    border-radius: var(--bzs-radius-control);
+    background-color: var(--bzs-control-fill);
+    box-shadow: var(--bzs-shadow-raised);
+    color: var(--bzs-text);
+    font: inherit;
+    cursor: pointer;
+}
+
+.bzs-color-picker__swatch[aria-pressed="true"] {
+    border-color: var(--bzs-primary);
+    font-weight: var(--bzs-font-weight-bold);
+}
+
+.bzs-color-picker__swatch:focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}
+
+.bzs-color-picker__chip,
+.bzs-color-picker__preview {
+    forced-color-adjust: none;
+    flex: none;
+    border: var(--bzs-border-width) solid var(--bzs-border);
+    border-radius: var(--bzs-radius-small);
+}
+
+.bzs-color-picker__preview {
+    display: block;
+    inline-size: 100%;
+    margin-block: var(--bzs-space-2);
+}
+
+.bzs-color-picker__channels {
+    display: grid;
+    gap: var(--bzs-space-2);
+    margin-block: var(--bzs-space-3);
+}
+
+.bzs-color-picker__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--bzs-space-2);
+    margin-block-start: var(--bzs-space-3);
+}
+
+@media (forced-colors: active) {
+    .bzs-color-picker__swatch { border-color: ButtonText; }
+
+    .bzs-color-picker__swatch[aria-pressed="true"] {
+        border-color: Highlight;
+    }
+}

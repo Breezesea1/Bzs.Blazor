@@ -293,6 +293,26 @@ public sealed class LayoutTests
     }
 
     [Fact]
+    public async Task ClosingWhileDrawerActivationIsPendingReleasesTheModalAfterActivationCompletes()
+    {
+        using var context = CreateInteractiveContext();
+        var module = context.JSInterop.SetupModule(BzsOverlayInterop.ModulePath);
+        var activation = module.SetupVoid(BzsOverlayInterop.ActivateNavigationDrawerMethod, _ => true);
+        module.SetupVoid(BzsOverlayInterop.DeactivateMethod, _ => true).SetVoidResult();
+        var cut = context.Render<BzsNavigationDrawer>(parameters => parameters
+            .Add(component => component.Open, true)
+            .Add(component => component.Variant, BzsNavigationDrawerVariant.Temporary));
+
+        activation.VerifyInvoke(BzsOverlayInterop.ActivateNavigationDrawerMethod, 1);
+        cut.Render(parameters => parameters.Add(component => component.Open, false));
+        var beforeCompletion = module.Invocations[BzsOverlayInterop.DeactivateMethod].Count;
+        activation.SetVoidResult();
+
+        await WaitUntilAsync(() => module.Invocations[BzsOverlayInterop.DeactivateMethod].Count > beforeCompletion);
+        Assert.Equal("true", cut.Find("nav").GetAttribute("aria-hidden"));
+    }
+
+    [Fact]
     public async Task OpenNavigationDrawerRetriesThroughFourTransientActivationFailures()
     {
         using var context = CreateInteractiveContext();
@@ -403,6 +423,7 @@ public sealed class LayoutTests
     public void ClosedNavigationDrawerIsRemovedFromKeyboardAndAccessibilityNavigation()
     {
         using var context = new BunitContext();
+        context.Renderer.SetRendererInfo(new RendererInfo("Static", isInteractive: false));
         var cut = context.Render<BzsNavigationDrawer>(parameters => parameters
             .Add(component => component.Id, "closed-navigation")
             .Add(component => component.Open, false)

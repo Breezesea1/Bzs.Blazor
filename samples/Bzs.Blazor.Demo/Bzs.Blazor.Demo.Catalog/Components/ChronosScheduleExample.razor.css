@@ -1,0 +1,4 @@
+/* A closed disclosure can leave layout rectangles for its hidden form controls. */
+details:not([open]) ::deep > form {
+    display: none;
+}

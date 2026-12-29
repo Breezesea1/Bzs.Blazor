@@ -1,6 +1,14 @@
-<PageTitle>Interactive WebAssembly - Bzs.Blazor</PageTitle>
+@using System.Globalization
 
-<RenderModeCatalog RuntimeName="Interactive WebAssembly"
-                   RuntimeStatus="Browser WebAssembly"
+<PageTitle>@DemoText.Chrome.InteractiveWebAssembly - Bzs.Blazor</PageTitle>
+
+<RenderModeCatalog RuntimeName="@DemoText.Chrome.InteractiveWebAssembly"
+                   RuntimeStatus="@RuntimeStatus"
                    RuntimeTestId="render-mode-webassembly"
                    IsInteractive="true" />
+
+@code {
+    private static string RuntimeStatus => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name)
+        ? "浏览器 WebAssembly"
+        : "Browser WebAssembly";
+}

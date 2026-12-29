@@ -4,10 +4,21 @@
 <BzsThemeProvider Mode="BzsThemeMode.Light" data-testid="static-theme">
     <h1>Static SSR package smoke</h1>
     <BzsSurface Level="BzsSurfaceLevel.Raised">
-        <BzsMessage Severity="BzsMessageSeverity.Information">
+        <BzsMessage Severity="BzsSeverity.Information">
             Package-only static markup is available.
         </BzsMessage>
-        <BzsProgress Value="42" AccessibleName="Package progress" />
+        <BzsAvatar Size="BzsSize.ExtraLarge" Initials="PK" AccessibleName="Package maintainer" />
+        <BzsBadge Severity="BzsSeverity.Success">Package ready</BzsBadge>
+        <BzsButton Variant="BzsButtonVariant.Outline" Color="BzsColor.Error">Remove draft</BzsButton>
+        <BzsProgress Value="42" Label="Package progress" />
+        <BzsNotificationCenter />
+        <BzsTaskStatus State="BzsTaskStatusState.Succeeded" Message="Package verification complete" />
+        <BzsThemeScope Density="BzsDensity.Compact">
+            <BzsDataGrid TItem="string" Items="PackageRows" Caption="Package checks"
+                         ShowPagination="false" ShowPageSizeSelector="false">
+                <BzsDataGridColumn TItem="string" Key="check" Title="Check" ValueSelector="check => check" />
+            </BzsDataGrid>
+        </BzsThemeScope>
         <BzsTabs AccessibleName="Static package tabs">
             <BzsTabItem Value="summary" Title="Summary">Static tab content.</BzsTabItem>
             <BzsTabItem Value="details" Title="Details">Static details content.</BzsTabItem>
@@ -89,6 +100,8 @@
         new("draft", "Draft"),
         new("review", "Review"),
     ];
+
+    private static readonly string[] PackageRows = ["Static markup available"];
 
     private static readonly IReadOnlyList<BzsSelectOption<string>> TargetOptions =
     [

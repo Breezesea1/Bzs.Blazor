@@ -1,0 +1,292 @@
+.bzs-reference-view ::deep .demo-reference-header h1 {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    line-height: 1.08;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+}
+
+.bzs-reference-view ::deep .demo-reference-title code {
+    padding: 0;
+    background: transparent;
+    color: var(--bzs-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.bzs-reference-view ::deep .bzs-reference-playground,
+.bzs-reference-view ::deep .bzs-reference-section {
+    display: grid;
+    gap: .75rem;
+    min-inline-size: 0;
+}
+
+.bzs-reference-view ::deep .bzs-reference-section > header {
+    padding-block-start: 1.25rem;
+    border-block-start: 1px solid var(--bzs-reference-rule);
+}
+
+.bzs-reference-view {
+    --bzs-reference-rule: var(--bzs-hairline);
+    min-inline-size: 0;
+}
+
+.bzs-reference-view ::deep .bzs-reference-playground > header h2,
+.bzs-reference-view ::deep .bzs-reference-section > header h2 {
+    font-size: 1.125rem;
+    font-weight: 680;
+    line-height: 1.3;
+}
+
+.bzs-reference-settings {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem .5rem;
+    min-inline-size: 0;
+}
+
+.bzs-reference-settings[hidden] {
+    display: none;
+}
+
+.bzs-reference-settings ::deep .bzs-reference-compare {
+    margin-inline-start: auto;
+}
+
+.bzs-reference-optics {
+    padding: var(--bzs-space-2);
+    border-radius: var(--bzs-radius-container);
+    background: var(--bzs-surface-inset);
+    box-shadow: var(--bzs-shadow-inset);
+}
+
+/* Only the preview scene changes. The page theme and copied example stay independent. */
+.bzs-reference-preview--no-blur ::deep :is(.bzs-optical-background, [data-bzs-theme]) {
+    --bzs-glass-blur: 0px;
+}
+
+.bzs-reference-preview--no-refraction ::deep :is(.bzs-optical-background, [data-bzs-theme]) {
+    --bzs-glass-refraction: 0px;
+}
+
+.bzs-reference-settings ::deep button {
+    max-inline-size: 100%;
+    min-block-size: 2rem;
+    text-align: start;
+    white-space: normal;
+}
+
+.bzs-reference-view ::deep .bzs-reference-playground > .bzs-reference-preview-theme.bzs-theme-provider {
+    padding: 0;
+    background: transparent;
+}
+
+.bzs-reference-preview {
+    --bzs-app-shell-min-block-size: 17rem;
+    --bzs-reference-violet: color-mix(in srgb, var(--bzs-primary) 22%, var(--bzs-canvas));
+    --bzs-reference-blue: light-dark(#bdcff5, #232d4c);
+    --bzs-reference-light: light-dark(#fff, #303052);
+    display: grid;
+    min-block-size: clamp(15rem, 29vw, 23rem);
+    min-inline-size: 0;
+    border-radius: var(--bzs-radius-modal, var(--bzs-radius-container));
+    background-color: var(--bzs-canvas);
+    background-image:
+        radial-gradient(ellipse 110% 128% at 22% -48%, transparent 73%,
+            color-mix(in srgb, var(--bzs-reference-light) 66%, transparent) 78%, transparent 86%),
+        radial-gradient(ellipse 72% 95% at 59% -22%,
+            var(--bzs-reference-light) 30%, transparent 68%),
+        radial-gradient(ellipse 90% 139% at 84% 118%,
+            var(--bzs-reference-violet) 38%,
+            color-mix(in srgb, var(--bzs-reference-blue) 72%, transparent) 56%,
+            transparent 73%),
+        radial-gradient(ellipse 67% 124% at 27% 118%,
+            var(--bzs-reference-blue) 28%, transparent 76%),
+        linear-gradient(138deg, transparent 30%, var(--bzs-reference-violet) 60%, var(--bzs-reference-light));
+    color: var(--bzs-text);
+    box-shadow: var(--bzs-shadow-elevated);
+    overflow-wrap: anywhere;
+}
+
+.bzs-reference-preview--optical ::deep .bzs-reference-scene {
+    background-color: var(--bzs-surface-overlay);
+}
+
+/* Expose the scene behind the small application shown in the drawer example. */
+.bzs-reference-preview--optical ::deep .bzs-app-shell,
+.bzs-reference-preview--optical ::deep .bzs-main-content {
+    background-color: transparent;
+}
+
+.bzs-reference-preview--optical ::deep .bzs-main-content {
+    display: grid;
+    place-content: center;
+    text-align: center;
+}
+
+.bzs-reference-preview--optical ::deep .bzs-navigation-drawer__content {
+    padding: var(--bzs-space-4);
+}
+
+.bzs-reference-preview--optical ::deep .bzs-task-status__actions {
+    text-align: center;
+}
+
+.bzs-reference-material-note {
+    margin: 0;
+    color: var(--bzs-text-muted);
+    font-size: var(--bzs-font-size-small);
+}
+
+.bzs-reference-material-note a {
+    color: var(--bzs-primary);
+    text-underline-offset: .18em;
+}
+
+.bzs-reference-preview--optical .bzs-reference-preview-content {
+    inline-size: min(100%, 24rem);
+    justify-self: center;
+    font-weight: var(--bzs-font-weight-medium);
+}
+
+.bzs-reference-preview--compact .bzs-reference-preview-content {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+}
+
+.bzs-reference-preview--wide .bzs-reference-preview-content {
+    inline-size: 100%;
+}
+
+/* Keep the gallery full width while its controls sit over the textured centre. */
+.bzs-reference-preview--wide ::deep .bzs-gallery .bzs-carousel__controls {
+    inline-size: min(100%, 24rem);
+    justify-self: center;
+}
+
+.bzs-reference-preview--optical ::deep .bzs-surface {
+    padding: var(--bzs-space-8);
+    text-align: center;
+}
+
+.bzs-reference-preview.bzs-reference-preview--solid {
+    background-image: none;
+}
+
+.bzs-reference-preview ::deep > .bzs-reference-scene {
+    display: grid;
+    min-inline-size: 0;
+    border-radius: inherit;
+}
+
+.bzs-reference-preview ::deep .bzs-reference-scene > .bzs-optical-background__content {
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+.bzs-reference-preview-content {
+    min-inline-size: 0;
+}
+
+.bzs-reference-preview > .bzs-reference-preview-content {
+    align-self: center;
+    padding: clamp(1rem, 4vw, 3rem);
+}
+
+.bzs-reference-preview-content ::deep .bzs-optical-background__content > .bzs-stack {
+    padding: clamp(.75rem, 3vw, 2rem);
+}
+
+.bzs-reference-preview-content ::deep .bzs-optical-background__content > .bzs-stack > .bzs-surface {
+    padding: 1rem;
+}
+
+.bzs-reference-preview--centered {
+    text-align: center;
+}
+
+.bzs-reference-preview--centered ::deep [data-bzs-anchored-panel],
+.bzs-reference-preview--centered ::deep [data-bzs-dialog],
+.bzs-reference-preview--centered ::deep [data-bzs-drawer] {
+    text-align: start;
+}
+
+.bzs-reference-preview-content > output,
+.bzs-reference-preview-content ::deep > output {
+    display: block;
+    margin-block-start: .75rem;
+}
+
+.bzs-reference-code ::deep .demo-reference-snippet {
+    border: 0;
+    background: var(--bzs-surface-raised);
+}
+
+.bzs-reference-code ::deep .demo-reference-snippet pre {
+    border: 0;
+    background: var(--bzs-surface-inset);
+}
+
+.bzs-reference-code ::deep .demo-reference-snippet figcaption button {
+    min-block-size: 2rem;
+}
+
+.bzs-reference-view ::deep .demo-reference-related a {
+    border: 0;
+    box-shadow: var(--bzs-shadow-raised);
+}
+
+.bzs-reference-api {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+    gap: 0 1.5rem;
+    max-inline-size: 100%;
+    margin-block: 0;
+    font-size: .9375rem;
+}
+
+.bzs-reference-api div {
+    padding: .625rem 0;
+    border-block-start: 1px solid var(--bzs-reference-rule);
+    overflow-wrap: anywhere;
+}
+
+.bzs-reference-api dt { font-weight: 600; }
+.bzs-reference-api dd { margin: .125rem 0 0; color: var(--bzs-text-muted); }
+.bzs-reference-api small { color: var(--bzs-text-muted); font-weight: 400; }
+
+@media (pointer: coarse) {
+    .bzs-reference-settings ::deep button,
+    .bzs-reference-code ::deep .demo-reference-snippet figcaption button {
+        min-block-size: 2.75rem;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .bzs-reference-preview {
+        background-image: none;
+    }
+
+    .bzs-reference-preview ::deep .bzs-reference-scene > .bzs-optical-background__image {
+        visibility: hidden;
+    }
+}
+
+@media (forced-colors: active) {
+    .bzs-reference-preview {
+        outline: 1px solid CanvasText;
+        outline-offset: -1px;
+    }
+
+    .bzs-reference-settings ::deep button[aria-pressed=true]:enabled {
+        color: HighlightText;
+        background: Highlight;
+        forced-color-adjust: none;
+    }
+
+    .bzs-reference-settings ::deep button[aria-pressed=true]:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}

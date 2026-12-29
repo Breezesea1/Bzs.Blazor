@@ -1,0 +1,19 @@
+.record-example {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bzs-space-5);
+}
+
+.record-example h3 { margin-block: 0 var(--bzs-space-3); }
+
+.record-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bzs-space-3);
+}
+
+.record-actions ::deep button {
+    max-inline-size: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

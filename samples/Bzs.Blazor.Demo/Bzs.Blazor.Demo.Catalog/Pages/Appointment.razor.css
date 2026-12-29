@@ -1,0 +1,3 @@
+.appointment-page { max-inline-size: 58rem; }
+
+.appointment-page ::deep .demo-panel { min-inline-size: 0; }

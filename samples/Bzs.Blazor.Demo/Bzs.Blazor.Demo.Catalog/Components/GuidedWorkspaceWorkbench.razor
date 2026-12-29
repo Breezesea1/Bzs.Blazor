@@ -1,0 +1,97 @@
+@using static Bzs.Blazor.Demo.Client.Components.GuidedWorkspaceText
+@inject IJSRuntime JS
+
+<fieldset class="bzs-guided-workspace-settings" disabled="@(!RendererInfo.IsInteractive)">
+    <legend>@T("工作区设置", "Workspace settings")</legend>
+    <div>
+        <label class="bzs-guided-workspace-field">
+            @T("窗格布局", "Pane layout")
+            <select @bind="_layout">
+                <option value="Automatic">@T("自动", "Automatic")</option>
+                <option value="Horizontal">@T("左右排列", "Side by side")</option>
+                <option value="Vertical">@T("上下排列", "Stacked")</option>
+            </select>
+        </label>
+        <label class="bzs-guided-workspace-field">
+            @T("键盘调整幅度", "Keyboard resize step")
+            <select @bind="_keyboardStep">
+                <option value="5">@T("5 个百分点", "5 percentage points")</option>
+                <option value="10">@T("10 个百分点", "10 percentage points")</option>
+            </select>
+        </label>
+    </div>
+</fieldset>
+
+<div @ref="_layoutRoot" class="bzs-guided-workspace-preview">
+    <BzsSplitter @bind-FirstPaneSize="_paneSize" MinimumFirstPaneSize="30" MaximumFirstPaneSize="70"
+                 Orientation="@Orientation" KeyboardStep="@_keyboardStep"
+                 AccessibleName="@T("调整交接和记录窗格", "Resize handoff and record panes")">
+        <Toolbar>
+            <div class="bzs-guided-workspace-toolbar" role="toolbar" aria-label="@T("交接操作", "Handoff actions")">
+                <BzsSplitButton @bind-Open="_menuOpen" PrimaryClick="Continue" PrimaryDisabled="@(!CanContinue)"
+                                MenuDisabled="@(!RendererInfo.IsInteractive)"
+                                MenuAccessibleName="@T("其他操作", "Other actions")">
+                    <PrimaryContent>@T("继续", "Continue")</PrimaryContent>
+                    <ChildContent>
+                        @if (_currentStep == Prepare)
+                        {
+                            <BzsMenuItem Text="@T("申请专项审核", "Request specialist review")" Activated="RequestSpecialistReview" />
+                        }
+                        else
+                        {
+                            <BzsMenuItem Text="@T("返回准备步骤", "Return to preparation")" Activated="ReturnToPreparation" />
+                        }
+                    </ChildContent>
+                </BzsSplitButton>
+                <p role="status">@_status</p>
+            </div>
+        </Toolbar>
+        <FirstPane>
+            <div class="bzs-guided-workspace-pane">
+                <h3>@T("交接步骤", "Handoff steps")</h3>
+                <BzsStepper Steps="@Steps" @bind-CurrentId="_currentStep" CompletedIds="@CompletedIds"
+                            AccessibleName="@T("交接进度", "Handoff progress")">
+                    <StepContent Context="step">
+                        <p>@StepInstructions(step.Id)</p>
+                    </StepContent>
+                </BzsStepper>
+                <BzsTextInput Label="@T("交接备注", "Handoff note")" @bind-Value="_note"
+                              UpdateMode="BzsInputUpdateMode.Input" Disabled="@(!RendererInfo.IsInteractive)" />
+            </div>
+        </FirstPane>
+        <SecondPane>
+            @{ var record = SelectedRecord; }
+            <div class="bzs-guided-workspace-pane">
+                <h3>@T("记录检查", "Record inspector")</h3>
+                <label class="bzs-guided-workspace-field">
+                    @T("设备记录", "Equipment record")
+                    <select @bind="_recordId" disabled="@(!RendererInfo.IsInteractive)">
+                        <option value="camera">@T("相机套件", "Camera kit")</option>
+                        <option value="recorder">@T("现场录音机", "Field recorder")</option>
+                    </select>
+                </label>
+                <BzsAccordion Items="@InspectorSections" @bind-ExpandedIds="_expandedSections" AllowMultiple="true" HeadingLevel="4">
+                    <SectionContent Context="section">
+                        @if (section.Id == "details")
+                        {
+                            <BzsDescriptions>
+                                <BzsDescriptionItem Label="@T("资产编号", "Asset ID")" Value="@record.AssetId" />
+                                <BzsDescriptionItem Label="@T("负责小组", "Owner")" Value="@record.Owner" />
+                            </BzsDescriptions>
+                            <BzsStatistic Label="@T("备用电池", "Spare batteries")" Value="@record.SpareBatteries" />
+                        }
+                        else
+                        {
+                            <BzsTimeline Items="@record.Events" />
+                        }
+                    </SectionContent>
+                </BzsAccordion>
+            </div>
+        </SecondPane>
+    </BzsSplitter>
+</div>
+
+<DemoShowcaseSection HeadingId="guided-workspace-razor" Heading="@T("Razor 用法", "Razor usage")" HeadingLevel="3"
+                     Description="@T("复制到已配置 Bzs.Blazor 的交互式 Razor 组件。代码以当前布局、窗格比例和键盘调整幅度开始。", "Copy into an interactive Razor component configured with Bzs.Blazor. The example starts with the current layout, pane share, and keyboard step.")">
+    <DemoRazorSnippet Code="@GuidedWorkspaceSource.Create(_paneSize, _keyboardStep, Orientation)" />
+</DemoShowcaseSection>

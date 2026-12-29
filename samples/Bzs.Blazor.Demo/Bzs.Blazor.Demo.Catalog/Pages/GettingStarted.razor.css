@@ -1,0 +1,19 @@
+.guide-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bzs-space-4);
+}
+
+.demo-page ::deep .guide-preview {
+    max-inline-size: 34rem;
+    padding: var(--bzs-space-5);
+    display: grid;
+    justify-items: start;
+    gap: var(--bzs-space-3);
+}
+
+.demo-page ::deep .guide-preview p {
+    min-block-size: 1.5em;
+    margin: 0;
+    overflow-wrap: anywhere;
+}

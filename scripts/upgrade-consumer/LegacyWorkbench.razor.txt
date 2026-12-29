@@ -1,0 +1,52 @@
+@page "/upgrade"
+@rendermode InteractiveServer
+@inject IBzsToastService Toasts
+
+<PageTitle>Review archive</PageTitle>
+<h1>Review archive</h1>
+<BzsThemeProvider Mode="BzsThemeMode.Light" Density="BzsDensity.Compact">
+    <BzsAvatar Initials="AS" Name="Alicia Santos" Size="BzsAvatarSize.Large" />
+    <BzsButton Disabled="@(!_ready)" Variant="BzsButtonVariant.Danger"
+               Size="BzsButtonSize.Small" Click="Archive">Archive draft</BzsButton>
+    <BzsMessage Severity="BzsMessageSeverity.Information">Check the selected records first.</BzsMessage>
+    <BzsDataGrid TItem="Report" Items="@Rows" ItemKey="row => row.Key"
+                 @bind-Page="_page" PageSize="2" PageSizeOptions="@PageSizes"
+                 Density="BzsDataGridDensity.Compact"
+                 SelectionMode="BzsDataGridSelectionMode.Multiple" @bind-SelectedItems="_selected"
+                 @bind-HiddenColumnKeys="_hidden" ShowColumnChooser="true"
+                 ShowPageSizeSelector="false" Caption="Reports" AccessibleName="Reports">
+        <BzsDataGridColumn TItem="Report" Key="name" Title="Report" Width="210px"
+                           ValueSelector="row => row.Name" />
+        <BzsDataGridColumn TItem="Report" Key="owner" Title="Owner" Width="160px"
+                           ValueSelector="row => row.Owner" />
+        <BzsDataGridColumn TItem="Report" Key="retired" Title="Legacy code"
+                           ValueSelector="row => row.Key" />
+    </BzsDataGrid>
+    <output data-testid="view-state">Page @_page · Selected @_selected.Count</output>
+    <BzsOverlayHost />
+</BzsThemeProvider>
+
+@code {
+    private sealed record Report(int Key, string Name, string Owner);
+    private static readonly Report[] Rows = [new(1, "Harbor", "Alicia"), new(2, "Inlet", "Noah"), new(3, "Channel", "Chen")];
+    private static readonly int[] PageSizes = [2];
+    private bool _ready;
+    private int _page = 1;
+    private IReadOnlyList<Report> _selected = [];
+    private IReadOnlyList<string> _hidden = ["retired"];
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Archive() => Toasts.Show(new BzsToastOptions
+    {
+        Message = "Draft archived",
+        Severity = BzsToastSeverity.Success,
+    });
+}

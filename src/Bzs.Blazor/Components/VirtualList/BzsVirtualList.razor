@@ -1,0 +1,8 @@
+@namespace Bzs.Blazor
+@typeparam TItem
+@typeparam TKey where TKey : notnull
+@inherits BzsComponentBase
+
+<BzsList TItem="TItem" TKey="TKey" Items="Items" ItemKey="ItemKey" ItemName="ItemName" Label="@Label"
+         ItemTemplate="ItemTemplate" EmptyContent="EmptyContent" ItemActivated="ItemActivated" IsItemSelected="IsItemSelected"
+         Virtualization="Settings" AdditionalAttributes="BuildAttributes()" />

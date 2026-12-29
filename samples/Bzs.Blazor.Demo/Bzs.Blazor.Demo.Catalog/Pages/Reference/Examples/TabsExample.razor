@@ -1,0 +1,9 @@
+<BzsTabs @bind-ActiveValue="_tab" AccessibleName="@L("工作计划", "Work plan")"
+         ActivationMode="@(Alternate ? BzsTabActivationMode.Manual : BzsTabActivationMode.Automatic)">
+    <BzsTabItem Value="today" Title="@L("今天", "Today")">@L("检查草稿", "Check drafts")</BzsTabItem>
+    <BzsTabItem Value="later" Title="@L("之后", "Later")">@L("准备发布", "Prepare release")</BzsTabItem>
+</BzsTabs>
+
+@code {
+    private string _tab = "today";
+}

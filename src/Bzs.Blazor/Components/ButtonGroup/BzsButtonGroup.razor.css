@@ -1,0 +1,7 @@
+.bzs-button-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-control-gap);
+    min-inline-size: 0;
+}

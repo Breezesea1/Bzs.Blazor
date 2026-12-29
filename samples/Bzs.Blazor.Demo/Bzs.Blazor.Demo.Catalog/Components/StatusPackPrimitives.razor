@@ -1,0 +1,82 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="identity-feedback-title" Heading="@Text("身份与状态", "Identity and status")">
+    <div class="status-pack-primitives">
+        <div class="status-pack-primitives__controls">
+            <label>
+                @Text("配色", "Status color scheme")
+                <select @bind="_mode">
+                    <option value="@BzsThemeMode.Light">@Text("浅色", "Light")</option>
+                    <option value="@BzsThemeMode.Dark">@Text("深色", "Dark")</option>
+                </select>
+            </label>
+            <label>
+                @Text("材质", "Status material")
+                <select @bind="_material">
+                    <option value="@BzsMaterial.Glass">@Text("玻璃", "Glass")</option>
+                    <option value="@BzsMaterial.Solid">@Text("实色", "Solid")</option>
+                </select>
+            </label>
+            <label>
+                @Text("密度", "Status density")
+                <select @bind="_density">
+                    <option value="@BzsDensity.Compact">@Text("紧凑", "Compact")</option>
+                    <option value="@BzsDensity.Comfortable">@Text("舒适", "Comfortable")</option>
+                </select>
+            </label>
+        </div>
+        <BzsThemeScope Mode="_mode" Material="_material" Density="_density" class="status-pack-primitives__surface">
+            <div class="status-pack-primitives__controls" aria-label="@Text("头像尺寸", "Avatar sizes")" role="group">
+                @foreach (var size in Enum.GetValues<BzsSize>())
+                {
+                    <BzsAvatar Size="size" AccessibleName="@SizeName(size)" Initials="BZ" />
+                }
+            </div>
+            <div class="status-pack-primitives__controls">
+                <span class="status-pack-primitives__avatar" aria-busy="@(!_loaded ? "true" : "false")"
+                      data-testid="status-pack-avatar-replacement">
+                    @if (_loaded)
+                    {
+                        <BzsAvatar AccessibleName="@Text("发布审阅员", "Release reviewer")" Initials="AL"
+                                   ImageUrl="data:image/png;base64,aW52YWxpZA==" Size="BzsSize.ExtraLarge" />
+                    }
+                    else
+                    {
+                        <BzsSkeleton Shape="BzsSkeletonShape.Circle" Size="BzsSize.ExtraLarge" />
+                    }
+                </span>
+                <BzsButton Disabled="@(!Interactive)" Click="ToggleProfile">@(_loaded ? Text("重置资料", "Reset profile") : Text("显示审阅员", "Show reviewer"))</BzsButton>
+            </div>
+            <div class="status-pack-primitives__controls">
+                <BzsBadge Severity="BzsSeverity.Success">@Text("审批已完成", "Approval completed")</BzsBadge>
+                <BzsChip StartIcon="BzsIcons.Check">@Text("已验证发布渠道", "Verified publication channel")</BzsChip>
+            </div>
+            <BzsEmptyState Title="@Text("没有待审阅项目", "No items awaiting review")"
+                           Description="@Text("所有发布审阅均已完成。", "All publication reviews are complete.")" />
+        </BzsThemeScope>
+    </div>
+</DemoShowcaseSection>
+
+@code {
+    [Parameter] public bool Interactive { get; set; }
+
+    private BzsThemeMode _mode = BzsThemeMode.Light;
+    private BzsMaterial _material = BzsMaterial.Glass;
+    private BzsDensity _density = BzsDensity.Compact;
+    private bool _loaded;
+
+    private void ToggleProfile() => _loaded = !_loaded;
+
+    private static string SizeName(BzsSize size) => size switch
+    {
+        BzsSize.ExtraSmall => Text("特小", "Extra small"),
+        BzsSize.Small => Text("小", "Small"),
+        BzsSize.Medium => Text("中", "Medium"),
+        BzsSize.Large => Text("大", "Large"),
+        BzsSize.ExtraLarge => Text("特大", "Extra large"),
+        _ => throw new ArgumentOutOfRangeException(nameof(size)),
+    };
+
+    private static string Text(string chinese, string english) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+}

@@ -1,0 +1,9 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<string?>
+
+<BzsMaskedInput Id="@InputId" Name="@InputName" Class="@PinClass" Style="@Style" Label="@Label"
+                Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression"
+                DisplayName="@DisplayName" Required="@Required" Disabled="@Disabled" ReadOnly="@ReadOnly"
+                Size="@Size" Shape="@Shape" Material="@Material" Density="@Density"
+                Mask="@_mask" Description="@PinDescription" Placeholder="@PinPlaceholder"
+                IncompleteValidationMessage="@PinError" AdditionalAttributes="@PinAttributes" />

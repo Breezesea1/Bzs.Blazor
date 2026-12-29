@@ -25,6 +25,7 @@
 }
 
 .bzs-divider--subtle {
+    border-color: var(--bzs-hairline);
     opacity: 0.75;
 }
 

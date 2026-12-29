@@ -1,0 +1,29 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+@inject IJSRuntime JS
+
+<div @ref="_root" @attributes="RootAttributes">
+    @for (var index = 0; index < Items.Count; index++)
+    {
+        var section = Items[index];
+        var toggleId = ElementId("toggle", index);
+        var panelId = ElementId("panel", index);
+        var expanded = _expanded.Contains(section.Id);
+        <div class="bzs-accordion__section" @key="section.Id">
+            <div role="heading" aria-level="@HeadingLevel" class="bzs-accordion__heading">
+                <button id="@toggleId" class="bzs-accordion__toggle" type="button" data-bzs-accordion-toggle data-bzs-glass-control=""
+                        aria-controls="@panelId" aria-expanded="@(expanded ? "true" : "false")" disabled="@section.Disabled"
+                        @onclick="() => RequestToggleAsync(section)">
+                    <span>@section.Label</span>
+                    <BzsIcon Icon="BzsIcons.ChevronDown" />
+                </button>
+            </div>
+            <div id="@panelId" class="bzs-accordion__panel" role="region" aria-labelledby="@toggleId" hidden="@(!expanded)">
+                @if (SectionContent is not null)
+                {
+                    @SectionContent(section)
+                }
+            </div>
+        </div>
+    }
+</div>

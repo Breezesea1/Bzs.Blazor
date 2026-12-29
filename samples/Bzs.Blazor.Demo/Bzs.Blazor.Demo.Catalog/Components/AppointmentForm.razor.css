@@ -1,0 +1,23 @@
+.appointment-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bzs-space-5);
+    margin-block-end: var(--bzs-space-5);
+}
+
+.appointment-status { margin-block: var(--bzs-space-3) 0; }
+.appointment-status:empty { margin: 0; }
+
+.appointment-result { margin-block-start: var(--bzs-space-5); }
+.appointment-result h3 { margin-block: 0 var(--bzs-space-3); }
+
+.appointment-result dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+    gap: var(--bzs-space-4);
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.appointment-result dt { color: var(--bzs-text-muted); }
+.appointment-result dd { margin-inline: 0; }

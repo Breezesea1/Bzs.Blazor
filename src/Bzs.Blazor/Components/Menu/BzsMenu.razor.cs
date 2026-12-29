@@ -38,6 +38,15 @@ public sealed partial class BzsMenu : BzsComponentBase, IBzsMenuOwner, IAsyncDis
     [Parameter]
     public string? TriggerAccessibleName { get; set; }
 
+    /// <summary>Gets or sets the treatment of the trigger button.</summary>
+    [Parameter] public BzsButtonVariant TriggerVariant { get; set; } = BzsButtonVariant.Secondary;
+
+    /// <summary>Gets or sets the optional semantic color of the trigger button.</summary>
+    [Parameter] public BzsColor? TriggerColor { get; set; }
+
+    /// <summary>Gets or sets the trigger size within its active density.</summary>
+    [Parameter] public BzsSize TriggerSize { get; set; } = BzsSize.Medium;
+
     /// <summary>Gets or sets the accessible name of the menu.</summary>
     [Parameter]
     public string? AccessibleName { get; set; }
@@ -163,16 +172,9 @@ public sealed partial class BzsMenu : BzsComponentBase, IBzsMenuOwner, IAsyncDis
 
     int IBzsMenuOwner.GetTabIndex(BzsMenuItem item) => _menuState.GetTabIndex(item);
 
-    async Task IBzsMenuOwner.ActivateItemAsync(BzsMenuItem item)
-    {
-        if (!Open || item.Disabled || item.Separator)
-        {
-            return;
-        }
-
-        await item.InvokeCommandAsync();
-        await RequestCloseAsync(restoreFocus: true);
-    }
+    Task IBzsMenuOwner.ActivateItemAsync(BzsMenuItem item) => Open
+        ? _menuState.ActivateAsync(item, () => RequestCloseAsync(restoreFocus: true))
+        : Task.CompletedTask;
 
     async Task IBzsMenuOwner.HandleItemKeyDownAsync(BzsMenuItem item, KeyboardEventArgs args)
     {
@@ -251,6 +253,8 @@ public sealed partial class BzsMenu : BzsComponentBase, IBzsMenuOwner, IAsyncDis
 
         return InvokeAsync(async () =>
         {
+            // Let document capture finish before an accepted close removes the event target.
+            await Task.Yield();
             if (!_disposed && Open)
             {
                 await OpenChanged.InvokeAsync(false);

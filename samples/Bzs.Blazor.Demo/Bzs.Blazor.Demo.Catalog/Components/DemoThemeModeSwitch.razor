@@ -3,18 +3,27 @@
 
 <div class="demo-theme-switch" role="group" aria-label="@DemoText.Chrome.ThemeSwitcherAccessibleName">
     <BzsButton Variant="BzsButtonVariant.Ghost"
-               Size="BzsButtonSize.Small"
+               Size="BzsSize.Small"
                Class="demo-theme-switch-option"
                aria-pressed="true"
-               data-demo-theme-mode="light">@DemoText.Chrome.ThemeLight</BzsButton>
+               data-demo-theme-mode="light" AccessibleName="@DemoText.Chrome.ThemeLight" title="@DemoText.Chrome.ThemeLight">
+        <BzsIcon Icon="@LightIcon" Size="BzsSize.Small" />
+        <span>@DemoText.Chrome.ThemeLight</span>
+    </BzsButton>
     <BzsButton Variant="BzsButtonVariant.Ghost"
-               Size="BzsButtonSize.Small"
+               Size="BzsSize.Small"
                Class="demo-theme-switch-option"
                aria-pressed="false"
-               data-demo-theme-mode="dark">@DemoText.Chrome.ThemeDark</BzsButton>
+               data-demo-theme-mode="dark" AccessibleName="@DemoText.Chrome.ThemeDark" title="@DemoText.Chrome.ThemeDark">
+        <BzsIcon Icon="@DarkIcon" Size="BzsSize.Small" />
+        <span>@DemoText.Chrome.ThemeDark</span>
+    </BzsButton>
     <BzsButton Variant="BzsButtonVariant.Ghost"
-               Size="BzsButtonSize.Small"
+               Size="BzsSize.Small"
                Class="demo-theme-switch-option"
                aria-pressed="false"
-               data-demo-theme-mode="system">@DemoText.Chrome.ThemeSystem</BzsButton>
+               data-demo-theme-mode="system" AccessibleName="@DemoText.Chrome.ThemeSystem" title="@DemoText.Chrome.ThemeSystem">
+        <BzsIcon Icon="@SystemIcon" Size="BzsSize.Small" />
+        <span>@DemoText.Chrome.ThemeSystem</span>
+    </BzsButton>
 </div>

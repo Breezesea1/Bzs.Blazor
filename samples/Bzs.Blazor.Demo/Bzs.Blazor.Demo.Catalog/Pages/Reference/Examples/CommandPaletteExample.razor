@@ -1,0 +1,18 @@
+<BzsButton Click="() => _open = true" aria-haspopup="dialog" aria-controls="@_paletteId">
+    @L("打开命令", "Open commands")
+</BzsButton>
+<BzsCommandPalette Id="@_paletteId" Title="@L("文档命令", "Document commands")" Commands="@Commands"
+                   @bind-Open="_open" CommandInvoked="id => _lastCommand = Commands.Single(command => command.Id == id).Label" />
+<output>@L("上次命令", "Last command") · @_lastCommand</output>
+
+@code {
+    private readonly string _paletteId = $"document-commands-{Guid.NewGuid():N}";
+    private bool _open;
+    private string _lastCommand = L("无", "None");
+
+    private IReadOnlyList<BzsCommand> Commands =>
+    [
+        new("review", L("审核草稿", "Review draft")),
+        new("export", L("导出报表", "Export report"), Disabled: Alternate)
+    ];
+}

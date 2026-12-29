@@ -1,0 +1,23 @@
+@inject DemoDestinationLinks Links
+
+<PageTitle>@DemoText.Chrome.ResourceAssignment · Bzs.Blazor</PageTitle>
+
+<article class="demo-page assignment-page" aria-labelledby="assignment-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.ScenariosSection</p>
+        <h1 id="assignment-title">@DemoText.Chrome.ResourceAssignment</h1>
+        <p class="demo-page-summary">@T("选择目标位置和交付条件，分配记录并添加附件。", "Choose a destination and delivery filters, assign records and add an attachment.")</p>
+    </header>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="assignment-form-title" Heading="@T("拟定分配", "Propose an assignment")"
+                         Description="@T("勾选“暂停西部查询”后选择西部。查询期间可切换到另一地区，再取消勾选以完成先前的查询。", "To try a late response, pause the West lookup and select West. Switch regions while it loads, then clear the checkbox to let the earlier lookup return.")">
+        <ResourceAssignmentForm />
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="assignment-usage-title" Heading="@T("Razor 用法", "Razor usage")">
+        <p>@T("将示例复制到交互式组件。可调整示例站点、交付路径和可分配记录。", "Copy the example into an interactive component. Edit the sample sites, delivery routes and available records in the source.")</p>
+        <p>@T("用方向键浏览树，用 Enter 确认。用空格键选中记录，使用 Home 和 End 跳到列表首尾，再按转移按钮。按 Enter 打开附件选择器。", "Use the arrow keys in the tree and Enter to choose. In a record list, press Space to select and Home or End to reach the first or last record, then activate a move button. Press Enter on the attachment field to open the picker.")</p>
+        <DemoRazorSnippet Code="@Source" />
+        <a href="@Links.To(DemoCatalogDestinations.Forms)">@DemoText.Chrome.Forms</a>
+    </DemoShowcaseSection>
+</article>

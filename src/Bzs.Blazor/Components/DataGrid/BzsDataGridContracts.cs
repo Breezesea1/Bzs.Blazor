@@ -48,15 +48,7 @@ public enum BzsDataGridSelectionMode
     Multiple,
 }
 
-/// <summary>Selects the inline size of DataGrid rows and controls.</summary>
-public enum BzsDataGridDensity
-{
-    /// <summary>Uses the productivity-oriented default row height.</summary>
-    Compact,
 
-    /// <summary>Uses a taller row height with more breathing room.</summary>
-    Comfortable,
-}
 
 /// <summary>Selects the inline alignment of a DataGrid column.</summary>
 public enum BzsDataGridAlignment
@@ -120,31 +112,6 @@ public sealed class BzsDataGridFooterContext<TItem>
 
     /// <summary>Gets the rows the footer summarizes.</summary>
     public IReadOnlyList<TItem> Items { get; }
-}
-
-/// <summary>Describes a column resize committed by the browser.</summary>
-public sealed class BzsDataGridColumnResizeEventArgs
-{
-    /// <summary>Initializes column resize event arguments.</summary>
-    /// <param name="columnKey">The resized column key.</param>
-    /// <param name="width">The committed CSS pixel width.</param>
-    public BzsDataGridColumnResizeEventArgs(string columnKey, double width)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(columnKey);
-        if (double.IsNaN(width) || double.IsInfinity(width) || width <= 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(width), width, "A DataGrid column width must be positive and finite.");
-        }
-
-        ColumnKey = columnKey.Trim();
-        Width = width;
-    }
-
-    /// <summary>Gets the resized column key.</summary>
-    public string ColumnKey { get; }
-
-    /// <summary>Gets the committed CSS pixel width.</summary>
-    public double Width { get; }
 }
 
 /// <summary>Describes one row activation requested by a DataGrid.</summary>

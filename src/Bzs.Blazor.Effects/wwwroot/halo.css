@@ -1,0 +1,299 @@
+bzs-halo {
+    display: block;
+    position: relative;
+    border-radius: var(--bzs-halo-radius, var(--bzs-radius-container, 14px));
+    box-shadow: 0 0 14px color-mix(in srgb, var(--bzs-halo-color, var(--bzs-primary, #584be4)) 24%, transparent);
+}
+
+@supports (mask-composite: exclude) {
+    bzs-halo::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        padding: 2px;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(
+            9rem circle at var(--bzs-halo-x, 50%) var(--bzs-halo-y, 0%),
+            var(--bzs-halo-color, var(--bzs-primary, #584be4)), transparent);
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    bzs-halo::after {
+        --bzs-halo-x: 50%;
+        --bzs-halo-y: 0%;
+    }
+}
+
+@media (forced-colors: active) {
+    bzs-halo {
+        box-shadow: none;
+    }
+
+    bzs-halo::after {
+        content: none;
+    }
+}
+
+.bzs-effect {
+    position: relative;
+    border-radius: var(--bzs-effect-radius, var(--bzs-radius-container, 14px));
+}
+
+.bzs-effect-decoration,
+.bzs-effect-decoration > span {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.bzs-effect-decoration > [data-kind="Halo"] {
+    box-shadow:
+        inset 0 0 12px color-mix(in srgb, var(--bzs-effect-color, var(--bzs-primary, #584be4)) 42%, transparent),
+        0 0 16px color-mix(in srgb, var(--bzs-effect-color, var(--bzs-primary, #584be4)) 34%, transparent);
+}
+
+.bzs-effect-decoration > [data-kind="Morph"] {
+    border: 2px solid var(--bzs-effect-color, var(--bzs-primary, #584be4));
+}
+
+@property --bzs-edge-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: -48deg;
+}
+
+.bzs-effect-decoration {
+    --bzs-edge-color: var(--bzs-effect-color, var(--bzs-primary, #584be4));
+    --bzs-edge-accent: var(--bzs-effect-accent, #21a9cb);
+    --bzs-edge-thickness: var(--bzs-effect-stroke-width, 2px);
+}
+
+.bzs-effect-decoration > :is([data-kind="TravelingBeam"], [data-kind="LuminousEdge"],
+    [data-kind="GradientStroke"], [data-kind="Pulse"], [data-kind="Spotlight"]) {
+    box-sizing: border-box;
+    border: var(--bzs-edge-thickness) solid var(--bzs-edge-color);
+}
+
+.bzs-effect-decoration > [data-kind="LuminousEdge"] {
+    box-shadow: 0 0 10px var(--bzs-edge-color);
+}
+
+.bzs-effect-decoration > [data-kind="Pulse"] {
+    box-shadow: 0 0 6px color-mix(in srgb, var(--bzs-edge-color) 55%, transparent);
+}
+
+@supports (mask-composite: exclude) {
+    .bzs-effect-decoration > :is([data-kind="TravelingBeam"], [data-kind="GradientStroke"], [data-kind="Spotlight"]) {
+        border: 0;
+        padding: var(--bzs-edge-thickness);
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+    }
+
+    .bzs-effect-decoration > [data-kind="TravelingBeam"] {
+        background: conic-gradient(from var(--bzs-edge-angle, -48deg) at center,
+            transparent 0deg, var(--bzs-edge-accent) 32deg, var(--bzs-edge-color) 50deg, transparent 87deg);
+    }
+
+    .bzs-effect-decoration > [data-kind="GradientStroke"] {
+        background: linear-gradient(115deg, var(--bzs-edge-color), var(--bzs-edge-accent), var(--bzs-edge-color));
+    }
+
+    .bzs-effect-decoration > [data-kind="Spotlight"] {
+        background: radial-gradient(ellipse 45% 90% at 50% 0%, var(--bzs-edge-accent), transparent),
+            color-mix(in srgb, var(--bzs-edge-color) 35%, transparent);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .bzs-effect:has(> bzs-effect-runtime[data-motion="on"]) > .bzs-effect-decoration
+        > [data-kind="TravelingBeam"][data-animate] {
+        animation: bzs-edge-beam var(--bzs-edge-duration) linear var(--bzs-edge-delay);
+    }
+
+    .bzs-effect:has(> bzs-effect-runtime[data-motion="on"]) > .bzs-effect-decoration
+        > [data-kind="Pulse"][data-animate] {
+        animation: bzs-edge-pulse var(--bzs-edge-duration) ease-out var(--bzs-edge-delay);
+    }
+}
+
+@keyframes bzs-edge-beam {
+    from { --bzs-edge-angle: -48deg; }
+    to { --bzs-edge-angle: 312deg; }
+}
+
+@keyframes bzs-edge-pulse {
+    50% {
+        box-shadow: 0 0 18px var(--bzs-edge-color);
+        scale: 1.02;
+    }
+}
+
+.bzs-effect-decoration > :is([data-kind="Attraction"], [data-kind="Tilt"]) {
+    box-shadow: inset 0 0 16px color-mix(in srgb, var(--bzs-edge-color) 16%, transparent);
+}
+
+/* A moving reflection leaves the centre clear and the content stationary. */
+@supports (mask-composite: exclude) {
+    .bzs-effect-decoration > :is([data-kind="Attraction"], [data-kind="Tilt"])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: var(--bzs-edge-thickness);
+        background:
+            radial-gradient(ellipse 54% 64% at 12% 0%, var(--bzs-edge-color), transparent 78%),
+            radial-gradient(ellipse 42% 50% at 95% 100%, var(--bzs-edge-accent), transparent 85%);
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+    }
+}
+
+.bzs-effect-decoration > [data-kind="FollowingLight"][data-active] {
+    background: radial-gradient(circle 6rem at var(--bzs-pointer-x) var(--bzs-pointer-y),
+        color-mix(in srgb, var(--bzs-edge-accent) 42%, transparent), transparent);
+}
+
+.bzs-effect-decoration > :is([data-kind="Trail"], [data-kind="Ripple"]) {
+    overflow: hidden;
+}
+
+.bzs-effect-decoration > :is([data-kind="Trail"], [data-kind="Ripple"]) > i {
+    position: absolute;
+    inline-size: 20px;
+    block-size: 20px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--bzs-edge-accent), transparent 70%);
+}
+
+.bzs-effect-decoration > [data-kind="Ripple"] > i {
+    inline-size: 12rem;
+    block-size: 12rem;
+    border: 2px solid var(--bzs-edge-accent);
+    background: radial-gradient(circle, transparent 45%, color-mix(in srgb, var(--bzs-edge-color) 28%, transparent));
+}
+
+@media (forced-colors: active) {
+    .bzs-effect-decoration {
+        display: none;
+    }
+}
+
+bzs-effect-text[data-treatment] {
+    display: inline-block;
+    position: relative;
+    max-inline-size: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+bzs-effect-text[data-playing] > .bzs-effect-text-source {
+    opacity: 0;
+}
+
+.bzs-effect-text-visual {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
+.bzs-effect-text-visual > span {
+    display: inline-block;
+}
+
+bzs-effect-text[data-treatment="Roll"] .bzs-effect-text-visual {
+    overflow: hidden;
+}
+
+.bzs-effect-text-roll {
+    position: absolute;
+    inset: 0;
+}
+
+@supports (background-clip: text) {
+    bzs-effect-text[data-treatment="Gradient"] > .bzs-effect-text-visual {
+        color: transparent;
+        background-image: linear-gradient(
+            110deg,
+            var(--bzs-text, #1e2340) 10%,
+            var(--bzs-effect-text-accent, var(--bzs-primary, #584be4)) 50%,
+            var(--bzs-text, #1e2340) 90%);
+        background-size: 240% 100%;
+        background-clip: text;
+    }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    bzs-effect-text[data-playing] > .bzs-effect-text-source {
+        opacity: 1;
+    }
+
+    .bzs-effect-text-visual {
+        display: none;
+    }
+}
+
+bzs-effect-text[data-motion="off"] > .bzs-effect-text-source {
+    opacity: 1;
+}
+
+bzs-effect-text[data-motion="off"] > .bzs-effect-text-visual {
+    display: none;
+}
+
+.bzs-effect-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.bzs-effect-status > svg {
+    flex: none;
+    pointer-events: none;
+}
+
+.bzs-effect-status[data-state="Success"] > svg {
+    color: var(--bzs-success, #126649);
+}
+
+.bzs-effect-status[data-state="Failure"] > svg {
+    color: var(--bzs-error, #ae2438);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .bzs-effect-status[data-motion="on"][data-state="Thinking"] circle {
+        animation: bzs-status-think 900ms ease-in-out 4;
+    }
+
+    .bzs-effect-status[data-motion="on"][data-state="Thinking"] circle:nth-child(2) {
+        animation-delay: 100ms;
+    }
+
+    .bzs-effect-status[data-motion="on"][data-state="Thinking"] circle:nth-child(3) {
+        animation-delay: 200ms;
+    }
+
+    .bzs-effect-status[data-motion="on"] .bzs-effect-status-spinner {
+        transform-origin: center;
+        animation: bzs-status-spin 850ms linear 5;
+    }
+
+    .bzs-effect-status[data-motion="on"][data-state="VoiceActivity"] rect {
+        transition: y 120ms ease-out, height 120ms ease-out;
+    }
+}
+
+@keyframes bzs-status-think {
+    50% { translate: 0 -3px; }
+}
+
+@keyframes bzs-status-spin {
+    to { rotate: 1turn; }
+}

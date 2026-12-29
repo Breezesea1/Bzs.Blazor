@@ -1,0 +1,35 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<BzsSliderRange>
+
+<fieldset class="bzs-range-slider" disabled="@Disabled" aria-describedby="@DescribedBy"
+          data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)">
+    <legend>@EffectiveLabel</legend>
+    @if (!string.IsNullOrWhiteSpace(Description))
+    {
+        <p id="@DescriptionId">@Description</p>
+    }
+    <div class="bzs-range-slider__endpoint">
+        <label for="@InputId">@BzsSliderScale.Text("SliderLower")</label>
+        <span class="bzs-range-slider__control">
+            <input @attributes="EndpointAttributes(false)" min="@BzsSliderScale.Native(Min)" max="@BzsSliderScale.Native(Max)"
+                   step="@BzsSliderScale.Native(Step)" @bind:get="BzsSliderScale.Native(Displayed.Lower)" @bind:set="ChangeLowerAsync" />
+            <span class="bzs-range-slider__track" aria-hidden="true"
+                  data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"></span>
+        </span>
+        <output for="@InputId" aria-hidden="true">@BzsSliderScale.Display(Displayed.Lower)</output>
+    </div>
+    <div class="bzs-range-slider__endpoint">
+        <label for="@UpperId">@BzsSliderScale.Text("SliderUpper")</label>
+        <span class="bzs-range-slider__control">
+            <input @attributes="EndpointAttributes(true)" min="@BzsSliderScale.Native(Min)" max="@BzsSliderScale.Native(Max)"
+                   step="@BzsSliderScale.Native(Step)" @bind:get="BzsSliderScale.Native(Displayed.Upper)" @bind:set="ChangeUpperAsync" />
+            <span class="bzs-range-slider__track" aria-hidden="true"
+                  data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"></span>
+        </span>
+        <output for="@UpperId" aria-hidden="true">@BzsSliderScale.Display(Displayed.Upper)</output>
+    </div>
+    @if (FieldError is { } error)
+    {
+        <p id="@ErrorId" class="bzs-range-slider__error" role="alert">@error</p>
+    }
+</fieldset>

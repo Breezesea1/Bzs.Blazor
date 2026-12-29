@@ -1,0 +1,33 @@
+.bzs-card {
+    display: grid;
+    gap: var(--bzs-panel-padding);
+    min-inline-size: 0;
+    padding: var(--bzs-panel-padding);
+    border-radius: var(--bzs-card-radius, var(--bzs-panel-inner-radius, var(--bzs-radius-container)));
+    background: var(--bzs-surface-raised);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-elevated);
+    color: var(--bzs-text);
+    overflow-wrap: anywhere;
+}
+
+.bzs-card__header {
+    display: grid;
+    gap: var(--bzs-space-2);
+}
+
+.bzs-card__title {
+    margin: 0;
+    font-size: var(--bzs-heading-4);
+    font-weight: var(--bzs-font-weight-semibold);
+}
+
+.bzs-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-control-gap);
+}
+
+@media (forced-colors: active) {
+    .bzs-card { outline: 1px solid CanvasText; }
+}

@@ -9,6 +9,61 @@ namespace Bzs.Blazor.Tests;
 
 public sealed class DataGridClientQueryTests
 {
+    [Theory]
+    [InlineData("search")]
+    [InlineData("filter")]
+    [InlineData("size")]
+    public void QueryCommandsProposeOneCompleteResetAndKeepTheAcceptedPageWhenDeclined(string command)
+    {
+        using var context = CreateContext();
+        var sorts = new[] { new BzsDataGridSort("name", BzsDataGridSortDirection.Ascending) };
+        var query = new BzsGridQuery(page: 2, pageSize: 1, sorts: sorts);
+        var requests = new List<BzsGridQuery>();
+        var cut = RenderGrid(context, AllRows, parameters => parameters
+            .Add(component => component.Query, query)
+            .Add(component => component.QueryChanged, requests.Add)
+            .Add(component => component.PageSizeOptions, new[] { 1, 2 })
+            .Add(component => component.ShowSearch, true));
+
+        if (command == "search")
+        {
+            cut.Find("input[type='search']").Input("gamma");
+        }
+        else if (command == "filter")
+        {
+            cut.Find("button[aria-label='Team column menu']").Click();
+            cut.Find("input[aria-label='Team filter value']").Input("gamma");
+            cut.Find("button[aria-label='Apply Team filter']").Click();
+        }
+        else
+        {
+            cut.Find("button[aria-label='Rows per page']").Click();
+            cut.FindAll("[role='option']").Single(option => option.TextContent.Trim() == "2").Click();
+        }
+
+        var proposal = Assert.Single(requests);
+        Assert.Equal(1, proposal.Page);
+        Assert.Equal(command == "size" ? 2 : 1, proposal.PageSize);
+        Assert.Equal(command == "search" ? "gamma" : null, proposal.SearchText);
+        Assert.Equal(sorts, proposal.Sorts);
+        if (command == "filter")
+        {
+            Assert.Equal("gamma", Assert.IsType<BzsDataGridTextFilter>(Assert.Single(proposal.Filters)).Value);
+        }
+        else
+        {
+            Assert.Empty(proposal.Filters);
+        }
+        Assert.Equal(["Bo"], BodyNames(cut));
+        Assert.Equal("2", cut.Find("button[aria-current='page']").TextContent.Trim());
+        Assert.Equal("ascending", cut.Find("th[aria-sort]").GetAttribute("aria-sort"));
+
+        cut.Render(parameters => parameters.Add(component => component.Query, proposal));
+
+        Assert.Equal(command == "size" ? ["Ada", "Bo"] : ["Cyd"], BodyNames(cut));
+        Assert.Single(requests);
+    }
+
     [Fact]
     public void MultiSortAppliesPrecedenceOrderAndKeepsEqualItemsStable()
     {
@@ -136,13 +191,11 @@ public sealed class DataGridClientQueryTests
             AllRows,
             parameters =>
             {
-                parameters.Add(component => component.ClientFiltering, true);
-                parameters.Add(component => component.PageSize, 2);
                 parameters.Add(component => component.PageSizeOptions, new[] { 2, 10 });
                 parameters.Add(component => component.ShowResultSummary, true);
                 parameters.Add(
-                    component => component.Filters,
-                    new BzsDataGridFilter[] { new BzsDataGridTextFilter("team", "alpha") });
+                    component => component.Query,
+                    new BzsGridQuery(pageSize: 2, filters: [new BzsDataGridTextFilter("team", "alpha")]));
             });
 
         Assert.Equal(["Ada", "Bo"], BodyNames(cut));
@@ -150,22 +203,7 @@ public sealed class DataGridClientQueryTests
     }
 
     [Fact]
-    public void ClientFilteringRequiresOptInWhenFiltersAreSupplied()
-    {
-        using var context = CreateContext();
-
-        var exception = Assert.Throws<InvalidOperationException>(() => RenderGrid(
-            context,
-            AllRows,
-            parameters => parameters.Add(
-                component => component.Filters,
-                new BzsDataGridFilter[] { new BzsDataGridTextFilter("team", "alpha") })));
-
-        Assert.Contains("ClientFiltering", exception.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void GlobalSearchMatchesAnyVisibleColumnAndRequestsControlledChanges()
+    public void GlobalSearchMatchesSearchableColumnsAndRequestsControlledChanges()
     {
         using var context = CreateContext();
         string? requested = "unset";
@@ -174,10 +212,9 @@ public sealed class DataGridClientQueryTests
             AllRows,
             parameters =>
             {
-                parameters.Add(component => component.ClientFiltering, true);
                 parameters.Add(component => component.ShowSearch, true);
-                parameters.Add(component => component.SearchText, "gamma");
-                parameters.Add(component => component.SearchTextChanged, value => requested = value);
+                parameters.Add(component => component.Query, new BzsGridQuery(searchText: "gamma"));
+                parameters.Add(component => component.QueryChanged, value => requested = value.SearchText);
             });
 
         Assert.Equal(["Cyd"], BodyNames(cut));
@@ -188,6 +225,27 @@ public sealed class DataGridClientQueryTests
 
         cut.Find("button[aria-label='Clear search']").Click();
         Assert.Null(requested);
+    }
+
+    [Fact]
+    public void SearchAllowsTypingASeparatorWithoutProposingAnEquivalentQuery()
+    {
+        using var context = CreateContext();
+        var requests = new List<BzsGridQuery>();
+        var cut = RenderGrid(context, AllRows, parameters => parameters
+            .Add(component => component.ShowSearch, true)
+            .Add(component => component.Query, new BzsGridQuery(searchText: "alpha"))
+            .Add(component => component.QueryChanged, requests.Add));
+
+        cut.Find("input[type='search']").Input("alpha ");
+
+        Assert.Empty(requests);
+        Assert.Equal("alpha ", cut.Find("input[type='search']").GetAttribute("value"));
+
+        cut.Find("input[type='search']").Input("alpha team");
+
+        Assert.Equal("alpha team", Assert.Single(requests).SearchText);
+        Assert.Equal("alpha", cut.Find("input[type='search']").GetAttribute("value"));
     }
 
     [Fact]
@@ -202,9 +260,9 @@ public sealed class DataGridClientQueryTests
             {
                 parameters.Add(component => component.MultiSort, true);
                 parameters.Add(
-                    component => component.Sorts,
-                    new[] { new BzsDataGridSort("team", BzsDataGridSortDirection.Ascending) });
-                parameters.Add(component => component.SortsChanged, value => requested = value);
+                    component => component.Query,
+                    new BzsGridQuery(sorts: [ new BzsDataGridSort("team", BzsDataGridSortDirection.Ascending) ]));
+                parameters.Add(component => component.QueryChanged, value => requested = value.Sorts);
             });
 
         cut.Find("button[aria-label='Name column menu']").Click();
@@ -217,7 +275,7 @@ public sealed class DataGridClientQueryTests
         Assert.Equal(
             [("team", BzsDataGridSortDirection.Ascending), ("name", BzsDataGridSortDirection.Ascending)],
             requested!.Select(sort => (sort.ColumnKey, sort.Direction)));
-        Assert.Single(cut.Instance.Sorts);
+        Assert.Single(cut.Instance.Query!.Sorts);
     }
 
     [Fact]
@@ -231,12 +289,11 @@ public sealed class DataGridClientQueryTests
             {
                 parameters.Add(component => component.MultiSort, true);
                 parameters.Add(
-                    component => component.Sorts,
-                    new[]
-                    {
+                    component => component.Query,
+                    new BzsGridQuery(sorts: [
                         new BzsDataGridSort("team", BzsDataGridSortDirection.Descending),
                         new BzsDataGridSort("name", BzsDataGridSortDirection.Ascending),
-                    });
+                    ]));
             });
 
         var headers = cut.FindAll("thead th[data-bzs-data-grid-column]");
@@ -248,35 +305,18 @@ public sealed class DataGridClientQueryTests
     }
 
     [Fact]
-    public void SingleSortRejectsMoreThanOneControlledSort()
-    {
-        using var context = CreateContext();
-
-        Assert.Throws<InvalidOperationException>(() => RenderGrid(
-            context,
-            AllRows,
-            parameters => parameters.Add(
-                component => component.Sorts,
-                new[]
-                {
-                    new BzsDataGridSort("team", BzsDataGridSortDirection.Ascending),
-                    new BzsDataGridSort("name", BzsDataGridSortDirection.Ascending),
-                })));
-    }
-
-    [Fact]
     public void HiddenColumnsLeaveTheTableAndTheChooserRequestsControlledVisibility()
     {
         using var context = CreateContext();
-        IReadOnlyList<string>? requested = null;
+        BzsGridLayout? requested = null;
         var cut = RenderGrid(
             context,
             AllRows,
             parameters =>
             {
                 parameters.Add(component => component.ShowColumnChooser, true);
-                parameters.Add(component => component.HiddenColumnKeys, new[] { "team" });
-                parameters.Add(component => component.HiddenColumnKeysChanged, value => requested = value);
+                parameters.Add(component => component.Layout, new BzsGridLayout([new("team", visible: false)]));
+                parameters.Add(component => component.LayoutChanged, value => requested = value);
             });
 
         Assert.Equal(["Name", "Score"], HeaderTitles(cut));
@@ -284,12 +324,12 @@ public sealed class DataGridClientQueryTests
         cut.Find("button[aria-label='Columns']").Click();
         cut.FindAll(".bzs-data-grid__chooser-option input")[1].Change(true);
 
-        Assert.Empty(requested!);
+        Assert.True(Assert.Single(requested!.Columns).Visible);
         Assert.Equal(["Name", "Score"], HeaderTitles(cut));
     }
 
     [Fact]
-    public void HiddenColumnsAreExcludedFromGlobalSearch()
+    public void ChangingLayoutDoesNotChangeRowsMatchingTheQuery()
     {
         using var context = CreateContext();
         var cut = RenderGrid(
@@ -297,12 +337,11 @@ public sealed class DataGridClientQueryTests
             AllRows,
             parameters =>
             {
-                parameters.Add(component => component.ClientFiltering, true);
-                parameters.Add(component => component.SearchText, "gamma");
-                parameters.Add(component => component.HiddenColumnKeys, new[] { "team" });
+                parameters.Add(component => component.Query, new BzsGridQuery(searchText: "gamma"));
+                parameters.Add(component => component.Layout, new BzsGridLayout([new("team", visible: false)]));
             });
 
-        Assert.Empty(cut.FindAll("tbody tr td.bzs-data-grid__cell"));
+        Assert.Equal(["Cyd"], BodyNames(cut));
     }
 
     [Fact]
@@ -380,7 +419,7 @@ public sealed class DataGridClientQueryTests
         using var context = CreateContext();
         var cut = context.Render<BzsDataGrid<Row>>(parameters => parameters
             .Add(component => component.Items, AllRows)
-            .Add(component => component.PageSize, 2)
+            .Add(component => component.Query, new BzsGridQuery(pageSize: 2))
             .Add(component => component.PageSizeOptions, new[] { 2, 10 })
             .Add(component => component.ChildContent, BuildAggregateColumns()));
 
@@ -396,8 +435,7 @@ public sealed class DataGridClientQueryTests
         using var context = CreateContext();
         var cut = context.Render<BzsDataGrid<Row>>(parameters => parameters
             .Add(component => component.Items, AllRows)
-            .Add(component => component.ClientFiltering, true)
-            .Add(component => component.Filters, new BzsDataGridFilter[] { new BzsDataGridTextFilter("name", "a", BzsDataGridTextOperator.StartsWith) })
+            .Add(component => component.Query, new BzsGridQuery(filters: [new BzsDataGridTextFilter("name", "a", BzsDataGridTextOperator.StartsWith)]))
             .Add(component => component.ChildContent, BuildAggregateColumns()));
 
         var footerCells = cut.FindAll("tfoot td");
@@ -432,7 +470,7 @@ public sealed class DataGridClientQueryTests
             AllRows,
             parameters =>
             {
-                parameters.Add(component => component.Density, BzsDataGridDensity.Comfortable);
+                parameters.Add(component => component.Density, BzsDensity.Comfortable);
                 parameters.Add(component => component.Striped, true);
                 parameters.Add(component => component.Bordered, true);
                 parameters.Add(component => component.StickyHeader, true);
@@ -443,7 +481,8 @@ public sealed class DataGridClientQueryTests
         Assert.Equal("true", root.GetAttribute("data-bzs-striped"));
         Assert.Equal("true", root.GetAttribute("data-bzs-bordered"));
         Assert.Equal("true", root.GetAttribute("data-bzs-sticky-header"));
-        Assert.Contains("bzs-data-grid--comfortable", root.GetAttribute("class"));
+        cut.Render(parameters => parameters.Add(component => component.Density, BzsDensity.Compact));
+        Assert.Equal("compact", cut.Find("[data-bzs-data-grid]").GetAttribute("data-bzs-density"));
     }
 
     [Fact]
@@ -482,18 +521,19 @@ public sealed class DataGridClientQueryTests
     public async Task ReportColumnResizedRejectsInvalidBrowserValues()
     {
         using var context = CreateContext();
-        BzsDataGridColumnResizeEventArgs? reported = null;
+        BzsGridLayout? reported = null;
         var cut = RenderGrid(context, AllRows, parameters =>
         {
             parameters.Add(component => component.ResizableColumns, true);
             parameters.Add(
-                component => component.ColumnResized,
-                (BzsDataGridColumnResizeEventArgs args) => reported = args);
+                component => component.LayoutChanged,
+                (BzsGridLayout value) => reported = value);
         });
 
         await cut.Instance.ReportColumnResizedAsync("  name  ", 180.5);
-        Assert.Equal("name", reported!.ColumnKey);
-        Assert.Equal(180.5, reported.Width);
+        var column = Assert.Single(reported!.Columns);
+        Assert.Equal("name", column.ColumnKey);
+        Assert.Equal(180.5, column.Width);
 
         reported = null;
         await cut.Instance.ReportColumnResizedAsync("name", 0);
@@ -549,17 +589,14 @@ public sealed class DataGridClientQueryTests
             AllRows,
             parameters =>
             {
-                parameters.Add(component => component.ClientFiltering, true);
-                parameters.Add(component => component.Page, 2);
-                parameters.Add(component => component.PageSize, 2);
                 parameters.Add(component => component.PageSizeOptions, new[] { 2, 10 });
                 parameters.Add(
-                    component => component.Filters,
-                    new BzsDataGridFilter[] { new BzsDataGridTextFilter("team", "gamma") });
+                    component => component.Query,
+                    new BzsGridQuery(page: 2, pageSize: 2, filters: [new BzsDataGridTextFilter("team", "gamma")]));
             });
 
         Assert.Equal(["Cyd"], BodyNames(cut));
-        Assert.Equal(2, cut.Instance.Page);
+        Assert.Equal(2, cut.Instance.Query!.Page);
     }
 
     [Fact]
@@ -574,13 +611,12 @@ public sealed class DataGridClientQueryTests
             {
                 parameters.Add(component => component.MultiSort, true);
                 parameters.Add(
-                    component => component.Sorts,
-                    new[]
-                    {
+                    component => component.Query,
+                    new BzsGridQuery(sorts: [
                         new BzsDataGridSort("team", BzsDataGridSortDirection.Ascending),
                         new BzsDataGridSort("name", BzsDataGridSortDirection.Ascending),
-                    });
-                parameters.Add(component => component.SortsChanged, value => requested = value);
+                    ]));
+                parameters.Add(component => component.QueryChanged, value => requested = value.Sorts);
             });
 
         cut.Find("thead th[data-bzs-data-grid-column='team'] button.bzs-data-grid__sort").Click();
@@ -595,7 +631,6 @@ public sealed class DataGridClientQueryTests
     {
         using var context = CreateContext();
         IReadOnlyList<BzsDataGridSort>? requestedSorts = null;
-        BzsDataGridSort? requestedSort = null;
         var cut = RenderGrid(
             context,
             AllRows,
@@ -603,27 +638,23 @@ public sealed class DataGridClientQueryTests
             {
                 parameters.Add(component => component.MultiSort, true);
                 parameters.Add(
-                    component => component.Sorts,
-                    new[]
-                    {
+                    component => component.Query,
+                    new BzsGridQuery(sorts: [
                         new BzsDataGridSort("team", BzsDataGridSortDirection.Descending),
                         new BzsDataGridSort("name", BzsDataGridSortDirection.Ascending),
-                    });
-                parameters.Add(component => component.SortsChanged, value => requestedSorts = value);
-                parameters.Add(component => component.SortChanged, value => requestedSort = value);
+                    ]));
+                parameters.Add(component => component.QueryChanged, value => requestedSorts = value.Sorts);
             });
         cut.Find("thead th[data-bzs-data-grid-column='name'] button.bzs-data-grid__sort").Click();
 
         Assert.Equal(
             [("team", BzsDataGridSortDirection.Descending), ("name", BzsDataGridSortDirection.Descending)],
             requestedSorts!.Select(sort => (sort.ColumnKey, sort.Direction)));
-        Assert.Equal("team", requestedSort!.ColumnKey);
 
         cut.Find("thead th[data-bzs-data-grid-column='team'] button.bzs-data-grid__sort").Click();
         Assert.Equal(
             [("name", BzsDataGridSortDirection.Ascending)],
             requestedSorts!.Select(sort => (sort.ColumnKey, sort.Direction)));
-        Assert.Equal("name", requestedSort!.ColumnKey);
     }
 
     [Fact]
@@ -652,7 +683,7 @@ public sealed class DataGridClientQueryTests
         using var context = CreateContext();
         var cut = context.Render<BzsDataGrid<Row>>(parameters => parameters
             .Add(component => component.Items, AllRows)
-            .Add(component => component.PageSize, 1)
+            .Add(component => component.Query, new BzsGridQuery(pageSize: 1))
             .Add(component => component.PageSizeOptions, new[] { 1, 10 })
             .Add(component => component.ChildContent, builder =>
             {
@@ -680,11 +711,10 @@ public sealed class DataGridClientQueryTests
         {
             parameters.Add(component => component.Items, AllRows);
             parameters.Add(component => component.ChildContent, BuildColumns());
-            parameters.Add(component => component.ClientFiltering, true);
             parameters.Add(component => component.ShowSearch, true);
             parameters.Add(component => component.ShowResultSummary, true);
-            parameters.Add(component => component.SearchText, searchText);
-            parameters.Add(component => component.SearchTextChanged, (string? value) => searchText = value);
+            parameters.Add(component => component.Query, new BzsGridQuery(searchText: searchText));
+            parameters.Add(component => component.QueryChanged, value => searchText = value.SearchText);
         });
 
         cut.Find("input[type='search']").Input("gamma");
@@ -696,11 +726,10 @@ public sealed class DataGridClientQueryTests
         {
             parameters.Add(component => component.Items, AllRows);
             parameters.Add(component => component.ChildContent, BuildColumns());
-            parameters.Add(component => component.ClientFiltering, true);
             parameters.Add(component => component.ShowSearch, true);
             parameters.Add(component => component.ShowResultSummary, true);
-            parameters.Add(component => component.SearchText, searchText);
-            parameters.Add(component => component.SearchTextChanged, (string? value) => searchText = value);
+            parameters.Add(component => component.Query, new BzsGridQuery(searchText: searchText));
+            parameters.Add(component => component.QueryChanged, value => searchText = value.SearchText);
         });
 
         Assert.Equal(["Cyd"], BodyNames(cut));

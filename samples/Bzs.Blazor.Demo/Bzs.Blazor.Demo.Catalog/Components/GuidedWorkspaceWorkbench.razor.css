@@ -1,0 +1,66 @@
+.bzs-guided-workspace-toolbar,
+.bzs-guided-workspace-pane,
+.bzs-guided-workspace-field {
+    min-inline-size: 0;
+}
+
+.bzs-guided-workspace-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-layout-spacing-medium);
+}
+
+.bzs-guided-workspace-pane,
+.bzs-guided-workspace-field {
+    display: grid;
+    gap: var(--bzs-layout-spacing-small);
+}
+
+.bzs-guided-workspace-pane h3,
+.bzs-guided-workspace-pane p,
+.bzs-guided-workspace-toolbar p {
+    margin: 0;
+}
+
+.bzs-guided-workspace-field select {
+    inline-size: 100%;
+    min-block-size: var(--bzs-control-height);
+    padding: var(--bzs-space-2) var(--bzs-control-padding-inline);
+    border: var(--bzs-border-width) solid var(--bzs-field-edge);
+    box-shadow: var(--bzs-shadow-inset);
+    border-radius: var(--bzs-radius-control);
+    background-color: var(--bzs-surface);
+    color: var(--bzs-text);
+    font: inherit;
+}
+
+.bzs-guided-workspace-field select:focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}
+
+.bzs-guided-workspace-settings {
+    min-inline-size: 0;
+    margin: 0 0 var(--bzs-layout-spacing-large);
+    padding: 0;
+    border: 0;
+}
+
+.bzs-guided-workspace-settings legend {
+    margin-block-end: var(--bzs-layout-spacing-small);
+    padding: 0;
+    font-weight: 600;
+}
+
+.bzs-guided-workspace-settings > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--bzs-layout-spacing-medium);
+}
+
+.bzs-guided-workspace-preview {
+    --bzs-splitter-block-size: 34rem;
+    min-inline-size: 0;
+    margin-block-end: var(--bzs-layout-spacing-large);
+}

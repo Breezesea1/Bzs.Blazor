@@ -89,6 +89,9 @@ function setOpenCore(
         if (typeof ResizeObserver !== 'undefined') {
             instance.resizeObserver = new ResizeObserver(instance.positionHandler);
             instance.resizeObserver.observe(instance.root);
+            // Density can resize an anchor even when its surrounding layout stays the same.
+            const anchor = getAnchor(instance);
+            if (anchor) instance.resizeObserver.observe(anchor);
             const panel = getPanel(instance);
             if (panel) instance.resizeObserver.observe(panel);
         }
@@ -168,6 +171,12 @@ function preventNavigationDefault(event) {
             break;
         case 'calendar':
             preventCalendarNavigationDefault(instance, event);
+            break;
+        case 'color-picker':
+            if (instance.open && event.key === 'Enter' && !event.isComposing
+                && event.target.matches('[data-bzs-color-picker-hex="true"]')) {
+                event.preventDefault();
+            }
             break;
     }
 }

@@ -85,6 +85,7 @@ public sealed partial class BzsChip : BzsComponentBase
             else
             {
                 attributes.Remove("aria-disabled");
+                attributes["data-bzs-glass-control"] = string.Empty;
             }
 
             return attributes;

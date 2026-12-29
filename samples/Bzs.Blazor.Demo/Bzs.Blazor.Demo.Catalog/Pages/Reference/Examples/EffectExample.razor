@@ -1,0 +1,16 @@
+<BzsEffect Preset="@(Alternate ? SlideWithEdge : BzsEffectPreset.HaloFade)" Sequence="_sequence"
+           SequenceCompleted="sequence => _completed = sequence">
+    <BzsCard Title="@L("夜间观测", "Night observations")">
+        <p>@L("将在日落后记录观测结果。", "Observations begin after sunset.")</p>
+    </BzsCard>
+</BzsEffect>
+<p>@(Alternate ? L("亮边与滑入", "Edge and slide") : L("光晕与淡入", "Halo and fade"))</p>
+<BzsButton Click="() => _sequence++">@L("重播入场", "Replay entrance")</BzsButton>
+<output>@L("已完成重播", "Completed replay") · @_completed</output>
+
+@code {
+    private static readonly BzsEffectPreset SlideWithEdge = new(
+        [new(BzsEffectKind.LuminousEdge), new(BzsEffectKind.Slide)]);
+    private int _sequence;
+    private int _completed;
+}

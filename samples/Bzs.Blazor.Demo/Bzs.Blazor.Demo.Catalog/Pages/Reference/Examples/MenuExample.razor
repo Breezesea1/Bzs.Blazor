@@ -1,0 +1,17 @@
+<BzsMenu @bind-Open="_open" AccessibleName="@L("文件操作", "File commands")"
+         Placement="@(Alternate ? BzsPopoverPlacement.TopStart : BzsPopoverPlacement.BottomStart)">
+    <TriggerContent>@L("文件", "File")</TriggerContent>
+    <ChildContent>
+        <BzsMenuItem Text="@L("复制名称", "Copy name")" Activated="CopyName" />
+        <BzsMenuItem Text="@L("打印", "Print")" Disabled="true" />
+        <BzsMenuItem Text="@L("刷新", "Refresh")" Activated="Refresh" />
+    </ChildContent>
+</BzsMenu>
+<output>@_result</output>
+
+@code {
+    private bool _open;
+    private string? _result;
+    private void CopyName() => _result = L("已选择复制", "Copy chosen");
+    private void Refresh() => _result = L("已刷新", "Refreshed");
+}

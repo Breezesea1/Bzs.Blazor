@@ -46,6 +46,44 @@ public sealed class DataGridProviderSessionTests
         Assert.Equal(2, session.AcceptedRequest!.Page);
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task SupersededRequestCannotPublishWhileTheNewRenderIsAwaitingAcknowledgment(bool window, bool fail)
+    {
+        var provider = new ControllableProvider<int>();
+        var recorder = new CallbackRecorder<int>();
+        using var session = CreateSession(provider, recorder);
+        BzsDataGridRequest Request(bool next) => new(1, 10,
+            searchText: !window && next ? "changed" : null,
+            window: window ? new(next ? 10 : 0, 10) : null);
+
+        var stale = session.Submit(Request(false))!;
+        var call = Assert.Single(provider.Calls);
+        session.ObserveRequest(Request(false));
+        Assert.False(call.CancellationToken.IsCancellationRequested);
+        session.ObserveRequest(Request(true));
+        Assert.True(call.CancellationToken.IsCancellationRequested);
+        Assert.Single(provider.Calls);
+        if (fail) call.Completion.SetException(new InvalidOperationException("old error"));
+        else call.Completion.SetResult(new BzsDataGridResult<int>([1], 20));
+        await stale;
+
+        Assert.Null(session.AcceptedRequest);
+        Assert.Empty(recorder.Failures);
+        Assert.Null(session.Error);
+        Assert.True(session.IsLoading);
+        var current = session.Submit(Request(true))!;
+        Assert.Null(session.Submit(Request(true)));
+        provider.Calls.Last().Completion.SetResult(new BzsDataGridResult<int>([2], window ? 11 : 1));
+        await current;
+        Assert.Equal([2], session.AcceptedItems);
+        Assert.False(session.IsLoading);
+        Assert.Empty(recorder.Failures);
+    }
+
     [Fact]
     public async Task ARefreshQueuedBeforeInteractivityRunsOnceForTheRequestItObserved()
     {

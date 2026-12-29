@@ -1,0 +1,6 @@
+<BzsTextArea Label="@L("发布说明", "Release notes")" Rows="@(Alternate ? 5 : 2)" @bind-Value="_notes" />
+<output>@L("行数", "Lines") · @(string.IsNullOrEmpty(_notes) ? 0 : _notes.Count(character => character == '\n') + 1)</output>
+
+@code {
+    private string? _notes;
+}

@@ -1,0 +1,25 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<div @attributes='BuildAttributes("bzs-timeline")'>
+    @if (Items.Count == 0)
+    {
+        <p class="bzs-timeline__empty">@Localizer["NoEvents"].Value</p>
+    }
+    else
+    {
+        <ol class="bzs-timeline__events">
+            @foreach (var entry in Items.OrderBy(entry => entry.Timestamp))
+            {
+                <li>
+                    <strong>@entry.Title</strong>
+                    <time datetime="@entry.Timestamp.ToString("O", CultureInfo.InvariantCulture)">@entry.Timestamp.ToString(DateFormat, CultureInfo.CurrentCulture)</time>
+                    @if (!string.IsNullOrWhiteSpace(entry.Description))
+                    {
+                        <p>@entry.Description</p>
+                    }
+                </li>
+            }
+        </ol>
+    }
+</div>

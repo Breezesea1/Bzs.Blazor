@@ -1,0 +1,7 @@
+<BzsMaskedInput Label="@L("批次编号", "Batch code")" Mask="00-00" ReadOnly="@Alternate"
+                Description="@L("输入四位数字。", "Enter four digits.")" @bind-Value="_batch" />
+<output>@L("批次编号", "Batch code") · @_batch</output>
+
+@code {
+    private string? _batch;
+}

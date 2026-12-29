@@ -1,0 +1,13 @@
+<BzsCard Title="@L("设计评审", "Design review")">
+    <ChildContent><p>@(_joined ? L("已参加", "Joined") : L("周五上午", "Friday morning"))</p></ChildContent>
+    <Actions>
+        @if (Alternate)
+        {
+            <BzsButton Click="() => _joined = !_joined">@(_joined ? L("退出", "Leave") : L("参加", "Join"))</BzsButton>
+        }
+    </Actions>
+</BzsCard>
+
+@code {
+    private bool _joined;
+}

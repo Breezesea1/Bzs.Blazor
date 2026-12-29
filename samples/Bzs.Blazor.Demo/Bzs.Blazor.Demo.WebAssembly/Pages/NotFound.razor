@@ -1,13 +1,21 @@
 @page "/not-found"
+@using System.Globalization
 @inject DemoDestinationLinks Links
 
-<PageTitle>Not found - Bzs.Blazor</PageTitle>
+<PageTitle>@Localized("找不到页面 - Bzs.Blazor", "Not found - Bzs.Blazor")</PageTitle>
 
 <section class="demo-page" aria-labelledby="not-found-title">
     <header class="demo-page-header">
         <p class="demo-eyebrow">404</p>
-        <h1 id="not-found-title">Page not found</h1>
-        <p class="demo-page-summary">The requested catalog route is not available in this static demo.</p>
+        <h1 id="not-found-title">@Localized("找不到页面", "Page not found")</h1>
+        <p class="demo-page-summary">
+            @Localized("请求的目录页面在此静态演示站点中不可用。", "The requested catalog route is not available in this static demo.")
+        </p>
     </header>
-    <p><a href="@Links.To(DemoCatalogDestinations.Overview)">Return to the catalog overview</a></p>
+    <p><a href="@Links.To(DemoCatalogDestinations.Overview)">@Localized("返回目录概览", "Return to the catalog overview")</a></p>
 </section>
+
+@code {
+    private static string Localized(string chinese, string english) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? chinese : english;
+}

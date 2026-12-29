@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="HistoryTitle" xml:space="preserve"><value>Notification history</value></data>
+  <data name="HistoryUnreadCount" xml:space="preserve"><value>Unread notifications: {0}</value></data>
+  <data name="HistoryEmpty" xml:space="preserve"><value>No notifications</value></data>
+  <data name="HistoryRead" xml:space="preserve"><value>Read</value></data>
+  <data name="HistoryUnread" xml:space="preserve"><value>Unread</value></data>
+  <data name="HistoryMarkRead" xml:space="preserve"><value>Mark as read</value></data>
+  <data name="HistoryMarkReadNamed" xml:space="preserve"><value>Mark as read: {0}</value></data>
+  <data name="HistoryDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="HistoryDismissNamed" xml:space="preserve"><value>Dismiss: {0}</value></data>
+  <data name="SeverityInformation" xml:space="preserve"><value>Information</value></data>
+  <data name="SeveritySuccess" xml:space="preserve"><value>Success</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="SeverityError" xml:space="preserve"><value>Error</value></data>
+  <data name="TaskIdle" xml:space="preserve"><value>Ready</value></data>
+  <data name="TaskPending" xml:space="preserve"><value>Work in progress</value></data>
+  <data name="TaskFailed" xml:space="preserve"><value>The operation failed</value></data>
+  <data name="TaskSucceeded" xml:space="preserve"><value>The operation completed</value></data>
+  <data name="TaskRetry" xml:space="preserve"><value>Retry</value></data>
+</root>

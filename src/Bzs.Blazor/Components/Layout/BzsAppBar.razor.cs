@@ -72,6 +72,11 @@ public sealed partial class BzsAppBar : BzsComponentBase
                 ["data-bzs-surface"] = LevelName,
             };
 
+            if (Color == BzsAppBarColor.Surface && Level is not (BzsSurfaceLevel.Flat or BzsSurfaceLevel.Inset))
+            {
+                attributes["data-bzs-glass-layer"] = LevelName;
+            }
+
             return attributes;
         }
     }

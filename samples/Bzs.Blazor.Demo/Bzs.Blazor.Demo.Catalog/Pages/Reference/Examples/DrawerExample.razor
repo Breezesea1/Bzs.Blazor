@@ -1,0 +1,12 @@
+<BzsButton Click="() => _open = true">@L("查看版本详情", "View revision")</BzsButton>
+<BzsDrawer @bind-Open="_open" Title="@L("版本详情", "Revision details")"
+           Placement="@(Alternate ? BzsDrawerPlacement.Bottom : BzsDrawerPlacement.End)">
+    <ChildContent><p>@L("本次修订更新了说明。", "This revision updates the notes.")</p></ChildContent>
+    <FooterContent>
+        <BzsButton Click="() => _open = false">@L("收起", "Dismiss")</BzsButton>
+    </FooterContent>
+</BzsDrawer>
+
+@code {
+    private bool _open;
+}

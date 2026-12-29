@@ -35,6 +35,14 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
     [Parameter]
     public RenderFragment<TItem>? CellTemplate { get; set; }
 
+    /// <summary>Gets or sets a template for the draft editor, initialized from ValueSelector.</summary>
+    [Parameter]
+    public RenderFragment<BzsDataGridEditorContext<TItem>>? EditorTemplate { get; set; }
+
+    /// <summary>Gets or sets text exported for this column, including a template-only column.</summary>
+    [Parameter]
+    public Func<TItem, string?>? ExportTextSelector { get; set; }
+
     /// <summary>Gets or sets an optional format string for field values.</summary>
     [Parameter]
     public string? Format { get; set; }
@@ -109,7 +117,8 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
 
     internal string? EffectiveAccessibleName => Normalize(AccessibleName) ?? EffectiveTitle;
 
-    internal IReadOnlyDictionary<string, object> BuildHeaderAttributes(BzsDataGridSortDirection? sortDirection)
+    internal IReadOnlyDictionary<string, object> BuildHeaderAttributes(
+        BzsDataGridSortDirection? sortDirection, string? navigationId = null, string? tabIndex = null)
     {
         var attributes = new Dictionary<string, object>(
             BuildAttributes($"bzs-data-grid__header bzs-data-grid__header--{AlignName}"),
@@ -122,6 +131,11 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
         };
 
         AddSizingAttributes(attributes);
+        if (navigationId is not null)
+        {
+            attributes["id"] = navigationId;
+            attributes["tabindex"] = tabIndex!;
+        }
 
         attributes.Remove("role");
         attributes.Remove("aria-sort");
@@ -140,11 +154,20 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
         return attributes;
     }
 
+    internal bool CanExport => ExportTextSelector is not null || ValueSelector is not null;
+
+    internal Func<TItem, string?> CreateExportSelector()
+    {
+        var selector = ValueSelector;
+        var format = Format;
+        return ExportTextSelector ?? (item => FormatValue(selector!(item), format));
+    }
+
     internal RenderFragment RenderHeader() => HeaderTemplate ?? (builder => builder.AddContent(0, EffectiveTitle));
 
     internal RenderFragment RenderCell(TItem item) => CellTemplate is not null
         ? CellTemplate(item)
-        : builder => builder.AddContent(0, FormatValue(ValueSelector!(item)));
+        : builder => builder.AddContent(0, FormatValue(ValueSelector!(item), Format));
 
     internal int Compare(TItem left, TItem right) => SortComparison is not null
         ? SortComparison(left, right)
@@ -157,14 +180,18 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
         _ => "start",
     };
 
-    internal string StickyName => Sticky switch
+    internal BzsDataGridColumnSticky EffectiveSticky => Grid?.GetColumnLayout(EffectiveKey)?.Sticky ?? Sticky;
+
+    internal string StickyName => EffectiveSticky switch
     {
         BzsDataGridColumnSticky.Start => "start",
         BzsDataGridColumnSticky.End => "end",
         _ => "none",
     };
 
-    internal string? EffectiveWidth => Normalize(Width);
+    internal string? EffectiveWidth => Grid?.GetColumnLayout(EffectiveKey)?.Width is double width
+        ? width.ToString(CultureInfo.InvariantCulture) + "px"
+        : Normalize(Width);
 
     internal string? EffectiveMinWidth => Normalize(MinWidth);
 
@@ -199,7 +226,7 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
             return SearchTextSelector(item);
         }
 
-        return ValueSelector is null ? null : FormatValue(ValueSelector(item));
+        return ValueSelector is null ? null : FormatValue(ValueSelector(item), Format);
     }
 
     /// <summary>Gets the typed filter value of one row used by client-side filtering.</summary>
@@ -312,7 +339,7 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
         _registeredGrid = null;
     }
 
-    private string FormatValue(object? value)
+    private static string FormatValue(object? value, string? format)
     {
         if (value is null)
         {
@@ -320,7 +347,7 @@ public sealed partial class BzsDataGridColumn<TItem> : BzsComponentBase, IDispos
         }
 
         return value is IFormattable formattable
-            ? formattable.ToString(Format, CultureInfo.CurrentCulture) ?? string.Empty
+            ? formattable.ToString(format, CultureInfo.CurrentCulture) ?? string.Empty
             : value.ToString() ?? string.Empty;
     }
 

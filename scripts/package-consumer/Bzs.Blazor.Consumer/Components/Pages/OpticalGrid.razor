@@ -1,0 +1,11 @@
+@page "/optical-grid"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Examples.OpticalEdit
+
+<PageTitle>@Title · Bzs.Blazor</PageTitle>
+<h1>@Title</h1>
+<OpticalEditWorkbench />
+
+@code {
+    private static string Title => OpticalEditWorkbench.T("光学表格编辑", "Optical grid edit");
+}

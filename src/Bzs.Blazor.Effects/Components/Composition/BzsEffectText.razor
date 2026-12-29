@@ -1,0 +1,13 @@
+@namespace Bzs.Blazor.Effects
+
+<bzs-effect-text @attributes="AdditionalAttributes" @ref="_element"
+                 data-treatment="@(Enabled ? Treatment : null)"
+                 data-duration="@EffectiveDuration"
+                 data-motion="@(MotionOff ? "off" : "on")">
+    @if (Enabled)
+    {
+        <link rel="stylesheet" href="_content/Bzs.Blazor.Effects/halo.css" />
+    }
+    <span class="bzs-effect-text-source">@FormattedText</span>
+    <span class="bzs-effect-text-visual" hidden aria-hidden="true"></span>
+</bzs-effect-text>

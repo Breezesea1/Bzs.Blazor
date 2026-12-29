@@ -195,6 +195,9 @@ public sealed class PaginationTests
     {
         var context = new BunitContext();
         context.Services.AddBzsBlazor();
+        var keyboard = context.JSInterop.SetupModule("./_content/Bzs.Blazor/Components/Pagination/BzsPagination.razor.js");
+        keyboard.SetupVoid("attach", _ => true).SetVoidResult();
+        keyboard.SetupVoid("detach", _ => true).SetVoidResult();
         return context;
     }
 }

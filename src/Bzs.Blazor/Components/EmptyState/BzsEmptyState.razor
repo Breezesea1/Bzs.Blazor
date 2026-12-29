@@ -1,9 +1,9 @@
 @namespace Bzs.Blazor
 @inherits BzsComponentBase
 
-<div @attributes="RootAttributes">
+<div @attributes="RootAttributes" data-bzs-glass-layer="raised">
     <span class="bzs-empty-state__icon-surface" aria-hidden="true">
-        <BzsIcon Icon="EffectiveIcon" Class="bzs-empty-state__icon" />
+        <BzsIcon Icon="EffectiveIcon" Size="BzsSize.Medium" Class="bzs-empty-state__icon" />
     </span>
     <div class="bzs-empty-state__content">
         <h3 class="bzs-empty-state__title">@Title</h3>

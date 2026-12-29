@@ -16,7 +16,7 @@
     {
         <div id="@DescriptionId" class="bzs-field__description">@Description</div>
     }
-    <div class="bzs-field__control">@ChildContent</div>
+    <div class="bzs-field__control" data-bzs-field-frame>@ChildContent</div>
     @if (!string.IsNullOrWhiteSpace(Error))
     {
         <div id="@ErrorId" class="bzs-field__error" role="alert">@Error</div>

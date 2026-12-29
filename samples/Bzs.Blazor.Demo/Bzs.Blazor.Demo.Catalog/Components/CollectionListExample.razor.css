@@ -1,0 +1,10 @@
+.collection-file-workbench {
+    max-block-size: 13.5rem;
+    overflow: auto;
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    border-radius: var(--bzs-radius-container);
+}
+.collection-file-workbench small {
+    margin-inline-start: var(--bzs-space-2);
+    color: var(--bzs-text-muted);
+}

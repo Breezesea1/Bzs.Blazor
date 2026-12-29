@@ -1,5 +1,6 @@
 using System.Globalization;
 using Bzs.Blazor.Components.Pagination;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Localization;
 
 namespace Bzs.Blazor;
@@ -10,6 +11,13 @@ namespace Bzs.Blazor;
 public sealed partial class BzsPagination : BzsComponentBase
 {
     private IReadOnlyList<int?> _range = Array.Empty<int?>();
+    private ElementReference _list;
+    private BzsJsModule? _keyboard;
+    private bool _keyboardAttached;
+    private bool _disposed;
+
+    [Inject]
+    private ILoggerFactory LoggerFactory { get; set; } = default!;
 
     [Inject]
     private IStringLocalizer<BzsPaginationResources> Localizer { get; set; } = default!;
@@ -145,6 +153,40 @@ public sealed partial class BzsPagination : BzsComponentBase
     protected override void OnParametersSet()
     {
         _range = BzsPaginationRange.Create(Page, PageCount, SiblingCount, BoundaryCount);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_disposed || _keyboardAttached)
+        {
+            return;
+        }
+
+        _keyboard ??= new BzsJsModule(JS, "./_content/Bzs.Blazor/Components/Pagination/BzsPagination.razor.js",
+            LoggerFactory, new(TreatObjectDisposedAsTransient: true));
+        _keyboardAttached = await _keyboard.TryInvokeVoidAsync("attach", _list);
+    }
+
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        _disposed = true;
+        if (_keyboard is null)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_keyboard.IsLoaded)
+            {
+                await _keyboard.TryInvokeVoidAsync("detach", _list);
+            }
+        }
+        finally
+        {
+            await _keyboard.DisposeAsync();
+        }
     }
 
     private Task RequestFirstPageAsync() => RequestPageAsync(1);

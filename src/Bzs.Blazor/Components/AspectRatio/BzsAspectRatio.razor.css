@@ -1,0 +1,21 @@
+.bzs-aspect-ratio {
+    display: grid;
+    min-inline-size: 0;
+    aspect-ratio: var(--bzs-aspect-ratio, var(--bzs-aspect-preset));
+    overflow-wrap: anywhere;
+}
+
+.bzs-aspect-ratio--square { --bzs-aspect-preset: 1; }
+.bzs-aspect-ratio--standard { --bzs-aspect-preset: 4 / 3; }
+.bzs-aspect-ratio--photo { --bzs-aspect-preset: 3 / 2; }
+.bzs-aspect-ratio--widescreen { --bzs-aspect-preset: 16 / 9; }
+.bzs-aspect-ratio--portrait { --bzs-aspect-preset: 9 / 16; }
+
+.bzs-aspect-ratio ::deep > :is(img, video, canvas, iframe) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 0;
+    object-fit: var(--bzs-aspect-object-fit, contain);
+}

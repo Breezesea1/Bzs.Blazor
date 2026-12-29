@@ -8,10 +8,28 @@ namespace Bzs.Blazor;
 public sealed partial class BzsNumberInput<TValue> : BzsInputBase<TValue>
     where TValue : struct, INumber<TValue>
 {
+    private string? _invalidDraft;
+
     /// <summary>Gets or sets the native number step.</summary>
     [Parameter] public string Step { get; set; } = "any";
 
-    private IReadOnlyDictionary<string, object> InputAttributes => BuildInputAttributes("bzs-input bzs-number-input", "number");
+    private string? DisplayedValue => _invalidDraft ?? FormatValueAsString(Value);
+
+    private IReadOnlyDictionary<string, object> InputAttributes
+    {
+        get
+        {
+            var attributes = new Dictionary<string, object>(
+                BuildInputAttributes("bzs-input bzs-number-input", "number"),
+                StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrEmpty(CultureInfo.CurrentCulture.Name))
+            {
+                attributes.TryAdd("lang", CultureInfo.CurrentCulture.Name);
+            }
+
+            return attributes;
+        }
+    }
 
     /// <inheritdoc />
     protected override string? FormatValueAsString(TValue value) =>
@@ -34,11 +52,23 @@ public sealed partial class BzsNumberInput<TValue> : BzsInputBase<TValue>
         return false;
     }
 
-    private void OnChanged(ChangeEventArgs args)
+    private Task CommitAsync(string? value)
     {
-        if (!Disabled && !ReadOnly)
+        if (Disabled || ReadOnly)
         {
-            CurrentValueAsString = args.Value?.ToString();
+            return Task.CompletedTask;
         }
+
+        if (!TryParseValueFromString(value, out var parsed, out var error))
+        {
+            _invalidDraft = value ?? string.Empty;
+            SetEntryErrors([error]);
+            EditContext?.NotifyFieldChanged(FieldIdentifier);
+            return Task.CompletedTask;
+        }
+
+        _invalidDraft = null;
+        SetEntryErrors([]);
+        return ProposeValueAsync(parsed);
     }
 }

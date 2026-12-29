@@ -1,12 +1,33 @@
 const resizeCompletedMethod = 'NotifyResizeCompletedAsync';
 const drawerWidthProperty = '--bzs-navigation-drawer-width';
 const controllers = new Map();
+const invokerListeners = new WeakMap();
 let staticResizeObserver = null;
 
 document.addEventListener('enhancedload', () => {
     cleanupDisconnectedControllers();
     wireStaticResizeControllers();
 });
+
+export function watchInvoker(root) {
+    if (!root?.isConnected || invokerListeners.has(root)) return;
+
+    const controller = new AbortController();
+    document.addEventListener('click', event => {
+        if (!root.isConnected) { unwatchInvoker(root); return; }
+        const invoker = event.target instanceof Element ? event.target.closest('[aria-controls]') : null;
+        if (invoker instanceof HTMLElement && root.id && !root.contains(invoker)
+            && invoker.getAttribute('aria-controls').split(/\s+/).includes(root.id)) {
+            invoker.focus({ preventScroll: true });
+        }
+    }, { capture: true, signal: controller.signal });
+    invokerListeners.set(root, controller);
+}
+
+export function unwatchInvoker(root) {
+    invokerListeners.get(root)?.abort();
+    invokerListeners.delete(root);
+}
 
 class NavigationDrawerResizeController {
     #root;
@@ -167,7 +188,10 @@ class NavigationDrawerResizeController {
         this.#handle.setAttribute('aria-valuemin', `${this.#effectiveMinimumWidth()}`);
         this.#handle.setAttribute('aria-valuemax', `${this.#effectiveMaximumWidth()}`);
         this.#handle.setAttribute('aria-valuenow', `${this.#currentWidth}`);
-        this.#handle.setAttribute('aria-valuetext', `${this.#currentWidth} pixels`);
+        const locale = this.#root.dataset.bzsNavigationDrawerLocale || undefined;
+        const widthText = new Intl.NumberFormat(locale).format(this.#currentWidth);
+        const widthFormat = this.#root.dataset.bzsNavigationDrawerWidthFormat;
+        this.#handle.setAttribute('aria-valuetext', widthFormat.replace('{0}', widthText));
     }
 
     #constrain(width) {

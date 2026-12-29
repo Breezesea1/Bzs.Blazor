@@ -1,0 +1,38 @@
+@inject DemoDestinationLinks Links
+
+<PageTitle>@T("分组与批量修正", "Groups and batch corrections") · Bzs.Blazor</PageTitle>
+
+<article class="demo-page bzs-batch-details-page" aria-labelledby="batch-details-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.ScenariosSection</p>
+        <h1 id="batch-details-title">@T("分组与批量修正", "Groups and batch corrections")</h1>
+        <p class="demo-page-summary">@T("查看库存层级和分区汇总，再批量修正同一批记录。", "Inspect the stock hierarchy and area summaries, then correct the same records in a batch.")</p>
+    </header>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="batch-details-workbench-title"
+                         Heading="@T("核对库存记录", "Reconcile stock records")">
+        <label class="bzs-batch-details-measure">
+            @T("汇总方式", "Summary measure")
+            <select @bind="_summary" disabled="@(!RendererInfo.IsInteractive)">
+                <option value="@BzsDataGridAggregate.Sum">@T("总数量", "Total units")</option>
+                <option value="@BzsDataGridAggregate.Average">@T("平均数量", "Average units")</option>
+            </select>
+        </label>
+        <BatchDetailsWorkbench Summary="_summary" />
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection Class="demo-panel" HeadingId="batch-details-usage-title"
+                         Heading="@T("Razor 用法", "Razor usage")">
+        <p>@T("将源码复制到交互式组件。它使用当前的汇总方式，并从示例库存开始。", "Copy the source into an interactive component. It uses the selected measure and starts with the sample stock.")</p>
+        <DemoRazorSnippet Code="@BatchDetailsSource.ForSummary(_summary)" />
+        <dl class="bzs-batch-details-contracts">
+            <dt><code>ItemKey</code>, <code>TreeChildren</code>, <code>DetailTemplate</code></dt>
+            <dd>@T("三种视图共享记录键。TreeChildren 返回当前子项，DetailTemplate 接收对应记录。使用 ExpandedTreeItemKeysChanged 和 ExpandedItemKeysChanged 分别接受分支和详情的展开状态。", "Share record keys across views. TreeChildren returns the current children and DetailTemplate receives the record. Accept branch and detail expansion independently through ExpandedTreeItemKeysChanged and ExpandedItemKeysChanged.")</dd>
+            <dt><code>Grouping</code>, <code>Aggregate</code>, <code>AggregateValueSelector</code></dt>
+            <dd>@T("选择分组键和汇总数值。各区的数量使用已接受记录重新计算。", "Select the group key and numeric values. Recompute each area from the accepted records.")</dd>
+            <dt><code>Editing</code>, <code>EditorTemplate</code>, <code>SaveBatchAsync</code></dt>
+            <dd>@T("使用编辑器上下文的输入和错误标识。保存回调按键返回结果，仅将已接受的值写回数据源。", "Use the editor context's input and error IDs. Return an outcome per key and write accepted values back to the data source.")</dd>
+        </dl>
+        <a href="@Links.To(DemoCatalogDestinations.AnalysisView)">@T("相关示例：分析视图", "Related scenario: analysis view")</a>
+    </DemoShowcaseSection>
+</article>

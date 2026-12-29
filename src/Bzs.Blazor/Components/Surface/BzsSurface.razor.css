@@ -1,14 +1,14 @@
 .bzs-surface {
     box-sizing: border-box;
     border: 0;
-    border-radius: var(--bzs-radius-container);
+    border-radius: var(--bzs-shape, var(--bzs-radius-container));
     background-color: var(--bzs-surface);
     color: var(--bzs-text);
 }
 
 .bzs-surface--raised {
     background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
 }
 
 .bzs-surface--inset {
@@ -16,10 +16,22 @@
     box-shadow: var(--bzs-shadow-inset);
 }
 
-.bzs-surface--overlay {
-    border-radius: var(--bzs-radius-overlay);
+.bzs-surface--elevated {
+    background-color: var(--bzs-surface-raised);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-elevated);
+}
+
+.bzs-surface--floating,
+.bzs-surface--modal {
+    border: var(--bzs-border-width) solid var(--bzs-glass-edge);
+    border-radius: var(--bzs-shape, var(--bzs-radius-floating));
     background-color: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-overlay);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-floating);
+}
+
+.bzs-surface--modal {
+    border-radius: var(--bzs-shape, var(--bzs-radius-modal));
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-modal);
 }
 
 @media (forced-colors: active) {

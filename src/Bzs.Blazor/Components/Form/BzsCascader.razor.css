@@ -1,0 +1,68 @@
+.bzs-cascader {
+    min-inline-size: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+}
+.bzs-cascader legend {
+    font-weight: var(--bzs-font-weight-bold);
+    padding: 0;
+}
+.bzs-cascader__levels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--bzs-space-2);
+    margin-block-start: var(--bzs-space-2);
+}
+.bzs-cascader__levels label {
+    display: block;
+    margin-block-end: var(--bzs-space-1);
+}
+.bzs-cascader__control {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* Draw the chevron inside the native target, even for a custom width.
+   The last two layers keep the shared field lighting at full size. */
+select.bzs-cascader__select {
+    --bzs-cascader-end: calc(var(--bzs-control-padding-inline) + .25rem);
+    appearance: none;
+    padding-inline-end: calc(var(--bzs-control-padding-inline) + 1.25rem);
+    background-image:
+        linear-gradient(45deg, transparent 38%, currentColor 40% 60%, transparent 62%),
+        linear-gradient(-45deg, transparent 38%, currentColor 40% 60%, transparent 62%),
+        var(--bzs-field-reflections, none);
+    background-position:
+        right calc(var(--bzs-cascader-end) + .375rem) center,
+        right var(--bzs-cascader-end) center, center, center;
+    background-repeat: no-repeat;
+    background-size: .375rem .375rem, .375rem .375rem, 100% 100%, 100% 100%;
+}
+
+select.bzs-cascader__select:dir(rtl) {
+    background-position:
+        left var(--bzs-cascader-end) center,
+        left calc(var(--bzs-cascader-end) + .375rem) center, center, center;
+}
+
+@media (forced-colors: active) {
+    select.bzs-cascader__select {
+        appearance: auto;
+        padding-inline-end: var(--bzs-control-padding-inline);
+        background-image: none;
+    }
+}
+
+.bzs-cascader__description,
+.bzs-cascader__feedback {
+    color: var(--bzs-text-muted);
+}
+.bzs-cascader__feedback,
+.bzs-cascader__error {
+    margin-block: var(--bzs-space-2) 0;
+}
+.bzs-cascader__error {
+    color: var(--bzs-error);
+}

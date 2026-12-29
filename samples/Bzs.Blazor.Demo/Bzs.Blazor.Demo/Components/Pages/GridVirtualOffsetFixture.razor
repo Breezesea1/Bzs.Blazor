@@ -1,0 +1,25 @@
+@page "/test/grid-virtual-offset"
+@rendermode InteractiveServer
+
+<h1>Virtual grid offset fixture</h1>
+
+<button type="button" @onclick="AppendRecords" disabled="@(_records.Length == 200)">Append 100 records</button>
+
+<div class="virtual-offset-fixture">
+    <BzsDataGrid TItem="int" Caption="Virtual records" Items="_records" ItemKey="static id => id"
+                 Virtualization="Window" StickyHeader="@(Sticky ?? true)" KeyboardNavigation="true">
+        <BzsDataGridColumn TItem="int" Key="record" Title="Record" ValueSelector="DescribeRecord" />
+    </BzsDataGrid>
+</div>
+
+@code {
+    private static readonly BzsGridVirtualization Window = new(viewportHeight: 240, rowHeight: 40, overscan: 0);
+    private int[] _records = Enumerable.Range(1, 100).ToArray();
+
+    [SupplyParameterFromQuery]
+    public bool? Sticky { get; set; }
+
+    private static string DescribeRecord(int id) => $"Record {id}";
+
+    private void AppendRecords() => _records = [.. _records, .. Enumerable.Range(101, 100)];
+}

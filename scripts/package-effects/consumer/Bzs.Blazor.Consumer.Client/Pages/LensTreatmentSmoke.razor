@@ -1,0 +1,76 @@
+@page "/lens-treatment-smoke"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Creative optical treatments</h1>
+<label>
+    Treatment
+    <select @bind="_treatment">
+        @foreach (var treatment in Enum.GetValues<BzsLensTreatment>())
+        {
+            <option value="@treatment">@treatment</option>
+        }
+    </select>
+</label>
+<label>Strength <input type="range" min="0" max="1" step="0.05" @bind="_strength" @bind:event="oninput" /></label>
+<label>Light horizontal <input type="range" min="0" max="1" step="0.05" @bind="_lightX" @bind:event="oninput" /></label>
+<label>Light vertical <input type="range" min="0" max="1" step="0.05" @bind="_lightY" @bind:event="oninput" /></label>
+<label>Dark theme <input type="checkbox" @bind="_dark" /></label>
+<label>Allow motion <input type="checkbox" @bind="_motion" /></label>
+<label>Animate highlight <input type="checkbox" @bind="_animate" /></label>
+<button type="button" disabled="@(!_interactive)" @onclick="() => _showSource = !_showSource">
+    @(_showSource ? "Remove source" : "Restore source")
+</button>
+<button type="button" @onclick="() => _showLens = !_showLens">
+    @(_showLens ? "Remove lens" : "Restore lens")
+</button>
+
+<BzsThemeScope Mode="@(_dark ? BzsThemeMode.Dark : BzsThemeMode.Light)"
+               Motion="@(_motion ? BzsMotion.Smooth : BzsMotion.Off)">
+    <div style="position: relative; isolation: isolate; margin-block: 1rem">
+        @if (_showSource)
+        {
+            <BzsShaderSurface CanvasId="creative-lens-background" Background="BzsShaderBackground.Waves"
+                              Color="#132950" SecondaryColor="#70e9c8" Animate="false" Intensity="1"
+                              style="position: absolute; inset: 0; pointer-events: none" />
+        }
+        @if (_showLens)
+        {
+            <BzsLensSurface role="region" aria-label="Lens preview" SourceCanvasId="creative-lens-background"
+                            Treatment="@_treatment" Strength="@_strength" LightX="@_lightX" LightY="@_lightY" Animate="@_animate"
+                            style="min-block-size: 20rem; border-radius: 1rem">
+                <FallbackContent><p style="padding-inline: 1rem">Static lens illustration</p></FallbackContent>
+                <ChildContent>
+                    <BzsSurface Material="BzsMaterial.Solid" role="group" aria-label="Lens controls"
+                                style="margin: 10rem 1rem 1rem; padding: 1rem; max-inline-size: 22rem">
+                        <label for="lens-caption">Lens caption</label>
+                        <BzsTextInput Id="lens-caption" @bind-Value="_caption" />
+                    </BzsSurface>
+                </ChildContent>
+            </BzsLensSurface>
+        }
+    </div>
+</BzsThemeScope>
+
+@code {
+    private BzsLensTreatment _treatment;
+    private double _strength = .8;
+    private double _lightX = .3;
+    private double _lightY = .25;
+    private string? _caption;
+    private bool _dark;
+    private bool _animate;
+    private bool _motion = true;
+    private bool _showSource = true;
+    private bool _showLens = true;
+    private bool _interactive;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
+}

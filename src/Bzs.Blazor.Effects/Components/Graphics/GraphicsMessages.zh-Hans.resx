@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Unavailable" xml:space="preserve"><value>WebGL 2 不可用，正在显示静态内容。</value></data>
+  <data name="InvalidShader" xml:space="preserve"><value>请检查片段着色器并更新其源代码。</value></data>
+  <data name="InvalidScene" xml:space="preserve"><value>请检查纹理是否来自可用的本地画布。</value></data>
+  <data name="TextureUnavailable" xml:space="preserve"><value>源画布没有可用帧，正在显示静态内容。</value></data>
+  <data name="ContextLost" xml:space="preserve"><value>图形上下文已丢失，恢复期间将显示静态内容。</value></data>
+  <data name="AssetUnavailable" xml:space="preserve"><value>无法加载图形模块，请检查 Effects 包的静态资源是否可用。</value></data>
+</root>

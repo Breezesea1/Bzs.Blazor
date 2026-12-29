@@ -32,13 +32,49 @@ _Avoid_: Build step, CI job, release checklist
 A semantic surface treatment that uses restrained highlight and shadow to communicate raised, inset, or overlay depth while preserving contrast and information density.
 _Avoid_: Shadow on every element, soft block, global embossing
 
+**Glass Material**:
+A surface treatment that reveals some of its surroundings through translucency, softened detail and reflected light. It gives controls and floating surfaces a distinct depth while keeping their labels clear.
+_Avoid_: Blur, transparent theme
+
+**Glass Quality**:
+The level of optical detail in a **Glass Material**, independent of **Theme Mode**. Basic glass softens the background, advanced glass adds responsive highlights and press feedback, and optical glass also bends the visible background.
+_Avoid_: Theme mode, opacity, control size
+
+**Optical Background**:
+An image, gradient or changing scene supplied for **Glass Material** to refract and reflect. Several surfaces can share the same background, including one produced by a **Creative Effect**.
+_Avoid_: Screen capture, page contents, glass quality
+
+**Interaction Light**:
+A shared light that follows the pointer across neighbouring surfaces and responds to a press. Two controls can catch the light at once while each retains its own hover, focus and selection indicators.
+_Avoid_: Hover colour, selection highlight, focus ring
+
+**Creative Effect**:
+A reusable visual or interactive experience an application chooses for its content, such as an animated background. It has a purpose of its own beyond a standard control's response to input.
+_Avoid_: Button state, theme mode
+
+**Surface Depth**:
+How far a surface appears to sit above or below its surroundings. A recessed field and a raised button can share the same **Glass Quality** while expressing different depths.
+_Avoid_: Stacking order, glass quality, shadow strength
+
 **Surface Edge**:
-Why a boundary in the visual system is drawn at all: because a fill cannot convey the surface's extent, because the surface is detached from the content behind it, because it divides an already-delimited container, or because it reports state. A surface that merely occupies a depth level has no edge of its own and relies on its Neumorphic Surface shadow. Distinct from the border tokens, which say how strongly a chosen edge is painted rather than whether one exists.
+The reason a surface needs a boundary, whether to reveal its extent when the fill is insufficient, separate a floating surface from its surroundings, divide a container or communicate state. **Surface Depth** and moving reflections alone require no edge.
 _Avoid_: Border style, card border, outline rule
 
 **Theme Mode**:
 The active light, dark, or system-following appearance selected by a consumer application and rendered by the Bzs.Blazor theme provider.
 _Avoid_: Stored theme, application preference, color scheme setting
+
+**Theme Scope**:
+An area of an application that shares appearance settings. A nested scope can change one choice, such as using solid surfaces in a grid, and inherit the surrounding choices, such as the brand colour.
+_Avoid_: Theme mode, separate theme
+
+**Density**:
+How tightly an interface arranges information and controls. Compact and comfortable layouts can both contain a mix of control sizes.
+_Avoid_: Control size, font size
+
+**Control Size**:
+The relative size of a control within the current **Density**. A small button remains smaller than its medium neighbour when both move to a comfortable layout.
+_Avoid_: Density, fixed height
 
 **Anchored Overlay**:
 Transient content positioned relative to an on-page anchor or invocation point, including popovers, tooltips, menus, context menus, autocomplete suggestions, select panels, and date picker calendars.
@@ -52,6 +88,18 @@ _Avoid_: Dropdown, listbox state, option collection
 Which asynchronous data request is current for a provider-backed component, and the accepted page, failure, and loading state derived from it. It owns queueing a request raised before interactive rendering, dropping a request equal to the one already started, cancelling a superseded call, and keeping the last accepted page visible across a failure. Distinct from the controlled parameters the consumer supplies, which describe the request the component would like to be current.
 _Avoid_: Refresh flag, loading state, request queue
 
+**Grid Query**:
+The requested search, filters, ordered sorts and paging choices that determine which records a DataGrid should show. The **Provider Request Lifecycle** tracks how that request is fulfilled.
+_Avoid_: Accepted rows, loading state, complete grid state
+
+**Grid Selection**:
+The records a user has chosen in a DataGrid, including choices outside the current page. Changing the visible page can leave the selection intact.
+_Avoid_: Focused cell, current page, expanded rows
+
+**Grid Layout**:
+The arrangement of a DataGrid's columns, including order, widths, visibility and pinned positions. A user can restore this arrangement independently of the **Grid Query** and **Grid Selection**.
+_Avoid_: Page layout, density, complete grid state
+
 **Current Provider Call**:
 The one asynchronous provider operation that is still eligible to produce an accepted outcome at a point in time. Its outcome is succeeded, failed, or superseded, and starting a replacement makes the earlier operation ineligible. Distinct from the Provider Request Lifecycle, which owns request identity, queueing, retry, retained state, and what a provider-backed component presents.
 _Avoid_: Provider Request Lifecycle, loading state, retry policy
@@ -63,6 +111,14 @@ _Avoid_: Month dropdown, year selector, header combobox
 **Demo Catalog**:
 The shared set of demonstration pages and chrome, hosted in `Bzs.Blazor.Demo.Catalog` and reused by the standalone WebAssembly and server demo hosts, through which visitors explore the component library. All visitor-facing copy is bilingual: zh-Hans is the default culture and en-US is available through the language switcher.
 _Avoid_: Demo app, sample site, playground
+
+**Material Lab**:
+The part of the **Demo Catalog** where visitors compare appearance and interaction settings on real components and export a theme for use in an application.
+_Avoid_: Separate design app, static swatch gallery
+
+**Effects Lab**:
+The part of the **Demo Catalog** where visitors try a **Creative Effect**, adjust its settings, compare quality and rendering cost, and take the configured example into an application.
+_Avoid_: Material Lab, static effect gallery
 
 **Demo Catalog Destination**:
 A stable visitor-reachable location within the Demo Catalog that retains one identity across navigation, discovery, and host-specific visitor journeys. Its identity is independent of the active culture and of the host a visitor arrived through.

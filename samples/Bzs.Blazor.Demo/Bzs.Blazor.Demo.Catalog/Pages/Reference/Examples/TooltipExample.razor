@@ -1,0 +1,11 @@
+<BzsTooltip Text="@L("重新读取当前列表。", "Reload the current list.")"
+            ShowDelay="@(Alternate ? TimeSpan.Zero : TimeSpan.FromMilliseconds(350))">
+    <TriggerContent Context="trigger">
+        <BzsButton @attributes="trigger.Attributes" Click="() => _count++">@L("刷新", "Refresh")</BzsButton>
+    </TriggerContent>
+</BzsTooltip>
+<output>@L("刷新次数", "Refreshes") @_count</output>
+
+@code {
+    private int _count;
+}

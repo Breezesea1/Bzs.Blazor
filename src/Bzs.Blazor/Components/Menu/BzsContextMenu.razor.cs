@@ -5,12 +5,16 @@ namespace Bzs.Blazor;
 /// <summary>Decorates a target region with a controlled pointer- or keyboard-invoked command menu.</summary>
 public sealed partial class BzsContextMenu : BzsComponentBase, IBzsMenuOwner, IAsyncDisposable
 {
+    internal const string KeyboardModulePath = "./_content/Bzs.Blazor/Components/Menu/BzsContextMenu.razor.js";
     private const int TypeaheadResetMilliseconds = 700;
     private readonly string _targetId = $"bzs-context-menu-target-{Guid.NewGuid():N}";
     private readonly string _menuId = $"bzs-context-menu-list-{Guid.NewGuid():N}";
     private readonly BzsMenuState _menuState = new();
     private ElementReference _rootElement;
+    private ElementReference _targetElement;
     private BzsAnchoredOverlaySession _overlaySession = default!;
+    private BzsJsModule _keyboardModule = default!;
+    private bool _keyboardAttached;
     private bool _lastOpen;
     private bool _focusPending;
     private double? _clientX;
@@ -74,8 +78,12 @@ public sealed partial class BzsContextMenu : BzsComponentBase, IBzsMenuOwner, IA
     }
 
     /// <inheritdoc />
-    protected override void OnInitialized() =>
+    protected override void OnInitialized()
+    {
         _overlaySession = new BzsAnchoredOverlaySession(JS, HandleCloseRequestedAsync, LoggerFactory);
+        _keyboardModule = new BzsJsModule(JS, KeyboardModulePath, LoggerFactory,
+            new BzsJsModuleOptions(TreatObjectDisposedAsTransient: true));
+    }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -118,6 +126,11 @@ public sealed partial class BzsContextMenu : BzsComponentBase, IBzsMenuOwner, IA
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         await _overlaySession.AfterRenderAsync(_rootElement);
+        if (!_disposed && !_keyboardAttached)
+        {
+            _keyboardAttached = await _keyboardModule.TryInvokeVoidAsync("attach", _targetElement);
+        }
+
         if (_disposed)
         {
             return;
@@ -141,8 +154,9 @@ public sealed partial class BzsContextMenu : BzsComponentBase, IBzsMenuOwner, IA
             return;
         }
 
-        _clientX = args.ClientX;
-        _clientY = args.ClientY;
+        // The keyboard adapter raises contextmenu with no mouse button or invocation point.
+        _clientX = args.Button < 0 ? null : args.ClientX;
+        _clientY = args.Button < 0 ? null : args.ClientY;
         _focusPending = true;
         if (Open)
         {
@@ -181,15 +195,9 @@ public sealed partial class BzsContextMenu : BzsComponentBase, IBzsMenuOwner, IA
 
     int IBzsMenuOwner.GetTabIndex(BzsMenuItem item) => _menuState.GetTabIndex(item);
 
-    async Task IBzsMenuOwner.ActivateItemAsync(BzsMenuItem item)
-    {
-        if (!Open || item.Disabled || item.Separator)
-        {
-            return;
-        }
-        await item.InvokeCommandAsync();
-        await RequestCloseAsync(restoreFocus: true);
-    }
+    Task IBzsMenuOwner.ActivateItemAsync(BzsMenuItem item) => Open
+        ? _menuState.ActivateAsync(item, () => RequestCloseAsync(restoreFocus: true))
+        : Task.CompletedTask;
 
     async Task IBzsMenuOwner.HandleItemKeyDownAsync(BzsMenuItem item, KeyboardEventArgs args)
     {
@@ -240,7 +248,24 @@ public sealed partial class BzsContextMenu : BzsComponentBase, IBzsMenuOwner, IA
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
-        await _overlaySession.DisposeAsync();
+        try
+        {
+            if (_keyboardModule.IsLoaded)
+            {
+                await _keyboardModule.TryInvokeVoidAsync("detach", _targetElement);
+            }
+        }
+        finally
+        {
+            try
+            {
+                await _keyboardModule.DisposeAsync();
+            }
+            finally
+            {
+                await _overlaySession.DisposeAsync();
+            }
+        }
     }
 
     private static string? Normalize(string? value) =>
@@ -276,6 +301,8 @@ public sealed partial class BzsContextMenu : BzsComponentBase, IBzsMenuOwner, IA
 
         return InvokeAsync(async () =>
         {
+            // Let document capture finish before an accepted close removes the event target.
+            await Task.Yield();
             if (!_disposed && Open)
             {
                 await OpenChanged.InvokeAsync(false);

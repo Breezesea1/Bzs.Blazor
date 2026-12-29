@@ -1,0 +1,75 @@
+@page "/lens-shared-smoke"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using Bzs.Blazor.Effects
+
+<h1>Shared optical background</h1>
+<button type="button" disabled="@(!_interactive)" @onclick="() => _showSource = !_showSource">
+    @(_showSource ? "Remove source" : "Restore source")
+</button>
+<button type="button" @onclick="() => _showReview = !_showReview">
+    @(_showReview ? "Remove review surface" : "Restore review surface")
+</button>
+<a href="static-smoke">Plain package page</a>
+
+<BzsThemeScope Mode="BzsThemeMode.Dark" Material="BzsMaterial.Glass" GlassQuality="BzsGlassQuality.Optical">
+    <div style="position: relative; isolation: isolate">
+        @if (_showSource)
+        {
+            <BzsShaderSurface Background="BzsShaderBackground.Waves" CanvasId="shared-wave-frame"
+                              Color="#173456" SecondaryColor="#69f1d5" Speed="1.4" Intensity="1"
+                              style="position: absolute; inset: 0; pointer-events: none" />
+        }
+        <BzsOpticalBackground Source="@(_showSource ? SharedWaves : null)">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; padding: 1.5rem; min-block-size: 16rem">
+                <BzsSurface Level="BzsSurfaceLevel.Elevated" role="region" aria-label="Edit scene" style="padding: 1.25rem">
+                    <h2>Edit scene</h2>
+                    <EditForm Model="_draft" FormName="shared-optical-draft" OnValidSubmit="Save">
+                        <DataAnnotationsValidator />
+                        <label for="shared-optical-title">Scene name</label>
+                        <BzsTextInput Id="shared-optical-title" @bind-Value="_draft.Name" UpdateMode="BzsInputUpdateMode.Input" />
+                        <BzsButton Type="BzsButtonType.Submit">Save scene</BzsButton>
+                    </EditForm>
+                    @if (_saved is not null)
+                    {
+                        <p role="status">Saved @_saved</p>
+                    }
+                </BzsSurface>
+                @if (_showReview)
+                {
+                    <BzsSurface Level="BzsSurfaceLevel.Floating" role="region" aria-label="Review scene" style="padding: 1.25rem">
+                        <h2>Review scene</h2>
+                        <p>Both panels refract the same wave pattern.</p>
+                    </BzsSurface>
+                }
+            </div>
+        </BzsOpticalBackground>
+    </div>
+</BzsThemeScope>
+
+@code {
+    private static readonly BzsOpticalSource SharedWaves = BzsOpticalSource.Canvas("shared-wave-frame");
+    private readonly SceneDraft _draft = new();
+    private string? _saved;
+    private bool _interactive;
+    private bool _showSource = true;
+    private bool _showReview = true;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _interactive = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Save() => _saved = _draft.Name;
+
+    private sealed class SceneDraft
+    {
+        [Required(ErrorMessage = "Enter at least four characters.")]
+        [MinLength(4, ErrorMessage = "Enter at least four characters.")]
+        public string? Name { get; set; }
+    }
+}

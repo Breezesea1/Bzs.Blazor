@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Tags" xml:space="preserve"><value>标签</value></data>
+  <data name="RemoveTag" xml:space="preserve"><value>移除 {0}</value></data>
+  <data name="TagSuggestions" xml:space="preserve"><value>标签建议</value></data>
+  <data name="TagsRequired" xml:space="preserve"><value>请至少添加一个标签。</value></data>
+  <data name="CascaderLabel" xml:space="preserve"><value>级联选项</value></data>
+  <data name="CascaderChoose" xml:space="preserve"><value>请选择</value></data>
+  <data name="CascaderEmpty" xml:space="preserve"><value>暂无可选项。</value></data>
+  <data name="CascaderChooseParent" xml:space="preserve"><value>请先选择上一级</value></data>
+  <data name="CascaderLoading" xml:space="preserve"><value>正在加载选项…</value></data>
+  <data name="CascaderPending" xml:space="preserve"><value>请等待选项加载完成。</value></data>
+  <data name="CascaderFailed" xml:space="preserve"><value>无法加载选项。</value></data>
+  <data name="CascaderInvalid" xml:space="preserve"><value>请选择有效路径。</value></data>
+  <data name="CascaderRequired" xml:space="preserve"><value>请在每一级选择一个选项。</value></data>
+  <data name="CollectionRetry" xml:space="preserve"><value>重试</value></data>
+  <data name="CollectionEmpty" xml:space="preserve"><value>暂无项目。</value></data>
+  <data name="CollectionItem" xml:space="preserve"><value>项目</value></data>
+  <data name="CollectionList" xml:space="preserve"><value>项目列表</value></data>
+  <data name="TransferLabel" xml:space="preserve"><value>转移记录</value></data>
+  <data name="TransferSource" xml:space="preserve"><value>可用记录</value></data>
+  <data name="TransferTarget" xml:space="preserve"><value>已选记录</value></data>
+  <data name="TransferSelected" xml:space="preserve"><value>已选中 {0} 项</value></data>
+  <data name="TransferToTarget" xml:space="preserve"><value>移至已选</value></data>
+  <data name="TransferToSource" xml:space="preserve"><value>移至可用</value></data>
+  <data name="TransferDeclined" xml:space="preserve"><value>转移未获接受。</value></data>
+  <data name="TransferMovedOne" xml:space="preserve"><value>已转移 1 项至{0}。</value></data>
+  <data name="TransferMoved" xml:space="preserve"><value>已转移 {0} 项至{1}。</value></data>
+  <data name="TreeSelectChoose" xml:space="preserve"><value>选择目标</value></data>
+  <data name="TreeSelectCancel" xml:space="preserve"><value>取消选择</value></data>
+  <data name="TreeSelectRequired" xml:space="preserve"><value>请选择一个目标。</value></data>
+  <data name="TreeSelectInvalid" xml:space="preserve"><value>请选择可用的目标。</value></data>
+  <data name="TreeSelectEmpty" xml:space="preserve"><value>暂无可用目标。</value></data>
+</root>

@@ -1,0 +1,329 @@
+#nullable enable
+Bzs.Blazor.Effects.BzsEffect
+Bzs.Blazor.Effects.BzsEffect.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsEffect.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsEffect.BzsEffect() -> void
+Bzs.Blazor.Effects.BzsEffect.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsEffect.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsEffect.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.Effects.BzsEffect.Enabled.get -> bool
+Bzs.Blazor.Effects.BzsEffect.Enabled.set -> void
+Bzs.Blazor.Effects.BzsEffect.Preset.get -> Bzs.Blazor.Effects.BzsEffectPreset?
+Bzs.Blazor.Effects.BzsEffect.Preset.set -> void
+Bzs.Blazor.Effects.BzsEffect.Reverse.get -> bool
+Bzs.Blazor.Effects.BzsEffect.Reverse.set -> void
+Bzs.Blazor.Effects.BzsEffect.Sequence.get -> int
+Bzs.Blazor.Effects.BzsEffect.Sequence.set -> void
+Bzs.Blazor.Effects.BzsEffect.SequenceCompleted.get -> Microsoft.AspNetCore.Components.EventCallback<int>
+Bzs.Blazor.Effects.BzsEffect.SequenceCompleted.set -> void
+Bzs.Blazor.Effects.BzsEffectCard
+Bzs.Blazor.Effects.BzsEffectCard.Actions.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsEffectCard.Actions.set -> void
+Bzs.Blazor.Effects.BzsEffectCard.Attraction.get -> bool
+Bzs.Blazor.Effects.BzsEffectCard.Attraction.set -> void
+Bzs.Blazor.Effects.BzsEffectCard.BzsEffectCard() -> void
+Bzs.Blazor.Effects.BzsEffectCard.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsEffectCard.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsEffectCard.HeaderContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsEffectCard.HeaderContent.set -> void
+Bzs.Blazor.Effects.BzsEffectCard.Title.get -> string?
+Bzs.Blazor.Effects.BzsEffectCard.Title.set -> void
+Bzs.Blazor.Effects.BzsEffectDock
+Bzs.Blazor.Effects.BzsEffectDock.AccessibleName.get -> string?
+Bzs.Blazor.Effects.BzsEffectDock.AccessibleName.set -> void
+Bzs.Blazor.Effects.BzsEffectDock.ActionInvoked.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.Effects.BzsEffectDock.ActionInvoked.set -> void
+Bzs.Blazor.Effects.BzsEffectDock.Actions.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDockAction!>!
+Bzs.Blazor.Effects.BzsEffectDock.Actions.set -> void
+Bzs.Blazor.Effects.BzsEffectDock.AttractedActionIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>?
+Bzs.Blazor.Effects.BzsEffectDock.AttractedActionIds.set -> void
+Bzs.Blazor.Effects.BzsEffectDock.Attraction.get -> bool
+Bzs.Blazor.Effects.BzsEffectDock.Attraction.set -> void
+Bzs.Blazor.Effects.BzsEffectDock.BzsEffectDock() -> void
+Bzs.Blazor.Effects.BzsEffectDock.Size.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.Effects.BzsEffectDock.Size.set -> void
+Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Attraction = 12 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Fade = 1 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.FollowingLight = 15 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.GradientStroke = 9 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Halo = 0 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.LuminousEdge = 8 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Morph = 6 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Pulse = 10 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Ripple = 14 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Scale = 3 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Slide = 2 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Spotlight = 11 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Spring = 4 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Stagger = 5 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Tilt = 16 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.Trail = 13 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectKind.TravelingBeam = 7 -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectLayer
+Bzs.Blazor.Effects.BzsEffectLayer.<Clone>$() -> Bzs.Blazor.Effects.BzsEffectLayer!
+Bzs.Blazor.Effects.BzsEffectLayer.BzsEffectLayer(Bzs.Blazor.Effects.BzsEffectKind Kind) -> void
+Bzs.Blazor.Effects.BzsEffectLayer.Deconstruct(out Bzs.Blazor.Effects.BzsEffectKind Kind) -> void
+Bzs.Blazor.Effects.BzsEffectLayer.DelayMs.get -> int
+Bzs.Blazor.Effects.BzsEffectLayer.DelayMs.init -> void
+Bzs.Blazor.Effects.BzsEffectLayer.DurationMs.get -> int
+Bzs.Blazor.Effects.BzsEffectLayer.DurationMs.init -> void
+Bzs.Blazor.Effects.BzsEffectLayer.Enabled.get -> bool
+Bzs.Blazor.Effects.BzsEffectLayer.Enabled.init -> void
+Bzs.Blazor.Effects.BzsEffectLayer.Equals(Bzs.Blazor.Effects.BzsEffectLayer? other) -> bool
+Bzs.Blazor.Effects.BzsEffectLayer.Kind.get -> Bzs.Blazor.Effects.BzsEffectKind
+Bzs.Blazor.Effects.BzsEffectLayer.Kind.init -> void
+Bzs.Blazor.Effects.BzsEffectLayer.StaggerMs.get -> int
+Bzs.Blazor.Effects.BzsEffectLayer.StaggerMs.init -> void
+Bzs.Blazor.Effects.BzsEffectLayer.Strength.get -> double
+Bzs.Blazor.Effects.BzsEffectLayer.Strength.init -> void
+Bzs.Blazor.Effects.BzsEffectPreset
+Bzs.Blazor.Effects.BzsEffectPreset.<Clone>$() -> Bzs.Blazor.Effects.BzsEffectPreset!
+Bzs.Blazor.Effects.BzsEffectPreset.BzsEffectPreset(System.Collections.Generic.IReadOnlyList<Bzs.Blazor.Effects.BzsEffectLayer!>! Layers) -> void
+Bzs.Blazor.Effects.BzsEffectPreset.Deconstruct(out System.Collections.Generic.IReadOnlyList<Bzs.Blazor.Effects.BzsEffectLayer!>! Layers) -> void
+Bzs.Blazor.Effects.BzsEffectPreset.Equals(Bzs.Blazor.Effects.BzsEffectPreset? other) -> bool
+Bzs.Blazor.Effects.BzsEffectPreset.Layers.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.Effects.BzsEffectLayer!>!
+Bzs.Blazor.Effects.BzsEffectPreset.Layers.init -> void
+Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsEffectQuality.High = 2 -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsEffectQuality.Low = 0 -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsEffectQuality.Medium = 1 -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsEffectStatus
+Bzs.Blazor.Effects.BzsEffectStatus.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsEffectStatus.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsEffectStatus.BzsEffectStatus() -> void
+Bzs.Blazor.Effects.BzsEffectStatus.Enabled.get -> bool
+Bzs.Blazor.Effects.BzsEffectStatus.Enabled.set -> void
+Bzs.Blazor.Effects.BzsEffectStatus.Samples.get -> System.Collections.Generic.IReadOnlyList<double>?
+Bzs.Blazor.Effects.BzsEffectStatus.Samples.set -> void
+Bzs.Blazor.Effects.BzsEffectStatus.State.get -> Bzs.Blazor.Effects.BzsEffectStatusKind
+Bzs.Blazor.Effects.BzsEffectStatus.State.set -> void
+Bzs.Blazor.Effects.BzsEffectStatus.Text.get -> string?
+Bzs.Blazor.Effects.BzsEffectStatus.Text.set -> void
+Bzs.Blazor.Effects.BzsEffectStatusKind
+Bzs.Blazor.Effects.BzsEffectStatusKind.Failure = 4 -> Bzs.Blazor.Effects.BzsEffectStatusKind
+Bzs.Blazor.Effects.BzsEffectStatusKind.Loading = 1 -> Bzs.Blazor.Effects.BzsEffectStatusKind
+Bzs.Blazor.Effects.BzsEffectStatusKind.Success = 3 -> Bzs.Blazor.Effects.BzsEffectStatusKind
+Bzs.Blazor.Effects.BzsEffectStatusKind.Thinking = 0 -> Bzs.Blazor.Effects.BzsEffectStatusKind
+Bzs.Blazor.Effects.BzsEffectStatusKind.VoiceActivity = 2 -> Bzs.Blazor.Effects.BzsEffectStatusKind
+Bzs.Blazor.Effects.BzsEffectText
+Bzs.Blazor.Effects.BzsEffectText.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsEffectText.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsEffectText.BzsEffectText() -> void
+Bzs.Blazor.Effects.BzsEffectText.Culture.get -> System.Globalization.CultureInfo?
+Bzs.Blazor.Effects.BzsEffectText.Culture.set -> void
+Bzs.Blazor.Effects.BzsEffectText.DurationMs.get -> int
+Bzs.Blazor.Effects.BzsEffectText.DurationMs.set -> void
+Bzs.Blazor.Effects.BzsEffectText.Enabled.get -> bool
+Bzs.Blazor.Effects.BzsEffectText.Enabled.set -> void
+Bzs.Blazor.Effects.BzsEffectText.Format.get -> string?
+Bzs.Blazor.Effects.BzsEffectText.Format.set -> void
+Bzs.Blazor.Effects.BzsEffectText.Text.get -> string?
+Bzs.Blazor.Effects.BzsEffectText.Text.set -> void
+Bzs.Blazor.Effects.BzsEffectText.Treatment.get -> Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsEffectText.Treatment.set -> void
+Bzs.Blazor.Effects.BzsEffectText.Value.get -> decimal?
+Bzs.Blazor.Effects.BzsEffectText.Value.set -> void
+Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsEffectTextTreatment.Blur = 4 -> Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsEffectTextTreatment.Disassemble = 1 -> Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsEffectTextTreatment.Gradient = 3 -> Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsEffectTextTreatment.Reveal = 0 -> Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsEffectTextTreatment.Roll = 5 -> Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsEffectTextTreatment.Type = 2 -> Bzs.Blazor.Effects.BzsEffectTextTreatment
+Bzs.Blazor.Effects.BzsFluidMenu
+Bzs.Blazor.Effects.BzsFluidMenu.BzsFluidMenu() -> void
+Bzs.Blazor.Effects.BzsFluidMenu.Current.get -> string?
+Bzs.Blazor.Effects.BzsFluidMenu.Current.set -> void
+Bzs.Blazor.Effects.BzsFluidMenu.CurrentChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.Effects.BzsFluidMenu.CurrentChanged.set -> void
+Bzs.Blazor.Effects.BzsFluidMenu.Destinations.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDockAction!>!
+Bzs.Blazor.Effects.BzsFluidMenu.Destinations.set -> void
+Bzs.Blazor.Effects.BzsFluidMenu.Label.get -> string!
+Bzs.Blazor.Effects.BzsFluidMenu.Label.set -> void
+Bzs.Blazor.Effects.BzsFluidMenu.Motion.get -> bool
+Bzs.Blazor.Effects.BzsFluidMenu.Motion.set -> void
+Bzs.Blazor.Effects.BzsGallery
+Bzs.Blazor.Effects.BzsGallery.AccessibleName.get -> string?
+Bzs.Blazor.Effects.BzsGallery.AccessibleName.set -> void
+Bzs.Blazor.Effects.BzsGallery.BzsGallery() -> void
+Bzs.Blazor.Effects.BzsGallery.CurrentId.get -> string?
+Bzs.Blazor.Effects.BzsGallery.CurrentId.set -> void
+Bzs.Blazor.Effects.BzsGallery.CurrentIdChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.Effects.BzsGallery.CurrentIdChanged.set -> void
+Bzs.Blazor.Effects.BzsGallery.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsGallery.EmptyContent.set -> void
+Bzs.Blazor.Effects.BzsGallery.EnableGraphics.get -> bool
+Bzs.Blazor.Effects.BzsGallery.EnableGraphics.set -> void
+Bzs.Blazor.Effects.BzsGallery.ItemContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Bzs.Blazor.BzsCarouselItem!>?
+Bzs.Blazor.Effects.BzsGallery.ItemContent.set -> void
+Bzs.Blazor.Effects.BzsGallery.Items.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsCarouselItem!>!
+Bzs.Blazor.Effects.BzsGallery.Items.set -> void
+Bzs.Blazor.Effects.BzsGallery.Quality.get -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsGallery.Quality.set -> void
+Bzs.Blazor.Effects.BzsHalo
+Bzs.Blazor.Effects.BzsHalo.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsHalo.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsHalo.BzsHalo() -> void
+Bzs.Blazor.Effects.BzsHalo.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsHalo.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsLensSurface
+Bzs.Blazor.Effects.BzsLensSurface.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsLensSurface.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.Animate.get -> bool
+Bzs.Blazor.Effects.BzsLensSurface.Animate.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.BzsLensSurface() -> void
+Bzs.Blazor.Effects.BzsLensSurface.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsLensSurface.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.FallbackContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsLensSurface.FallbackContent.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.LightX.get -> double
+Bzs.Blazor.Effects.BzsLensSurface.LightX.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.LightY.get -> double
+Bzs.Blazor.Effects.BzsLensSurface.LightY.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.Quality.get -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsLensSurface.Quality.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.SourceCanvasId.get -> string?
+Bzs.Blazor.Effects.BzsLensSurface.SourceCanvasId.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.Strength.get -> double
+Bzs.Blazor.Effects.BzsLensSurface.Strength.set -> void
+Bzs.Blazor.Effects.BzsLensSurface.Treatment.get -> Bzs.Blazor.Effects.BzsLensTreatment
+Bzs.Blazor.Effects.BzsLensSurface.Treatment.set -> void
+Bzs.Blazor.Effects.BzsLensTreatment
+Bzs.Blazor.Effects.BzsLensTreatment.Dispersion = 2 -> Bzs.Blazor.Effects.BzsLensTreatment
+Bzs.Blazor.Effects.BzsLensTreatment.Lens = 1 -> Bzs.Blazor.Effects.BzsLensTreatment
+Bzs.Blazor.Effects.BzsLensTreatment.LiquidGlass = 0 -> Bzs.Blazor.Effects.BzsLensTreatment
+Bzs.Blazor.Effects.BzsLensTreatment.Metallic = 4 -> Bzs.Blazor.Effects.BzsLensTreatment
+Bzs.Blazor.Effects.BzsLensTreatment.Reflection = 3 -> Bzs.Blazor.Effects.BzsLensTreatment
+Bzs.Blazor.Effects.BzsPageTransition
+Bzs.Blazor.Effects.BzsPageTransition.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsPageTransition.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsPageTransition.AnimateOnMount.get -> bool
+Bzs.Blazor.Effects.BzsPageTransition.AnimateOnMount.set -> void
+Bzs.Blazor.Effects.BzsPageTransition.BzsPageTransition() -> void
+Bzs.Blazor.Effects.BzsPageTransition.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsPageTransition.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsPageTransition.Destination.get -> string?
+Bzs.Blazor.Effects.BzsPageTransition.Destination.set -> void
+Bzs.Blazor.Effects.BzsPageTransition.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.Effects.BzsPageTransition.DurationMs.get -> int
+Bzs.Blazor.Effects.BzsPageTransition.DurationMs.set -> void
+Bzs.Blazor.Effects.BzsPageTransition.Enabled.get -> bool
+Bzs.Blazor.Effects.BzsPageTransition.Enabled.set -> void
+Bzs.Blazor.Effects.BzsPageTransition.FocusSelector.get -> string?
+Bzs.Blazor.Effects.BzsPageTransition.FocusSelector.set -> void
+Bzs.Blazor.Effects.BzsPageTransition.Kind.get -> Bzs.Blazor.Effects.BzsPageTransitionKind
+Bzs.Blazor.Effects.BzsPageTransition.Kind.set -> void
+Bzs.Blazor.Effects.BzsPageTransitionKind
+Bzs.Blazor.Effects.BzsPageTransitionKind.Distortion = 2 -> Bzs.Blazor.Effects.BzsPageTransitionKind
+Bzs.Blazor.Effects.BzsPageTransitionKind.Fade = 0 -> Bzs.Blazor.Effects.BzsPageTransitionKind
+Bzs.Blazor.Effects.BzsPageTransitionKind.Pixelation = 3 -> Bzs.Blazor.Effects.BzsPageTransitionKind
+Bzs.Blazor.Effects.BzsPageTransitionKind.Ripple = 1 -> Bzs.Blazor.Effects.BzsPageTransitionKind
+Bzs.Blazor.Effects.BzsPageTransitionKind.Shape = 4 -> Bzs.Blazor.Effects.BzsPageTransitionKind
+Bzs.Blazor.Effects.BzsParticlePresentation
+Bzs.Blazor.Effects.BzsParticlePresentation.Particles = 0 -> Bzs.Blazor.Effects.BzsParticlePresentation
+Bzs.Blazor.Effects.BzsParticlePresentation.Stars = 1 -> Bzs.Blazor.Effects.BzsParticlePresentation
+Bzs.Blazor.Effects.BzsParticlePresentation.Text = 2 -> Bzs.Blazor.Effects.BzsParticlePresentation
+Bzs.Blazor.Effects.BzsParticleSurface
+Bzs.Blazor.Effects.BzsParticleSurface.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsParticleSurface.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.Animate.get -> bool
+Bzs.Blazor.Effects.BzsParticleSurface.Animate.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.BackgroundColor.get -> string!
+Bzs.Blazor.Effects.BzsParticleSurface.BackgroundColor.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.BzsParticleSurface() -> void
+Bzs.Blazor.Effects.BzsParticleSurface.CanvasId.get -> string?
+Bzs.Blazor.Effects.BzsParticleSurface.CanvasId.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsParticleSurface.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.Color.get -> string!
+Bzs.Blazor.Effects.BzsParticleSurface.Color.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.Count.get -> int
+Bzs.Blazor.Effects.BzsParticleSurface.Count.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.FallbackContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsParticleSurface.FallbackContent.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.Presentation.get -> Bzs.Blazor.Effects.BzsParticlePresentation
+Bzs.Blazor.Effects.BzsParticleSurface.Presentation.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.Quality.get -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsParticleSurface.Quality.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.Speed.get -> double
+Bzs.Blazor.Effects.BzsParticleSurface.Speed.set -> void
+Bzs.Blazor.Effects.BzsParticleSurface.Text.get -> string?
+Bzs.Blazor.Effects.BzsParticleSurface.Text.set -> void
+Bzs.Blazor.Effects.BzsPillNavigation
+Bzs.Blazor.Effects.BzsPillNavigation.AccessibleName.get -> string!
+Bzs.Blazor.Effects.BzsPillNavigation.AccessibleName.set -> void
+Bzs.Blazor.Effects.BzsPillNavigation.BzsPillNavigation() -> void
+Bzs.Blazor.Effects.BzsPillNavigation.Current.get -> string?
+Bzs.Blazor.Effects.BzsPillNavigation.Current.set -> void
+Bzs.Blazor.Effects.BzsPillNavigation.CurrentChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.Effects.BzsPillNavigation.CurrentChanged.set -> void
+Bzs.Blazor.Effects.BzsPillNavigation.Destinations.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDockAction!>!
+Bzs.Blazor.Effects.BzsPillNavigation.Destinations.set -> void
+Bzs.Blazor.Effects.BzsPillNavigation.Motion.get -> bool
+Bzs.Blazor.Effects.BzsPillNavigation.Motion.set -> void
+Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderBackground.Aurora = 1 -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderBackground.Beams = 2 -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderBackground.Fluid = 6 -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderBackground.Gradient = 0 -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderBackground.Grid = 4 -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderBackground.Noise = 5 -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderBackground.Waves = 3 -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderSurface
+Bzs.Blazor.Effects.BzsShaderSurface.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsShaderSurface.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.Animate.get -> bool
+Bzs.Blazor.Effects.BzsShaderSurface.Animate.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.Background.get -> Bzs.Blazor.Effects.BzsShaderBackground
+Bzs.Blazor.Effects.BzsShaderSurface.Background.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.BzsShaderSurface() -> void
+Bzs.Blazor.Effects.BzsShaderSurface.CanvasId.get -> string?
+Bzs.Blazor.Effects.BzsShaderSurface.CanvasId.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsShaderSurface.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.Color.get -> string!
+Bzs.Blazor.Effects.BzsShaderSurface.Color.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.FallbackContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsShaderSurface.FallbackContent.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.FragmentShader.get -> string?
+Bzs.Blazor.Effects.BzsShaderSurface.FragmentShader.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.Intensity.get -> double
+Bzs.Blazor.Effects.BzsShaderSurface.Intensity.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.Quality.get -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsShaderSurface.Quality.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.SecondaryColor.get -> string!
+Bzs.Blazor.Effects.BzsShaderSurface.SecondaryColor.set -> void
+Bzs.Blazor.Effects.BzsShaderSurface.Speed.get -> double
+Bzs.Blazor.Effects.BzsShaderSurface.Speed.set -> void
+Bzs.Blazor.Effects.BzsTextureScene
+Bzs.Blazor.Effects.BzsTextureScene.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
+Bzs.Blazor.Effects.BzsTextureScene.AdditionalAttributes.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.Animate.get -> bool
+Bzs.Blazor.Effects.BzsTextureScene.Animate.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.BzsTextureScene() -> void
+Bzs.Blazor.Effects.BzsTextureScene.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsTextureScene.ChildContent.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.FallbackContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.Effects.BzsTextureScene.FallbackContent.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.Interactive.get -> bool
+Bzs.Blazor.Effects.BzsTextureScene.Interactive.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.Quality.get -> Bzs.Blazor.Effects.BzsEffectQuality
+Bzs.Blazor.Effects.BzsTextureScene.Quality.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.RotationX.get -> double
+Bzs.Blazor.Effects.BzsTextureScene.RotationX.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.RotationY.get -> double
+Bzs.Blazor.Effects.BzsTextureScene.RotationY.set -> void
+Bzs.Blazor.Effects.BzsTextureScene.TextureCanvasId.get -> string?
+Bzs.Blazor.Effects.BzsTextureScene.TextureCanvasId.set -> void
+override Bzs.Blazor.Effects.BzsEffectLayer.Equals(object? obj) -> bool
+override Bzs.Blazor.Effects.BzsEffectLayer.GetHashCode() -> int
+override Bzs.Blazor.Effects.BzsEffectLayer.ToString() -> string!
+override Bzs.Blazor.Effects.BzsEffectPreset.Equals(object? obj) -> bool
+override Bzs.Blazor.Effects.BzsEffectPreset.GetHashCode() -> int
+override Bzs.Blazor.Effects.BzsEffectPreset.ToString() -> string!
+static Bzs.Blazor.Effects.BzsEffectLayer.operator !=(Bzs.Blazor.Effects.BzsEffectLayer? left, Bzs.Blazor.Effects.BzsEffectLayer? right) -> bool
+static Bzs.Blazor.Effects.BzsEffectLayer.operator ==(Bzs.Blazor.Effects.BzsEffectLayer? left, Bzs.Blazor.Effects.BzsEffectLayer? right) -> bool
+static Bzs.Blazor.Effects.BzsEffectPreset.HaloFade.get -> Bzs.Blazor.Effects.BzsEffectPreset!
+static Bzs.Blazor.Effects.BzsEffectPreset.operator !=(Bzs.Blazor.Effects.BzsEffectPreset? left, Bzs.Blazor.Effects.BzsEffectPreset? right) -> bool
+static Bzs.Blazor.Effects.BzsEffectPreset.operator ==(Bzs.Blazor.Effects.BzsEffectPreset? left, Bzs.Blazor.Effects.BzsEffectPreset? right) -> bool

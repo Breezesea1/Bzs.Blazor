@@ -1,0 +1,56 @@
+@namespace Bzs.Blazor
+@typeparam TItem
+@typeparam TKey where TKey : notnull
+@inherits BzsComponentBase
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+
+<div @attributes="BuildAttributes(ViewportClass)" @ref="_viewport"
+     role="group" aria-label="@EffectiveLabel" tabindex="@(ViewportIsTabStop ? "0" : "-1")"
+     data-bzs-collection-active="@_activeIndex" data-bzs-collection-total="@_rows.Length"
+     data-bzs-collection-start="@Start" data-bzs-collection-viewport
+     data-bzs-glass-layer="@(ItemActivated.HasDelegate ? "raised" : null)">
+    @if (_rows.Length == 0)
+    {
+        <div class="bzs-list__empty" role="status">
+            @if (EmptyContent is not null)
+            {
+                @EmptyContent
+            }
+            else
+            {
+                @Text["CollectionEmpty"]
+            }
+        </div>
+    }
+    else
+    {
+        <ul class="bzs-list__items" role="list" aria-label="@EffectiveLabel" data-bzs-collection-items>
+            @for (var index = Start; index < End; index++)
+            {
+                var row = _rows[index];
+                var name = NameOf(row.Item);
+                <li @key="row.Key" aria-posinset="@(Virtualization is null ? null : index + 1)"
+                    aria-setsize="@(Virtualization is null ? null : _rows.Length)">
+                    @if (ItemActivated.HasDelegate)
+                    {
+                        <button type="button" class="bzs-list__action" aria-label="@name"
+                                aria-pressed="@(IsItemSelected?.Invoke(row.Item).ToString().ToLowerInvariant())"
+                                tabindex="@(index == _activeIndex ? 0 : -1)" data-bzs-collection-action="@index"
+                                data-bzs-color="primary" data-bzs-light="action" @onfocus="() => SetActive(row.Key)"
+                                @onclick="() => ActivateAsync(row.Key)">
+                            @if (ItemTemplate is not null) { @ItemTemplate(row.Item) }
+                            else { @name }
+                        </button>
+                    }
+                    else
+                    {
+                        @if (ItemTemplate is not null) { @ItemTemplate(row.Item) }
+                        else { @name }
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>

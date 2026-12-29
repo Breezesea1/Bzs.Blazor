@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="RangeInstructions" xml:space="preserve"><value>Select a row, then use Shift+click or Shift+Space on another row to select the range.</value></data>
+  <data name="RangeFailure" xml:space="preserve"><value>Selection range could not be loaded.</value></data>
+  <data name="RangeRetry" xml:space="preserve"><value>Retry range</value></data>
+  <data name="RangeLoading" xml:space="preserve"><value>Selecting rows…</value></data>
+  <data name="FilterAnd" xml:space="preserve"><value> AND </value></data>
+  <data name="FilterOr" xml:space="preserve"><value> OR </value></data>
+  <data name="MoveColumn" xml:space="preserve"><value>Move {0} column</value></data>
+  <data name="ScrollRegion" xml:space="preserve"><value>Scrollable rows</value></data>
+  <data name="KeyboardInstructions" xml:space="preserve"><value>Use the arrow keys to move between cells and headers, and Home or End to move within a row. Copy the focused data cell with Ctrl+C or Command+C.</value></data>
+  <data name="Copied" xml:space="preserve"><value>Cell copied.</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>Could not copy the cell. Check clipboard permission and try again.</value></data>
+  <data name="CsvScope" xml:space="preserve"><value>CSV rows</value></data>
+  <data name="CsvPage" xml:space="preserve"><value>Current page</value></data>
+  <data name="CsvWindow" xml:space="preserve"><value>Current window</value></data>
+  <data name="CsvQuery" xml:space="preserve"><value>All query results</value></data>
+  <data name="CsvDownload" xml:space="preserve"><value>Download CSV</value></data>
+  <data name="CsvColumns" xml:space="preserve"><value>Visible columns in export order: {0}</value></data>
+  <data name="CsvFailed" xml:space="preserve"><value>CSV export failed. Try again.</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="EditCell" xml:space="preserve"><value>Edit {0}, row {1}</value></data>
+  <data name="EditRow" xml:space="preserve"><value>Edit row {0}</value></data>
+  <data name="EditingRow" xml:space="preserve"><value>Editing row {0}</value></data>
+  <data name="EditSave" xml:space="preserve"><value>Save edit</value></data>
+  <data name="EditCancel" xml:space="preserve"><value>Cancel edit</value></data>
+  <data name="EditSaving" xml:space="preserve"><value>Saving edit…</value></data>
+  <data name="EditFailed" xml:space="preserve"><value>Could not save this edit. Try again.</value></data>
+  <data name="EditKeyboard" xml:space="preserve"><value>Press F2 or Enter on an editable cell to start editing. Press Escape to cancel.</value></data>
+  <data name="BatchHeading" xml:space="preserve"><value>Pending edits</value></data>
+  <data name="BatchStage" xml:space="preserve"><value>Stage edit</value></data>
+  <data name="BatchNoPending" xml:space="preserve"><value>No pending edits</value></data>
+  <data name="BatchSave" xml:space="preserve"><value>Save batch</value></data>
+  <data name="BatchSaving" xml:space="preserve"><value>Saving batch…</value></data>
+  <data name="BatchAccepted" xml:space="preserve"><value>Accepted records: {0}</value></data>
+  <data name="BatchConflict" xml:space="preserve"><value>Conflict</value></data>
+  <data name="BatchConflictHelp" xml:space="preserve"><value>Review this conflict before retrying.</value></data>
+  <data name="BatchFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="BatchRecord" xml:space="preserve"><value>Record {0}</value></data>
+  <data name="BatchChange" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="BatchEmpty" xml:space="preserve"><value>(empty)</value></data>
+  <data name="BatchRevise" xml:space="preserve"><value>Revise edit for {0}</value></data>
+  <data name="BatchDiscard" xml:space="preserve"><value>Discard edit for {0}</value></data>
+  <data name="GroupMissing" xml:space="preserve"><value>No group value</value></data>
+  <data name="GroupCount" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="TreeColumn" xml:space="preserve"><value>Hierarchy</value></data>
+  <data name="TreeRecord" xml:space="preserve"><value>record {0}</value></data>
+  <data name="TreeExpand" xml:space="preserve"><value>Expand {0}</value></data>
+  <data name="TreeCollapse" xml:space="preserve"><value>Collapse {0}</value></data>
+  <data name="TreeShowDetails" xml:space="preserve"><value>Show details for {0}</value></data>
+  <data name="TreeHideDetails" xml:space="preserve"><value>Hide details for {0}</value></data>
+  <data name="TreeKeyboard" xml:space="preserve"><value>Use Up or Down to move between visible rows. Use Right to expand a branch or move to its first child and Left to collapse or return to its parent. In right-to-left layouts the horizontal keys are reversed. Press Enter or Space to toggle a branch.</value></data>
+</root>

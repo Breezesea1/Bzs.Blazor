@@ -1,8 +1,16 @@
 @page "/render-modes/static"
 
-<PageTitle>Static SSR - Bzs.Blazor</PageTitle>
+@using System.Globalization
 
-<RenderModeCatalog RuntimeName="Static SSR"
-                   RuntimeStatus="Static server rendering"
+<PageTitle>@DemoText.Chrome.StaticSsr - Bzs.Blazor</PageTitle>
+
+<RenderModeCatalog RuntimeName="@DemoText.Chrome.StaticSsr"
+                   RuntimeStatus="@RuntimeStatus"
                    RuntimeTestId="render-mode-static"
                    IsInteractive="false" />
+
+@code {
+    private static string RuntimeStatus => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name)
+        ? "静态服务器渲染"
+        : "Static server rendering";
+}

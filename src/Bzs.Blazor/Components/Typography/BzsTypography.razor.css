@@ -1,0 +1,24 @@
+.bzs-typography {
+    margin: 0;
+    color: var(--bzs-text);
+    font-family: var(--bzs-font-family);
+    font-size: var(--bzs-font-size);
+    font-weight: var(--bzs-font-weight-regular);
+    line-height: var(--bzs-line-height);
+    overflow-wrap: anywhere;
+}
+
+.bzs-typography--supporting {
+    color: var(--bzs-text-muted);
+    font-size: var(--bzs-font-size-small);
+}
+
+:is(h1, h2, h3, h4, h5, h6).bzs-typography {
+    font-weight: var(--bzs-font-weight-semibold);
+    line-height: 1.25;
+}
+
+h1.bzs-typography { font-size: var(--bzs-heading-1); }
+h2.bzs-typography { font-size: var(--bzs-heading-2); }
+h3.bzs-typography { font-size: var(--bzs-heading-3); }
+:is(h4, h5, h6).bzs-typography { font-size: var(--bzs-heading-4); }

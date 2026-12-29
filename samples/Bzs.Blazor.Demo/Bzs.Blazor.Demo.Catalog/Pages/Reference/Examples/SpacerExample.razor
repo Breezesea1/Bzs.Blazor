@@ -1,0 +1,6 @@
+<BzsStack Row="true" Wrap="BzsStackWrap.Wrap" AlignItems="BzsAlignItems.Center">
+    @if (Alternate) { <BzsBadge>@L("草稿", "Draft")</BzsBadge> }
+    <strong>@L("本周计划", "Weekly plan")</strong>
+    <BzsSpacer />
+    @if (!Alternate) { <BzsBadge>@L("草稿", "Draft")</BzsBadge> }
+</BzsStack>

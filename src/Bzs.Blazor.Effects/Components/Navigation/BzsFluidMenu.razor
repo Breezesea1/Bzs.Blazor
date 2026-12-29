@@ -1,0 +1,16 @@
+@namespace Bzs.Blazor.Effects
+
+<link rel="stylesheet" href="_content/Bzs.Blazor.Effects/Components/Navigation/BzsFluidMenu.razor.css" />
+<div class="bzs-fluid-menu" data-motion="@(Motion && Theme?.Motion != BzsMotion.Off ? "on" : "off")">
+    <BzsMenu @bind-Open="_open" AccessibleName="@Label">
+        <TriggerContent>@TriggerLabel</TriggerContent>
+        <ChildContent>
+            @foreach (var item in Destinations)
+            {
+                <BzsMenuItem @key="item.Id" Text="@item.Label" Icon="item.Icon" Disabled="item.Disabled"
+                             Checkable="true" Checked="@(Current == item.Id)"
+                             Activated="() => SelectAsync(item)" />
+            }
+        </ChildContent>
+    </BzsMenu>
+</div>

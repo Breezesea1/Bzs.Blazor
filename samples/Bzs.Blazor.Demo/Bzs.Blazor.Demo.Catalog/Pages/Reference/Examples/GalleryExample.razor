@@ -1,0 +1,14 @@
+<BzsGallery Items="@Items" @bind-CurrentId="_currentId" EnableGraphics="@(!Alternate)"
+            AccessibleName="@L("风景集", "Landscape collection")" />
+<p>@(Alternate ? L("平面轮播", "Flat carousel") : L("立体画廊", "Perspective gallery"))</p>
+
+@code {
+    private string? _currentId = "lake";
+
+    private IReadOnlyList<BzsCarouselItem> Items =>
+    [
+        new("lake", L("高山湖泊", "Alpine lake")),
+        new("cliffs", L("海岸悬崖", "Coastal cliffs")),
+        new("dunes", L("沙漠沙丘", "Desert dunes")),
+    ];
+}

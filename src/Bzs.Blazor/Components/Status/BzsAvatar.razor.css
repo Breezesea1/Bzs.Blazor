@@ -2,33 +2,18 @@
     display: inline-grid;
     box-sizing: border-box;
     place-items: center;
+    inline-size: var(--bzs-size-height, var(--bzs-control-height));
+    block-size: var(--bzs-size-height, var(--bzs-control-height));
     overflow: hidden;
     border: 0;
     background-color: var(--bzs-surface-raised);
     box-shadow: var(--bzs-shadow-raised);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
+    font-size: var(--bzs-font-size-small);
     font-weight: var(--bzs-font-weight-bold);
     line-height: 1;
     vertical-align: middle;
-}
-
-.bzs-avatar--small {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-    font-size: 0.625rem;
-}
-
-.bzs-avatar--medium {
-    inline-size: 2.5rem;
-    block-size: 2.5rem;
-    font-size: var(--bzs-font-size-small);
-}
-
-.bzs-avatar--large {
-    inline-size: 4rem;
-    block-size: 4rem;
-    font-size: var(--bzs-font-size);
 }
 
 .bzs-avatar--circle {
@@ -41,6 +26,10 @@
 
 .bzs-avatar--square {
     border-radius: 0;
+}
+
+.bzs-avatar:where([data-bzs-glass-layer="raised"]) {
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
 }
 
 .bzs-avatar__image,
@@ -93,30 +82,18 @@
     overflow: visible;
     border-radius: var(--bzs-radius-container);
     padding: 0.5rem 0.625rem;
-    background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
 }
 
 .bzs-avatar[data-bzs-avatar-composite="true"] .bzs-avatar__visual {
     flex: 0 0 auto;
     box-sizing: border-box;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
+    inline-size: var(--bzs-size-height, var(--bzs-control-height));
+    block-size: var(--bzs-size-height, var(--bzs-control-height));
     border: 0;
     border-radius: var(--bzs-radius-control);
     background-color: var(--bzs-surface-raised);
     box-shadow: var(--bzs-shadow-raised);
     color: var(--bzs-text);
-}
-
-.bzs-avatar[data-bzs-avatar-composite="true"].bzs-avatar--small .bzs-avatar__visual {
-    inline-size: 1.75rem;
-    block-size: 1.75rem;
-}
-
-.bzs-avatar[data-bzs-avatar-composite="true"].bzs-avatar--large .bzs-avatar__visual {
-    inline-size: 4rem;
-    block-size: 4rem;
 }
 
 .bzs-avatar[data-bzs-avatar-composite="true"].bzs-avatar--circle .bzs-avatar__visual {
@@ -135,12 +112,12 @@
     min-inline-size: 0;
     flex: 1 1 auto;
     overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--bzs-text);
     font-size: inherit;
     font-weight: var(--bzs-font-weight-bold);
     line-height: var(--bzs-line-height);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .bzs-avatar__action {
@@ -160,8 +137,8 @@
 }
 
 .bzs-avatar ::deep .bzs-avatar__icon {
-    inline-size: 55%;
-    block-size: 55%;
+    inline-size: clamp(1rem, calc(var(--bzs-size-height) / 2), 1.5rem);
+    block-size: clamp(1rem, calc(var(--bzs-size-height) / 2), 1.5rem);
 }
 
 @media (forced-colors: active) {

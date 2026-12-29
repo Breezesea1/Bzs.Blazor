@@ -1,0 +1,54 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+@inject IJSRuntime JS
+
+<ul @ref="_tree" @attributes="RootAttributes" data-bzs-glass-layer="raised">
+    @foreach (var entry in _roots)
+    {
+        @RenderNode(entry)
+    }
+</ul>
+
+@code {
+    private RenderFragment RenderNode(TreeEntry entry) => @<li @key="entry.Node.Id"
+        class="bzs-tree__item" role="treeitem" aria-label="@entry.Node.Label"
+        aria-expanded="@(entry.Children.Count > 0 ? Aria(entry.Expanded) : null)"
+        aria-current="@(entry.Node.Id == CurrentId ? "page" : null)"
+        aria-disabled="@(entry.Disabled ? "true" : null)"
+        data-bzs-tree-current-path="@(_currentPath.Contains(entry.Node.Id) ? "true" : null)"
+        tabindex="@(entry.Node.Id == _focusedId ? 0 : -1)"
+        @onfocus="() => HandleFocus(entry)"
+        @onclick="() => ActivateAsync(entry)" @onclick:stopPropagation="true">
+        <div class="bzs-tree__row" data-bzs-tree-row>
+            <span class="bzs-tree__disclosure" aria-hidden="true">
+                @if (entry.Children.Count > 0)
+                {
+                    <BzsIcon Icon="BzsIcons.ChevronDown" />
+                }
+            </span>
+            @if (entry.Node.Icon is not null)
+            {
+                <BzsIcon Icon="entry.Node.Icon" />
+            }
+            <span class="bzs-tree__label">
+                @if (NodeTemplate is null)
+                {
+                    @entry.Node.Label
+                }
+                else
+                {
+                    @NodeTemplate(entry.Node)
+                }
+            </span>
+        </div>
+        @if (entry.Expanded)
+        {
+            <ul role="group" class="bzs-tree__children">
+                @foreach (var child in entry.Children)
+                {
+                    @RenderNode(child)
+                }
+            </ul>
+        }
+    </li>;
+}

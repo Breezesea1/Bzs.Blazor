@@ -25,6 +25,9 @@ public enum BzsDensity
 
     /// <summary>Uses more spacious dimensions for lower-density interfaces.</summary>
     Comfortable,
+
+    /// <summary>Uses the primary pointer, with compact spacing before input capabilities are known.</summary>
+    Auto,
 }
 
 /// <summary>
@@ -33,7 +36,7 @@ public enum BzsDensity
 public enum BzsSurfaceLevel
 {
     /// <summary>A flat base surface.</summary>
-    Base,
+    Flat,
 
     /// <summary>A subtly raised surface.</summary>
     Raised,
@@ -41,8 +44,14 @@ public enum BzsSurfaceLevel
     /// <summary>An inset surface.</summary>
     Inset,
 
-    /// <summary>An overlay surface.</summary>
-    Overlay,
+    /// <summary>A card or toolbar above the content plane.</summary>
+    Elevated,
+
+    /// <summary>A floating menu or option panel.</summary>
+    Floating,
+
+    /// <summary>A dialog or drawer over a scrim.</summary>
+    Modal,
 }
 
 /// <summary>
@@ -67,7 +76,14 @@ public sealed record BzsThemeColors(
     string Info,
     string DisabledSurface,
     string DisabledText,
-    string Scrim);
+    string Scrim,
+    BzsStatusColors SuccessColors,
+    BzsStatusColors WarningColors,
+    BzsStatusColors ErrorColors,
+    BzsStatusColors InfoColors);
+
+/// <summary>Independent foreground, surface, boundary and interaction colours for one meaning.</summary>
+public sealed record BzsStatusColors(string Text, string Fill, string Edge, string Hover);
 
 /// <summary>
 /// Defines semantic shadows and focus depth tokens.
@@ -75,7 +91,9 @@ public sealed record BzsThemeColors(
 public sealed record BzsThemeDepth(
     string RaisedShadow,
     string InsetShadow,
-    string OverlayShadow,
+    string ElevatedShadow,
+    string FloatingShadow,
+    string ModalShadow,
     string FocusShadow);
 
 /// <summary>
@@ -84,7 +102,9 @@ public sealed record BzsThemeDepth(
 public sealed record BzsThemeShape(
     string ControlRadius,
     string ContainerRadius,
-    string OverlayRadius,
+    string SmallRadius,
+    string FloatingRadius,
+    string ModalRadius,
     string BorderWidth);
 
 /// <summary>
@@ -97,6 +117,7 @@ public sealed record BzsThemeTypography(
     string LineHeight,
     string FontWeightRegular,
     string FontWeightMedium,
+    string FontWeightSemibold,
     string FontWeightBold);
 
 /// <summary>
@@ -120,6 +141,28 @@ public sealed record BzsTheme(
     BzsThemeTypography Typography,
     BzsThemeMotion Motion)
 {
+    /// <summary>Glass settings shared by the two colour schemes.</summary>
+    public BzsGlassSettings Glass { get; init; } = new();
+
+    /// <summary>Base spacing in CSS pixels at the default text size, from 2 to 8.</summary>
+    public int SpacingUnit { get; init; } = 4;
+
+    /// <summary>
+    /// Exports both schemes and accessibility rules for a single CSS class.
+    /// Load the result after bzs.blazor.css and apply the class to a theme provider.
+    /// The exported theme follows inheriting scopes that change the theme mode.
+    /// </summary>
+    public string ToStyleSheet(string className)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(className);
+        if (!char.IsAsciiLetter(className[0]) || className.Any(static c => !char.IsAsciiLetterOrDigit(c) && c is not '-' and not '_'))
+        {
+            throw new ArgumentException("Use a class name starting with a letter followed by letters, digits, dashes or underscores.", nameof(className));
+        }
+
+        return BzsThemeCssBuilder.BuildForSelector("." + className, this);
+    }
+
     /// <summary>
     /// Gets the color values for an effective light or dark mode.
     /// </summary>
@@ -150,49 +193,57 @@ public static class BzsThemes
     /// Gets the independently designed built-in light color scheme.
     /// </summary>
     public static BzsThemeColors Light { get; } = new(
-        Canvas: "#dde2e9",
-        Surface: "#dde2e9",
-        SurfaceRaised: "#fafbfc",
-        SurfaceInset: "#d9dde3",
-        SurfaceOverlay: "#ffffff",
-        Text: "#20252d",
-        TextMuted: "#59616d",
-        Border: "#5c6570",
-        BorderSubtle: "#8b939c",
-        FocusRing: "#4b5968",
-        Primary: "#303741",
-        OnPrimary: "#ffffff",
-        Success: "#2f7d62",
-        Warning: "#9a641f",
-        Error: "#b42318",
-        Info: "#336881",
-        DisabledSurface: "#c9ced6",
-        DisabledText: "#89919c",
-        Scrim: "rgb(23 32 51 / 0.42)");
+        Canvas: "#F3F5FA",
+        Surface: "#FAFAFD",
+        SurfaceRaised: "#FFFFFF",
+        SurfaceInset: "#EAEDF5",
+        SurfaceOverlay: "#FCFDFF",
+        Text: "#191E31",
+        TextMuted: "#4B546B",
+        Border: "#69738B",
+        BorderSubtle: "#B8C0D0",
+        FocusRing: "#4834CD",
+        Primary: "#584BE4",
+        OnPrimary: "#FFFFFF",
+        Success: "#126649",
+        Warning: "#864509",
+        Error: "#AE2438",
+        Info: "#165895",
+        DisabledSurface: "#E3E7EF",
+        DisabledText: "#697184",
+        Scrim: "rgb(21 25 50 / 0.38)",
+        SuccessColors: new BzsStatusColors("#0F5C3F", "#E6F7EF", "#238364", "#CCF1DE"),
+        WarningColors: new BzsStatusColors("#753B07", "#FFF4DF", "#9A5613", "#FFE7BB"),
+        ErrorColors: new BzsStatusColors("#991C31", "#FFEBEE", "#BF4154", "#FFD9E0"),
+        InfoColors: new BzsStatusColors("#124C85", "#E6F3FF", "#2169AA", "#CDE8FF"));
 
     /// <summary>
     /// Gets the independently designed built-in dark color scheme.
     /// </summary>
     public static BzsThemeColors Dark { get; } = new(
-        Canvas: "#0c0f14",
-        Surface: "#141920",
-        SurfaceRaised: "#20272f",
-        SurfaceInset: "#0a0d11",
-        SurfaceOverlay: "#262d37",
-        Text: "#f3f4f6",
-        TextMuted: "#aeb4bd",
-        Border: "#7d8894",
-        BorderSubtle: "#636d78",
-        FocusRing: "#d3dae4",
-        Primary: "#d9dee5",
-        OnPrimary: "#171c22",
-        Success: "#5fc69e",
-        Warning: "#e8b45c",
-        Error: "#f27d88",
-        Info: "#7ab9d6",
-        DisabledSurface: "#242b34",
-        DisabledText: "#7f8996",
-        Scrim: "rgb(4 6 10 / 0.62)");
+        Canvas: "#0B0C10",
+        Surface: "#111217",
+        SurfaceRaised: "#1D1E25",
+        SurfaceInset: "#0C0D12",
+        SurfaceOverlay: "#1D1E26",
+        Text: "#F6F6FA",
+        TextMuted: "#B9BAC7",
+        Border: "#8996B1",
+        BorderSubtle: "#464955",
+        FocusRing: "#C3BFFF",
+        Primary: "#A9A2FF",
+        OnPrimary: "#171C22",
+        Success: "#72D9B1",
+        Warning: "#F6BD70",
+        Error: "#FF96A1",
+        Info: "#88C6FF",
+        DisabledSurface: "#282932",
+        DisabledText: "#9396AA",
+        Scrim: "rgb(3 5 15 / 0.64)",
+        SuccessColors: new BzsStatusColors("#97EFCB", "#12352F", "#59BD98", "#1B4840"),
+        WarningColors: new BzsStatusColors("#FFD191", "#3B2B1A", "#E29D46", "#53391B"),
+        ErrorColors: new BzsStatusColors("#FFB5BE", "#411E2A", "#E87988", "#572837"),
+        InfoColors: new BzsStatusColors("#A4D5FF", "#152F48", "#6AADE4", "#1B4364"));
 
     /// <summary>
     /// Gets the complete built-in theme with independently designed light and dark schemes.
@@ -201,31 +252,38 @@ public static class BzsThemes
         LightColors: Light,
         DarkColors: Dark,
         LightDepth: new BzsThemeDepth(
-            RaisedShadow: "5px 7px 19px rgb(112 116 122 / 0.29), -5px -5px 14px rgb(255 255 255 / 0.72)",
-            InsetShadow: "inset 2px 2px 9px rgb(112 116 122 / 0.3), inset -2px -2px 8px rgb(255 255 255 / 0.68)",
-            OverlayShadow: "0 17px 34px rgb(45 48 54 / 0.2)",
-            FocusShadow: "0 0 0 3px rgb(75 89 104 / 0.26)"),
+            InsetShadow: "inset 0 2px 5px rgb(32 36 75 / 0.08), inset 0 -1px 0 rgb(255 255 255 / 0.68)",
+            RaisedShadow: "0 1px 3px rgb(38 38 69 / 0.07), 0 4px 12px rgb(44 40 85 / 0.06)",
+            ElevatedShadow: "0 8px 28px rgb(44 39 86 / 0.09), 0 2px 5px rgb(21 21 51 / 0.05)",
+            FloatingShadow: "0 2px 6px rgb(22 21 56 / 0.09), 0 16px 42px rgb(33 31 84 / 0.17)",
+            ModalShadow: "0 28px 80px rgb(15 22 64 / 0.24), 0 4px 18px rgb(25 34 79 / 0.12)",
+            FocusShadow: "0 0 0 3px rgb(88 75 228 / 0.24)"),
         DarkDepth: new BzsThemeDepth(
-            RaisedShadow: "5px 5px 14px rgb(2 4 7 / 0.56), -4px -4px 11px rgb(56 66 79 / 0.4)",
-            InsetShadow: "inset 2px 2px 8px rgb(2 4 7 / 0.56), inset -2px -2px 6px rgb(56 66 79 / 0.32)",
-            OverlayShadow: "0 16px 36px rgb(0 0 0 / 0.5)",
-            FocusShadow: "0 0 0 3px rgb(211 218 228 / 0.28)"),
+            InsetShadow: "inset 0 2px 5px rgb(0 0 0 / 0.4), inset 0 -1px 0 rgb(212 223 255 / 0.1)",
+            RaisedShadow: "0 2px 6px rgb(0 0 8 / 0.24), 0 7px 16px rgb(0 0 4 / 0.14)",
+            ElevatedShadow: "0 6px 28px rgb(0 0 4 / 0.25), 0 2px 6px rgb(0 0 12 / 0.2)",
+            FloatingShadow: "0 3px 8px rgb(0 4 17 / 0.38), 0 16px 36px rgb(0 4 17 / 0.45)",
+            ModalShadow: "0 30px 90px rgb(0 3 12 / 0.65), 0 2px 10px rgb(0 0 0 / 0.25)",
+            FocusShadow: "0 0 0 3px rgb(169 162 255 / 0.28)"),
         Shape: new BzsThemeShape(
             ControlRadius: "0.625rem",
-            ContainerRadius: "0.625rem",
-            OverlayRadius: "0.625rem",
+            ContainerRadius: "0.875rem",
+            SmallRadius: "0.375rem",
+            FloatingRadius: "0.875rem",
+            ModalRadius: "1.25rem",
             BorderWidth: "1px"),
         Typography: new BzsThemeTypography(
-            FontFamily: "\"Segoe UI Variable\", \"Segoe UI\", ui-sans-serif, system-ui, sans-serif",
+            FontFamily: "system-ui, \"Segoe UI\", \"PingFang SC\", \"Microsoft YaHei\", \"Noto Sans CJK SC\", sans-serif",
             FontSize: "0.875rem",
             SmallFontSize: "0.75rem",
-            LineHeight: "1.4",
+            LineHeight: "1.5",
             FontWeightRegular: "400",
             FontWeightMedium: "500",
-            FontWeightBold: "600"),
+            FontWeightSemibold: "600",
+            FontWeightBold: "700"),
         Motion: new BzsThemeMotion(
-            FastDuration: "180ms",
-            NormalDuration: "240ms",
-            SlowDuration: "320ms",
+            FastDuration: "120ms",
+            NormalDuration: "180ms",
+            SlowDuration: "240ms",
             Easing: "cubic-bezier(0.2, 0, 0, 1)"));
 }

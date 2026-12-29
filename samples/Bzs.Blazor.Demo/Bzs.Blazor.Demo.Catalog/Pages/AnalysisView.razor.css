@@ -1,0 +1,20 @@
+.bzs-analysis-view {
+    min-inline-size: 0;
+}
+
+.bzs-analysis-view-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--bzs-space-3);
+}
+
+.bzs-analysis-view-hint {
+    color: var(--bzs-text-muted);
+    margin-block: var(--bzs-space-3) var(--bzs-space-5);
+}
+
+.bzs-analysis-view-selection {
+    align-items: center;
+    margin-block-start: var(--bzs-space-4);
+}

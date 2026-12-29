@@ -1,0 +1,17 @@
+@namespace Bzs.Blazor.Effects
+
+<bzs-graphics-surface @attributes="AdditionalAttributes" @ref="_element"
+                      data-lens-source="@SourceCanvasId" data-treatment="@Treatment"
+                      data-intensity="@GraphicsInterop.Number(Strength)" data-light-x="@GraphicsInterop.Number(LightX)"
+                      data-light-y="@GraphicsInterop.Number(LightY)"
+                      data-speed="1" data-animate="@(Animate ? "true" : "false")" data-quality="@Quality"
+                      data-motion="@(Theme?.Motion == BzsMotion.Off ? "off" : null)"
+                      data-graphics-unavailable="@GraphicsMessages.Get("Unavailable")"
+                      data-graphics-invalid="@GraphicsMessages.Get("InvalidScene")"
+                      data-graphics-texture-unavailable="@GraphicsMessages.Get("TextureUnavailable")"
+                      data-graphics-lost="@GraphicsMessages.Get("ContextLost")">
+    <canvas width="0" height="0" hidden aria-hidden="true"></canvas>
+    <div class="bzs-graphics-fallback">@FallbackContent</div>
+    <div class="bzs-graphics-content">@ChildContent</div>
+    <p class="bzs-graphics-status" role="status">@(_activationFailed ? GraphicsMessages.Get("AssetUnavailable") : null)</p>
+</bzs-graphics-surface>

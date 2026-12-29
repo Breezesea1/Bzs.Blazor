@@ -25,6 +25,32 @@ internal static class DemoReleaseCatalog
     public static IReadOnlyList<DemoReleaseEntry> All { get; } =
     [
         new(
+            "v0.10.0-preview.1",
+            "0.10.0-preview.1",
+            new DateTimeOffset(2026, 12, 29, 0, 0, 0, TimeSpan.Zero),
+            new DemoLocalizedText("Preview release", "预览版"),
+            new DemoLocalizedText("Layered glass and independent grid views", "分层玻璃与独立的表格视图"),
+            new DemoLocalizedText(
+                "Install the core preview from NuGet.org for standard controls and optical rendering.",
+                "从 NuGet.org 安装核心预览版，使用标准控件和光学渲染。"),
+            [
+                new DemoLocalizedText("Choose appearance by region and keep inherited brand colours.",
+                    "按区域选择外观，保留从应用继承的品牌色。"),
+                new DemoLocalizedText("Accept grid queries, selection and column layout independently.",
+                    "独立接收表格查询、选择和列布局的变更。"),
+            ],
+            [
+                new DemoReleaseSection(new DemoLocalizedText("Packages", "包"),
+                [
+                    new DemoLocalizedText(
+                        "For creative effects, build the matching Bzs.Blazor.Effects preview locally.",
+                        "使用创意特效时，请在本地构建同版本的 Bzs.Blazor.Effects 预览包。"),
+                ]),
+            ],
+            new DemoLocalizedText(
+                "Breaking preview. Migrate saved views in the application before switching bindings.",
+                "此预览版包含破坏性变更。切换绑定前，请在应用中迁移已保存的视图。")),
+        new(
             "v0.9.3",
             "0.9.3",
             new DateTimeOffset(2026, 10, 11, 0, 0, 0, TimeSpan.Zero),

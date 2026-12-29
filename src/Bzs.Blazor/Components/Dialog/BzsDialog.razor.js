@@ -1,3 +1,5 @@
+import { observeRemoval, panelOpener } from '../../bzs.focus.js';
+
 const overlays = new Map();
 let bodyLockCount = 0;
 let bodyOverflow = null;
@@ -24,6 +26,7 @@ const focusableSelector = [
 ].join(',');
 
 export function activate(id, panel, modal, initialFocusSelector) {
+    if (!panel?.isConnected) return;
     const existing = overlays.get(id);
     if (existing) {
         existing.panel = panel;
@@ -32,9 +35,9 @@ export function activate(id, panel, modal, initialFocusSelector) {
         return;
     }
 
-    const activeElement = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const previousFocus = lastInteractionTarget?.isConnected ? lastInteractionTarget : activeElement;
+    const previousFocus = panelOpener(panel, lastInteractionTarget);
     lastInteractionTarget = null;
+    showPanelLayer(panel);
     const overlay = {
         panel,
         modal,
@@ -46,16 +49,36 @@ export function activate(id, panel, modal, initialFocusSelector) {
         backgroundTargets: []
     };
     overlays.set(id, overlay);
+    overlay.observer = observeRemoval(panel, () => deactivate(id));
     if (modal) {
         lockBody();
     }
 
     attachKeydownListener();
     queueMicrotask(() => {
-        if (overlays.get(id) === overlay) {
+        // Preserve an early choice of control. Focus on the panel itself
+        // still needs to move to its designated initial target.
+        const active = document.activeElement;
+        if (overlays.get(id) === overlay && (active === panel || !panel.contains(active))) {
             focusInitial(overlay);
         }
     });
+}
+
+// A backdrop filter makes its element the containing block for fixed
+// descendants. Keep the scrim and panel together in the browser's top layer
+// without reparenting them away from their theme or Blazor event handlers.
+function showPanelLayer(panel) {
+    const root = panel.parentElement;
+    if (!root?.hasAttribute('data-bzs-overlay-root') || typeof root.showPopover !== 'function') return;
+    try {
+        root.setAttribute('popover', 'manual');
+        root.showPopover();
+        if (root.matches(':popover-open')) return;
+    } catch {
+        // A concurrent close may already have disconnected the root.
+    }
+    root.removeAttribute('popover');
 }
 
 export function activateNavigationDrawer(id, root, panel, escapeTrigger, initialFocusSelector, variant) {
@@ -107,6 +130,9 @@ export function deactivate(id) {
     }
 
     overlays.delete(id);
+    if (!overlay.navigationDrawer) {
+        overlay.panel.parentElement?.removeAttribute('popover');
+    }
     overlay.observer?.disconnect();
     overlay.resizeObserver?.disconnect();
     overlay.backgroundObserver?.disconnect();
@@ -309,6 +335,13 @@ function handleKeydown(event) {
     }
 
     if (event.key === 'Escape') {
+        // A nested panel can receive input after the DOM update but before
+        // its post-render activation round trip. Let its own Blazor handler
+        // consume the event instead of redirecting it to the previous panel.
+        const target = event.target instanceof Element
+            ? event.target.closest('[data-bzs-dialog], [data-bzs-drawer]') : null;
+        if (target && !Array.from(overlays.values()).some(entry => entry.panel === target)) return;
+
         const overlay = getTopEscapeOverlay();
         if (overlay?.navigationDrawer && overlay.modal) {
             event.preventDefault();

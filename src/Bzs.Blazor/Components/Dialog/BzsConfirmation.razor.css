@@ -1,0 +1,12 @@
+.bzs-confirmation p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.bzs-confirmation__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--bzs-space-2);
+    flex-wrap: wrap;
+    margin-block-start: var(--bzs-space-5);
+}

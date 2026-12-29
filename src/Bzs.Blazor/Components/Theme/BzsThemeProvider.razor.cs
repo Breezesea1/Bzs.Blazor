@@ -24,6 +24,12 @@ public sealed partial class BzsThemeProvider : BzsComponentBase, IAsyncDisposabl
     private bool _disposed;
     private string? _customThemeCss;
 
+    /// <summary>
+    /// Inherit from the enclosing context and override only these choices. Use
+    /// <see cref="BzsThemeScope"/> for individual Razor parameters.
+    /// </summary>
+    [Parameter] public BzsThemeOverrides? Overrides { get; set; }
+
     /// <summary>Gets or sets the semantic theme. The built-in theme is used by default.</summary>
     [Parameter]
     public BzsTheme Theme { get; set; } = BzsThemes.Default;
@@ -38,11 +44,20 @@ public sealed partial class BzsThemeProvider : BzsComponentBase, IAsyncDisposabl
 
     /// <summary>Gets or sets the consumer-controlled visual density.</summary>
     [Parameter]
-    public BzsDensity Density { get; set; } = BzsDensity.Compact;
+    public BzsDensity Density { get; set; } = BzsDensity.Auto;
 
     /// <summary>Gets or sets the callback raised when a descendant requests a density change.</summary>
     [Parameter]
     public EventCallback<BzsDensity> DensityChanged { get; set; }
+
+    /// <summary>Material inherited by controls in this provider.</summary>
+    [Parameter] public BzsMaterial Material { get; set; } = BzsMaterial.Glass;
+
+    /// <summary>Preferred glass rendering detail.</summary>
+    [Parameter] public BzsGlassQuality GlassQuality { get; set; } = BzsGlassQuality.Advanced;
+
+    /// <summary>Interaction feedback preference.</summary>
+    [Parameter] public BzsMotion Motion { get; set; } = BzsMotion.Smooth;
 
     /// <summary>Gets or sets the CSP nonce required for a runtime custom theme.</summary>
     [Parameter]
@@ -57,47 +72,80 @@ public sealed partial class BzsThemeProvider : BzsComponentBase, IAsyncDisposabl
     [CascadingParameter]
     public BzsThemeContext? CascadedContext { get; set; }
 
-    private BzsThemeMode EffectiveMode => Mode == BzsThemeMode.System
-        ? (_systemPrefersDark ? BzsThemeMode.Dark : BzsThemeMode.Light)
-        : Mode;
-
-    private string EffectiveModeName => EffectiveMode == BzsThemeMode.Dark ? "dark" : "light";
-
-    private string DensityName => Density == BzsDensity.Comfortable ? "comfortable" : "compact";
+    private BzsThemeContext Parent => CascadedContext ?? BzsThemeContext.Default;
+    private bool ObserveSystem => (Overrides is null ? Mode : Overrides.Mode) == BzsThemeMode.System;
+    private bool WritePalette => Overrides is null || Overrides.Mode is not null || Overrides.Configure is not null;
+    private string? EffectiveModeName => WritePalette ? BzsAppearanceNames.Name(_context.EffectiveMode) : null;
+    private string? DensityName => !WritePalette && Overrides is { Density: null } ? null : BzsAppearanceNames.Name(_context.Density);
 
     private IReadOnlyDictionary<string, object> RootAttributes => BuildAttributes("bzs-theme-provider");
 
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        BzsThemeContext.ValidateMode(Mode);
-        BzsThemeContext.ValidateDensity(Density);
-        ArgumentNullException.ThrowIfNull(Theme);
-
-        if (CascadedContext is not null && !_nestingWarningLogged)
+        if (CascadedContext is not null && Overrides is null && !_nestingWarningLogged)
         {
             _nestingWarningLogged = true;
             LoggerFactory.CreateLogger<BzsThemeProvider>().LogWarning(
-                "A nested BzsThemeProvider was detected. This scope freezes its subtree to its own "
-                + "theme mode and density, so changes on the outer provider no longer apply inside it. "
-                + "Remove the nested provider unless an isolated theme stage is intended.");
+                "A nested BzsThemeProvider isolates this subtree. Use BzsThemeScope to inherit unspecified choices.");
         }
 
-        var isCustomTheme = Theme != BzsThemes.Default;
-        if (isCustomTheme && string.IsNullOrWhiteSpace(CspNonce))
+        RebuildContext();
+    }
+
+    private void RebuildContext()
+    {
+        var local = Overrides;
+        var theme = local is null ? Theme : local.Configure is null ? Parent.Theme : local.Configure(Parent.Theme);
+        ArgumentNullException.ThrowIfNull(theme);
+        var mode = local is null ? Mode : local.Mode ?? Parent.Mode;
+        var density = local is null ? Density : local.Density ?? Parent.Density;
+        BzsThemeContext.ValidateMode(mode);
+        BzsThemeContext.ValidateDensity(density);
+        var effective = local is { Mode: null } ? Parent.EffectiveMode :
+            mode != BzsThemeMode.System ? mode : _systemPrefersDark ? BzsThemeMode.Dark : BzsThemeMode.Light;
+        var nonce = CspNonce ?? (local is null ? null : Parent.Nonce);
+        var custom = theme != BzsThemes.Default;
+        var externalThemeSelectors = custom ? null : local switch
+        {
+            null => GetExternalThemeSelectors(),
+            { Configure: null } => Parent.ExternalThemeSelectors,
+            _ => null,
+        };
+        if (custom && WritePalette && string.IsNullOrWhiteSpace(nonce))
         {
             throw new InvalidOperationException(
                 "BzsThemeProvider requires a non-empty CspNonce when rendering a runtime custom theme.");
         }
 
-        _customThemeCss = isCustomTheme ? BzsThemeCssBuilder.Build(_scopeId, Theme) : null;
-        RebuildContext(isCustomTheme);
+        _customThemeCss = custom && WritePalette ? BzsThemeCssBuilder.Build(_scopeId, theme) : null;
+        _context = new BzsThemeContext(
+            theme, mode, effective, density, custom,
+            local is null || ModeChanged.HasDelegate ? ModeChanged : Parent.ModeCallback,
+            local is null || DensityChanged.HasDelegate ? DensityChanged : Parent.DensityCallback,
+            local is null ? Material : local.Material ?? Parent.Material,
+            local is null ? GlassQuality : local.GlassQuality ?? Parent.GlassQuality,
+            local is null ? Motion : local.Motion ?? Parent.Motion,
+            nonce,
+            externalThemeSelectors);
+    }
+
+    private string? GetExternalThemeSelectors()
+    {
+        if (BuildAttributes().GetValueOrDefault("class") is not string classes)
+        {
+            return null;
+        }
+
+        // Carry selector identities separately from classes so consumer layout rules stay on their root.
+        var names = classes.Split([' ', '\t', '\r', '\n', '\f'], StringSplitOptions.RemoveEmptyEntries);
+        return string.Join(' ', names.Select(static name => "." + name));
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        var shouldObserveSystemMode = Mode == BzsThemeMode.System;
+        var shouldObserveSystemMode = ObserveSystem;
         if (!shouldObserveSystemMode && !_systemObserverEnabled)
         {
             return;
@@ -129,7 +177,7 @@ public sealed partial class BzsThemeProvider : BzsComponentBase, IAsyncDisposabl
     [JSInvokable]
     public async Task OnSystemPreferenceChanged(bool prefersDark)
     {
-        if (_disposed || Mode != BzsThemeMode.System || _systemPrefersDark == prefersDark)
+        if (_disposed || !ObserveSystem || _systemPrefersDark == prefersDark)
         {
             return;
         }
@@ -148,20 +196,8 @@ public sealed partial class BzsThemeProvider : BzsComponentBase, IAsyncDisposabl
         }
 
         _systemPrefersDark = prefersDark;
-        RebuildContext(Theme != BzsThemes.Default);
+        RebuildContext();
         return true;
-    }
-
-    private void RebuildContext(bool isCustomTheme)
-    {
-        _context = new BzsThemeContext(
-            Theme,
-            Mode,
-            EffectiveMode,
-            Density,
-            isCustomTheme,
-            ModeChanged,
-            DensityChanged);
     }
 
     /// <inheritdoc />

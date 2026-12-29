@@ -1,0 +1,55 @@
+<BzsThemeScope Material="@(_glassEnabled ? BzsMaterial.Glass : BzsMaterial.Solid)" GlassQuality="BzsGlassQuality.Optical">
+    <div class="optical-edit-workbench">
+        <p>@T("滚动至末尾，选择记录 2048。在备注列的移动按钮上按右方向键，然后打开该记录的编辑对话框。", "Scroll to the end and select record 2048. Press Right Arrow on the Note column’s move button, then open the record for editing.")</p>
+
+        <BzsOpticalBackground Source="@(_sourceAvailable ? Scene : null)" Class="optical-edit-scene">
+            <BzsSurface Level="BzsSurfaceLevel.Elevated" Class="optical-edit-controls">
+                <BzsToggle Label="@T("玻璃材质", "Glass surfaces")" @bind-Value="_glassEnabled" Disabled="@(!_interactive)" />
+            </BzsSurface>
+
+            <BzsDataGrid TItem="Inspection" Items="_rows" Caption="@T("检验记录", "Inspection records")"
+                         ItemKey="static row => row.Id" RowAccessibleName="SelectionName"
+                         Virtualization="Window" StickyHeader="true" KeyboardNavigation="true"
+                         ReorderableColumns="true" @bind-Selection="_selection" @bind-Layout="_layout">
+                <BzsDataGridColumn TItem="Inspection" Key="id" Title="ID"
+                                   ValueSelector="static row => row.Id" Width="6rem" />
+                <BzsDataGridColumn TItem="Inspection" Key="note" Title="@T("备注", "Note")"
+                                   ValueSelector="static row => row.Note" />
+                <BzsDataGridColumn TItem="Inspection" Key="status" Title="@T("状态", "Status")"
+                                   ValueSelector="row => StatusLabel(row.Status)" Width="9rem" />
+                <BzsDataGridColumn TItem="Inspection" Key="actions" Title="@T("操作", "Actions")" Width="7rem">
+                    <CellTemplate Context="row">
+                        <BzsButton Variant="BzsButtonVariant.Secondary" Size="BzsSize.Small" Disabled="@(!_interactive)"
+                                   AccessibleName="@EditName(row.Id)" Click="() => OpenEditor(row)">
+                            @T("编辑", "Edit")
+                        </BzsButton>
+                    </CellTemplate>
+                </BzsDataGridColumn>
+            </BzsDataGrid>
+
+            <p class="optical-edit-result" role="status" aria-label="@T("保存结果", "Save result")">@SaveResult</p>
+
+            <BzsDialog Open="@(_draft is not null)" OpenChanged="OnDialogChanged"
+                       Title="@(_draft is { } editing ? EditName(editing.Id) : null)"
+                       InitialFocusSelector="@($"#{_noteId}")">
+                @if (_draft is { } draft)
+                {
+                    <div @onkeydown="HandleSourceShortcut">
+                        <EditForm EditContext="_editContext" OnSubmit="Save" FormName="@_formName" class="optical-edit-form" novalidate>
+                            <p>@T("用方向键选择状态。输入少于 4 个字符的备注并提交，再按 Alt+L 移除光学背景。", "Choose a status with the arrow keys. Submit a note shorter than four characters, then press Alt+L to remove the optical background.")</p>
+                            <BzsTextInput Id="@_noteId" Label="@T("备注", "Note")" @bind-Value="draft.Note" @bind-Value:after="RevalidateNote"
+                                          UpdateMode="BzsInputUpdateMode.Input" Required aria-keyshortcuts="Alt+L" />
+                            <BzsSelect TValue="InspectionStatus" Label="@T("状态", "Status")"
+                                       Options="Statuses" @bind-Value="draft.Status" SearchEnabled="false" />
+                            <div class="optical-edit-actions">
+                                <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleSource" aria-keyshortcuts="Alt+L">@SourceAction</BzsButton>
+                                <BzsButton Variant="BzsButtonVariant.Secondary" Click="CloseEditor">@T("取消", "Cancel")</BzsButton>
+                                <BzsButton Type="BzsButtonType.Submit">@T("保存记录", "Save record")</BzsButton>
+                            </div>
+                        </EditForm>
+                    </div>
+                }
+            </BzsDialog>
+        </BzsOpticalBackground>
+    </div>
+</BzsThemeScope>

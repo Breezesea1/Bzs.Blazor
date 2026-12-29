@@ -1,4 +1,5 @@
 .bzs-chip {
+    --bzs-action-opacity: 78%;
     display: inline-flex;
     box-sizing: border-box;
     align-items: stretch;
@@ -7,8 +8,8 @@
     overflow: hidden;
     border: 0;
     border-radius: var(--bzs-radius-control);
-    background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
+    background-color: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size-small);
@@ -20,7 +21,8 @@
 }
 
 .bzs-chip[data-bzs-chip-selected="true"] {
-    background-color: var(--bzs-primary);
+    --bzs-action-opacity: 94%;
+    background-color: color-mix(in srgb, var(--bzs-primary) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
     color: var(--bzs-on-primary);
 }
 
@@ -60,7 +62,7 @@
 
 .bzs-chip[data-bzs-chip-selected="true"] .bzs-chip__select:hover:not(:disabled),
 .bzs-chip[data-bzs-chip-selected="true"] .bzs-chip__remove:hover:not(:disabled) {
-    background-color: color-mix(in srgb, var(--bzs-on-primary) 12%, transparent);
+    background-color: color-mix(in srgb, var(--bzs-on-primary) 6%, transparent);
 }
 
 .bzs-chip__remove {

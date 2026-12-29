@@ -1,0 +1,17 @@
+@inject NavigationManager Navigation
+
+<BzsNavMenu AccessibleName="@L("文件导航", "File navigation")">
+    <BzsNavItem Label="@L("报表", "Reports")" @bind-Open="_open">
+        <BzsNavItem Label="@L("本月", "This month")" Href="@FragmentLink("this-month")" Active="true" />
+        <BzsNavItem Label="@L("上月", "Last month")" Href="@FragmentLink("last-month")" Active="false" Disabled="@Alternate" />
+    </BzsNavItem>
+</BzsNavMenu>
+<p id="this-month">@L("本月", "This month") · 42</p>
+<p id="last-month">@L("上月", "Last month") · 37</p>
+
+@code {
+    private bool _open = true;
+
+    private string FragmentLink(string fragment) =>
+        new UriBuilder(Navigation.Uri) { Fragment = fragment }.Uri.AbsoluteUri;
+}

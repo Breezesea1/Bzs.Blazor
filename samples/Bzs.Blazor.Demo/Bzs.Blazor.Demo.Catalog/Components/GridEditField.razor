@@ -1,0 +1,15 @@
+@typeparam TItem
+
+@* The grid supplies the label and validation message for this draft. *@
+<input class="bzs-input" id="@Editor.InputId" type="text" disabled="@Editor.Busy"
+       aria-describedby="@Editor.ErrorId" aria-invalid="@(Editor.ErrorId is null ? null : "true")"
+       @bind:get="Text" @bind:set="ChangeAsync" @bind:event="oninput" />
+
+@code {
+    [Parameter, EditorRequired]
+    public BzsDataGridEditorContext<TItem> Editor { get; set; } = default!;
+
+    private string? Text => Editor.Value as string;
+
+    private Task ChangeAsync(string? value) => Editor.ValueChanged.InvokeAsync(value);
+}

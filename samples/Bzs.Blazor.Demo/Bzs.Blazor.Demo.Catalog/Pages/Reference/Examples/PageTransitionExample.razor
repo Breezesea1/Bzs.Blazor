@@ -1,0 +1,19 @@
+<BzsButton Click="() => _scene = Summary" aria-pressed="@(_scene == Summary ? "true" : "false")">@L("打开概况", "Open summary")</BzsButton>
+<BzsButton Click="() => _scene = Details" aria-pressed="@(_scene == Details ? "true" : "false")">@L("打开详情", "Open details")</BzsButton>
+
+<BzsPageTransition Destination="@_scene" FocusSelector="[data-scene-heading]"
+                   Kind="@(Alternate ? BzsPageTransitionKind.Ripple : BzsPageTransitionKind.Fade)">
+    <BzsCard>
+        <h3 tabindex="-1" data-scene-heading>
+            @(_scene == Summary ? L("项目概况", "Project summary") : L("项目详情", "Project details"))
+        </h3>
+        <p>@(_scene == Summary ? L("两项观测待审阅。", "Two observations await review.")
+                               : L("潮位和风速记录已提交。", "The tide and wind records are ready."))</p>
+    </BzsCard>
+</BzsPageTransition>
+
+@code {
+    private const string Summary = "summary";
+    private const string Details = "details";
+    private string _scene = Summary;
+}

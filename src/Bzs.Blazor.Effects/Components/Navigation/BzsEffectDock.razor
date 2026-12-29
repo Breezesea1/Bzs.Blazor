@@ -1,0 +1,10 @@
+@namespace Bzs.Blazor.Effects
+
+<link rel="stylesheet" href="_content/Bzs.Blazor.Effects/Components/Navigation/BzsEffectDock.razor.css" />
+<div class="bzs-effect-dock">
+    <BzsDock Actions="Actions" AccessibleName="@AccessibleName" ActionInvoked="ActionInvoked" Size="Size" />
+    @if (_targets.Length > 0)
+    {
+        <bzs-dock-attraction hidden data-targets="@_targets"></bzs-dock-attraction>
+    }
+</div>

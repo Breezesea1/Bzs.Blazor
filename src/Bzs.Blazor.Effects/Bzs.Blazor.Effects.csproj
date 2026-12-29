@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <DisableScopedCssBundling>true</DisableScopedCssBundling>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Bzs.Blazor.Effects</RootNamespace>
+    <PackageId>Bzs.Blazor.Effects</PackageId>
+    <Version>0.10.0-preview.1</Version>
+    <Authors>tongyu</Authors>
+    <Description>Optional creative effects for Bzs.Blazor.</Description>
+    <PackageTags>blazor;components;ui;effects;wasm</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageCopyright>Copyright (c) 2026 tongyu</PackageCopyright>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0022;RS0024</WarningsAsErrors>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <ProjectReference Include="..\Bzs.Blazor\Bzs.Blazor.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.405" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" Link="LICENSE" />
+  </ItemGroup>
+
+  <!-- Preserve Razor CSS isolation without folding optional component styles
+       into a consumer's startup stylesheet. The SDK recognizes *.rz.scp.css
+       as bundle inputs. Publish each transformed file at its own stable URL. -->
+  <Target Name="UseOnDemandEffectStyleNames" BeforeTargets="ResolveScopedCssOutputs">
+    <PropertyGroup>
+      <_ScopedCssExtension>.css</_ScopedCssExtension>
+    </PropertyGroup>
+  </Target>
+</Project>

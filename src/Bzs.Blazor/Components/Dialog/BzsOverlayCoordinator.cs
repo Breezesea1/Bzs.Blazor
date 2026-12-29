@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Components.Routing;
+
 namespace Bzs.Blazor;
 
 internal enum BzsOverlayHostState
@@ -36,6 +38,29 @@ internal sealed class BzsOverlayCoordinator : IDisposable, IAsyncDisposable
     private readonly List<BzsOverlayDialogRequest> _requests = [];
     private bool _disposed;
     private bool _hostActive = true;
+    private readonly NavigationManager? _navigation;
+
+    internal BzsOverlayCoordinator(NavigationManager? navigation = null)
+    {
+        _navigation = navigation;
+        if (_navigation is not null)
+        {
+            _navigation.LocationChanged += OnNavigated;
+        }
+    }
+
+    private void OnNavigated(object? sender, LocationChangedEventArgs args)
+    {
+        // A dismissal can synchronously enqueue a new dialog. Only close requests
+        // that were present at the start of this navigation.
+        foreach (var dialog in Snapshot)
+        {
+            if (dialog.Options.DismissOnNavigation)
+            {
+                Dismiss(dialog.Id, BzsDialogDismissReason.Navigation);
+            }
+        }
+    }
 
     /// <summary>Occurs after the host-renderable overlay snapshot changes.</summary>
     public event EventHandler<BzsOverlayChangedEventArgs>? Changed;
@@ -135,6 +160,11 @@ internal sealed class BzsOverlayCoordinator : IDisposable, IAsyncDisposable
     /// <summary>Completes all active dialog requests with a host-disposed result.</summary>
     public void Dispose()
     {
+        if (_navigation is not null)
+        {
+            _navigation.LocationChanged -= OnNavigated;
+        }
+
         CompleteActiveRequests(disposeCoordinator: true);
     }
 

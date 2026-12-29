@@ -1,0 +1,15 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<decimal>
+
+<BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError">
+    <div class="bzs-slider">
+        <span class="bzs-slider__control"
+              data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)">
+            <input @attributes="InputAttributes" min="@BzsSliderScale.Native(Min)" max="@BzsSliderScale.Native(Max)"
+                   step="@BzsSliderScale.Native(Step)" @bind:get="NativeValue" @bind:set="CommitAsync" />
+            <span class="bzs-slider__track" aria-hidden="true"
+                  data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"></span>
+        </span>
+        <output for="@InputId" aria-hidden="true">@DisplayValue</output>
+    </div>
+</BzsField>

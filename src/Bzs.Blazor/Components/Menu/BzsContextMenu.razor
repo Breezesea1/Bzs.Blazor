@@ -4,12 +4,14 @@
 @inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
 
 <span @ref="_rootElement" @attributes="RootAttributes">
-    <span class="bzs-context-menu__target"
+    <span @ref="_targetElement"
+          class="bzs-context-menu__target"
           id="@_targetId"
           data-bzs-anchor="true"
+          role="group"
           tabindex="@(Disabled ? -1 : 0)"
           aria-haspopup="menu"
-          aria-controls="@_menuId"
+          aria-controls="@(Open ? _menuId : null)"
           aria-label="@EffectiveTargetAccessibleName"
           @oncontextmenu="HandleContextMenuAsync"
           @oncontextmenu:preventDefault="@(!Disabled)">
@@ -23,6 +25,7 @@
             aria-label="@EffectiveAccessibleName"
             aria-labelledby="@MenuLabelledBy"
             data-bzs-anchored-panel="true"
+            popover="manual"
             data-bzs-placement="bottom-start">
             <CascadingValue Value="@((IBzsMenuOwner)this)" IsFixed="true">
                 @ChildContent

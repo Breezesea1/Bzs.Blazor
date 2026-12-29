@@ -1,0 +1,17 @@
+<BzsTaskStatus State="@_state" RetryRequested="Retry"
+               RetryText="@(Alternate ? L("重新生成", "Generate again") : null)">
+    <ResultContent>
+        <BzsButton Click="() => _state = BzsTaskStatusState.Failed">@L("再次模拟失败", "Simulate failure again")</BzsButton>
+    </ResultContent>
+</BzsTaskStatus>
+
+@code {
+    private BzsTaskStatusState _state = BzsTaskStatusState.Failed;
+
+    private async Task Retry()
+    {
+        _state = BzsTaskStatusState.Pending;
+        await Task.Delay(400);
+        _state = BzsTaskStatusState.Succeeded;
+    }
+}

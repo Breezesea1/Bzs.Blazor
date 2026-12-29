@@ -1,0 +1,9 @@
+<BzsTagInput Label="@L("主题", "Topics")" Suggestions="@Suggestions" @bind-Value="_tags" />
+<output>@L("标签", "Tags") · @(_tags.Count == 0 ? L("无", "None") : string.Join(L("、", ", "), _tags))</output>
+
+@code {
+    private IReadOnlyList<string> _tags = [];
+
+    private IReadOnlyList<string> Suggestions => Alternate
+        ? [L("设计", "Design"), L("研究", "Research")] : [];
+}

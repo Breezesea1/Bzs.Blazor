@@ -1,0 +1,43 @@
+@using Bzs.Blazor.Effects
+
+<h1>Optional Effects</h1>
+<a href="static-smoke">Plain package page</a>
+
+<BzsButton Disabled="@(!_ready)" Click="ToggleHalo">@(_showHalo ? "Remove halo" : "Add halo")</BzsButton>
+
+@if (_showHalo)
+{
+    <BzsHalo role="region" aria-label="Card example">
+        @Card
+    </BzsHalo>
+}
+else
+{
+    <section aria-label="Card example">
+        @Card
+    </section>
+}
+
+@code {
+    private bool _ready;
+    private bool _showHalo;
+    private int _saves;
+
+    private RenderFragment Card => @<BzsSurface>
+        <h2>Halo card</h2>
+        <p role="status">Save count is @_saves</p>
+        <BzsButton Click="Save">Save card</BzsButton>
+    </BzsSurface>;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void ToggleHalo() => _showHalo = !_showHalo;
+    private void Save() => _saves++;
+}

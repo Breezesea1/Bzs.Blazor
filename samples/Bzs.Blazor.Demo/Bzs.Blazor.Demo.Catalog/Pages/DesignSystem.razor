@@ -1,0 +1,128 @@
+@using System.Globalization
+@inject DemoDestinationLinks Links
+
+<PageTitle>@DemoText.Chrome.DesignSystem · Bzs.Blazor</PageTitle>
+
+<article class="demo-page" aria-labelledby="design-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.GuidesSection</p>
+        <h1 id="design-title">@DemoText.Chrome.DesignSystem</h1>
+        <p class="demo-page-summary">@DemoText.Chrome.DesignSystemSummary</p>
+    </header>
+    <nav class="design-index" data-testid="design-nav" aria-label="@T("页内导航", "On this page")">
+        @foreach (var (id, zh, en) in Sections)
+        {
+            <a href="@Links.To(DemoCatalogDestinations.DesignSystem, fragment: id)">@T(zh, en)</a>
+        }
+    </nav>
+    <div class="design-tools">
+        <label>@T("示例配色", "Example theme")
+            <select @bind="_mode" disabled="@(!_ready)">
+                <option value="Light">@T("浅色", "Light")</option>
+                <option value="Dark">@T("深色", "Dark")</option>
+            </select>
+        </label>
+        <label>@T("示例密度", "Example density")
+            <select @bind="_density" disabled="@(!_ready)">
+                <option value="Compact">@T("紧凑", "Compact")</option>
+                <option value="Comfortable">@T("宽松", "Comfortable")</option>
+                <option value="Auto">@T("跟随主指针", "Primary pointer")</option>
+            </select>
+        </label>
+    </div>
+
+    <BzsThemeScope Mode="_mode" Density="_density">
+        <div class="design-examples">
+            <DesignScale />
+            <DemoShowcaseSection HeadingId="design-controls" Heading="@T("尺寸与密度", "Size and density")"
+                Description="@T("五级尺寸以标准字号 16px 为基准。自动密度根据主指针选择布局，可在上方覆盖。", "Five sizes scale from a 16px root. Auto follows the primary pointer. Override density above to compare.")">
+                <div class="design-actions" data-testid="size-preview">
+                    @foreach (var size in Sizes)
+                    {
+                        <BzsButton Size="@size" aria-pressed="@(size == _size ? "true" : "false")"
+                                   Click="() => _size = size">@SizeLabel(size)</BzsButton>
+                    }
+                </div>
+                <BzsTextInput Label="@T("项目名称", "Project name")" Size="_size" @bind-Value="_project"
+                              Description="@T("按 Tab 查看焦点环。切换按钮会更改下方输入控件的尺寸。", "Press Tab to inspect the focus ring. Each size button changes this field.")" />
+                <p>@T("紧凑高度", "Compact heights") · 24 / 30 / 36 / 42 / 48 px</p>
+                <p>@T("宽松高度", "Comfortable heights") · 32 / 38 / 44 / 50 / 56 px</p>
+            </DemoShowcaseSection>
+            <DemoShowcaseSection HeadingId="design-depth" Heading="@T("层级与边界", "Depth and surface edges")"
+                Description="@T("内容和卡片以明暗和投影表达层级。输入框、浮层和模态框使用必要的边界。高对比度模式下保留轮廓。", "Content and cards use tonal contrast and shadow. Fields, detached panels and dialogs add edges where needed. Forced colours retain outlines.")">
+                <div class="depth-scale">
+                    @foreach (var (level, zh, en) in Levels)
+                    {
+                        <BzsSurface Level="level" Class="depth-sample">
+                            <strong>@level</strong>
+                            <span>@T(zh, en)</span>
+                        </BzsSurface>
+                    }
+                </div>
+                <div class="design-actions">
+                    <BzsSelect TValue="string" Label="@T("浮动选项", "Floating options")" @bind-Value="_choice"
+                               Options="@Choices" SearchEnabled="false" />
+                    <BzsButton Click="() => _open = true">@T("查看模态层", "Inspect modal")</BzsButton>
+                </div>
+                <BzsDialog Title="@T("交付检查", "Release check")" @bind-Open="_open">
+                    <p>@_project · @T("按 Esc 返回原按钮。", "Press Escape to return to the trigger.")</p>
+                </BzsDialog>
+            </DemoShowcaseSection>
+            <MaterialStrip />
+        </div>
+    </BzsThemeScope>
+    <div class="design-index">
+        <a href="@Links.To(DemoCatalogDestinations.Foundation)">@DemoText.Chrome.FoundationComponents</a>
+        <a href="@Links.To(DemoCatalogDestinations.Forms)">@DemoText.Chrome.Forms</a>
+        <a href="@Links.To(DemoCatalogDestinations.MaterialLab)" data-testid="design-material"
+           data-enhance-nav="false">@DemoText.Chrome.MaterialLab</a>
+    </div>
+</article>
+
+@code {
+    private BzsThemeMode _mode = BzsThemeMode.Light;
+    private BzsDensity _density = BzsDensity.Compact;
+    private BzsSize _size = BzsSize.Medium;
+    private string? _project = "Orion";
+    private string _choice = "studio";
+    private bool _open;
+    private bool _ready;
+    private static readonly BzsSize[] Sizes = Enum.GetValues<BzsSize>();
+    private static readonly (string Id, string Zh, string En)[] Sections =
+    [
+        ("design-scale", "颜色与排印", "Colour and type"),
+        ("design-controls", "尺寸与密度", "Size and density"),
+        ("design-depth", "层级与边界", "Depth and edges"),
+        ("material-strip-title", "材质与动效", "Materials and motion"),
+    ];
+    private static readonly (BzsSurfaceLevel Level, string Zh, string En)[] Levels =
+    [
+        (BzsSurfaceLevel.Flat, "列表和表格", "Lists and rows"),
+        (BzsSurfaceLevel.Inset, "输入框和轨道", "Inputs and tracks"),
+        (BzsSurfaceLevel.Raised, "按钮和选中项", "Actions and selections"),
+        (BzsSurfaceLevel.Elevated, "卡片和工具栏", "Cards and toolbars"),
+        (BzsSurfaceLevel.Floating, "菜单和选项", "Menus and options"),
+        (BzsSurfaceLevel.Modal, "对话框和抽屉", "Dialogs and drawers"),
+    ];
+    private static IReadOnlyList<BzsSelectOption<string>> Choices =>
+        [new("studio", T("工作室", "Studio")), new("library", T("资料库", "Library"))];
+    private static string T(string zh, string en) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+    private static string SizeLabel(BzsSize size) => size switch
+    {
+        BzsSize.ExtraSmall => T("特小", "Extra small"),
+        BzsSize.Small => T("小", "Small"),
+        BzsSize.Medium => T("中", "Medium"),
+        BzsSize.Large => T("大", "Large"),
+        _ => T("特大", "Extra large"),
+    };
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+}

@@ -1,0 +1,41 @@
+.optical-edit-workbench {
+    min-inline-size: 0;
+}
+
+.optical-edit-workbench ::deep .optical-edit-scene {
+    padding: var(--bzs-space-3);
+    border-radius: var(--bzs-radius-container);
+    background: var(--bzs-surface);
+}
+
+.optical-edit-workbench ::deep .optical-edit-controls {
+    padding: var(--bzs-space-3);
+    margin-block-end: var(--bzs-space-3);
+}
+
+.optical-edit-result {
+    margin-block: var(--bzs-space-3) 0;
+    padding: var(--bzs-space-2) var(--bzs-space-3);
+    border-radius: var(--bzs-radius-control);
+    background: var(--bzs-surface);
+    color: var(--bzs-text);
+}
+
+.optical-edit-workbench ::deep .optical-edit-form,
+.optical-edit-actions {
+    display: flex;
+    gap: var(--bzs-space-4);
+}
+
+.optical-edit-workbench ::deep .optical-edit-form {
+    flex-direction: column;
+}
+
+.optical-edit-form p {
+    margin: 0;
+}
+
+.optical-edit-actions {
+    flex-wrap: wrap;
+    justify-content: end;
+}

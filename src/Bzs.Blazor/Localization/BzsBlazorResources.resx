@@ -327,4 +327,15 @@
   <data name="BreadcrumbAccessibleName" xml:space="preserve">
     <value>Breadcrumb</value>
   </data>
+  <data name="DataGridFreezeStartText" xml:space="preserve">
+    <value>Freeze at start</value>
+  </data>
+  <data name="DataGridFreezeEndText" xml:space="preserve">
+    <value>Freeze at end</value>
+  </data>
+  <data name="DataGridUnfreezeText" xml:space="preserve">
+    <value>Unfreeze column</value>
+  </data>
+  <data name="ConfirmationAccept" xml:space="preserve"><value>Confirm</value></data>
+  <data name="ConfirmationCancel" xml:space="preserve"><value>Cancel</value></data>
 </root>

@@ -1,0 +1,7 @@
+<BzsPagination @bind-Page="_page" PageCount="8" Compact="@Alternate"
+               AccessibleName="@L("订单分页", "Order pages")" />
+<output>@L("当前页", "Current page") @_page / 8</output>
+
+@code {
+    private int _page = 2;
+}

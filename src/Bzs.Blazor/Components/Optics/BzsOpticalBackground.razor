@@ -1,0 +1,9 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+@inject IJSRuntime JS
+@inject Microsoft.Extensions.Logging.ILoggerFactory LoggerFactory
+
+<div @attributes="RootAttributes" @ref="_root" data-bzs-optical-scene>
+    <canvas class="bzs-optical-background__image" @ref="_background" aria-hidden="true"></canvas>
+    <div class="bzs-optical-background__content">@ChildContent</div>
+</div>

@@ -1,0 +1,10 @@
+<BzsColorPicker Label="@L("强调色", "Accent colour")" Swatches="@Palette" @bind-Value="_colour" />
+<output>@L("强调色", "Accent colour") · @_colour</output>
+
+@code {
+    private string? _colour = "#485D70";
+
+    private IReadOnlyList<BzsColorSwatch> Palette => Alternate
+        ? [new(L("琥珀", "Amber"), "#B65B1A"), new(L("砖红", "Brick"), "#9A3838")]
+        : [new(L("海蓝", "Ocean"), "#2864C8"), new(L("松绿", "Pine"), "#1C6A52")];
+}

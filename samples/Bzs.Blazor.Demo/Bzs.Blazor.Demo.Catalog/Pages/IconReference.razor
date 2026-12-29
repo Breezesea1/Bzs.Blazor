@@ -1,0 +1,98 @@
+<DemoReferencePage Destination="DemoCatalogDestinations.Icon" Group="DemoCatalogDestinations.Foundation"
+                   ComponentName="@nameof(BzsIcon)" Summary="@DemoText.Icon.Summary" SourceUrl="@SourceUrl" Related="Related">
+    <DemoShowcaseSection HeadingId="icon-playground-title" Heading="@DemoText.Icon.Playground"
+                         Description="@DemoText.Icon.PlaygroundDescription">
+        <div class="demo-icon-workbench">
+            <div class="demo-icon-stage" role="group" aria-label="@DemoText.Icon.Preview">
+                <span class="demo-icon-stage-label">@DemoText.Icon.Preview</span>
+                <div class="demo-icon-stage-swatch">
+                    <BzsIcon Icon="@_glyph.Geometry" AccessibleName="@EffectiveName" Size="@_size" />
+                </div>
+                <div class="demo-icon-stage-details">
+                    <code>@_glyph.Expression</code>
+                    <span>@SelectedSizeLabel · @(EffectiveName is null ? DemoText.Icon.HiddenImage : DemoText.Icon.NamedImage)</span>
+                </div>
+            </div>
+            <div class="demo-icon-settings">
+                <BzsSelect TValue="IconGlyph" Id="icon-glyph" Label="@DemoText.Icon.Glyph"
+                           Options="_glyphOptions" @bind-Value:get="_glyph" @bind-Value:set="SetGlyph" />
+                <BzsRadioGroup TValue="BzsSize" Id="icon-size" Label="@DemoText.Icon.Size" Options="SizeOptions"
+                               Variant="BzsRadioGroupVariant.Segmented" @bind-Value="_size" />
+                <BzsRadioGroup TValue="bool" Id="icon-purpose" Label="@DemoText.Icon.Purpose" Options="PurposeOptions"
+                               Variant="BzsRadioGroupVariant.Segmented" @bind-Value="_isMeaningful" />
+                <BzsTextInput Id="icon-accessible-name" Label="@DemoText.Icon.AccessibleName" Description="@DemoText.Icon.NameHint"
+                              Disabled="@(!_isMeaningful)" UpdateMode="BzsInputUpdateMode.Input" @bind-Value="_accessibleName" />
+            </div>
+        </div>
+        <DemoRazorSnippet Code="@Snippet" />
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection HeadingId="icon-parameters-title" Heading="@DemoText.ComponentReference.Parameters">
+        <div class="demo-icon-parameters">
+            <table aria-labelledby="icon-parameters-title">
+                <thead>
+                    <tr>
+                        <th scope="col">@DemoText.ComponentReference.Parameter</th>
+                        <th scope="col">@DemoText.ComponentReference.Type</th>
+                        <th scope="col">@DemoText.ComponentReference.Behavior</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><code>@nameof(BzsIcon.Icon)</code></th>
+                        <td><code>BzsIconData</code></td>
+                        <td>@DemoText.Icon.GeometryParameter</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>@nameof(BzsIcon.AccessibleName)</code></th>
+                        <td><code>string?</code></td>
+                        <td>@DemoText.Icon.NameParameter</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>@nameof(BzsIcon.Size)</code></th>
+                        <td><code>BzsSize?</code></td>
+                        <td>@SizeParameter</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>Id</code>, <code>Class</code>, <code>Style</code></th>
+                        <td><code>string?</code></td>
+                        <td>@DemoText.Icon.RootParameter</td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><code>@nameof(BzsIcon.AdditionalAttributes)</code></th>
+                        <td><code>IReadOnlyDictionary&lt;string, object&gt;?</code></td>
+                        <td>@DemoText.Icon.AttributesParameter</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <dl class="demo-icon-contract">
+            <div>
+                <dt>@DemoText.ComponentReference.Events</dt>
+                <dd>@DemoText.Icon.NoEvents</dd>
+            </div>
+            <div>
+                <dt>@DemoText.ComponentReference.Templates</dt>
+                <dd>@DemoText.Icon.NoTemplates</dd>
+            </div>
+        </dl>
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection HeadingId="icon-usage-title" Heading="@DemoText.ComponentReference.Usage">
+        <div class="demo-icon-usage-grid">
+            <DemoShowcaseSection Class="demo-icon-usage-card" HeadingLevel="3" HeadingId="icon-with-text-title"
+                                 Heading="@DemoText.Icon.TextExample" Description="@DemoText.Icon.TextExampleHint">
+                <span class="demo-icon-status"><BzsIcon Icon="BzsIcons.Check" />@DemoText.Icon.Saved</span>
+            </DemoShowcaseSection>
+            <DemoShowcaseSection Class="demo-icon-usage-card" HeadingLevel="3" HeadingId="icon-standalone-title"
+                                 Heading="@DemoText.Icon.NamedExample" Description="@DemoText.Icon.NamedExampleHint">
+                <span class="demo-icon-status"><BzsIcon Icon="BzsIcons.Success" AccessibleName="@DemoText.Icon.Saved" /></span>
+            </DemoShowcaseSection>
+        </div>
+        <div class="demo-icon-guidance">
+            <h3>@DemoText.ComponentReference.Accessibility</h3>
+            <p>@DemoText.Icon.KeyboardGuidance</p>
+            <p>@DemoText.Icon.ContrastGuidance</p>
+        </div>
+    </DemoShowcaseSection>
+</DemoReferencePage>

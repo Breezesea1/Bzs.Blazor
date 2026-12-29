@@ -1,0 +1,55 @@
+@page "/composition-movement"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Movement composition</h1>
+<button disabled="@(!_ready)" @onclick="() => _mounted = !_mounted">Toggle composition</button>
+<button disabled="@(!_ready)" @onclick="() => _sequence++">Play movement</button>
+<button disabled="@(!_ready)" @onclick="Reverse">Reverse movement</button>
+<button disabled="@(!_ready)" @onclick="() => _motionOff = !_motionOff">Toggle motion</button>
+
+<BzsThemeScope Motion="@(_motionOff ? BzsMotion.Off : BzsMotion.Smooth)">
+    @if (_mounted)
+    {
+        <BzsEffect role="region" aria-label="Moving controls" Preset="Movement" style="border-radius: 22px"
+                   Sequence="_sequence" SequenceCompleted="Complete" Reverse="_reverse">
+            <button data-bzs-effect-item>First step</button>
+            <button data-bzs-effect-item>Second step</button>
+        </BzsEffect>
+    }
+</BzsThemeScope>
+<output aria-label="Movement completions">@string.Join(", ", _completed)</output>
+
+@code {
+    private bool _ready;
+    private bool _mounted = true;
+    private bool _motionOff;
+    private bool _reverse;
+    private int _sequence;
+    private readonly List<int> _completed = [];
+
+    private BzsEffectPreset? Movement => _sequence == 0 ? null : new([
+        new(BzsEffectKind.Slide) { DurationMs = 950 },
+        new(BzsEffectKind.Scale) { DurationMs = 850, DelayMs = _reverse ? 0 : 80 },
+        new(BzsEffectKind.Spring) { DurationMs = 760, DelayMs = 30 },
+        new(BzsEffectKind.Stagger) { DurationMs = 640, DelayMs = 110, StaggerMs = 130 },
+        new(BzsEffectKind.Morph) { DurationMs = 810 },
+    ]);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Reverse()
+    {
+        _reverse = !_reverse;
+        _sequence++;
+    }
+
+    private void Complete(int sequence) => _completed.Add(sequence);
+}

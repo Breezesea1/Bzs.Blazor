@@ -1,0 +1,18 @@
+<BzsThemeScope Mode="@(Alternate ? BzsThemeMode.Dark : (BzsThemeMode?)null)">
+    <BzsHalo role="group" aria-label="@L("阅读清单高亮", "Reading list highlight")">
+        <BzsCard Title="@(Alternate ? L("夜间阅读清单", "Night reading list") : L("阅读清单", "Reading list"))">
+            <ChildContent>
+                <output>@(_pinned ? L("阅读清单已置顶", "Reading list pinned") : L("阅读清单未置顶", "Reading list unpinned"))</output>
+            </ChildContent>
+            <Actions>
+                <BzsButton Click="() => _pinned = !_pinned" aria-pressed="@(_pinned ? "true" : "false")">
+                    @(_pinned ? L("取消置顶阅读清单", "Unpin reading list") : L("置顶阅读清单", "Pin reading list"))
+                </BzsButton>
+            </Actions>
+        </BzsCard>
+    </BzsHalo>
+</BzsThemeScope>
+
+@code {
+    private bool _pinned;
+}

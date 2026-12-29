@@ -7,12 +7,12 @@ namespace Bzs.Blazor.Tests;
 public sealed class StatusPrimitiveTests
 {
     [Theory]
-    [InlineData(BzsSkeletonShape.Text, BzsSkeletonSize.Small, "text", "small")]
-    [InlineData(BzsSkeletonShape.Rectangle, BzsSkeletonSize.Medium, "rectangle", "medium")]
-    [InlineData(BzsSkeletonShape.Circle, BzsSkeletonSize.Large, "circle", "large")]
+    [InlineData(BzsSkeletonShape.Text, BzsSize.Small, "text", "small")]
+    [InlineData(BzsSkeletonShape.Rectangle, BzsSize.Medium, "rectangle", "medium")]
+    [InlineData(BzsSkeletonShape.Circle, BzsSize.Large, "circle", "large")]
     public void SkeletonIsDecorativeAndReportsItsPresentation(
         BzsSkeletonShape shape,
-        BzsSkeletonSize size,
+        BzsSize size,
         string expectedShape,
         string expectedSize)
     {
@@ -45,7 +45,7 @@ public sealed class StatusPrimitiveTests
         var cut = context.Render<BzsBadge>(parameters => parameters
             .Add(component => component.Count, 120)
             .Add(component => component.Maximum, 99)
-            .Add(component => component.Severity, BzsMessageSeverity.Error)
+            .Add(component => component.Severity, BzsSeverity.Error)
             .Add(component => component.AccessibleName, "120 unread messages"));
 
         var badge = cut.Find("span.bzs-badge");
@@ -76,7 +76,7 @@ public sealed class StatusPrimitiveTests
 
         var cut = context.Render<BzsBadge>(parameters => parameters
             .Add(component => component.ChildContent, "Ready")
-            .Add(component => component.Severity, BzsMessageSeverity.Success));
+            .Add(component => component.Severity, BzsSeverity.Success));
 
         Assert.Equal("Ready", cut.Find("span.bzs-badge__content").TextContent);
 
@@ -237,7 +237,7 @@ public sealed class StatusPrimitiveTests
             .Add(component => component.ImageUrl, "/people/ada.png")
             .Add(component => component.Initials, "AL")
             .Add(component => component.AccessibleName, "Ada Lovelace")
-            .Add(component => component.Size, BzsAvatarSize.Large)
+            .Add(component => component.Size, BzsSize.Large)
             .Add(component => component.Shape, BzsAvatarShape.Rounded));
 
         var avatar = cut.Find("span.bzs-avatar");

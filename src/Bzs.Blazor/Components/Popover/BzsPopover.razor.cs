@@ -148,6 +148,8 @@ public sealed partial class BzsPopover : BzsComponentBase, IAsyncDisposable
 
         return InvokeAsync(async () =>
         {
+            // Let document capture finish before an accepted close removes the event target.
+            await Task.Yield();
             if (!_disposed && Open)
             {
                 await OpenChanged.InvokeAsync(false);

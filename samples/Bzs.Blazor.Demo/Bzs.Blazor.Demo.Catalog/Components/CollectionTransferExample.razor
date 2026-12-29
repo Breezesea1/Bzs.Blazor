@@ -1,0 +1,40 @@
+@using static Bzs.Blazor.Demo.Client.CollectionDemoCopy
+
+<DemoShowcaseSection HeadingId="collection-transfer-title" HeadingLevel="3"
+                     Heading="@Copy("Assign records", "分配记录")"
+                     Description="@Copy("Select records in either list, then move them. Selected records remain selected when they are outside the viewport or hidden by the filter.", "在任一列表中选中记录后即可转移。滚动到视口外或被筛选隐藏的记录仍保持选中。")">
+    <BzsTextInput Id="collection-transfer-filter" Label="@Copy("Filter records", "筛选记录")"
+                  @bind-Value="_filter" UpdateMode="BzsInputUpdateMode.Input" />
+    <div class="demo-form-actions">
+        <label><input type="checkbox" @bind="_hold" /> @Copy("Keep accepted assignment", "保留已接受的分配")</label>
+        <BzsButton Variant="BzsButtonVariant.Secondary" Click="Refresh">@Copy("Refresh records", "刷新记录")</BzsButton>
+    </div>
+    <BzsTransfer TItem="Record" TKey="int" Items="_records" ItemKey="record => record.Key"
+                 ItemName="NameOf" Filter="Matches" Virtualization="Window"
+                 TargetKeys="_chosen" TargetKeysChanged="Propose">
+        <ItemTemplate Context="record">
+            <span>@NameOf(record)</span>
+            <small>@(record.Revision == 0 ? "" : Copy("Updated", "已更新"))</small>
+        </ItemTemplate>
+    </BzsTransfer>
+</DemoShowcaseSection>
+
+@code {
+    private static readonly BzsListVirtualization Window = new(216, 36, 2);
+    private Record[] _records = Enumerable.Range(1, 300).Select(key => new Record(key, 0)).ToArray();
+    private IReadOnlyList<int> _chosen = Enumerable.Range(151, 150).ToArray();
+    private string? _filter;
+    private bool _hold;
+
+    private static string NameOf(Record record) => Copy($"Record {record.Key:000}", $"记录 {record.Key:000}");
+    private bool Matches(Record record) => string.IsNullOrWhiteSpace(_filter) ||
+        NameOf(record).Contains(_filter.Trim(), StringComparison.CurrentCultureIgnoreCase);
+    private void Refresh() => _records = _records.Select(record => record with { Revision = record.Revision + 1 }).ToArray();
+
+    private void Propose(IReadOnlyList<int> keys)
+    {
+        if (!_hold) _chosen = keys;
+    }
+
+    private sealed record Record(int Key, int Revision);
+}

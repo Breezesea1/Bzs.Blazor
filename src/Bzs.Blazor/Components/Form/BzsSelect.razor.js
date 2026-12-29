@@ -18,12 +18,27 @@ export function initialize(instanceId, root) {
     };
 
     root.addEventListener('invalid', invalidHandler, true);
-    instances.set(instanceId, { root, invalidHandler });
+    // Keep the active descendant in the scrollable list without moving the
+    // page or the keyboard focus held by the trigger or the search field.
+    const observer = new MutationObserver(() => {
+        const activeId = root.querySelector('[aria-activedescendant]')?.getAttribute('aria-activedescendant');
+        const selected = activeId && document.getElementById(activeId);
+        if (!selected || !root.contains(selected)) return;
+        const list = selected.closest('[role="listbox"]');
+        if (!list) return;
+        const item = selected.getBoundingClientRect();
+        const bounds = list.getBoundingClientRect();
+        if (item.top < bounds.top) list.scrollTop += item.top - bounds.top;
+        else if (item.bottom > bounds.bottom) list.scrollTop += item.bottom - bounds.bottom;
+    });
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-activedescendant'] });
+    instances.set(instanceId, { root, invalidHandler, observer });
 }
 
 export function dispose(instanceId) {
     const instance = instances.get(instanceId);
     if (!instance) return;
     instances.delete(instanceId);
+    instance.observer.disconnect();
     instance.root?.removeEventListener?.('invalid', instance.invalidHandler, true);
 }

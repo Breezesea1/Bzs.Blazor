@@ -1,0 +1,16 @@
+.bzs-pill-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bzs-control-gap);
+}
+
+.bzs-pill-navigation ::deep .bzs-pill-navigation__action {
+    min-block-size: max(2.5rem, var(--bzs-control-height));
+    padding: .375rem .875rem;
+}
+
+/* Keep a selection cue independent of fill, including forced colours. */
+.bzs-pill-navigation [aria-current] .bzs-pill-navigation__label {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}

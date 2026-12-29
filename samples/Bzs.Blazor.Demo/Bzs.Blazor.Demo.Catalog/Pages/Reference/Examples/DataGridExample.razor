@@ -1,0 +1,24 @@
+<BzsDataGrid TItem="Stock" Items="@Items" ItemKey="item => item.Id"
+             Caption="@L("库存", "Inventory")" ShowSearch="@Alternate"
+             SearchTextLabel="@L("搜索库存", "Search inventory")" ShowPagination="false"
+             @bind-Query="_query" @bind-Selection="_selection">
+    <BzsDataGridColumn TItem="Stock" Key="product" Title="@L("商品", "Product")"
+                       ValueSelector="item => item.Product" />
+    <BzsDataGridColumn TItem="Stock" Key="quantity" Title="@L("数量", "Quantity")"
+                       ValueSelector="item => item.Quantity" Align="BzsDataGridAlignment.End" />
+</BzsDataGrid>
+<output>@L("已选", "Selected") · @_selection.Items.Count</output>
+
+@code {
+    private sealed record Stock(int Id, string Product, int Quantity);
+
+    private readonly Stock[] Items =
+    [
+        new(1, L("台灯", "Lamps"), 24),
+        new(2, L("书桌", "Desks"), 8),
+        new(3, L("椅子", "Chairs"), 12)
+    ];
+
+    private BzsGridQuery _query = new();
+    private BzsGridSelection<Stock> _selection = new(BzsDataGridSelectionMode.Multiple);
+}

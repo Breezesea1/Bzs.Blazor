@@ -1,0 +1,8 @@
+@namespace Bzs.Blazor
+@inherits BzsComponentBase
+
+<div @ref="_zone" @attributes="RootAttributes" role="group" data-bzs-drop-zone
+     data-bzs-glass-control="" aria-label="@EffectiveLabel" aria-describedby="@_descriptionId">
+    <p id="@_descriptionId" class="bzs-drop-zone__description">@EffectiveDescription</p>
+    @ChildContent
+</div>

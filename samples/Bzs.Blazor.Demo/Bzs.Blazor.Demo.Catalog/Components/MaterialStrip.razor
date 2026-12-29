@@ -1,0 +1,47 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="material-strip-title" Heading="@Text("玻璃与交互光", "Glass and interaction light")"
+                     Description="@Text("在两个按钮之间移动指针，试试不同的材质与动效。", "Move between the actions, then compare materials and motion.")">
+    <div class="material-controls">
+        <label>@Text("材质", "Material")
+            <select @bind="_treatment">
+                <option value="advanced">@Text("高级玻璃", "Advanced")</option>
+                <option value="basic">@Text("基础玻璃", "Basic")</option>
+                <option value="solid">@Text("纯色", "Solid")</option>
+            </select>
+        </label>
+        <label>@Text("动效", "Motion")
+            <select @bind="_motion">
+                <option value="Smooth">@Text("平滑", "Smooth")</option>
+                <option value="Spring">@Text("弹性", "Spring")</option>
+                <option value="Off">@Text("关闭", "Off")</option>
+            </select>
+        </label>
+    </div>
+    <div class="material-backdrop">
+        <BzsThemeScope Material="@(_treatment == "solid" ? BzsMaterial.Solid : BzsMaterial.Glass)"
+                       GlassQuality="@(_treatment == "basic" ? BzsGlassQuality.Basic : BzsGlassQuality.Advanced)"
+                       Motion="_motion">
+            <BzsSurface Level="BzsSurfaceLevel.Elevated" data-testid="material-layer" Class="material-panel">
+                <strong>@Text("文件同步", "File sync")</strong>
+                <span>@Text($"已执行 {_actions} 次操作", $"Actions · {_actions}")</span>
+                <div class="material-actions">
+                    <BzsButton Variant="BzsButtonVariant.Secondary" Click="Count">@Text("取消", "Cancel")</BzsButton>
+                    <BzsButton Click="Count">@Text("保存", "Save")</BzsButton>
+                    <BzsButton Disabled>@Text("归档", "Archive")</BzsButton>
+                </div>
+            </BzsSurface>
+        </BzsThemeScope>
+    </div>
+</DemoShowcaseSection>
+
+@code {
+    private string _treatment = "advanced";
+    private BzsMotion _motion;
+    private int _actions;
+
+    private void Count() => _actions++;
+
+    private static string Text(string chinese, string english) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? chinese : english;
+}

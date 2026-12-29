@@ -1,0 +1,16 @@
+@page "/"
+@page "/index.html"
+
+@* Keep the shared smoke selectors under their existing aot prefix. *@
+<p>Build: <span data-testid="package-build">@BuildIdentity</span></p>
+<SmokeWorkbench Runtime="aot" />
+
+@code {
+#if BZS_CONSUMER_AOT
+    private const string BuildIdentity = "aot";
+#elif BZS_CONSUMER_TRIMMED
+    private const string BuildIdentity = "trimmed";
+#else
+    private const string BuildIdentity = "untrimmed";
+#endif
+}

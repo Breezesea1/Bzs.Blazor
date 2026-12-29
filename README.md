@@ -1,21 +1,45 @@
 # Bzs.Blazor
 
-`Bzs.Blazor` is a .NET 10 Razor Class Library for compact, themeable Blazor
-components. It supports Interactive Server, Interactive WebAssembly,
-Interactive Auto, and useful passive markup during static SSR. The runtime
-package has no third-party UI or reference-application dependency.
+Bzs.Blazor provides .NET 10 Razor components for Interactive Server, Interactive
+WebAssembly, Interactive Auto and static server rendering. The core package owns
+the controls, form integration, DataGrid, theme scopes and glass surfaces.
+Bzs.Blazor.Effects adds optional animation and graphics. Neither package
+references the demo applications or requires a client-side Node build.
+
+**Preview 0.10.0-preview.1** introduces breaking changes since 0.7.0.
+Start with the [bilingual upgrade guide](docs/migration/upgrade.md) for
+appearance, persisted settings and the independent grid query, selection and
+layout. The [preview notes](docs/releases/0.10.0-preview.1.md) describe the
+release and verification scope.
 
 ## Install and register
 
-After a release is published to nuget.org, install the package into both the
-server host and WebAssembly client projects that render Bzs.Blazor components:
+Install the core preview from NuGet.org in each consuming host or client.
 
-```text
-dotnet add package Bzs.Blazor --version 0.9.3
+```sh
+dotnet add package Bzs.Blazor --version 0.10.0-preview.1
 ```
 
-Register the library once during application startup. The call is idempotent,
-so shared startup code may call it safely in both hosting models.
+For optional creative effects, build the matching Effects package from this
+checkout and add the local feed to your consuming project.
+
+```powershell
+$feed = Join-Path (Get-Location) "artifacts/local-feed"
+dotnet pack src/Bzs.Blazor.Effects -c Release -o $feed
+```
+
+In the consuming project's directory, use the absolute feed path from the
+previous step.
+
+```powershell
+dotnet add package Bzs.Blazor.Effects --version 0.10.0-preview.1 --no-restore
+dotnet restore "-p:RestoreAdditionalProjectSources=$feed"
+```
+
+Use `@using Bzs.Blazor` for core controls and `@using Bzs.Blazor.Effects`
+where you use that package. Include the core stylesheet and your application's
+generated stylesheet as shown in the [installation guide](docs/migration/installation.md).
+For an Interactive Auto application, register the library in both startup projects.
 
 ```csharp
 builder.Services.AddBzsBlazor();
@@ -36,8 +60,15 @@ feedback and overlay components, tabs, and the following productivity modules:
 - `BzsSkeleton`, `BzsBadge`, `BzsChip`, and `BzsAvatar` status primitives.
 - Provider-backed `BzsAutocomplete<TValue>` and validated `BzsFileUpload`
   selection.
-- Typed `BzsDataGrid<TItem>` workflows for in-memory and asynchronous provider
-  data.
+- `BzsDataGrid<TItem>` with accepted query, selection and layout state, virtual
+  windows, row and batch editing, grouping, trees, clipboard and CSV export.
+- [Optional effects](src/Bzs.Blazor.Effects/README.md) including layered effects,
+  graphics surfaces, galleries and navigation.
+
+The bilingual catalog includes a searchable component index, interactive
+examples, copyable Razor, Material Lab, Effects Lab and end-to-end scenarios.
+The [reference authoring guide](samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Pages/Reference/README.md)
+describes how to add a destination.
 
 ## Run the Demo with Aspire
 
@@ -83,10 +114,10 @@ in `0.x` development, where documented breaking changes remain possible.
 
 ## Publishing
 
-A strict SemVer tag such as `v0.9.3` starts the GitHub Actions release workflow.
-The workflow runs the release gates, packs the package and symbols, and publishes
-to nuget.org through the protected `nuget-production` environment. Creating a
-tag does not bypass the environment's configured approvals or protections.
+The existing GitHub Actions publication workflow handles the core package and
+symbols through the protected `nuget-production` environment. The local gate
+verifies both packages. A coordinated publication of the optional package
+requires a separate release decision and a corresponding workflow update.
 
 Publication uses NuGet.org Trusted Publishing. Configure a GitHub policy for
 `Breezesea1/Bzs.Blazor`, workflow `publish-nuget.yml`, and environment
@@ -102,6 +133,7 @@ dotnet restore Bzs.Blazor.slnx
 dotnet build Bzs.Blazor.slnx --configuration Release --no-restore
 dotnet test Bzs.Blazor.slnx --configuration Release --no-build
 dotnet pack src/Bzs.Blazor/Bzs.Blazor.csproj --configuration Release --no-build
+dotnet pack src/Bzs.Blazor.Effects/Bzs.Blazor.Effects.csproj --configuration Release --no-build
 ```
 
 Run the complete browser, package-only consumer, trimming, and WebAssembly AOT
@@ -122,4 +154,4 @@ prints a warning. Run `pwsh scripts/verify-release.ps1 -IncludeVisualRegression`
 to force the advisory comparison anywhere, and `-SkipVisualRegression` to skip
 it explicitly; the Linux CI visual jobs stay strict and unchanged.
 
-Release notes are recorded in `docs/releases/0.9.2.md`.
+See the [release history](docs/releases/) for previous versions.

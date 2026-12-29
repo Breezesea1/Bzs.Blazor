@@ -19,6 +19,9 @@ public sealed partial class BzsIcon : BzsComponentBase
     [Parameter]
     public string? AccessibleName { get; set; }
 
+    /// <summary>Optional 16, 20 or 24 pixel icon scale. Without a choice the icon follows the text.</summary>
+    [Parameter] public BzsSize? Size { get; set; }
+
     private bool IsDecorative => string.IsNullOrWhiteSpace(AccessibleName)
         && !HasAdditionalAccessibleName();
 
@@ -37,6 +40,7 @@ public sealed partial class BzsIcon : BzsComponentBase
                 ["focusable"] = "false",
             };
 
+            BzsAppearanceNames.Set(attributes, "icon-size", Size);
             if (IsDecorative)
             {
                 attributes.Remove("role");

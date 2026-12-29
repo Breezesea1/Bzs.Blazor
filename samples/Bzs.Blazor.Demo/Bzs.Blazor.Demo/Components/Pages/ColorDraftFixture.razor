@@ -1,0 +1,44 @@
+@page "/test/color-draft"
+@rendermode InteractiveServer
+
+<h1>Colour draft fixture</h1>
+
+<EditForm EditContext="_editContext" OnValidSubmit="Submit" FormName="color-draft">
+    <BzsThemeScope Mode="@(Dark ? BzsThemeMode.Dark : BzsThemeMode.Light)">
+        <BzsColorPicker Label="Brand colour" @bind-Value="_model.Colour" />
+    </BzsThemeScope>
+    <button type="submit">Submit appointment</button>
+</EditForm>
+<p>Appointments submitted: @_submissions</p>
+<p>Form modified: @(_editContext.IsModified() ? "yes" : "no")</p>
+<p>Fields changed: @ChangedFields</p>
+
+@code {
+    private readonly Appointment _model = new();
+    private readonly List<FieldIdentifier> _changes = [];
+    private EditContext _editContext = default!;
+    private int _submissions;
+
+    [SupplyParameterFromQuery]
+    public bool Dark { get; set; }
+
+    private string ChangedFields => _changes.Count == 0 ? "none" : string.Join(", ", _changes.Select(change =>
+        ReferenceEquals(change.Model, _model) ? change.FieldName : "unexpected field"));
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_model);
+        _editContext.OnFieldChanged += (_, args) =>
+        {
+            _changes.Add(args.FieldIdentifier);
+            StateHasChanged();
+        };
+    }
+
+    private void Submit() => _submissions++;
+
+    private sealed class Appointment
+    {
+        public string? Colour { get; set; } = "#112233";
+    }
+}

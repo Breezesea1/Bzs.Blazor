@@ -1,7 +1,11 @@
 .bzs-icon {
     display: inline-block;
     flex: 0 0 auto;
-    inline-size: 1em;
-    block-size: 1em;
+    inline-size: var(--bzs-icon-size, 1em);
+    block-size: var(--bzs-icon-size, 1em);
     vertical-align: -0.125em;
 }
+
+.bzs-icon:is([data-bzs-icon-size="extra-small"], [data-bzs-icon-size="small"]) { --bzs-icon-size: 1rem; }
+.bzs-icon[data-bzs-icon-size="medium"] { --bzs-icon-size: 1.25rem; }
+.bzs-icon:is([data-bzs-icon-size="large"], [data-bzs-icon-size="extra-large"]) { --bzs-icon-size: 1.5rem; }

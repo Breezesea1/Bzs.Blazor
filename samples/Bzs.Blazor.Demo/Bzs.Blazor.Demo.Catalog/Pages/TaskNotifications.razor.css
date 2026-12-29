@@ -1,0 +1,22 @@
+.demo-page ::deep .report-form {
+    display: grid;
+    gap: var(--bzs-space-5);
+    max-inline-size: 36rem;
+}
+
+.demo-page ::deep .report-actions,
+.demo-page ::deep .report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-space-3);
+}
+
+.demo-page ::deep .report-meta {
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+}
+
+.demo-page ::deep .report-form strong {
+    overflow-wrap: anywhere;
+}

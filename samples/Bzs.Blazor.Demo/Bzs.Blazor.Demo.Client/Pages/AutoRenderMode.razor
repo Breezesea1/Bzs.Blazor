@@ -1,9 +1,17 @@
 @page "/render-modes/auto"
 @rendermode InteractiveAuto
 
-<PageTitle>Interactive Auto - Bzs.Blazor</PageTitle>
+@using System.Globalization
 
-<RenderModeCatalog RuntimeName="Interactive Auto"
-                   RuntimeStatus="Automatic server or browser runtime"
+<PageTitle>@DemoText.Chrome.InteractiveAuto - Bzs.Blazor</PageTitle>
+
+<RenderModeCatalog RuntimeName="@DemoText.Chrome.InteractiveAuto"
+                   RuntimeStatus="@RuntimeStatus"
                    RuntimeTestId="render-mode-auto"
                    IsInteractive="true" />
+
+@code {
+    private static string RuntimeStatus => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name)
+        ? "自动选择服务器或浏览器运行时"
+        : "Automatic server or browser runtime";
+}

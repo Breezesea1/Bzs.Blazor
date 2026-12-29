@@ -1,0 +1,56 @@
+@page "/composition-pointer"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Pointer responses</h1>
+<a href="static-smoke">Plain package page</a>
+<button disabled="@(!_ready)" @onclick="() => _mounted = !_mounted">Toggle composition</button>
+<button disabled="@(!_ready)" @onclick="() => _selected = (_selected + 1) % Labels.Length">Next response</button>
+<button disabled="@(!_ready)" aria-pressed="@(_motionOff ? "true" : "false")"
+        @onclick="() => _motionOff = !_motionOff">Toggle motion</button>
+<output aria-label="Pointer treatment">@Labels[_selected]</output>
+
+<BzsThemeScope Motion="@(_motionOff ? BzsMotion.Off : BzsMotion.Smooth)">
+    <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+        @if (_mounted)
+        {
+            <BzsEffect role="region" aria-label="Pointer card" Preset="Response"
+                       style="min-inline-size: 14rem; padding: 2rem; border: 1px solid currentColor;">
+                <BzsButton Click="Primary">Primary action</BzsButton>
+                <BzsButton Disabled="true" Click="Disabled">Unavailable action</BzsButton>
+            </BzsEffect>
+        }
+        <div style="padding: 2rem;">
+            <BzsButton Click="Neighbour">Neighbour action</BzsButton>
+        </div>
+    </div>
+    <output aria-label="Pointer action counts">@_primary / @_neighbour / @_disabled</output>
+</BzsThemeScope>
+
+@code {
+    private static readonly string[] Labels = ["Attraction", "Trail", "Ripple", "Following light", "Tilt"];
+    private static readonly BzsEffectKind[] Kinds =
+        [BzsEffectKind.Attraction, BzsEffectKind.Trail, BzsEffectKind.Ripple, BzsEffectKind.FollowingLight, BzsEffectKind.Tilt];
+    private bool _mounted = true;
+    private bool _ready;
+    private bool _motionOff;
+    private int _selected;
+    private int _primary;
+    private int _neighbour;
+    private int _disabled;
+
+    private BzsEffectPreset Response => new([new(Kinds[_selected]) { DurationMs = 1000 }]);
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Primary() => _primary++;
+    private void Neighbour() => _neighbour++;
+    private void Disabled() => _disabled++;
+}

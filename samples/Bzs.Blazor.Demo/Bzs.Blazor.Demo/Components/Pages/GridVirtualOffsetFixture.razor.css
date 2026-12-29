@@ -1,0 +1,5 @@
+.virtual-offset-fixture ::deep th {
+    box-sizing: border-box;
+    height: 48px;
+    padding-block: 0;
+}

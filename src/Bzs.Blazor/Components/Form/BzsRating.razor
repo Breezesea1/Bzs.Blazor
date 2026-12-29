@@ -1,0 +1,44 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<int?>
+
+<BzsField InputId="@InputId" LabelId="@FieldLabelId" LabelFor="@LabelTargetId" Label="@Label"
+          Description="@Description" Error="@FieldError" Required="@(Required && !ReadOnly)">
+    <div @attributes="GroupAttributes" @ref="_group"
+         data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)">
+        @for (var index = 0; index < Maximum; index++)
+        {
+            var rating = index + 1;
+            var filled = Value >= rating ? "true" : null;
+            if (ReadOnly)
+            {
+                <span class="bzs-rating__option" data-bzs-filled="@filled" aria-hidden="true">
+                    <BzsIcon Icon="Star" Class="bzs-rating__mark" />
+                </span>
+            }
+            else
+            {
+                <label class="bzs-rating__option" data-bzs-filled="@filled">
+                    <input id="@GetOptionId(rating)" class="bzs-rating__input" type="radio" name="@InputName"
+                           value="@FormatValueAsString(rating)" checked="@(Value == rating)"
+                           data-bzs-selected="@(Value == rating ? "true" : null)"
+                           aria-label="@ValueLabel(rating)" disabled="@Disabled" required="@(Required && !Disabled && rating == 1)"
+                           @onchange="() => RequestChangeAsync(rating)" />
+                    <BzsIcon Icon="Star" Class="bzs-rating__mark" />
+                </label>
+            }
+        }
+    </div>
+    <div class="bzs-rating__summary">
+        <span id="@ValueTextId" role="@(ReadOnly || Disabled ? null : "status")">@ValueText</span>
+        @if (!ReadOnly && !Disabled)
+        {
+            <BzsButton Variant="BzsButtonVariant.Ghost" aria-disabled="@(Value is null ? "true" : null)" Click="ClearAsync">
+                @EffectiveClearText
+            </BzsButton>
+        }
+    </div>
+    @if (ReadOnly && !Disabled && Value.HasValue)
+    {
+        <input type="hidden" name="@InputName" value="@FormatValueAsString(Value)" />
+    }
+</BzsField>

@@ -1,0 +1,16 @@
+@namespace Bzs.Blazor.Effects
+
+<link rel="stylesheet" href="_content/Bzs.Blazor.Effects/Components/Navigation/BzsPillNavigation.razor.css" />
+<nav aria-label="@AccessibleName" class="bzs-pill-navigation" data-bzs-motion="@(Animated ? null : "off")">
+    @foreach (var destination in Destinations)
+    {
+        var current = destination.Id == Current;
+        <BzsButton @key="destination.Id" Shape="BzsShape.Pill" Class="bzs-pill-navigation__action"
+                   Variant="@(current ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)"
+                   Disabled="@destination.Disabled" StartIcon="@destination.Icon"
+                   aria-current="@(current ? "page" : null)" aria-controls="@destination.Controls"
+                   Click="() => SelectAsync(destination)">
+            <span class="bzs-pill-navigation__label">@destination.Label</span>
+        </BzsButton>
+    }
+</nav>

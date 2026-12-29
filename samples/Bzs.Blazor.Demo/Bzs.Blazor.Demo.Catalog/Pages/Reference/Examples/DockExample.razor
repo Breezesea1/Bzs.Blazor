@@ -1,0 +1,13 @@
+<BzsDock AccessibleName="@L("文档操作", "Document actions")" Actions="@Actions"
+         ActionInvoked="id => _lastAction = Actions.Single(action => action.Id == id).Label" />
+<output>@L("上次操作", "Last action") · @_lastAction</output>
+
+@code {
+    private string _lastAction = L("无", "None");
+
+    private IReadOnlyList<BzsDockAction> Actions =>
+    [
+        new("find", L("查找文档", "Find document"), Icon: BzsIcons.Search),
+        new("approve", L("批准草稿", "Approve draft"), Icon: BzsIcons.Check, Disabled: Alternate)
+    ];
+}

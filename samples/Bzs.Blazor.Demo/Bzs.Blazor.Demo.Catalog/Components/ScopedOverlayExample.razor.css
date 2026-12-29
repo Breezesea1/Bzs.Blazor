@@ -1,0 +1,66 @@
+.scoped-overlay-example ::deep div.scoped-overlay-scope {
+    display: contents;
+}
+
+.scoped-overlay-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem;
+}
+
+.scoped-overlay-card {
+    display: grid;
+    align-content: start;
+    gap: 0.625rem;
+    padding: clamp(0.875rem, 2vw, 1.5rem);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    border-radius: var(--bzs-radius-container);
+    background: var(--bzs-surface);
+    color: var(--bzs-text);
+}
+
+.scoped-overlay-card--local {
+    background: radial-gradient(ellipse at top right,
+        color-mix(in srgb, var(--bzs-primary) 20%, transparent), transparent 68%), var(--bzs-surface);
+}
+
+.scoped-overlay-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 0.75rem;
+}
+
+.scoped-overlay-card h3 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.3;
+}
+
+.scoped-overlay-profile,
+.scoped-overlay-actions p {
+    margin: 0;
+    font-size: var(--bzs-font-size-small);
+}
+
+.scoped-overlay-profile {
+    color: var(--bzs-text-muted);
+}
+
+.scoped-overlay-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding-block-end: 0.875rem;
+}
+
+.scoped-overlay-actions p {
+    color: var(--demo-muted, var(--bzs-text-muted));
+}
+
+@media (max-width: 46rem) {
+    .scoped-overlay-comparison {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

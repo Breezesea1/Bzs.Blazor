@@ -1,0 +1,6 @@
+@namespace Bzs.Blazor.Effects
+
+<bzs-halo @attributes="AdditionalAttributes" data-halo-motion="@(Theme?.Motion == BzsMotion.Off ? "off" : null)">
+    <link rel="stylesheet" href="_content/Bzs.Blazor.Effects/halo.css" />
+    @ChildContent
+</bzs-halo>

@@ -49,14 +49,14 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
 
         await language.GetByText("中文", new() { Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(server.Urls.WithRawQuery(DemoCatalogDestinations.Forms, "next=x&culture=zh-Hans"));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
         language = Page.GetByRole(
             AriaRole.Radiogroup,
             new() { Name = "目录语言", Exact = true });
         chinese = language.GetByRole(AriaRole.Radio, new() { Name = "中文", Exact = true });
         await Expect(chinese).ToBeCheckedAsync();
 
-        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
         panel = Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" });
         await Expect(panel).ToBeVisibleAsync();
@@ -74,8 +74,8 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         await catalogNavigation.GetByRole(AriaRole.Link, new() { Name = "表单", Exact = true })
             .ClickAsync();
         await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
-        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
+        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" })).ToBeVisibleAsync();
         await input.PressAsync("Escape");
@@ -86,8 +86,8 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         var componentGroups = Page.GetByTestId("landing-component-groups");
         await componentGroups.GetByTestId("landing-group-forms").ClickAsync();
         await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
-        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
+        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" })).ToBeVisibleAsync();
         await input.PressAsync("Escape");
@@ -129,7 +129,7 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         await Page.Context.ClearCookiesAsync();
 
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Forms));
 
@@ -139,14 +139,14 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
             new() { Name = "目录语言", Exact = true });
         await Expect(language.GetByRole(AriaRole.Radio, new() { Name = "中文", Exact = true }))
             .ToBeCheckedAsync();
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
         await Page.GotoAsync(server.Urls.WithRawQuery(DemoCatalogDestinations.Forms, "culture=invalid"));
 
         await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
         await Expect(language.GetByRole(AriaRole.Radio, new() { Name = "中文", Exact = true }))
             .ToBeCheckedAsync();
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
     }
 
     [Fact]
@@ -187,9 +187,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         BeginBrowserGateTest();
         await Page.SetViewportSizeAsync(1280, 1200);
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.EvaluateAsync("element => element.scrollIntoView({ block: 'center' })");
         var inputBox = await input.BoundingBoxAsync();
         Assert.NotNull(inputBox);
@@ -241,9 +241,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
     {
         BeginBrowserGateTest();
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         var initialValue = await input.InputValueAsync();
         await input.ClickAsync();
 
@@ -271,9 +271,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
     {
         BeginBrowserGateTest();
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         var chineseCulture = CultureInfo.GetCultureInfo("zh-Hans");
         var initialDate = new DateOnly(2026, 8, 30);
         await input.FillAsync(initialDate.ToString("d", chineseCulture));
@@ -341,9 +341,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
     {
         BeginBrowserGateTest();
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
 
         var panel = Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" });
@@ -387,14 +387,44 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         await Expect(grid).Not.ToHaveAttributeAsync("aria-label", initialYearLabel);
     }
 
+    [Theory]
+    [InlineData("月份")]
+    [InlineData("年份")]
+    public async Task PeriodMenuKeepsItsKeyboardTargetWhenOptionsScrollBeneathThePointer(string name)
+    {
+        BeginBrowserGateTest(name);
+        await Page.GotoAsync(ChineseFormsUrl);
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
+        await Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" }).ClickAsync();
+        var panel = Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" });
+        var selector = panel.GetByRole(AriaRole.Combobox, new() { Name = name });
+        var list = panel.GetByRole(AriaRole.Listbox, new() { Name = name });
+        var options = list.GetByRole(AriaRole.Option);
+        await selector.PressAsync("ArrowDown");
+        await selector.PressAsync("Home");
+        await Expect(options.First).ToBeInViewportAsync();
+        await options.First.HoverAsync();
+        await selector.PressAsync("End");
+        await Expect(options.Last).ToBeInViewportAsync();
+        var target = await options.Last.GetAttributeAsync("id");
+        Assert.NotNull(target);
+        await Expect(selector).ToHaveAttributeAsync("aria-activedescendant", target);
+        await selector.PressAsync("Enter");
+        await Expect(list).ToHaveCountAsync(0);
+        await selector.PressAsync("ArrowDown");
+        await Expect(list.GetByRole(AriaRole.Option, new() { Selected = true })).ToHaveAttributeAsync(
+            "id", target, new() { Timeout = 5_000 });
+        AssertNoUnexpectedBrowserErrors("keyboard selection while scrolling period options");
+    }
+
     [Fact]
     public async Task DatePickerPeriodMenusSupportKeyboardNavigationAndSelection()
     {
         BeginBrowserGateTest();
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
 
         var panel = Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" });
@@ -527,9 +557,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         BeginBrowserGateTest();
         await Page.SetViewportSizeAsync(844, 320);
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.EvaluateAsync("element => element.scrollIntoView({ block: 'center' })");
         await input.ClickAsync(new() { Position = new Position { X = 40, Y = 12 } });
 
@@ -556,9 +586,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         BeginBrowserGateTest();
         await Page.SetViewportSizeAsync(1280, 1000);
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         var field = input.Locator("xpath=ancestor::*[@data-bzs-field][1]");
         await field.EvaluateAsync(
             "element => { element.style.height = `${element.getBoundingClientRect().height}px`; }");
@@ -601,9 +631,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         BeginBrowserGateTest();
         await Page.SetViewportSizeAsync(1280, 1000);
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         var field = input.Locator("xpath=ancestor::*[@data-bzs-field][1]");
         await field.EvaluateAsync(
             "element => { element.style.height = '32rem'; }");
@@ -669,9 +699,9 @@ public sealed class FormsAndFeedbackTests(DemoServerFixture server) : BrowserGat
         BeginBrowserGateTest();
         await Page.SetViewportSizeAsync(320, 640);
         await Page.GotoAsync(ChineseFormsUrl);
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
 
-        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        var input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         var field = input.Locator("xpath=ancestor::*[@data-bzs-field][1]");
         await field.EvaluateAsync(
             "element => { element.style.inlineSize = '220px'; element.style.transform = 'scale(1.25, .8)'; element.style.transformOrigin = 'top left'; }");

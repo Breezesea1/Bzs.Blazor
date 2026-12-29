@@ -1,0 +1,27 @@
+.bzs-date-range-input {
+    margin: 0;
+    padding: 0;
+    min-inline-size: 0;
+    border: 0;
+}
+
+.bzs-date-range-input legend {
+    margin-block-end: var(--bzs-space-2);
+    font-weight: var(--bzs-font-weight-medium);
+}
+
+.bzs-date-range-input__parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--bzs-space-3);
+}
+
+.bzs-date-range-input__error {
+    color: var(--bzs-error);
+}
+
+.bzs-date-range-input__value {
+    display: block;
+    margin-block-start: var(--bzs-space-2);
+    color: var(--bzs-text-muted);
+}

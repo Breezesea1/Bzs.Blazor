@@ -2,6 +2,6 @@
 @inherits BzsInputBase<string?>
 
 <BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
-    <textarea @attributes="InputAttributes" rows="@Rows" @onchange="OnChanged">@CurrentValueAsString</textarea>
+    <textarea @attributes="InputAttributes" rows="@Rows" @bind:get="Value" @bind:set="CommitAsync"></textarea>
 </BzsField>
 

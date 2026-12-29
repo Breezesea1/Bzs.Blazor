@@ -1,0 +1,33 @@
+.bzs-assignment-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bzs-space-5);
+}
+
+.bzs-assignment-records {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bzs-space-3);
+}
+
+.bzs-assignment-fields p[role="status"] { margin-block: var(--bzs-space-2) 0; }
+.bzs-assignment-fields p[role="status"]:empty { margin: 0; }
+
+.bzs-assignment-result {
+    margin-block-start: var(--bzs-space-6);
+    overflow-wrap: anywhere;
+}
+
+.bzs-assignment-result h3 { margin-block: 0 var(--bzs-space-3); }
+
+.bzs-assignment-result dl {
+    display: grid;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    gap: var(--bzs-space-3) var(--bzs-space-5);
+    margin-block: 0 var(--bzs-space-3);
+}
+
+.bzs-assignment-result dt { color: var(--bzs-text-muted); }
+.bzs-assignment-result dd { margin-inline: 0; }
+.bzs-assignment-result dd code { display: block; }
+.bzs-assignment-result summary { cursor: pointer; }

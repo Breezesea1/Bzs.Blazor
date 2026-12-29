@@ -1,0 +1,45 @@
+@namespace Bzs.Blazor.Effects
+
+<span @attributes="AdditionalAttributes" class="@RootClass" role="status" aria-atomic="true"
+      data-state="@State" data-motion="@(MotionOff ? "off" : "on")">
+    @if (Enabled)
+    {
+        <link rel="stylesheet" href="_content/Bzs.Blazor.Effects/halo.css" />
+        @if (State is BzsEffectStatusKind.VoiceActivity)
+        {
+            <svg aria-hidden="true" focusable="false" width="40" height="20" viewBox="0 0 40 20" fill="currentColor">
+                @foreach (var bar in _bars)
+                {
+                    <rect x="@bar.X" y="@bar.Y" width="@bar.Width" height="@bar.Height" rx="1" />
+                }
+            </svg>
+        }
+        else
+        {
+            <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20">
+                @switch (State)
+                {
+                    case BzsEffectStatusKind.Thinking:
+                        <circle cx="4" cy="10" r="1.6" fill="currentColor" />
+                        <circle cx="10" cy="10" r="1.6" fill="currentColor" />
+                        <circle cx="16" cy="10" r="1.6" fill="currentColor" />
+                        break;
+                    case BzsEffectStatusKind.Loading:
+                        <path class="bzs-effect-status-spinner" d="M10 3a7 7 0 1 1-7 7"
+                              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        break;
+                    case BzsEffectStatusKind.Success:
+                        <path d="m4 10 4 4 8-8" fill="none" stroke="currentColor" stroke-width="2"
+                              stroke-linejoin="round" stroke-linecap="round" />
+                        break;
+                    case BzsEffectStatusKind.Failure:
+                        <circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M10 6v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                        <circle cx="10" cy="14" r="1" fill="currentColor" />
+                        break;
+                }
+            </svg>
+        }
+    }
+    <span>@StatusText</span>
+</span>

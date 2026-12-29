@@ -1,3 +1,5 @@
+@inject NavigationManager Navigation
+
 <PageTitle>@DemoText.Layout.PageTitle</PageTitle>
 
 <section id="layout-workbench" class="demo-page demo-layout-page" aria-labelledby="layout-title">
@@ -48,13 +50,14 @@
                         <BzsNavigationDrawer Id="layout-navigation-drawer"
                                              Class="demo-app-shell-drawer"
                                              AccessibleName="@DemoText.Layout.WorkspaceNavigation"
+                                             InitialFocusSelector="#layout-drawer-close"
                                              Open="_shellNavigationOpen"
                                              OpenChanged="OnShellNavigationChanged"
                                              Variant="BzsNavigationDrawerVariant.Responsive"
                                              Position="BzsNavigationDrawerPosition.Start">
                             <div class="demo-app-shell-drawer-content">
                                 <div class="demo-app-shell-brand">
-                                    <a class="demo-app-shell-brand-link" href="#layout-app-shell">
+                                    <a class="demo-app-shell-brand-link" href="@FragmentLink("layout-app-shell")">
                                         <span class="demo-app-shell-brand-mark" aria-hidden="true">B</span>
                                         <span class="demo-app-shell-brand-copy">
                                             <strong>Bzs.Blazor</strong>
@@ -64,7 +67,8 @@
                                     <BzsButton Id="layout-drawer-close"
                                                Class="demo-app-shell-drawer-toggle"
                                                Variant="BzsButtonVariant.Ghost"
-                                               Size="BzsButtonSize.Small"
+                                               Size="BzsSize.Small"
+                                               Disabled="@(!_layoutInteractive)"
                                                StartIcon="@BzsIcons.ChevronLeft"
                                                AccessibleName="@DemoText.Chrome.CloseNavigation"
                                                Click="@(_ => ToggleShellNavigation())" />
@@ -72,23 +76,23 @@
 
                                 <div class="demo-app-shell-nav-section">
                                     <p class="demo-app-shell-nav-heading">@DemoText.Chrome.CatalogSection</p>
-                                    <a class="demo-app-shell-nav-link demo-app-shell-nav-link--active" href="#layout-app-shell">
+                                    <a class="demo-app-shell-nav-link demo-app-shell-nav-link--active" href="@FragmentLink("layout-app-shell")">
                                         <BzsIcon Icon="DemoNavIcons.Overview" />
                                         <span>@DemoText.Chrome.Overview</span>
                                     </a>
-                                    <a class="demo-app-shell-nav-link" href="#container-title">
+                                    <a class="demo-app-shell-nav-link" href="@FragmentLink("container-title")">
                                         <BzsIcon Icon="DemoNavIcons.ThemeFoundation" />
                                         <span>@DemoText.Chrome.ThemeFoundation</span>
                                     </a>
-                                    <a class="demo-app-shell-nav-link" href="#grid-title">
+                                    <a class="demo-app-shell-nav-link" href="@FragmentLink("grid-title")">
                                         <BzsIcon Icon="DemoNavIcons.Foundation" />
                                         <span>@DemoText.Chrome.FoundationComponents</span>
                                     </a>
-                                    <a class="demo-app-shell-nav-link" href="#divider-title">
+                                    <a class="demo-app-shell-nav-link" href="@FragmentLink("divider-title")">
                                         <BzsIcon Icon="DemoNavIcons.Overlays" />
                                         <span>@DemoText.Chrome.Overlays</span>
                                     </a>
-                                    <a class="demo-app-shell-nav-link" href="#layout-workbench">
+                                    <a class="demo-app-shell-nav-link" href="@FragmentLink("layout-workbench")">
                                         <BzsIcon Icon="DemoNavIcons.Layout" />
                                         <span>@DemoText.Chrome.Layout</span>
                                     </a>
@@ -96,11 +100,11 @@
 
                                 <div class="demo-app-shell-nav-section">
                                     <p class="demo-app-shell-nav-heading">@DemoText.Chrome.RenderModesSection</p>
-                                    <a class="demo-app-shell-nav-link" href="#layout-app-shell">
+                                    <a class="demo-app-shell-nav-link" href="@FragmentLink("layout-app-shell")">
                                         <BzsIcon Icon="DemoNavIcons.StaticRender" />
                                         <span>@DemoText.Chrome.StaticSsr</span>
                                     </a>
-                                    <a class="demo-app-shell-nav-link" href="#layout-app-shell">
+                                    <a class="demo-app-shell-nav-link" href="@FragmentLink("layout-app-shell")">
                                         <BzsIcon Icon="DemoNavIcons.AutoRender" />
                                         <span>@DemoText.Chrome.InteractiveAuto</span>
                                     </a>
@@ -112,7 +116,7 @@
                                         <strong>@DemoText.Chrome.DemoUser</strong>
                                         <small>@DemoText.Chrome.Administrator</small>
                                     </span>
-                                    <a class="demo-app-shell-user-action" href="#layout-app-shell" aria-label="@DemoText.Layout.ReturnToOverview">
+                                    <a class="demo-app-shell-user-action" href="@FragmentLink("layout-app-shell")" aria-label="@DemoText.Layout.ReturnToOverview">
                                         <BzsIcon Icon="DemoNavIcons.LogOut" />
                                         <span>@DemoText.Chrome.Exit</span>
                                     </a>
@@ -123,18 +127,16 @@
                         <BzsAppBar Id="layout-app-bar"
                                    Dense="true"
                                    Color="BzsAppBarColor.Surface">
-                            @if (!_shellNavigationOpen)
-                            {
-                                <BzsButton Id="layout-drawer-toggle"
-                                           Class="demo-app-shell-toggle"
-                                           Variant="BzsButtonVariant.Secondary"
-                                           Size="BzsButtonSize.Small"
-                                           StartIcon="@BzsIcons.Menu"
-                                           AccessibleName="@DemoText.Chrome.OpenNavigation"
-                                           aria-controls="layout-navigation-drawer"
-                                           aria-expanded="false"
-                                           Click="@(_ => ToggleShellNavigation())" />
-                            }
+                            <BzsButton Id="layout-drawer-toggle"
+                                       Class="demo-app-shell-toggle"
+                                       Variant="BzsButtonVariant.Secondary"
+                                       Size="BzsSize.Small"
+                                       Disabled="@(!_layoutInteractive)"
+                                       StartIcon="@BzsIcons.Menu"
+                                       AccessibleName="@(_shellNavigationOpen ? DemoText.Layout.WorkspaceNavigation : DemoText.Chrome.OpenNavigation)"
+                                       aria-controls="layout-navigation-drawer"
+                                       aria-expanded="@(_shellNavigationOpen ? "true" : "false")"
+                                       Click="@(_ => ToggleShellNavigation())" />
                             <p class="demo-app-shell-context">
                                 <span>Bzs.Blazor</span>
                                 <span class="demo-app-shell-separator" aria-hidden="true">/</span>
@@ -162,6 +164,7 @@
                                     <article><strong>03</strong><span>@DemoText.Layout.PreviewMetricBlocked</span></article>
                                 </div>
                             </section>
+                            <StructureShellControls />
                         </BzsMainContent>
                     </BzsAppShell>
                 </Preview>
@@ -313,10 +316,27 @@
             </DemoLayoutExample>
         </ChildContent>
     </DemoShowcaseSection>
+    <StructureNavigation OnLayoutPage="true" />
+    <StructureSurfaces />
+    <StructureSplitter />
+    <StructureMedia />
 </section>
 
 @code {
     private bool _shellNavigationOpen = true;
+    private bool _layoutInteractive;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _layoutInteractive = true;
+            StateHasChanged();
+        }
+    }
+
+    private string FragmentLink(string fragment) =>
+        new UriBuilder(Navigation.Uri) { Fragment = fragment }.Uri.AbsoluteUri;
 
     private void ToggleShellNavigation() => _shellNavigationOpen = !_shellNavigationOpen;
 

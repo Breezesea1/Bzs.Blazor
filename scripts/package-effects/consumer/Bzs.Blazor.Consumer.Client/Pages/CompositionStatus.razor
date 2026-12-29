@@ -1,0 +1,54 @@
+@page "/composition-status"
+@rendermode InteractiveServer
+@using Bzs.Blazor.Effects
+
+<h1>Activity and outcomes</h1>
+<button disabled="@(!_ready)" @onclick="() => _mounted = !_mounted">Toggle composition</button>
+<button disabled="@(!_ready)" @onclick="() => _motionOff = !_motionOff">Toggle motion</button>
+<button disabled="@(!_ready)" @onclick="() => _state = BzsEffectStatusKind.Loading">Start loading</button>
+<button disabled="@(!_ready)" @onclick="() => _state = BzsEffectStatusKind.VoiceActivity">Show voice</button>
+<button disabled="@(!_ready)" @onclick="() => _samples = [0.8, 0.1, 0.6, 0.4]">Send sample frame</button>
+<button disabled="@(!_ready)" @onclick="() => _state = BzsEffectStatusKind.Success">Finish successfully</button>
+<button disabled="@(!_ready)" @onclick="() => _state = BzsEffectStatusKind.Failure">Report failure</button>
+
+<BzsThemeScope Motion="@(_motionOff ? BzsMotion.Off : BzsMotion.Smooth)">
+    @if (_mounted)
+    {
+        <section aria-label="Activity">
+            <BzsEffectStatus State="_state" Text="@StatusText" Samples="_samples" />
+            @if (_state == BzsEffectStatusKind.Failure)
+            {
+                <BzsButton Click="Retry">Retry export</BzsButton>
+            }
+        </section>
+    }
+</BzsThemeScope>
+
+@code {
+    private bool _ready;
+    private bool _mounted = true;
+    private bool _motionOff;
+    private BzsEffectStatusKind _state;
+    private double[] _samples = [0.1, 0.8, 0.4, 0.2];
+
+    private string StatusText => _state switch
+    {
+        BzsEffectStatusKind.Thinking => "Preparing export",
+        BzsEffectStatusKind.Loading => "Loading parts",
+        BzsEffectStatusKind.VoiceActivity => "Voice activity detected",
+        BzsEffectStatusKind.Success => "Export ready",
+        BzsEffectStatusKind.Failure => "Export failed",
+        _ => string.Empty,
+    };
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    private void Retry() => _state = BzsEffectStatusKind.Thinking;
+}

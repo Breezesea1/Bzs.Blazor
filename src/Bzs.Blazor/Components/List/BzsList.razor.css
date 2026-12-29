@@ -1,0 +1,82 @@
+.bzs-list {
+    min-inline-size: 0;
+}
+.bzs-list[data-bzs-glass-layer] {
+    border-radius: var(--bzs-panel-inner-radius, var(--bzs-radius-container));
+    box-shadow: var(--bzs-glass-rim);
+}
+.bzs-list--virtual {
+    overflow: auto;
+    overflow-anchor: none;
+    max-block-size: var(--bzs-collection-viewport-height, 22.5rem);
+    scrollbar-gutter: stable;
+}
+.bzs-list__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.bzs-list--virtual > .bzs-list__items {
+    block-size: var(--bzs-collection-total-height, auto);
+}
+.bzs-list--virtual > .bzs-list__items::before {
+    display: block;
+    content: "";
+    block-size: var(--bzs-collection-before-height, 0px);
+}
+.bzs-list__items > li {
+    border-block-end: var(--bzs-border-width) solid var(--bzs-hairline);
+    box-sizing: border-box;
+}
+.bzs-list__items > li:last-child {
+    border-block-end-color: transparent;
+}
+.bzs-list--virtual > .bzs-list__items > li {
+    block-size: var(--bzs-collection-item-height, var(--bzs-control-height));
+    overflow: hidden;
+}
+.bzs-list__action {
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: var(--bzs-control-height);
+    padding: var(--bzs-space-1) var(--bzs-space-2);
+    border: 0;
+    border-inline-start: 0.1875rem solid transparent;
+    padding-inline-start: max(0px, calc(var(--bzs-space-2) - 0.1875rem));
+    color: inherit;
+    background: transparent;
+    text-align: start;
+    font: inherit;
+    cursor: pointer;
+}
+.bzs-list--virtual > .bzs-list__items > li > .bzs-list__action {
+    display: block;
+    min-block-size: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.bzs-list__action:hover {
+    background: color-mix(in srgb, var(--bzs-text) 6%, transparent);
+}
+.bzs-list__action[aria-pressed="true"] {
+    border-inline-start-color: var(--bzs-primary);
+    background: color-mix(in srgb, var(--bzs-primary) 12%, transparent);
+}
+.bzs-list:focus-visible,
+.bzs-list__action:focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: -2px;
+}
+.bzs-list__empty {
+    padding: var(--bzs-space-3);
+    color: var(--bzs-text-muted);
+}
+@media (forced-colors: active) {
+    .bzs-list__items > li {
+        border-block-end-color: CanvasText;
+    }
+    .bzs-list__action[aria-pressed="true"] {
+        border-inline-start-color: Highlight;
+    }
+}

@@ -9,18 +9,24 @@
           Description="@Description"
           Error="@FieldError"
           Required="@Required">
-    <div @attributes="GroupAttributes">
+    <div @ref="_group" @attributes="GroupAttributes" data-bzs-passive="@(!_isInteractive ? "true" : null)"
+         data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)">
+        @if (Variant == BzsRadioGroupVariant.Segmented)
+        {
+            <span class="bzs-radio-group__indicator" data-bzs-radio-indicator aria-hidden="true"></span>
+        }
         @for (var index = 0; index < Options.Count; index++)
         {
             var option = Options[index];
             var optionId = GetOptionId(index);
-            <label @key="optionId" class="bzs-radio-group__option" for="@optionId">
+            <label @key="option.ValueText" class="bzs-radio-group__option" for="@optionId">
                 <input id="@optionId"
                        class="bzs-radio-group__input"
                        type="radio"
                        name="@InputName"
                        value="@option.ValueText"
                        checked="@IsSelected(option.Value)"
+                       data-bzs-selected="@(_isInteractive && IsSelected(option.Value) ? "true" : null)"
                        disabled="@IsOptionDisabled(option)"
                        required="@IsOptionRequired(index, option)"
                        @onchange="args => OnChanged(option, args)" />

@@ -1,0 +1,6 @@
+.bzs-guided-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    max-inline-size: calc(100vi - 2rem);
+    overflow-wrap: anywhere;
+}

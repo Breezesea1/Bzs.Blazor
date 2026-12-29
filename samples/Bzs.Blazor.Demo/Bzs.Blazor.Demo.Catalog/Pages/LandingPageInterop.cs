@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 
 namespace Bzs.Blazor.Demo.Client.Pages;
@@ -8,6 +9,12 @@ internal sealed class LandingPageInterop(IJSRuntime js) : IAsyncDisposable
 
     private Task<IJSObjectReference>? _moduleTask;
     private bool _disposed;
+
+    public async Task AttachLensAsync(ElementReference input)
+    {
+        var module = await GetModuleAsync();
+        await module.InvokeVoidAsync("attachLens", input);
+    }
 
     public async Task<bool> CopyTextAsync(string text)
     {
@@ -26,7 +33,8 @@ internal sealed class LandingPageInterop(IJSRuntime js) : IAsyncDisposable
             ObjectDisposedException.ThrowIf(_disposed, this);
             return module;
         }
-        catch (Exception exception) when (DemoJsInteropExceptions.IsTransientInitializationFailure(exception))
+        catch (Exception exception) when (exception is JSException
+            || DemoJsInteropExceptions.IsTransientInitializationFailure(exception))
         {
             if (ReferenceEquals(_moduleTask, moduleTask))
             {
@@ -55,7 +63,8 @@ internal sealed class LandingPageInterop(IJSRuntime js) : IAsyncDisposable
             var module = await _moduleTask;
             await module.DisposeAsync();
         }
-        catch (Exception exception) when (DemoJsInteropExceptions.IsTransientDisposalFailure(exception))
+        catch (Exception exception) when (exception is JSException
+            || DemoJsInteropExceptions.IsTransientDisposalFailure(exception))
         {
         }
     }

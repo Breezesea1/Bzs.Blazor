@@ -1,0 +1,14 @@
+<BzsButton Disabled="@_dispatched" Click="() => _dispatched = true">
+    @L("记录发货", "Record dispatch")
+</BzsButton>
+<BzsTimeline Items="@History" DateFormat="@(Alternate ? "HH:mm" : "yyyy-MM-dd HH:mm")" />
+
+@code {
+    private readonly BzsTimelineEntry _received = new(new DateTimeOffset(2026, 3, 12, 9, 0, 0, TimeSpan.Zero),
+        L("订单已收到", "Order received"), L("仓库已接收订单。", "The warehouse accepted the order."));
+    private readonly BzsTimelineEntry _shipped = new(new DateTimeOffset(2026, 3, 12, 14, 30, 0, TimeSpan.Zero),
+        L("订单已发货", "Order dispatched"), L("承运商已取件。", "The carrier collected the parcel."));
+    private bool _dispatched;
+
+    private IReadOnlyList<BzsTimelineEntry> History => _dispatched ? [_received, _shipped] : [_received];
+}

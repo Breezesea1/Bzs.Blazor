@@ -1,4 +1,5 @@
 .bzs-message {
+    --bzs-action-opacity: 84%;
     box-sizing: border-box;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -6,24 +7,24 @@
     align-items: start;
     max-inline-size: 100%;
     border: 0;
-    border-inline-start: 0.25rem solid var(--bzs-border);
+    border-inline-start: 0.25rem solid var(--bzs-intent-edge);
     border-radius: var(--bzs-radius-container);
     padding: 0.75rem;
-    background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
-    color: var(--bzs-text);
+    background-color: color-mix(in srgb, var(--bzs-intent-fill) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    color: var(--bzs-intent-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);
     line-height: var(--bzs-line-height);
 }
 
-.bzs-message__icon {
+.bzs-message ::deep .bzs-message__icon {
     margin-block-start: 0.125rem;
-    font-size: 1.125rem;
 }
 
 .bzs-message__content {
     min-inline-size: 0;
+    overflow-wrap: anywhere;
 }
 
 .bzs-message__title {
@@ -32,41 +33,12 @@
     font-weight: var(--bzs-font-weight-bold);
 }
 
-.bzs-message--information {
-    border-inline-start-color: var(--bzs-info);
-}
-
-.bzs-message--information .bzs-message__icon {
-    color: var(--bzs-info);
-}
-
-.bzs-message--success {
-    border-inline-start-color: var(--bzs-success);
-}
-
-.bzs-message--success .bzs-message__icon {
-    color: var(--bzs-success);
-}
-
-.bzs-message--warning {
-    border-inline-start-color: var(--bzs-warning);
-}
-
-.bzs-message--warning .bzs-message__icon {
-    color: var(--bzs-warning);
-}
-
-.bzs-message--error {
-    border-inline-start-color: var(--bzs-error);
-}
-
-.bzs-message--error .bzs-message__icon {
-    color: var(--bzs-error);
-}
-
 @media (forced-colors: active) {
     .bzs-message {
         border-inline-start-color: CanvasText;
+        background-color: Canvas;
+        box-shadow: none;
+        color: CanvasText;
         outline: 1px solid CanvasText;
         outline-offset: -1px;
     }

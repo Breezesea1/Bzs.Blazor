@@ -14,6 +14,39 @@ namespace Bzs.Blazor.Tests;
 public sealed class DataGridTests
 {
     [Fact]
+    public void GridAcceptsQuerySelectionAndLayoutIndependently()
+    {
+        Row[] rows = [new(1, "Zoe", 4), new(2, "Ada", 5)];
+        BzsDataGridSort[] sorts = [new("name", BzsDataGridSortDirection.Ascending)];
+        Row[] selected = [new(2, "Previous instance", 0)];
+        BzsGridColumnLayout[] columns = [new("name", visible: false)];
+        var query = new BzsGridQuery(sorts: sorts);
+        var selection = new BzsGridSelection<Row>(BzsDataGridSelectionMode.Single, selected);
+        var layout = new BzsGridLayout(columns);
+
+        using var context = CreateContext();
+        var cut = RenderGrid(context, rows, parameters => parameters
+            .Add(component => component.Query, query)
+            .Add(component => component.Selection, selection)
+            .Add(component => component.Layout, layout)
+            .Add(component => component.ItemKey, row => row.Id));
+
+        Assert.Equal(["5 points", "4 points"], cut.FindAll("tbody strong").Select(cell => cell.TextContent));
+        Assert.True(cut.FindAll("tbody input")[0].HasAttribute("checked"));
+        Assert.False(cut.FindAll("tbody input")[1].HasAttribute("checked"));
+        Assert.DoesNotContain("Name", HeaderTitles(cut));
+
+        sorts[0] = new("name", BzsDataGridSortDirection.Descending);
+        selected[0] = rows[0];
+        columns[0] = new("name", visible: true);
+        cut.Render(parameters => parameters.Add(component => component.Items, rows.ToArray()));
+
+        Assert.Equal(["5 points", "4 points"], cut.FindAll("tbody strong").Select(cell => cell.TextContent));
+        Assert.True(cut.FindAll("tbody input")[0].HasAttribute("checked"));
+        Assert.DoesNotContain("Name", HeaderTitles(cut));
+    }
+
+    [Fact]
     public void ClientRowsSortStablyBeforePagingAcrossThePageBoundary()
     {
         var items = new[]
@@ -27,8 +60,7 @@ public sealed class DataGridTests
         using var context = CreateContext();
         var cut = RenderGrid(context, items, parameters =>
         {
-            parameters.Add(component => component.Sort, sort);
-            parameters.Add(component => component.PageSize, 2);
+            parameters.Add(component => component.Query, new BzsGridQuery(pageSize: 2, sorts: [sort]));
             parameters.Add(component => component.PageSizeOptions, new[] { 2, 10 });
         });
 
@@ -40,9 +72,7 @@ public sealed class DataGridTests
         {
             parameters.Add(component => component.Items, items);
             parameters.Add(component => component.ChildContent, BuildColumns());
-            parameters.Add(component => component.Sort, sort);
-            parameters.Add(component => component.Page, 2);
-            parameters.Add(component => component.PageSize, 2);
+            parameters.Add(component => component.Query, new BzsGridQuery(page: 2, pageSize: 2, sorts: [sort]));
             parameters.Add(component => component.PageSizeOptions, new[] { 2, 10 });
         });
 
@@ -65,6 +95,17 @@ public sealed class DataGridTests
         Assert.Equal("Alpha", cut.Find("tbody td:first-child").TextContent.Trim());
         Assert.Equal("42 points", cut.Find("tbody strong").TextContent.Trim());
         Assert.Equal("Rows per page", cut.Find("button[aria-label='Rows per page']").GetAttribute("aria-label"));
+    }
+
+    [Fact]
+    public void LayoutOrdersDeclaredColumnsAndIgnoresUnknownKeys()
+    {
+        using var context = CreateContext();
+        var cut = RenderGrid(context, [new(1, "Ada", 42)], parameters => parameters
+            .Add(component => component.Layout, new BzsGridLayout(columnOrder: ["removed", "score"])));
+
+        Assert.Equal(["Score", "Name"], HeaderTitles(cut));
+        Assert.Equal(["42 points", "Ada"], cut.FindAll("tbody td").Select(cell => cell.TextContent.Trim()));
     }
 
     [Theory]
@@ -161,91 +202,81 @@ public sealed class DataGridTests
     public void SortCommandsRequestControlledCyclesWithoutMutatingTheSort()
     {
         using var context = CreateContext();
-        var requests = new List<BzsDataGridSort?>();
+        var requests = new List<BzsGridQuery>();
         var items = new[] { new Row(1, "Zulu", 2), new Row(2, "Alpha", 1) };
         var cut = RenderGrid(
             context,
             items,
-            parameters => parameters.Add(component => component.SortChanged, requests.Add));
+            parameters => parameters.Add(component => component.QueryChanged, requests.Add));
 
         cut.Find("thead button").Click();
 
-        var ascending = Assert.IsType<BzsDataGridSort>(Assert.Single(requests));
+        var ascending = Assert.Single(Assert.Single(requests).Sorts);
         Assert.Equal("name", ascending.ColumnKey);
         Assert.Equal(BzsDataGridSortDirection.Ascending, ascending.Direction);
-        Assert.Null(cut.Instance.Sort);
+        Assert.Null(cut.Instance.Query);
         Assert.Equal(new[] { "Zulu", "Alpha" }, BodyNames(cut));
 
         cut.Render(parameters => parameters.Add(
-            component => component.Sort,
-            new BzsDataGridSort("name", BzsDataGridSortDirection.Ascending)));
+            component => component.Query, requests[0]));
         Assert.Equal("ascending", cut.Find("th[aria-sort]").GetAttribute("aria-sort"));
         Assert.Equal(new[] { "Alpha", "Zulu" }, BodyNames(cut));
 
         cut.Find("thead button").Click();
-        Assert.Equal(BzsDataGridSortDirection.Descending, requests[1]?.Direction);
+        Assert.Equal(BzsDataGridSortDirection.Descending, Assert.Single(requests[1].Sorts).Direction);
         cut.Render(parameters => parameters.Add(
-            component => component.Sort,
-            new BzsDataGridSort("name", BzsDataGridSortDirection.Descending)));
+            component => component.Query, requests[1]));
         cut.Find("thead button").Click();
-        Assert.Null(requests[2]);
+        Assert.Empty(requests[2].Sorts);
     }
 
     [Fact]
     public void PagingAndPageSizeCommandsRemainControlled()
     {
         using var context = CreateContext();
-        var pageRequests = new List<int>();
-        var sizeRequests = new List<int>();
+        var requests = new List<BzsGridQuery>();
         var items = Enumerable.Range(1, 12).Select(index => new Row(index, $"Row {index}", index)).ToArray();
         var cut = RenderGrid(
             context,
             items,
             parameters =>
             {
-                parameters.Add(component => component.Page, 2);
-                parameters.Add(component => component.PageChanged, pageRequests.Add);
-                parameters.Add(component => component.PageSizeChanged, sizeRequests.Add);
+                parameters.Add(component => component.Query, new BzsGridQuery(page: 2));
+                parameters.Add(component => component.QueryChanged, requests.Add);
             });
 
         Assert.Equal(new[] { "Row 11", "Row 12" }, BodyNames(cut));
         cut.Find("button[aria-label='Go to previous page']").Click();
-        Assert.Equal([1], pageRequests);
-        Assert.Equal(2, cut.Instance.Page);
+        Assert.Equal(1, Assert.Single(requests).Page);
+        Assert.Equal(2, cut.Instance.Query!.Page);
 
         cut.Find("button[aria-label='Rows per page']").Click();
         cut.FindAll("[role='listbox'][aria-label='Rows per page'] button[role='option']")
             .Single(option => option.TextContent.Trim() == "25")
             .Click();
-        Assert.Equal([25], sizeRequests);
-        Assert.Equal([1, 1], pageRequests);
-        Assert.Equal(10, cut.Instance.PageSize);
+        Assert.Equal(2, requests.Count);
+        Assert.Equal(1, requests[1].Page);
+        Assert.Equal(25, requests[1].PageSize);
+        Assert.Equal(10, cut.Instance.Query!.PageSize);
     }
 
     [Fact]
-    public void AcceptedPageSizeChangeResetsPageBeforeApplyingTheNewSize()
+    public void AcceptedPageSizeChangeResetsPageAndSizeTogether()
     {
         using var context = CreateContext();
         var items = Enumerable.Range(1, 12).Select(index => new Row(index, $"Row {index}", index)).ToArray();
-        var page = 2;
-        var pageSize = 10;
+        var query = new BzsGridQuery(page: 2);
         IRenderedComponent<BzsDataGrid<Row>>? cut = null;
         cut = RenderGrid(
             context,
             items,
             parameters =>
             {
-                parameters.Add(component => component.Page, page);
-                parameters.Add(component => component.PageSize, pageSize);
-                parameters.Add(component => component.PageChanged, requested =>
+                parameters.Add(component => component.Query, query);
+                parameters.Add(component => component.QueryChanged, requested =>
                 {
-                    page = requested;
-                    cut!.Render(updated => updated.Add(component => component.Page, requested));
-                });
-                parameters.Add(component => component.PageSizeChanged, requested =>
-                {
-                    pageSize = requested;
-                    cut!.Render(updated => updated.Add(component => component.PageSize, requested));
+                    query = requested;
+                    cut!.Render(updated => updated.Add(component => component.Query, requested));
                 });
             });
 
@@ -254,8 +285,8 @@ public sealed class DataGridTests
             .Single(option => option.TextContent.Trim() == "25")
             .Click();
 
-        Assert.Equal(1, page);
-        Assert.Equal(25, pageSize);
+        Assert.Equal(1, query.Page);
+        Assert.Equal(25, query.PageSize);
         Assert.Equal(12, cut.FindAll("tbody tr").Count);
     }
 
@@ -271,13 +302,12 @@ public sealed class DataGridTests
             items,
             parameters =>
             {
-                parameters.Add(component => component.PageSize, 2);
+                parameters.Add(component => component.Query, new BzsGridQuery(pageSize: 2));
                 parameters.Add(component => component.PageSizeOptions, new[] { 2 });
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { offPageSelection });
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { offPageSelection }));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
 
         var selectAll = cut.Find("thead input[type='checkbox']");
@@ -293,7 +323,7 @@ public sealed class DataGridTests
         Assert.Same(items[1], selection[2]);
         Assert.False(selectAll.HasAttribute("checked"));
 
-        cut.Render(parameters => parameters.Add(component => component.SelectedItems, selection));
+        cut.Render(parameters => parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, selection)));
         selectAll = cut.Find("thead input[type='checkbox']");
         Assert.True(selectAll.HasAttribute("checked"));
         selectAll.Change(false);
@@ -307,17 +337,21 @@ public sealed class DataGridTests
     {
         using var context = CreateContext();
         var items = Enumerable.Range(1, 3).Select(index => new Row(index, $"Row {index}", index)).ToArray();
-        var requested = new List<IReadOnlyList<Row>>();
+        var requested = new List<BzsGridSelection<Row>>();
+        Row[] selected = [items[0]];
+        var query = new BzsGridQuery();
+        var layout = new BzsGridLayout();
         var cut = RenderGrid(
             context,
             items,
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, selected));
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { items[0] });
-                parameters.Add(component => component.SelectedItemsChanged, requested.Add);
+                parameters.Add(component => component.SelectionChanged, requested.Add);
+                parameters.Add(component => component.Query, query);
+                parameters.Add(component => component.Layout, layout);
             });
 
         var selectAll = cut.Find("thead input[type='checkbox']");
@@ -326,9 +360,12 @@ public sealed class DataGridTests
 
         selectAll.Change(true);
 
-        Assert.Equal([1, 2, 3], Assert.Single(requested).Select(static row => row.Id));
+        Assert.Equal([1, 2, 3], Assert.Single(requested).Items.Select(static row => row.Id));
         Assert.Equal("mixed", selectAll.GetAttribute("aria-checked"));
         Assert.False(selectAll.HasAttribute("checked"));
+        Assert.Equal([items[0]], selected);
+        Assert.Same(query, cut.Instance.Query);
+        Assert.Same(layout, cut.Instance.Layout);
     }
 
     [Fact]
@@ -343,14 +380,12 @@ public sealed class DataGridTests
             items,
             parameters =>
             {
-                parameters.Add(component => component.Page, 2);
-                parameters.Add(component => component.PageSize, 2);
+                parameters.Add(component => component.Query, new BzsGridQuery(page: 2, pageSize: 2));
                 parameters.Add(component => component.PageSizeOptions, new[] { 2 });
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { offPageSelection, new Row(3, "Old third", 3) });
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { offPageSelection, new Row(3, "Old third", 3) }));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
 
         var selectAll = cut.Find("thead input[type='checkbox']");
@@ -376,12 +411,11 @@ public sealed class DataGridTests
             items,
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Name);
                 parameters.Add(component => component.ItemKeyComparer, OrdinalIgnoreCaseKeyComparer.Instance);
-                parameters.Add(component => component.SelectedItems, new[] { previousAlpha });
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { previousAlpha }));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
 
         var selectAll = cut.Find("thead input[type='checkbox']");
@@ -404,7 +438,7 @@ public sealed class DataGridTests
             items,
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple));
                 parameters.Add(component => component.ItemKey, row => row.Id);
             });
         Assert.False(defaultMultiple.Instance.ShowSelectAll);
@@ -415,7 +449,7 @@ public sealed class DataGridTests
             items,
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Single);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Single));
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
             });
@@ -426,7 +460,7 @@ public sealed class DataGridTests
             Array.Empty<Row>(),
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple));
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Id);
                 parameters.Add(component => component.SelectAllText, "Select visible rows");
@@ -449,10 +483,9 @@ public sealed class DataGridTests
             original,
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItems, new[] { original[1] });
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, new[] { original[1] }));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
 
         var replacement = new[] { new Row(1, "One replacement", 1), new Row(2, "Two replacement", 2) };
@@ -482,13 +515,12 @@ public sealed class DataGridTests
             items,
             parameters =>
             {
-                parameters.Add(component => component.PageSize, 100);
+                parameters.Add(component => component.Query, new BzsGridQuery(pageSize: 100));
                 parameters.Add(component => component.PageSizeOptions, new[] { 100 });
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
                 parameters.Add(component => component.ItemKey, row => row.Id);
                 parameters.Add(component => component.ItemKeyComparer, comparer);
-                parameters.Add(component => component.SelectedItems, items.Take(50).ToArray());
-                parameters.Add(component => component.SelectedItemsChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple, items.Take(50).ToArray()));
+                parameters.Add(component => component.SelectionChanged, value => requested = value.Items);
             });
         comparer.Reset();
 
@@ -513,10 +545,9 @@ public sealed class DataGridTests
             replacement,
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Single);
                 parameters.Add(component => component.ItemKey, row => row.Id);
-                parameters.Add(component => component.SelectedItem, selected);
-                parameters.Add(component => component.SelectedItemChanged, value => requested = value);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Single, [selected]));
+                parameters.Add(component => component.SelectionChanged, value => requested = Assert.Single(value.Items));
             });
 
         var inputs = cut.FindAll("tbody input[type='radio']");
@@ -562,14 +593,14 @@ public sealed class DataGridTests
         Assert.Throws<InvalidOperationException>(() => RenderGrid(
             context,
             [new(1, "One", 1)],
-            parameters => parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Single)));
+            parameters => parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Single))));
 
         Assert.Throws<InvalidOperationException>(() => RenderGrid(
             context,
             [new(1, "One", 1), new(1, "Duplicate", 2)],
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple));
                 parameters.Add(component => component.ItemKey, row => row.Id);
             }));
 
@@ -578,16 +609,13 @@ public sealed class DataGridTests
             [new(1, "alpha", 1), new(2, "ALPHA", 2)],
             parameters =>
             {
-                parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
+                parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple));
                 parameters.Add(component => component.ShowSelectAll, true);
                 parameters.Add(component => component.ItemKey, row => row.Name);
                 parameters.Add(component => component.ItemKeyComparer, OrdinalIgnoreCaseKeyComparer.Instance);
             }));
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => RenderGrid(
-            context,
-            Array.Empty<Row>(),
-            parameters => parameters.Add(component => component.Page, 2)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new BzsGridQuery(page: 0));
 
         Assert.Throws<InvalidOperationException>(() => context.Render<BzsDataGrid<Row>>(parameters => parameters
             .Add(component => component.Items, new[] { new Row(1, "One", 1) })
@@ -615,7 +643,7 @@ public sealed class DataGridTests
                 [new Row(1, "One", 1)],
                 parameters =>
                 {
-                    parameters.Add(component => component.SelectionMode, BzsDataGridSelectionMode.Multiple);
+                    parameters.Add(component => component.Selection, new BzsGridSelection<Row>(BzsDataGridSelectionMode.Multiple));
                     parameters.Add(component => component.ShowSelectAll, true);
                     parameters.Add(component => component.ItemKey, row => row.Id);
                 });

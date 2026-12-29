@@ -56,9 +56,19 @@ public sealed class DemoRouteOwnershipTests
     /// <summary>The routes both hosts serve; declared once in the Catalog (ADR-0040).</summary>
     private static readonly string[] CatalogSharedRoutes =
     [
+        "/components",
+        "/components/icon",
+        "/components/{Slug}",
+        "/design-system",
         "/feedback",
         "/forms",
         "/foundation",
+        "/getting-started/installation",
+        "/getting-started/quick-start",
+        "/getting-started/render-modes",
+        "/getting-started/upgrade",
+        "/labs/effects",
+        "/labs/material",
         "/layout",
         "/navigation-drawer",
         "/overlays",
@@ -66,6 +76,13 @@ public sealed class DemoRouteOwnershipTests
         "/productivity/webassembly",
         "/releases",
         "/render-modes/webassembly",
+        "/scenarios/analysis",
+        "/scenarios/appointment",
+        "/scenarios/optical-edit",
+        "/scenarios/workspace",
+        "/scenarios/batch-details",
+        "/scenarios/assignment",
+        "/scenarios/tasks",
         "/tabs",
         "/theme-foundation",
     ];

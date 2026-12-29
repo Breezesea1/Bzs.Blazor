@@ -20,17 +20,18 @@
                 @(_isInteractive ? DemoText.ThemeFoundation.RuntimeReady : DemoText.ThemeFoundation.RuntimeWaiting)
             </p>
             <div class="demo-control-row" role="group" aria-label="@DemoText.ThemeFoundation.ModeGroupAccessibleName">
-                <BzsButton Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Light)" Click="() => SetMode(BzsThemeMode.Light)">@DemoText.ThemeFoundation.ModeLight</BzsButton>
-                <BzsButton Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Dark)" Click="() => SetMode(BzsThemeMode.Dark)">@DemoText.ThemeFoundation.ModeDark</BzsButton>
-                <BzsButton Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.System)" Click="() => SetMode(BzsThemeMode.System)">@DemoText.ThemeFoundation.ModeSystem</BzsButton>
+                <BzsButton Variant="@(_mode == BzsThemeMode.Light ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Size="BzsSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Light ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Light)">@DemoText.ThemeFoundation.ModeLight</BzsButton>
+                <BzsButton Variant="@(_mode == BzsThemeMode.Dark ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Size="BzsSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Dark ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Dark)">@DemoText.ThemeFoundation.ModeDark</BzsButton>
+                <BzsButton Variant="@(_mode == BzsThemeMode.System ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Size="BzsSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.System ? "true" : "false")" Click="() => SetMode(BzsThemeMode.System)">@DemoText.ThemeFoundation.ModeSystem</BzsButton>
             </div>
             <div class="demo-control-row" role="group" aria-label="@DemoText.ThemeFoundation.DensityGroupAccessibleName">
-                <BzsButton Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Compact)" Click="() => SetDensity(BzsDensity.Compact)">@DemoText.ThemeFoundation.DensityCompact</BzsButton>
-                <BzsButton Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Comfortable)" Click="() => SetDensity(BzsDensity.Comfortable)">@DemoText.ThemeFoundation.DensityComfortable</BzsButton>
+                <BzsButton Variant="@(_density == BzsDensity.Compact ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Size="BzsSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Compact ? "true" : "false")" Click="() => SetDensity(BzsDensity.Compact)">@DemoText.ThemeFoundation.DensityCompact</BzsButton>
+                <BzsButton Variant="@(_density == BzsDensity.Comfortable ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Size="BzsSize.Small" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Comfortable ? "true" : "false")" Click="() => SetDensity(BzsDensity.Comfortable)">@DemoText.ThemeFoundation.DensityComfortable</BzsButton>
             </div>
             <p class="demo-runtime-status" aria-live="polite">@DemoText.ThemeFoundation.RequestedState(_mode, _density)</p>
             <div class="demo-theme-swatch">@DemoText.ThemeFoundation.ExternalOverrideNote</div>
         </section>
+        <OpticalScene />
     </section>
 </BzsThemeProvider>
 

@@ -1,0 +1,13 @@
+<BzsPillNavigation AccessibleName="@L("项目分区", "Project sections")"
+                   Destinations="@Destinations" @bind-Current="_current" />
+<output>@L("当前分区", "Current section") · @Destinations.First(item => item.Id == _current).Label</output>
+
+@code {
+    private string? _current = "overview";
+
+    private IReadOnlyList<BzsDockAction> Destinations =>
+    [
+        new("overview", L("概览", "Overview")),
+        new("activity", L("活动", "Activity"), Disabled: Alternate),
+    ];
+}

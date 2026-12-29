@@ -15,11 +15,70 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
 
         await Page.GotoAsync(server.Urls.Root());
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "zh-Hans");
-        await Expect(Page.Locator("a[href='#main-content']")).ToHaveTextAsync("跳至目录内容");
+        await Expect(Page.GetByTestId("landing-page")).ToHaveAttributeAsync("data-interactive", "true");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "跳至目录内容", Exact = true })).ToBeVisibleAsync();
 
+        await Page.WaitForLoadStateAsync(LoadState.NetworkIdle);
         await Page.GotoAsync(server.Urls.Root(DemoDestinationUrls.English));
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "en-US");
-        await Expect(Page.Locator("a[href='#main-content']")).ToHaveTextAsync("Skip to catalog content");
+        await Expect(Page.GetByTestId("landing-page")).ToHaveAttributeAsync("data-interactive", "true");
+        await Expect(Page.GetByRole(AriaRole.Link, new() { Name = "Skip to catalog content", Exact = true })).ToBeVisibleAsync();
+        AssertNoUnexpectedBrowserErrors("catalog startup language");
+    }
+
+    [Theory]
+    [InlineData(null, "服务器连接", "正在重新连接服务器")]
+    [InlineData(DemoDestinationUrls.English, "Server connection", "Reconnecting to the server")]
+    public async Task ReconnectingKeepsTheDraftAndTheStylePolicy(string? culture, string title, string message)
+    {
+        BeginBrowserGateTest(culture ?? DemoDestinationUrls.Chinese);
+        await Page.AddInitScriptAsync("""
+            const Socket = window.WebSocket;
+            window.WebSocket = class extends Socket {
+                constructor(...args) {
+                    super(...args);
+                    if (this.url.includes('/_blazor')) window.demoCircuit = this;
+                }
+            };
+            window.blockedStyles = [];
+            window.addEventListener('securitypolicyviolation', event => {
+                if (event.violatedDirective.startsWith('style-src')) window.blockedStyles.push(event.blockedURI);
+            });
+            """);
+        await Page.GotoAsync(server.Urls.Root(culture));
+        await Expect(Page.GetByTestId("landing-page")).ToHaveAttributeAsync("data-interactive", "true");
+        var name = Page.Locator("#landing-demo-name");
+        await name.FillAsync("Orion");
+        await name.PressAsync("Tab");
+
+        // Hold only the next negotiation so even an immediate loopback
+        // reconnect exposes the real, localized connection dialog.
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await Page.RouteAsync("**/_blazor/negotiate*", async route =>
+        {
+            await release.Task;
+            await route.ContinueAsync();
+        });
+        try
+        {
+            await Page.EvaluateAsync("() => window.demoCircuit.close(4001, 'Demo reconnect test')");
+            var connection = Page.GetByRole(AriaRole.Dialog, new() { Name = title });
+            await Expect(connection).ToContainTextAsync(message);
+            release.TrySetResult();
+            await Expect(connection).ToHaveCountAsync(0);
+            await Expect(name).ToHaveValueAsync("Orion");
+            await Page.GetByTestId("landing-open-dialog").ClickAsync();
+            await Expect(Page.GetByTestId("landing-dialog-close")).ToBeFocusedAsync();
+            await Page.Keyboard.PressAsync("Escape");
+            await Expect(Page.GetByRole(AriaRole.Dialog)).ToHaveCountAsync(0);
+            Assert.Empty(await Page.EvaluateAsync<string[]>("() => window.blockedStyles"));
+            AssertNoUnexpectedBrowserErrors("Demo reconnection");
+        }
+        finally
+        {
+            release.TrySetResult();
+            await Page.UnrouteAllAsync(new() { Behavior = UnrouteBehavior.Wait });
+        }
     }
 
     [Theory]
@@ -490,11 +549,11 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
         await Expect(palette).ToBeVisibleAsync();
         var lightPaletteColors = new[]
         {
-            (Tone: "primary", Color: "rgb(83, 82, 206)"),
-            (Tone: "info", Color: "rgb(51, 104, 129)"),
-            (Tone: "success", Color: "rgb(47, 125, 98)"),
-            (Tone: "warning", Color: "rgb(154, 100, 31)"),
-            (Tone: "error", Color: "rgb(180, 35, 24)"),
+            (Tone: "primary", Color: "rgb(88, 75, 228)"),
+            (Tone: "info", Color: "rgb(22, 88, 149)"),
+            (Tone: "success", Color: "rgb(18, 102, 73)"),
+            (Tone: "warning", Color: "rgb(134, 69, 9)"),
+            (Tone: "error", Color: "rgb(174, 36, 56)"),
         };
         foreach (var (tone, color) in lightPaletteColors)
         {
@@ -503,11 +562,11 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
         }
 
         Assert.Equal(
-            "#dde2e9",
+            "#F3F5FA",
             await layoutPage.EvaluateAsync<string>(
                 "element => getComputedStyle(element).getPropertyValue('--layout-canvas').trim()"));
         Assert.Equal(
-            "#fafbfc",
+            "#FFFFFF",
             await layoutPage.EvaluateAsync<string>(
                 "element => getComputedStyle(element).getPropertyValue('--layout-surface').trim()"));
         var swatchColors = await palette.Locator(".demo-layout-swatch")
@@ -517,11 +576,11 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
         await layoutPage.EvaluateAsync("element => element.setAttribute('data-bzs-theme', 'dark')");
         var darkPaletteColors = new[]
         {
-            (Tone: "primary", Color: "rgb(154, 156, 241)"),
-            (Tone: "info", Color: "rgb(122, 185, 214)"),
-            (Tone: "success", Color: "rgb(95, 198, 158)"),
-            (Tone: "warning", Color: "rgb(232, 180, 92)"),
-            (Tone: "error", Color: "rgb(242, 125, 136)"),
+            (Tone: "primary", Color: "rgb(169, 162, 255)"),
+            (Tone: "info", Color: "rgb(136, 198, 255)"),
+            (Tone: "success", Color: "rgb(114, 217, 177)"),
+            (Tone: "warning", Color: "rgb(246, 189, 112)"),
+            (Tone: "error", Color: "rgb(255, 150, 161)"),
         };
         foreach (var (tone, color) in darkPaletteColors)
         {
@@ -530,11 +589,11 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
         }
 
         Assert.Equal(
-            "#0c0f14",
+            BzsThemes.Dark.Canvas,
             await layoutPage.EvaluateAsync<string>(
                 "element => getComputedStyle(element).getPropertyValue('--layout-canvas').trim()"));
         Assert.Equal(
-            "#20272f",
+            BzsThemes.Dark.SurfaceRaised,
             await layoutPage.EvaluateAsync<string>(
                 "element => getComputedStyle(element).getPropertyValue('--layout-surface').trim()"));
         await layoutPage.EvaluateAsync("element => element.removeAttribute('data-bzs-theme')");

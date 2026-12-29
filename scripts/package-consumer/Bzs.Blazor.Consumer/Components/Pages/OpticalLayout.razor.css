@@ -1,0 +1,31 @@
+.reviews, .editors {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+    padding: 1rem;
+}
+
+.topics {
+    position: relative;
+    min-height: 10rem;
+}
+
+.notes {
+    height: 10rem;
+    overflow-y: auto;
+    margin-inline: 1rem;
+}
+
+.notes p {
+    min-height: 25rem;
+}
+
+::deep .pinned {
+    position: sticky;
+    top: 0;
+}
+
+.updates {
+    width: min(24rem, 100%);
+    margin: 2rem auto 100vh;
+}

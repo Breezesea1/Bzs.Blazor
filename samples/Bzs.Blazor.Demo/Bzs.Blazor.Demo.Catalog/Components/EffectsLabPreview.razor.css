@@ -1,0 +1,31 @@
+.bzs-effects-stage {
+    border-radius: var(--bzs-radius-container);
+    overflow: clip;
+}
+
+.bzs-effects-stage ::deep bzs-graphics-surface {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-block-size: 18rem;
+    background: var(--bzs-surface-raised);
+}
+
+.bzs-effects-stage ::deep :is(.bzs-graphics-fallback, .bzs-graphics-status:not(:empty)) {
+    align-self: start;
+    background: var(--bzs-surface);
+    color: var(--bzs-text);
+}
+
+.bzs-effects-stage ::deep .bzs-graphics-content {
+    align-content: center;
+    padding-block: 1.5rem;
+}
+
+.bzs-effects-stage ::deep [data-bzs-surface] {
+    padding-block: 1rem;
+}
+
+.bzs-effects-stage ::deep h3 {
+    margin-block: 0 .25rem;
+    font-size: 1.5rem;
+}

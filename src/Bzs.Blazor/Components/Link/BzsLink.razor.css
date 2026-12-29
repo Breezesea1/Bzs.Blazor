@@ -1,0 +1,26 @@
+.bzs-link {
+    display: inline-block;
+    min-block-size: 1.5rem;
+    max-inline-size: 100%;
+    color: var(--bzs-primary);
+    font-family: var(--bzs-font-family);
+    font-size: var(--bzs-font-size);
+    line-height: max(1.5rem, 1.5em);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.bzs-link:hover {
+    text-decoration-thickness: 0.12em;
+}
+
+.bzs-link:focus-visible {
+    outline: 2px solid var(--bzs-focus-ring);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .bzs-link { color: LinkText; }
+    .bzs-link:focus-visible { outline-color: Highlight; }
+}

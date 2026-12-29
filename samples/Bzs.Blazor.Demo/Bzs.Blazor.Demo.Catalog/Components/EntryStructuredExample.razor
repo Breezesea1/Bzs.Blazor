@@ -1,0 +1,44 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="structured-entry-title" Heading="@Copy("Structured entry", "结构化输入")">
+    <EditForm Model="@_model" FormName="demo-structured-entry" OnValidSubmit="ReportValid" OnInvalidSubmit="ReportInvalid">
+        <BzsMaskedInput Id="structured-batch-code" Label="@Copy("Batch code", "批次编号")" Mask="00-00"
+                        Description="@Copy("Enter four digits. The example reserves 99-99.", "请输入四位数字。此示例保留 99-99。")"
+                        Value="@_model.Batch" ValueChanged="ProposeBatch" ValueExpression="() => _model.Batch" Required="true" />
+        <BzsPinInput Id="structured-confirmation-pin" Label="@Copy("Confirmation PIN", "确认 PIN")" Length="4"
+                     @bind-Value="_model.Pin" Required="true" />
+        <BzsButton Type="BzsButtonType.Submit">@Copy("Check codes", "检查代码")</BzsButton>
+        <p role="status" data-testid="entry-structured-status">@_status</p>
+    </EditForm>
+</DemoShowcaseSection>
+
+@code {
+    private readonly CodeModel _model = new();
+    private string? _status;
+
+    private void ProposeBatch(string? batch)
+    {
+        if (batch == "9999")
+        {
+            _status = Copy("Batch code declined.", "批次编号未更新。");
+        }
+        else
+        {
+            _model.Batch = batch;
+        }
+    }
+
+    private void ReportValid() => _status = Copy($"Checked batch {_model.Batch} and a {_model.Pin?.Length}-digit PIN.",
+        $"已检查批次 {_model.Batch} 和 {_model.Pin?.Length} 位 PIN。");
+
+    private void ReportInvalid() => _status = Copy("Complete both codes.", "请填写完整的代码。");
+
+    private static string Copy(string english, string chinese) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? chinese : english;
+
+    private sealed class CodeModel
+    {
+        public string? Batch { get; set; }
+        public string? Pin { get; set; }
+    }
+}

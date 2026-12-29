@@ -14,7 +14,7 @@
             {
                 <BzsButton Class="demo-release-trigger"
                            Variant="BzsButtonVariant.Secondary"
-                           Size="BzsButtonSize.Small"
+                           Size="BzsSize.Small"
                            StartIcon="DemoNavIcons.Announcements"
                            Click="OpenDialogAsync"
                            aria-haspopup="dialog"
@@ -53,7 +53,7 @@
     <ChildContent>
         <div class="demo-release-summary">
             <div class="demo-release-meta">
-                <BzsBadge Severity="BzsMessageSeverity.Information">
+                <BzsBadge Severity="BzsSeverity.Information">
                     @Latest.Version
                 </BzsBadge>
                 <span>@Latest.Status.Resolve(IsChinese)</span>
@@ -77,7 +77,7 @@
             <BzsIcon Icon="BzsIcons.ChevronRight" />
         </a>
         <BzsButton Variant="BzsButtonVariant.Primary"
-                   Size="BzsButtonSize.Small"
+                   Size="BzsSize.Small"
                    StartIcon="BzsIcons.Check"
                    Click="AcknowledgeLatestAsync"
                    data-demo-release-acknowledge="true"

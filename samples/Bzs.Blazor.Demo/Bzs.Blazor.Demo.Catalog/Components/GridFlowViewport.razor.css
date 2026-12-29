@@ -1,0 +1,11 @@
+.grid-flow-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-control-gap);
+    margin-block-end: .75rem;
+}
+
+.grid-flow-small-window {
+    --bzs-data-grid-max-block-size: 10rem;
+}

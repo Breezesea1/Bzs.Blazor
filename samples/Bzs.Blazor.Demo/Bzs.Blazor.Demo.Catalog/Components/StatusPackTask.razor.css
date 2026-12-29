@@ -1,0 +1,19 @@
+.status-pack-task {
+    display: grid;
+    gap: var(--bzs-space-4);
+}
+
+.status-pack-task__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--bzs-space-3);
+}
+
+.status-pack-task__controls label {
+    display: grid;
+    gap: var(--bzs-space-2);
+    min-inline-size: 0;
+}
+
+.status-pack-task__controls input { max-inline-size: 100%; }

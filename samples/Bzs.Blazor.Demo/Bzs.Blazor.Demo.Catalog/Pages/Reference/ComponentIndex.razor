@@ -1,0 +1,92 @@
+@using System.Globalization
+@inject DemoDestinationLinks Links
+
+<PageTitle>@DemoText.Chrome.AllComponents · Bzs.Blazor</PageTitle>
+
+@{
+    var results = Results;
+}
+
+<article class="demo-page bzs-reference-index" aria-labelledby="component-index-title">
+    <header class="demo-page-header bzs-reference-index-header">
+        <h1 id="component-index-title">@DemoText.Chrome.AllComponents</h1>
+        <p class="demo-page-summary">@DemoText.Chrome.ComponentIndexSummary</p>
+    </header>
+    <div class="bzs-reference-find">
+        <BzsTextInput Id="component-search" Label="@L("搜索组件", "Search components")"
+                      Placeholder="BzsButton" Disabled="@(!RendererInfo.IsInteractive)"
+                      UpdateMode="BzsInputUpdateMode.Input" @bind-Value="_filter" />
+        <div class="bzs-reference-group-filter">
+            <label for="component-group">@L("组件分组", "Component group")</label>
+            <select id="component-group" @bind="_group" disabled="@(!RendererInfo.IsInteractive)">
+                <option value="">@L("所有分组", "All groups")</option>
+                @foreach (var group in _groups)
+                {
+                    <option value="@group.Id">@DemoCatalogChrome.GetName(group)</option>
+                }
+            </select>
+        </div>
+        <output for="component-search component-group">@results.Count @L("个结果", "results")</output>
+    </div>
+    @foreach (var group in results.GroupBy(item => item.Group).OrderBy(group => Array.IndexOf(_groups, group.Key)))
+    {
+        <DemoShowcaseSection Class="bzs-reference-index-group" HeadingId="@($"references-{group.Key.Id}")"
+                             Heading="@DemoCatalogChrome.GetName(group.Key)" @key="group.Key.Id">
+            <ul class="bzs-reference-list">
+                @foreach (var item in group)
+                {
+                    <li @key="item.Component">
+                        <a href="@Links.To(item.Destination)">
+                            <strong>@item.Name</strong>
+                            <code>@item.Component</code>
+                            <BzsIcon Icon="BzsIcons.ChevronRight" />
+                        </a>
+                        <p>@item.Description</p>
+                    </li>
+                }
+            </ul>
+        </DemoShowcaseSection>
+    }
+    @if (results.Count == 0)
+    {
+        <p>@L("请更换搜索词或分组。", "Try a different search term or group.")</p>
+    }
+</article>
+
+@code {
+    private sealed record Listing(DemoCatalogDestination Destination, DemoCatalogDestination Group,
+        string Component, string Name, string Description);
+
+    private static string L(string zh, string en) => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+    private string? _filter;
+    private string _group = string.Empty;
+    private readonly DemoCatalogDestination[] _groups;
+    private readonly Listing[] _all = ReferenceDirectory.All
+        .Select(item => new Listing(item.Destination, item.Group, item.ComponentName, item.Name, item.Usage))
+        .Append(new(DemoCatalogDestinations.Icon, DemoCatalogDestinations.Foundation,
+            nameof(BzsIcon), DemoText.Icon.Title, DemoText.Icon.Summary))
+        .OrderBy(item => item.Component, StringComparer.Ordinal).ToArray();
+
+    public ComponentIndex()
+    {
+        var available = _all.Select(item => item.Group).Distinct().ToArray();
+        _groups = DemoCatalogDestinations.ComponentGroups.Concat(DemoCatalogDestinations.Labs)
+            .Intersect(available)
+            .Concat(available)
+            .Distinct()
+            .ToArray();
+    }
+
+    private IReadOnlyList<Listing> Results
+    {
+        get
+        {
+            var term = _filter?.Trim() ?? string.Empty;
+            return _all.Where(item =>
+                (_group.Length == 0 || item.Group.Id == _group) &&
+                (item.Component.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                 item.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                 item.Description.Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
+        }
+    }
+}

@@ -7,29 +7,49 @@ internal static class BzsThemeCssBuilder
     public static string Build(string scopeId, BzsTheme theme)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(scopeId);
-        ArgumentNullException.ThrowIfNull(theme);
+        return BuildForSelector($"[data-bzs-theme-scope=\"{scopeId}\"]", theme);
+    }
 
+    internal static string BuildForSelector(string scopeSelector, BzsTheme theme)
+    {
+        ArgumentNullException.ThrowIfNull(theme);
+        if (theme.SpacingUnit is < 2 or > 8)
+        {
+            throw new ArgumentOutOfRangeException(nameof(theme.SpacingUnit), "Spacing unit must be between 2 and 8.");
+        }
+
+        ArgumentNullException.ThrowIfNull(theme.Glass);
+        theme.Glass.Validate();
         var builder = new StringBuilder(2_048);
-        AppendScheme(builder, scopeId, "light", theme.LightColors, theme.LightDepth, theme);
-        AppendScheme(builder, scopeId, "dark", theme.DarkColors, theme.DarkDepth, theme);
-        AppendAccessibilityOverrides(builder, scopeId);
+        AppendScheme(builder, scopeSelector, "light", theme.LightColors, theme.LightDepth, theme);
+        AppendScheme(builder, scopeSelector, "dark", theme.DarkColors, theme.DarkDepth, theme);
+        AppendAccessibilityOverrides(builder, scopeSelector);
         return builder.ToString();
     }
 
     private static void AppendScheme(
         StringBuilder builder,
-        string scopeId,
+        string scopeSelector,
         string mode,
         BzsThemeColors colors,
         BzsThemeDepth depth,
         BzsTheme theme)
     {
-        builder.Append("[data-bzs-theme-scope=\"")
-            .Append(scopeId)
-            .Append("\"][data-bzs-theme=\"")
-            .Append(mode)
-            .Append("\"]{");
+        AppendSelectors(builder, scopeSelector, $"[data-bzs-theme=\"{mode}\"]");
+        builder.Append('{');
 
+        ReadOnlySpan<decimal> steps = [.5m, 1m, 2m, 3m, 4m, 5m, 6m, 8m, 10m, 12m];
+        for (var i = 0; i < steps.Length; i++)
+        {
+            Append(builder, $"space-{i + 1}", FormattableString.Invariant($"{theme.SpacingUnit * steps[i] / 16:0.#######}rem"));
+        }
+
+        Append(builder, "glass-opacity", FormattableString.Invariant($"{theme.Glass.Opacity}%"));
+        Append(builder, "glass-blur", FormattableString.Invariant($"{theme.Glass.Blur}px"));
+        Append(builder, "glass-saturation", FormattableString.Invariant($"{theme.Glass.Saturation}%"));
+        Append(builder, "glass-intensity", FormattableString.Invariant($"{theme.Glass.Intensity}%"));
+        Append(builder, "glass-radius", FormattableString.Invariant($"{theme.Glass.Radius}px"));
+        Append(builder, "glass-refraction", FormattableString.Invariant($"{theme.Glass.Refraction}px"));
         Append(builder, "canvas", colors.Canvas);
         Append(builder, "surface", colors.Surface);
         Append(builder, "surface-raised", colors.SurfaceRaised);
@@ -51,11 +71,31 @@ internal static class BzsThemeCssBuilder
         Append(builder, "scrim", colors.Scrim);
         Append(builder, "shadow-raised", depth.RaisedShadow);
         Append(builder, "shadow-inset", depth.InsetShadow);
-        Append(builder, "shadow-overlay", depth.OverlayShadow);
         Append(builder, "shadow-focus", depth.FocusShadow);
+        Append(builder, "shadow-elevated", depth.ElevatedShadow);
+        Append(builder, "shadow-floating", depth.FloatingShadow);
+        Append(builder, "shadow-modal", depth.ModalShadow);
+        Append(builder, "success-text", colors.SuccessColors.Text);
+        Append(builder, "success-fill", colors.SuccessColors.Fill);
+        Append(builder, "success-edge", colors.SuccessColors.Edge);
+        Append(builder, "success-hover", colors.SuccessColors.Hover);
+        Append(builder, "warning-text", colors.WarningColors.Text);
+        Append(builder, "warning-fill", colors.WarningColors.Fill);
+        Append(builder, "warning-edge", colors.WarningColors.Edge);
+        Append(builder, "warning-hover", colors.WarningColors.Hover);
+        Append(builder, "error-text", colors.ErrorColors.Text);
+        Append(builder, "error-fill", colors.ErrorColors.Fill);
+        Append(builder, "error-edge", colors.ErrorColors.Edge);
+        Append(builder, "error-hover", colors.ErrorColors.Hover);
+        Append(builder, "info-text", colors.InfoColors.Text);
+        Append(builder, "info-fill", colors.InfoColors.Fill);
+        Append(builder, "info-edge", colors.InfoColors.Edge);
+        Append(builder, "info-hover", colors.InfoColors.Hover);
+        Append(builder, "radius-small", theme.Shape.SmallRadius);
         Append(builder, "radius-control", theme.Shape.ControlRadius);
         Append(builder, "radius-container", theme.Shape.ContainerRadius);
-        Append(builder, "radius-overlay", theme.Shape.OverlayRadius);
+        Append(builder, "radius-floating", theme.Shape.FloatingRadius);
+        Append(builder, "radius-modal", theme.Shape.ModalRadius);
         Append(builder, "border-width", theme.Shape.BorderWidth);
         Append(builder, "font-family", theme.Typography.FontFamily);
         Append(builder, "font-size", theme.Typography.FontSize);
@@ -63,6 +103,7 @@ internal static class BzsThemeCssBuilder
         Append(builder, "line-height", theme.Typography.LineHeight);
         Append(builder, "font-weight-regular", theme.Typography.FontWeightRegular);
         Append(builder, "font-weight-medium", theme.Typography.FontWeightMedium);
+        Append(builder, "font-weight-semibold", theme.Typography.FontWeightSemibold);
         Append(builder, "font-weight-bold", theme.Typography.FontWeightBold);
         Append(builder, "motion-fast", theme.Motion.FastDuration);
         Append(builder, "motion-normal", theme.Motion.NormalDuration);
@@ -79,6 +120,8 @@ internal static class BzsThemeCssBuilder
         }
 
         if (value.IndexOfAny([';', '{', '}', '<', '>', '@', '!', '\r', '\n']) >= 0
+            || value.Any(char.IsControl)
+            || value.Contains('\\')
             || value.Contains("url(", StringComparison.OrdinalIgnoreCase)
             || value.Contains("expression(", StringComparison.OrdinalIgnoreCase)
             || !HasBalancedCssValueSyntax(value))
@@ -149,16 +192,23 @@ internal static class BzsThemeCssBuilder
         return quote == '\0' && parentheses == 0 && !escaped;
     }
 
-    private static void AppendAccessibilityOverrides(StringBuilder builder, string scopeId)
+    private static void AppendAccessibilityOverrides(StringBuilder builder, string scopeSelector)
     {
-        var selector = $"[data-bzs-theme-scope=\"{scopeId}\"][data-bzs-theme]";
-        builder.Append("@media (prefers-reduced-motion:reduce){")
-            .Append(selector)
-            .Append("{--bzs-motion-fast:0ms;--bzs-motion-normal:0ms;--bzs-motion-slow:0ms;}}")
-            .Append("@media (forced-colors:active){")
-            .Append(selector)
-            .Append("{--bzs-border:CanvasText;--bzs-border-subtle:CanvasText;--bzs-focus-ring:Highlight;")
+        builder.Append("@media (prefers-reduced-motion:reduce){");
+        AppendSelectors(builder, scopeSelector, "[data-bzs-theme]");
+        builder.Append("{--bzs-motion-fast:0ms;--bzs-motion-normal:0ms;--bzs-motion-slow:0ms;}}")
+            .Append("@media (forced-colors:active){");
+        AppendSelectors(builder, scopeSelector, "[data-bzs-theme]");
+        builder.Append("{--bzs-border:CanvasText;--bzs-border-subtle:CanvasText;--bzs-focus-ring:Highlight;")
             .Append("--bzs-shadow-raised:none;")
-            .Append("--bzs-shadow-inset:none;--bzs-shadow-overlay:none;--bzs-shadow-focus:0 0 0 2px Highlight;}}");
+            .Append("--bzs-shadow-inset:none;--bzs-shadow-elevated:none;--bzs-shadow-floating:none;--bzs-shadow-modal:none;--bzs-shadow-focus:0 0 0 2px Highlight;}}");
+    }
+
+    private static void AppendSelectors(StringBuilder builder, string scopeSelector, string modeSelector)
+    {
+        // An explicit theme class on a scope takes precedence over an inherited class.
+        builder.Append(":where([data-bzs-theme-inherits~='").Append(scopeSelector).Append("'])")
+            .Append(modeSelector).Append(',')
+            .Append(scopeSelector).Append(modeSelector);
     }
 }

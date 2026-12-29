@@ -4,10 +4,12 @@ internal static class BzsSurfaceLevelNames
 {
     public static string Name(BzsSurfaceLevel level) => level switch
     {
-        BzsSurfaceLevel.Base => "base",
+        BzsSurfaceLevel.Flat => "flat",
         BzsSurfaceLevel.Raised => "raised",
         BzsSurfaceLevel.Inset => "inset",
-        BzsSurfaceLevel.Overlay => "overlay",
+        BzsSurfaceLevel.Elevated => "elevated",
+        BzsSurfaceLevel.Floating => "floating",
+        BzsSurfaceLevel.Modal => "modal",
         _ => throw new ArgumentOutOfRangeException(nameof(level), level, "The surface level is not supported."),
     };
 }

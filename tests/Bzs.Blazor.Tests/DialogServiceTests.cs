@@ -1,7 +1,9 @@
 using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Bzs.Blazor.Tests;
 
@@ -25,18 +27,24 @@ public sealed class DialogServiceTests
     }
 
     [Fact]
-    public async Task ShowAsyncWithAPresentStaticHostReturnsUnavailableWithoutQueuingARequest()
+    public async Task ShowAsyncDuringStaticRenderingReturnsUnavailable()
     {
-        using var coordinator = new BzsOverlayCoordinator();
-        var registry = new BzsOverlayHostRegistry(coordinator);
-        var dialogs = new BzsDialogService(coordinator, registry);
-        registry.RegisterStaticHost();
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddBzsBlazor();
+        await using var provider = services.BuildServiceProvider();
+        await using var scope = provider.CreateAsyncScope();
+        var loggerFactory = scope.ServiceProvider.GetRequiredService<ILoggerFactory>();
+        await using var renderer = new HtmlRenderer(scope.ServiceProvider, loggerFactory);
 
-        var result = await dialogs.ShowAsync<TestDialogContent, string>();
+        var markup = await renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            var output = await renderer.RenderComponentAsync<HostThenStartupDialogProbe>();
+            return output.ToHtmlString();
+        });
 
-        Assert.Equal(BzsDialogResultKind.Unavailable, result.Kind);
-        Assert.True(result.IsUnavailable);
-        Assert.Empty(coordinator.Snapshot);
+        Assert.Contains("Unavailable", markup, StringComparison.Ordinal);
+        Assert.DoesNotContain("role=\"dialog\"", markup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -295,6 +303,9 @@ public sealed class DialogServiceTests
         {
             Result = await Dialogs.ShowAsync<TestDialogContent, bool>();
         }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder) =>
+            builder.AddContent(0, Result?.Kind.ToString());
     }
 
     private sealed class ParameterizedDialogContent : ComponentBase

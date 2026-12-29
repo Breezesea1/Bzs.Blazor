@@ -1,0 +1,17 @@
+dl {
+    margin-block: 1rem;
+}
+
+dt {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+dd {
+    margin: 0.35rem 0 1.25rem;
+    max-inline-size: 76ch;
+}
+
+p {
+    overflow-wrap: anywhere;
+}

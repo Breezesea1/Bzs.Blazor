@@ -15,8 +15,18 @@ public sealed record BzsThemeContext
         BzsDensity density,
         bool isCustomTheme,
         EventCallback<BzsThemeMode> modeChanged,
-        EventCallback<BzsDensity> densityChanged)
+        EventCallback<BzsDensity> densityChanged,
+        BzsMaterial material = BzsMaterial.Glass,
+        BzsGlassQuality glassQuality = BzsGlassQuality.Advanced,
+        BzsMotion motion = BzsMotion.Smooth,
+        string? nonce = null,
+        string? externalThemeSelectors = null)
     {
+        Material = material;
+        GlassQuality = glassQuality;
+        Motion = motion;
+        Nonce = nonce;
+        ExternalThemeSelectors = externalThemeSelectors;
         Theme = theme;
         Mode = mode;
         EffectiveMode = effectiveMode;
@@ -27,13 +37,13 @@ public sealed record BzsThemeContext
     }
 
     /// <summary>
-    /// Gets the deterministic light, compact context used when no provider is present.
+    /// Gets the deterministic light, adaptive context used when no provider is present.
     /// </summary>
     public static BzsThemeContext Default { get; } = new(
         BzsThemes.Default,
         BzsThemeMode.Light,
         BzsThemeMode.Light,
-        BzsDensity.Compact,
+        BzsDensity.Auto,
         false,
         EventCallback<BzsThemeMode>.Empty,
         EventCallback<BzsDensity>.Empty);
@@ -42,6 +52,20 @@ public sealed record BzsThemeContext
     /// Gets the configured semantic theme.
     /// </summary>
     public BzsTheme Theme { get; }
+
+    /// <summary>The resolved material for this region.</summary>
+    public BzsMaterial Material { get; }
+
+    /// <summary>The requested quality before capability fallback.</summary>
+    public BzsGlassQuality GlassQuality { get; }
+
+    /// <summary>Locally selected motion before system preferences.</summary>
+    public BzsMotion Motion { get; }
+
+    internal string? Nonce { get; }
+    internal string? ExternalThemeSelectors { get; }
+    internal EventCallback<BzsThemeMode> ModeCallback => _modeChanged;
+    internal EventCallback<BzsDensity> DensityCallback => _densityChanged;
 
     /// <summary>
     /// Gets the consumer-selected theme mode.

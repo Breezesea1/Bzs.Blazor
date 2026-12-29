@@ -7,11 +7,15 @@
     <div @ref="_rootElement"
          @attributes="RootAttributes"
          data-bzs-theme="@EffectiveModeName"
+         data-bzs-theme-inherits="@(Overrides is not null && WritePalette ? _context.ExternalThemeSelectors : null)"
          data-bzs-density="@DensityName"
+         data-bzs-material="@(Overrides is { Material: null } ? null : BzsAppearanceNames.Name(_context.Material))"
+         data-bzs-quality="@(Overrides is { GlassQuality: null } ? null : BzsAppearanceNames.Name(_context.GlassQuality))"
+         data-bzs-motion="@(Overrides is { Motion: null } ? null : BzsAppearanceNames.Name(_context.Motion))"
          data-bzs-theme-scope="@_scopeId">
         @if (_customThemeCss is not null)
         {
-            <style nonce="@CspNonce">@((MarkupString)_customThemeCss)</style>
+            <style nonce="@_context.Nonce">@((MarkupString)_customThemeCss)</style>
         }
         @ChildContent
     </div>

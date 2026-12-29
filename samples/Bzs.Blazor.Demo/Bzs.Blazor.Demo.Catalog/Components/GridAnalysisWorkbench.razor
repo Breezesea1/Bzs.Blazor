@@ -1,0 +1,58 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="grid-analysis-workbench" Heading="@L("数据网格分析", "Grid analysis")"
+                     Description="@L("按区域比较筛选后的汇总，再展开库位层级并打开记录详情。", "Compare filtered totals by area, then explore the location hierarchy and open record details.")">
+    <BzsDataGrid TItem="Location" Caption="@L("区域汇总", "Area totals")" Items="_items"
+                 ItemKey="static row => row.Id" Grouping="Grouping" @bind-Query="_query" ShowSearch="true">
+        <BzsDataGridColumn TItem="Location" Key="name" Title="@L("库位", "Location")" ValueSelector="static row => row.Name" Sortable="true" />
+        <BzsDataGridColumn TItem="Location" Key="amount" Title="@L("单位数", "Units")" ValueSelector="static row => row.Amount"
+                           Aggregate="BzsDataGridAggregate.Sum" AggregateValueSelector="static row => row.Amount" />
+    </BzsDataGrid>
+
+    <p>@L("聚焦层级行后，使用方向键在父项和子项之间移动。每条记录的详情按钮可独立展开。", "Focus a hierarchy row and use the arrow keys to move between parents and children. Open each record's details independently.")</p>
+    <BzsDataGrid TItem="Location" Caption="@L("库位层级", "Location hierarchy")" Items="_items"
+                 ItemKey="static row => row.Id" TreeChildren="static row => row.Children" RowAccessibleName="static row => row.Name"
+                 @bind-ExpandedTreeItemKeys="_branches" @bind-ExpandedItemKeys="_details">
+        <DetailTemplate Context="location">
+            <div>
+                <p>@L("记录", "Record") @location.Id · @location.Name · @location.Amount @L("单位", "units")</p>
+                <BzsButton Size="BzsSize.Small" Click="() => _inspected = location.Name">@L("检查记录", "Inspect record")</BzsButton>
+            </div>
+        </DetailTemplate>
+        <ChildContent>
+            <BzsDataGridColumn TItem="Location" Key="name" Title="@L("库位", "Location")" ValueSelector="static row => row.Name" />
+            <BzsDataGridColumn TItem="Location" Key="amount" Title="@L("单位数", "Units")" ValueSelector="static row => row.Amount" />
+        </ChildContent>
+    </BzsDataGrid>
+    @if (_inspected is not null)
+    {
+        <output>@L("已检查", "Inspected"): @_inspected</output>
+    }
+</DemoShowcaseSection>
+
+@code {
+    private sealed record Location(int Id, string Name, string? Area, decimal Amount, IReadOnlyList<Location>? Children = null);
+
+    private static readonly BzsDataGridGrouping<Location> Grouping = new(row => row.Area)
+    {
+        LabelSelector = key => key is "north" ? L("北区", "North") : null,
+    };
+
+    private Location[] _items = [];
+    private BzsGridQuery _query = new(pageSize: 2);
+    private IReadOnlyList<object?> _branches = [];
+    private IReadOnlyList<object?> _details = [];
+    private string? _inspected;
+
+    protected override void OnInitialized() => _items =
+    [
+        new(1, L("仓库", "Warehouse"), "north", 12,
+            [new(11, L("货架", "Shelf"), "north", 6, [new(111, L("货箱", "Bin"), "north", 6)])]),
+        new(2, L("商店", "Shop"), null, 11, [new(21, L("柜台", "Counter"), null, 11)]),
+        new(3, L("存储站", "Depot"), "north", 10),
+        new(4, L("车间", "Workshop"), null, 3),
+        new(5, L("办公室", "Office"), "north", 8),
+    ];
+
+    private static string L(string zh, string en) => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+}

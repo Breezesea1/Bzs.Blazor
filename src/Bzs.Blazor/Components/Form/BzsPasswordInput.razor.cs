@@ -79,13 +79,8 @@ public sealed partial class BzsPasswordInput : BzsInputBase<string?>, IAsyncDisp
         }
     }
 
-    private void OnChanged(ChangeEventArgs args)
-    {
-        if (!Disabled && !ReadOnly)
-        {
-            CurrentValueAsString = args.Value?.ToString();
-        }
-    }
+    private Task CommitAsync(string? value) =>
+        Disabled || ReadOnly ? Task.CompletedTask : ProposeValueAsync(value);
 
     private async Task ToggleRevealAsync()
     {

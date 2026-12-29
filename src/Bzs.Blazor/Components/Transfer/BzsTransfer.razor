@@ -1,0 +1,40 @@
+@namespace Bzs.Blazor
+@typeparam TItem
+@typeparam TKey where TKey : notnull
+@inherits BzsComponentBase
+
+<div @attributes="RootAttributes" role="group" aria-label="@EffectiveLabel">
+    <div class="bzs-transfer__panels">
+        <div class="bzs-transfer__panel" data-bzs-glass-layer="raised">
+            <div class="bzs-transfer__heading">
+                <span>@EffectiveSource</span>
+                <span id="@SourceCountId" class="bzs-transfer__count">@Text["TransferSelected", _sourceSelection.Count]</span>
+            </div>
+            <BzsList TItem="TItem" TKey="TKey" Label="@EffectiveSource" Items="_sourceItems" ItemKey="ItemKey"
+                     ItemName="ItemName" ItemTemplate="ItemTemplate" Virtualization="Virtualization"
+                     ItemActivated="@(Disabled ? default : EventCallback.Factory.Create<BzsListItemActivation<TItem, TKey>>(this, Toggle))"
+                     IsItemSelected="item => _sourceSelection.Contains(ItemKey(item))" aria-describedby="@SourceCountId" />
+        </div>
+        <div class="bzs-transfer__actions">
+            <BzsButton Size="@Size" Variant="BzsButtonVariant.Secondary" aria-disabled="@AriaUnavailable(_sourceSelection)"
+                       Click="() => MoveAsync(toTarget: true)">
+                @Text["TransferToTarget"]
+            </BzsButton>
+            <BzsButton Size="@Size" Variant="BzsButtonVariant.Secondary" aria-disabled="@AriaUnavailable(_targetSelection)"
+                       Click="() => MoveAsync(toTarget: false)">
+                @Text["TransferToSource"]
+            </BzsButton>
+        </div>
+        <div class="bzs-transfer__panel" data-bzs-glass-layer="raised">
+            <div class="bzs-transfer__heading">
+                <span>@EffectiveTarget</span>
+                <span id="@TargetCountId" class="bzs-transfer__count">@Text["TransferSelected", _targetSelection.Count]</span>
+            </div>
+            <BzsList TItem="TItem" TKey="TKey" Label="@EffectiveTarget" Items="_targetItems" ItemKey="ItemKey"
+                     ItemName="ItemName" ItemTemplate="ItemTemplate" Virtualization="Virtualization"
+                     ItemActivated="@(Disabled ? default : EventCallback.Factory.Create<BzsListItemActivation<TItem, TKey>>(this, Toggle))"
+                     IsItemSelected="item => _targetSelection.Contains(ItemKey(item))" aria-describedby="@TargetCountId" />
+        </div>
+    </div>
+    <p class="bzs-transfer__status" role="status" aria-atomic="true">@Announcement</p>
+</div>

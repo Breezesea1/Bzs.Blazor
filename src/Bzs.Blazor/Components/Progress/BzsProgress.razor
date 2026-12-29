@@ -3,11 +3,13 @@
 
 <div @attributes="RootAttributes">
     <span class="bzs-progress__label">@EffectiveLabel</span>
-    <progress @attributes="ProgressAttributes">
-        @ProgressFallbackText
-    </progress>
-    @if (ShowValue && IsDeterminate)
+    <span class="bzs-progress__indicator" data-bzs-glass-control>
+        <progress @attributes="ProgressAttributes">
+            @ProgressFallbackText
+        </progress>
+    </span>
+    @if (ShowValue)
     {
-        <span class="bzs-progress__value">@PercentText</span>
+        <span class="bzs-progress__value" aria-hidden="true">@(IsDeterminate ? PercentText : null)</span>
     }
 </div>

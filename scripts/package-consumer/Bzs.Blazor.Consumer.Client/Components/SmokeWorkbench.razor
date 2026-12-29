@@ -65,25 +65,23 @@
                        Multiple="true"
                        MaximumFileCount="2"
                        Accept=".txt"
-                       data-testid="@($"{Runtime}-upload")" />
+                       data-testid="@($"{Runtime}-upload")">
+            <FileTemplate Context="file">
+                <span>Attachment: @file.Name</span>
+            </FileTemplate>
+        </BzsFileUpload>
     </EditForm>
     <p data-testid="@($"{Runtime}-owner-value")">@_model.Owner</p>
 
     <BzsDataGrid @ref="_grid"
                  TItem="SmokeRow"
                  Provider="_gridProvider"
-                 Page="_gridPage"
-                 PageChanged="value => _gridPage = value"
-                 PageSize="3"
+                 @bind-Query="_gridQuery"
                  PageSizeOptions="GridPageSizes"
-                 Sort="_gridSort"
-                 SortChanged="value => _gridSort = value"
                  ItemKey="row => row.Id"
-                 SelectionMode="BzsDataGridSelectionMode.Multiple"
+                 @bind-Selection="_gridSelection"
                  ShowSelectAll="true"
                  SelectAllText="Select current package page"
-                 SelectedItems="_selectedRows"
-                 SelectedItemsChanged="SetSelectedRows"
                  ShowPageSizeSelector="false"
                  ShowPagination="false"
                  PaginationAccessibleName="Package pagination"
@@ -103,7 +101,7 @@
     <BzsButton Click="RefreshGridAsync" data-testid="@($"{Runtime}-refresh-grid")">
         Refresh package grid
     </BzsButton>
-    <p data-testid="@($"{Runtime}-selected-count")">@_selectedRows.Count</p>
+    <p data-testid="@($"{Runtime}-selected-count")">@_gridSelection.Items.Count</p>
 
     <BzsTabs AccessibleName="Package tabs" data-testid="@($"{Runtime}-tabs")">
         <BzsTabItem Value="summary" Title="Summary">Summary package content.</BzsTabItem>
@@ -147,12 +145,11 @@
     private readonly GridProvider _gridProvider = new();
     private BzsDataGrid<SmokeRow>? _grid;
     private BzsThemeMode _mode = BzsThemeMode.System;
-    private BzsDataGridSort? _gridSort;
-    private int _gridPage = 1;
+    private BzsGridQuery _gridQuery = new(pageSize: 3);
+    private BzsGridSelection<SmokeRow> _gridSelection = new(BzsDataGridSelectionMode.Multiple);
     private bool _popoverOpen;
     private bool _drawerOpen;
     private bool _ready;
-    private IReadOnlyList<SmokeRow> _selectedRows = Array.Empty<SmokeRow>();
     private string _dialogResult = "No dialog result.";
     private static readonly IReadOnlyList<int> GridPageSizes = [3];
 
@@ -181,12 +178,6 @@
     private Task SetDrawerOpen(bool open)
     {
         _drawerOpen = open;
-        return Task.CompletedTask;
-    }
-
-    private Task SetSelectedRows(IReadOnlyList<SmokeRow> rows)
-    {
-        _selectedRows = rows;
         return Task.CompletedTask;
     }
 

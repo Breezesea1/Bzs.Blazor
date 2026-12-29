@@ -1,0 +1,7 @@
+.bzs-descriptions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13em), 1fr));
+    gap: var(--bzs-space-4) var(--bzs-space-5);
+    min-inline-size: 0;
+    margin: 0;
+}

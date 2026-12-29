@@ -1,0 +1,23 @@
+<BzsEffectStatus State="_state" Text="@StatusText" Enabled="@(_state != BzsEffectStatusKind.Thinking)" />
+<BzsButton Click="Advance">
+    @(_state == BzsEffectStatusKind.Loading ? L("完成上传", "Finish upload") : L("开始上传", "Start upload"))
+</BzsButton>
+
+@code {
+    private BzsEffectStatusKind _state = BzsEffectStatusKind.Thinking;
+
+    private string StatusText => _state switch
+    {
+        BzsEffectStatusKind.Loading => L("正在上传", "Uploading"),
+        BzsEffectStatusKind.Success => L("上传完成", "Upload complete"),
+        BzsEffectStatusKind.Failure => L("上传失败，请重试。", "Upload failed. Try again."),
+        _ => L("准备上传", "Ready to upload"),
+    };
+
+    private void Advance()
+    {
+        _state = _state == BzsEffectStatusKind.Loading
+            ? (Alternate ? BzsEffectStatusKind.Failure : BzsEffectStatusKind.Success)
+            : BzsEffectStatusKind.Loading;
+    }
+}

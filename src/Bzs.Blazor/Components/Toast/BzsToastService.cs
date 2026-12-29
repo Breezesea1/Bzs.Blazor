@@ -1,10 +1,11 @@
 namespace Bzs.Blazor;
 
 /// <summary>Maintains toast state within one Blazor service scope.</summary>
-public sealed class BzsToastService : IBzsToastService, IDisposable
+public sealed class BzsToastService : IBzsToastService, IBzsNotificationHistory, IDisposable
 {
     private readonly object _gate = new();
     private readonly List<ToastEntry> _entries = [];
+    private readonly List<BzsNotificationSnapshot> _history = [];
     private readonly BzsToastServiceOptions _options;
     private readonly TimeProvider _timeProvider;
     private bool _disposed;
@@ -24,6 +25,23 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
 
     /// <inheritdoc />
     public event EventHandler<BzsToastDismissedEventArgs>? ToastDismissed;
+
+    /// <inheritdoc />
+    public event EventHandler<EventArgs>? HistoryChanged;
+
+    /// <inheritdoc />
+    public IReadOnlyList<BzsNotificationSnapshot> History
+    {
+        get
+        {
+            lock (_gate)
+            {
+                var entries = _history.ToArray();
+                Array.Reverse(entries);
+                return Array.AsReadOnly(entries);
+            }
+        }
+    }
 
     /// <inheritdoc />
     public IReadOnlyList<BzsToastSnapshot> Snapshot
@@ -46,6 +64,7 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
         List<BzsToastDismissedEventArgs> dismissals = [];
         BzsToastChangedEventArgs changed;
         BzsToastId id;
+        var retain = options.KeepInHistory && _options.MaximumHistoryEntries > 0;
         lock (_gate)
         {
             ThrowIfDisposed();
@@ -66,16 +85,83 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
                 Normalize(options.DuplicateKey),
                 duration,
                 options.Dismissible,
-                Normalize(options.AccessibleName));
+                Normalize(options.AccessibleName))
+            {
+                Appearance = options.Appearance,
+            };
             var entry = new ToastEntry(snapshot, duration);
             _entries.Add(entry);
             StartTimer(entry);
+            if (retain)
+            {
+                _history.Add(new BzsNotificationSnapshot(snapshot, IsRead: false));
+                if (_history.Count > _options.MaximumHistoryEntries)
+                {
+                    _history.RemoveAt(0);
+                }
+            }
             changed = CreateChangedArgs();
         }
 
         PublishDismissals(dismissals);
         PublishChanged(changed);
+        if (retain)
+        {
+            PublishHistoryChanged();
+        }
         return id;
+    }
+
+    /// <inheritdoc />
+    public bool MarkRead(BzsToastId id)
+    {
+        lock (_gate)
+        {
+            ThrowIfDisposed();
+            var index = _history.FindIndex(item => item.Toast.Id == id && !item.IsRead);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            _history[index] = _history[index] with { IsRead = true };
+        }
+
+        PublishHistoryChanged();
+        return true;
+    }
+
+    /// <inheritdoc />
+    public bool DismissNotification(BzsToastId id)
+    {
+        List<BzsToastDismissedEventArgs> dismissals = [];
+        BzsToastChangedEventArgs? changed = null;
+        lock (_gate)
+        {
+            ThrowIfDisposed();
+            var index = _history.FindIndex(item => item.Toast.Id == id);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            _history.RemoveAt(index);
+            var active = _entries.FirstOrDefault(entry => entry.Snapshot.Id == id);
+            if (active is not null)
+            {
+                RemoveEntry(active, BzsToastDismissReason.Manual, dismissals);
+                changed = CreateChangedArgs();
+            }
+        }
+
+        if (changed is not null)
+        {
+            PublishDismissals(dismissals);
+            PublishChanged(changed);
+        }
+
+        PublishHistoryChanged();
+        return true;
     }
 
     /// <inheritdoc />
@@ -180,6 +266,7 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
     {
         List<BzsToastDismissedEventArgs> dismissals = [];
         BzsToastChangedEventArgs? changed = null;
+        bool historyChanged;
         lock (_gate)
         {
             if (_disposed)
@@ -192,11 +279,17 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
             {
                 RemoveEntry(entry, BzsToastDismissReason.ServiceDisposed, dismissals);
             }
+            historyChanged = _history.Count > 0;
+            _history.Clear();
             changed = CreateChangedArgs();
         }
 
         PublishDismissals(dismissals);
         PublishChanged(changed);
+        if (historyChanged)
+        {
+            PublishHistoryChanged();
+        }
         return ValueTask.CompletedTask;
     }
 
@@ -304,6 +397,8 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
     private void PublishDismissed(BzsToastDismissedEventArgs dismissal) =>
         InvokeSafely(ToastDismissed, dismissal);
 
+    private void PublishHistoryChanged() => InvokeSafely(HistoryChanged, EventArgs.Empty);
+
     private void InvokeSafely<TEventArgs>(EventHandler<TEventArgs>? handlers, TEventArgs args)
         where TEventArgs : EventArgs
     {
@@ -329,10 +424,10 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
     {
         var duration = options.Duration ?? options.Severity switch
         {
-            BzsToastSeverity.Information => _options.InformationDuration,
-            BzsToastSeverity.Success => _options.SuccessDuration,
-            BzsToastSeverity.Warning => _options.WarningDuration,
-            BzsToastSeverity.Error => _options.ErrorDuration,
+            BzsSeverity.Information => _options.InformationDuration,
+            BzsSeverity.Success => _options.SuccessDuration,
+            BzsSeverity.Warning => _options.WarningDuration,
+            BzsSeverity.Error => _options.ErrorDuration,
             _ => throw new ArgumentOutOfRangeException(nameof(options), options.Severity, "The toast severity is not supported."),
         };
 
@@ -344,6 +439,11 @@ public sealed class BzsToastService : IBzsToastService, IDisposable
         if (options.MaximumVisibleToasts <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(options), "MaximumVisibleToasts must be greater than zero.");
+        }
+
+        if (options.MaximumHistoryEntries < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(options), "MaximumHistoryEntries cannot be negative.");
         }
 
         ValidateDefaultDuration(options.InformationDuration, nameof(options.InformationDuration));

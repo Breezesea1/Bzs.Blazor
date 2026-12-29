@@ -1,4 +1,8 @@
 using System.Collections.Concurrent;
+using Bunit;
+using Bzs.Blazor.Effects;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 
@@ -7,6 +11,26 @@ namespace Bzs.Blazor.Tests;
 public sealed class JsModuleLifecycleTests
 {
     private const string ModulePath = "./_content/Bzs.Blazor/test-module.js";
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task RemovingAnEffectAfterCircuitLossCompletesCleanup(bool duringImport)
+    {
+        await using var context = new BunitContext();
+        context.Services.AddBzsBlazor();
+        var runtime = new TestJsRuntime();
+        var disconnected = new JSDisconnectedException("Circuit disconnected.");
+        if (duringImport) runtime.ImportFailure = disconnected;
+        else runtime.Module.DisposeFailure = disconnected;
+        context.Services.AddSingleton<IJSRuntime>(runtime);
+        var transition = context.Render<BzsPageTransition>(p => p
+            .Add(component => component.Destination, "first")
+            .Add(component => component.ChildContent, (RenderFragment)(builder => builder.AddContent(0, "First"))));
+        Assert.Equal(1, runtime.ImportAttempts);
+        await transition.InvokeAsync(() => transition.Instance.DisposeAsync().AsTask());
+        Assert.Equal(duringImport ? 0 : 1, runtime.Module.DisposeAttempts);
+    }
 
     [Fact]
     public async Task TransientImportFailureIsLoggedAndDoesNotPoisonRetry()

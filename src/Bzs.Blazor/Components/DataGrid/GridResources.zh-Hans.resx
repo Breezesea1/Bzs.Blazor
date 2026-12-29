@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="RangeInstructions" xml:space="preserve"><value>选择一行，然后按住 Shift 单击另一行或按 Shift+空格键以选择范围。</value></data>
+  <data name="RangeFailure" xml:space="preserve"><value>无法加载选择范围。</value></data>
+  <data name="RangeRetry" xml:space="preserve"><value>重试范围选择</value></data>
+  <data name="RangeLoading" xml:space="preserve"><value>正在选择行…</value></data>
+  <data name="FilterAnd" xml:space="preserve"><value> 且 </value></data>
+  <data name="FilterOr" xml:space="preserve"><value> 或 </value></data>
+  <data name="MoveColumn" xml:space="preserve"><value>移动{0}列</value></data>
+  <data name="ScrollRegion" xml:space="preserve"><value>可滚动的数据行</value></data>
+  <data name="KeyboardInstructions" xml:space="preserve"><value>使用方向键在单元格和列标题之间移动，使用 Home 或 End 在一行内移动。按 Ctrl+C 或 Command+C 复制当前单元格。</value></data>
+  <data name="Copied" xml:space="preserve"><value>已复制单元格。</value></data>
+  <data name="CopyFailed" xml:space="preserve"><value>无法复制单元格。请检查剪贴板权限后重试。</value></data>
+  <data name="CsvScope" xml:space="preserve"><value>CSV 导出范围</value></data>
+  <data name="CsvPage" xml:space="preserve"><value>当前页</value></data>
+  <data name="CsvWindow" xml:space="preserve"><value>当前可视窗口</value></data>
+  <data name="CsvQuery" xml:space="preserve"><value>全部查询结果</value></data>
+  <data name="CsvDownload" xml:space="preserve"><value>下载 CSV</value></data>
+  <data name="CsvColumns" xml:space="preserve"><value>按导出顺序排列的可见列：{0}</value></data>
+  <data name="CsvFailed" xml:space="preserve"><value>CSV 导出失败，请重试。</value></data>
+  <data name="Edit" xml:space="preserve"><value>编辑</value></data>
+  <data name="EditCell" xml:space="preserve"><value>编辑第 {1} 行的{0}</value></data>
+  <data name="EditRow" xml:space="preserve"><value>编辑第 {0} 行</value></data>
+  <data name="EditingRow" xml:space="preserve"><value>正在编辑第 {0} 行</value></data>
+  <data name="EditSave" xml:space="preserve"><value>保存编辑</value></data>
+  <data name="EditCancel" xml:space="preserve"><value>取消编辑</value></data>
+  <data name="EditSaving" xml:space="preserve"><value>正在保存编辑…</value></data>
+  <data name="EditFailed" xml:space="preserve"><value>无法保存此编辑，请重试。</value></data>
+  <data name="EditKeyboard" xml:space="preserve"><value>在可编辑单元格按 F2 或 Enter 开始编辑，按 Escape 取消。</value></data>
+  <data name="BatchHeading" xml:space="preserve"><value>待提交的编辑</value></data>
+  <data name="BatchStage" xml:space="preserve"><value>暂存编辑</value></data>
+  <data name="BatchNoPending" xml:space="preserve"><value>没有待提交的编辑</value></data>
+  <data name="BatchSave" xml:space="preserve"><value>批量保存</value></data>
+  <data name="BatchSaving" xml:space="preserve"><value>正在批量保存…</value></data>
+  <data name="BatchAccepted" xml:space="preserve"><value>已接受记录：{0}</value></data>
+  <data name="BatchConflict" xml:space="preserve"><value>冲突</value></data>
+  <data name="BatchConflictHelp" xml:space="preserve"><value>请检查冲突后重试。</value></data>
+  <data name="BatchFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="BatchRecord" xml:space="preserve"><value>记录 {0}</value></data>
+  <data name="BatchChange" xml:space="preserve"><value>{0} → {1}</value></data>
+  <data name="BatchEmpty" xml:space="preserve"><value>（空）</value></data>
+  <data name="BatchRevise" xml:space="preserve"><value>修改记录 {0} 的编辑</value></data>
+  <data name="BatchDiscard" xml:space="preserve"><value>丢弃记录 {0} 的编辑</value></data>
+  <data name="GroupMissing" xml:space="preserve"><value>未分组</value></data>
+  <data name="GroupCount" xml:space="preserve"><value>{0}（{1}）</value></data>
+  <data name="TreeColumn" xml:space="preserve"><value>层级</value></data>
+  <data name="TreeRecord" xml:space="preserve"><value>记录 {0}</value></data>
+  <data name="TreeExpand" xml:space="preserve"><value>展开{0}</value></data>
+  <data name="TreeCollapse" xml:space="preserve"><value>收起{0}</value></data>
+  <data name="TreeShowDetails" xml:space="preserve"><value>显示{0}的详情</value></data>
+  <data name="TreeHideDetails" xml:space="preserve"><value>隐藏{0}的详情</value></data>
+  <data name="TreeKeyboard" xml:space="preserve"><value>使用上、下方向键在可见行之间移动。按右方向键展开分支或移动到第一个子项，按左方向键收起分支或返回父项。从右向左的布局会交换左右方向键。按 Enter 或空格展开或收起分支。</value></data>
+</root>

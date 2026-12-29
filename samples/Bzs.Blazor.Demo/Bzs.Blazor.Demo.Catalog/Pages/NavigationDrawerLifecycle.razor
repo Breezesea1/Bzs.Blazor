@@ -4,25 +4,26 @@
          data-fixture-interactive="@(_interactive ? "true" : "false")"
          @onkeydown="RecordAncestorKeyDown">
     <output id="fixture-ancestor-key-count">@_ancestorKeyCount</output>
-    <BzsButton Id="fixture-open" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="OpenDrawer">Open drawer</BzsButton>
-    <BzsButton Id="fixture-open-with-initial-focus" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="OpenWithInitialFocus">Open drawer with initial focus</BzsButton>
-    <BzsButton Id="fixture-close-external" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="CloseDrawer">Close drawer externally</BzsButton>
-    <BzsButton Id="fixture-open-without-focusable" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="OpenWithoutFocusable">Open without focusable content</BzsButton>
-    <BzsButton Id="fixture-variant-temporary" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="SetTemporary">Temporary</BzsButton>
-    <BzsButton Id="fixture-variant-persistent" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="SetPersistent">Persistent</BzsButton>
-    <BzsButton Id="fixture-variant-responsive" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="SetResponsive">Responsive</BzsButton>
-    <BzsButton Id="fixture-toggle-backdrop-override" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="ToggleBackdropOverride">Toggle backdrop override</BzsButton>
-    <BzsButton Id="fixture-toggle-backdrop-hidden" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="ToggleHiddenBackdrop">Toggle hidden backdrop</BzsButton>
-    <BzsButton Id="fixture-toggle-close-on-backdrop-click" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="ToggleCloseOnBackdropClick">Toggle close on backdrop click</BzsButton>
-    <BzsButton Id="fixture-reject-close" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="RejectClose">Reject close</BzsButton>
-    <BzsButton Id="fixture-accept-close" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="AcceptClose">Accept close</BzsButton>
+    <BzsButton Id="fixture-open" aria-controls="fixture-drawer" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="OpenDrawer">Open drawer</BzsButton>
+    <BzsButton Id="fixture-open-with-initial-focus" aria-controls="fixture-drawer" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="OpenWithInitialFocus">Open drawer with initial focus</BzsButton>
+    <BzsButton Id="fixture-close-external" aria-controls="fixture-drawer" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="CloseDrawer">Close drawer externally</BzsButton>
+    <BzsButton Id="fixture-open-without-focusable" aria-controls="fixture-drawer" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="OpenWithoutFocusable">Open without focusable content</BzsButton>
+    <BzsButton Id="fixture-variant-temporary" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="SetTemporary">Temporary</BzsButton>
+    <BzsButton Id="fixture-variant-persistent" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="SetPersistent">Persistent</BzsButton>
+    <BzsButton Id="fixture-variant-responsive" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="SetResponsive">Responsive</BzsButton>
+    <BzsButton Id="fixture-toggle-backdrop-override" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="ToggleBackdropOverride">Toggle backdrop override</BzsButton>
+    <BzsButton Id="fixture-toggle-backdrop-hidden" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="ToggleHiddenBackdrop">Toggle hidden backdrop</BzsButton>
+    <BzsButton Id="fixture-toggle-close-on-backdrop-click" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="ToggleCloseOnBackdropClick">Toggle close on backdrop click</BzsButton>
+    <BzsButton Id="fixture-reject-close" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="RejectClose">Reject close</BzsButton>
+    <BzsButton Id="fixture-accept-close" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="AcceptClose">Accept close</BzsButton>
 
     <BzsOverlayHost id="fixture-overlay-host" />
     <output id="fixture-service-dialog-status">@_serviceDialogStatus</output>
 
     <BzsNavigationDrawer Id="fixture-drawer"
+                         tabindex="-1"
                          Class="@DrawerClass"
-                         Style="position: fixed; inset: 0;"
+                         Style="@DrawerStyle"
                          Open="@_open"
                          OpenChanged="OnOpenChanged"
                          Variant="@_variant"
@@ -31,9 +32,9 @@
                          AccessibleName="Lifecycle navigation">
         @if (_showFocusableContent)
         {
-            <BzsButton Id="fixture-close" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="CloseDrawer">Close drawer</BzsButton>
-            <BzsButton Id="fixture-initial-focus-target" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small">Initial focus target</BzsButton>
-            <BzsButton Id="fixture-open-service-dialog" Variant="BzsButtonVariant.Outline" Size="BzsButtonSize.Small" Click="OpenServiceDialogAsync">Open service dialog</BzsButton>
+            <BzsButton Id="fixture-close" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="CloseDrawer">Close drawer</BzsButton>
+            <BzsButton Id="fixture-initial-focus-target" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small">Initial focus target</BzsButton>
+            <BzsButton Id="fixture-open-service-dialog" Variant="BzsButtonVariant.Outline" Size="BzsSize.Small" Click="OpenServiceDialogAsync">Open service dialog</BzsButton>
             <a id="fixture-enhanced-navigation" href="/layout">Navigate</a>
         }
     </BzsNavigationDrawer>
@@ -122,6 +123,10 @@
     }
 
     private void RecordAncestorKeyDown() => _ancestorKeyCount++;
+
+    private string DrawerStyle => _variant == BzsNavigationDrawerVariant.Persistent
+        ? "position: fixed; inset: 50% 0 0;"
+        : "position: fixed; inset: 0;";
 
     private string? DrawerClass => string.Join(
         ' ',

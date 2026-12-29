@@ -1,0 +1,36 @@
+.bzs-tree-select {
+    min-inline-size: 0;
+}
+
+.bzs-tree-select__trigger {
+    display: flex;
+    align-items: center;
+    gap: var(--bzs-space-2);
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.bzs-tree-select__trigger ::deep .bzs-icon {
+    margin-inline-start: auto;
+}
+
+.bzs-tree-select__panel {
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--bzs-space-2);
+    max-block-size: min(24rem, 60vh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: var(--bzs-border-width) solid var(--bzs-glass-edge);
+    border-radius: var(--bzs-radius-floating);
+    color: var(--bzs-text);
+    background-color: var(--bzs-surface-overlay);
+    box-shadow: var(--bzs-shadow-floating);
+}
+
+.bzs-tree-select__actions {
+    display: flex;
+    justify-content: end;
+    margin-block-start: var(--bzs-space-2);
+}

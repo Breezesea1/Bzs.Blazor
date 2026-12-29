@@ -211,6 +211,42 @@ public sealed class OverlayComponentTests
     }
 
     [Fact]
+    public async Task OverlayHostKeepsAToastPublishedFromAReplacementDismissalCallback()
+    {
+        using var context = CreateContext();
+        var host = context.Render<BzsOverlayHost>();
+        var toasts = context.Services.GetRequiredService<IBzsToastService>();
+        var original = new BzsToastOptions
+        {
+            Message = "Original notification",
+            Group = "operation",
+            Duration = Timeout.InfiniteTimeSpan,
+        };
+        toasts.ToastDismissed += (_, dismissal) =>
+        {
+            if (dismissal.Reason == BzsToastDismissReason.Replaced)
+            {
+                toasts.Show(new BzsToastOptions
+                {
+                    Message = "Follow-up notification",
+                    Duration = Timeout.InfiniteTimeSpan,
+                });
+            }
+        };
+
+        await host.InvokeAsync(() =>
+        {
+            toasts.Show(original);
+            toasts.Show(original with { Message = "Replacement notification" });
+        });
+
+        var visible = host.FindAll("[role=status]");
+        Assert.Collection(visible,
+            toast => Assert.Contains("Replacement notification", toast.TextContent, StringComparison.Ordinal),
+            toast => Assert.Contains("Follow-up notification", toast.TextContent, StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void OverlayHostKeepsTheToastRegionMountedBeforeAnyToastExists()
     {
         using var context = CreateContext();

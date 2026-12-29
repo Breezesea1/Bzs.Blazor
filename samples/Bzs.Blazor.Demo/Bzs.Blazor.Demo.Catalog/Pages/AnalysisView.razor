@@ -1,0 +1,82 @@
+@inject NavigationManager Navigation
+
+<PageTitle>@T("分析视图", "Analysis view") · Bzs.Blazor</PageTitle>
+
+<article class="demo-page bzs-analysis-view" aria-labelledby="analysis-view-title">
+    <header class="demo-page-header">
+        <p class="demo-eyebrow">@DemoText.Chrome.ScenariosSection</p>
+        <h1 id="analysis-view-title">@T("分析视图", "Analysis view")</h1>
+        <p class="demo-page-summary">@T("恢复筛选条件和列布局，跨页选择库存记录并下载 CSV。", "Restore filters and columns, select stock records across pages, and download a CSV.")</p>
+    </header>
+
+    <DemoShowcaseSection HeadingId="analysis-view-stock" Heading="@T("库存分析", "Inventory analysis")">
+        <div class="bzs-analysis-view-actions">
+            <BzsButton Click="RestoreExample" Disabled="@(!RendererInfo.IsInteractive)">
+                @T("恢复示例视图", "Restore saved example")
+            </BzsButton>
+            <BzsButton Click="SaveCurrentView" Variant="BzsButtonVariant.Secondary" Disabled="@(!RendererInfo.IsInteractive)">
+                @T("保存当前视图", "Save current view")
+            </BzsButton>
+        </div>
+        @if (_restoreFailed)
+        {
+            <p role="alert">@T("无法恢复此视图。请打开有效的保存链接，或恢复示例视图。", "This view could not be restored. Open a valid saved link or restore the saved example.")</p>
+        }
+        <p class="bzs-analysis-view-hint">
+            @T("保存后可从地址栏复制链接，并用浏览器的后退和前进按钮切换已保存的视图。链接包含查询和列布局。", "Save a link in the address bar. Use Back and Forward to switch saved views. The link includes the query and column layout.")
+        </p>
+        @if (_saved)
+        {
+            <p role="status">@T("视图已保存到地址栏。", "View saved in the address bar.")</p>
+        }
+
+        <form class="bzs-analysis-view-actions" @onsubmit="ApplyCondition" @onsubmit:preventDefault>
+            <BzsNumberInput TValue="decimal" Label="@T("最低金额", "Minimum amount")"
+                            @bind-Value="_minimumAmountDraft" Required="true" min="0" Step="0.01" Disabled="@(!RendererInfo.IsInteractive)" />
+            <BzsButton Type="BzsButtonType.Submit" Variant="BzsButtonVariant.Secondary" Disabled="@(!RendererInfo.IsInteractive)">
+                @T("应用条件", "Apply condition")
+            </BzsButton>
+        </form>
+        <p class="bzs-analysis-view-hint" role="status" aria-label="@T("高级条件", "Advanced condition")">
+            @AdvancedConditionSummary
+        </p>
+
+        <BzsDataGrid TItem="GridFlowRow" Provider="_provider" Caption="@T("库存分析表", "Stock analysis")"
+                     @bind-Query="_query" @bind-Query:after="MarkChanged"
+                     @bind-Layout="_layout" @bind-Layout:after="MarkChanged" @bind-Selection="_selection"
+                     ItemKey="static row => row.Id" RowAccessibleName="DescribeRow" PageSizeOptions="PageSizes"
+                     ShowSearch="true" ShowColumnChooser="true" ShowResultSummary="true" ShowSelectAll="true"
+                     RangeSelection="true" ReorderableColumns="true" FreezableColumns="true"
+                     KeyboardNavigation="true" ShowCsvExport="true">
+            <BzsDataGridColumn TItem="GridFlowRow" Key="id" Title="ID" ValueSelector="static row => row.Id"
+                               Width="6rem" Hideable="false" Sortable="true" Sticky="BzsDataGridColumnSticky.Start" />
+            <BzsDataGridColumn TItem="GridFlowRow" Key="item" Title="@T("物品", "Item")" ValueSelector="static row => row.Item"
+                               Width="12rem" Sortable="true" FilterKind="BzsDataGridFilterKind.Text" />
+            <BzsDataGridColumn TItem="GridFlowRow" Key="amount" Title="@T("金额", "Amount")" ValueSelector="static row => row.Amount"
+                               Width="9rem" Sortable="true" FilterKind="BzsDataGridFilterKind.Number" Format="N2"
+                               Align="BzsDataGridAlignment.End" />
+            <BzsDataGridColumn TItem="GridFlowRow" Key="note" Title="@T("备注", "Note")" ValueSelector="static row => row.Note"
+                               Width="13rem" FilterKind="BzsDataGridFilterKind.Text" />
+        </BzsDataGrid>
+
+        <div class="bzs-analysis-view-actions bzs-analysis-view-selection">
+            <span id="analysis-view-selection-label">@T("当前选择", "Accepted selection")</span>
+            <output aria-labelledby="analysis-view-selection-label">@SelectionSummary</output>
+            <BzsButton Click="ClearSelection" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary"
+                       Disabled="@(!RendererInfo.IsInteractive || _selection.Items.Count == 0)">
+                @T("清除选择", "Clear selection")
+            </BzsButton>
+        </div>
+        <p class="bzs-analysis-view-hint">
+            @T("CSV 范围可选当前页或所有查询结果。文件中的可见列采用表格工具栏所列的顺序。", "Choose the current page or all query results for CSV. The file uses the visible columns in the order listed in the grid toolbar.")
+            <span>@T("所选记录不影响这两种 CSV 范围。", "Selected records do not limit either CSV scope.")</span>
+        </p>
+    </DemoShowcaseSection>
+
+    <DemoShowcaseSection HeadingId="analysis-view-razor" Heading="@T("复用 Razor", "Reuse the Razor")">
+        <p>@T("从一页选中记录，再翻页按 Shift+空格或 Shift+点击另一条记录。使用方向键在表头与单元格之间移动，按 Home 或 End 跳转到行内两端。", "Select a record, change pages, then use Shift+Space or Shift+click on another record. Use arrows to move between headers and cells, or Home and End to move within a row.")</p>
+        <p>@T("按 Ctrl+C 或 Command+C 复制聚焦单元格的显示值。若浏览器拒绝访问剪贴板，允许访问后再按一次。", "Press Ctrl+C or Command+C to copy the displayed value of the focused cell. If the browser blocks access, allow clipboard access and press the shortcut again.")</p>
+        <p>@T("将下方代码粘贴到已配置 Bzs.Blazor 的交互式组件中。示例使用相同的库存记录，并用当前接受的查询和布局初始化表格。", "Paste this code into an interactive component configured with Bzs.Blazor. It uses the same stock records and initializes the grid with the accepted query and layout shown above.")</p>
+        <DemoRazorSnippet Code="@AnalysisViewRazor.Create(_rows, _query, _layout, IsChinese)" />
+    </DemoShowcaseSection>
+</article>

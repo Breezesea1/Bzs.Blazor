@@ -51,6 +51,51 @@ public static class DemoCatalogDestinations
         "foundation",
         DemoNavIcons.Foundation);
 
+    public static DemoCatalogDestination Installation { get; } = new(
+        "installation",
+        "getting-started/installation",
+        DemoNavIcons.Foundation);
+
+    public static DemoCatalogDestination QuickStart { get; } = new(
+        "quick-start",
+        "getting-started/quick-start",
+        DemoNavIcons.Forms);
+
+    public static DemoCatalogDestination RenderGuide { get; } = new(
+        "render-guide",
+        "getting-started/render-modes",
+        DemoNavIcons.Layout);
+
+    public static DemoCatalogDestination DesignSystem { get; } = new(
+        "design-system",
+        "design-system",
+        DemoNavIcons.ThemeFoundation);
+
+    public static DemoCatalogDestination Upgrade { get; } = new(
+        "upgrade",
+        "getting-started/upgrade",
+        DemoNavIcons.Foundation);
+
+    public static DemoCatalogDestination MaterialLab { get; } = new(
+        "material-lab",
+        "labs/material",
+        DemoNavIcons.ThemeFoundation);
+
+    public static DemoCatalogDestination EffectsLab { get; } = new(
+        "effects-lab",
+        "labs/effects",
+        DemoNavIcons.Icon);
+
+    public static DemoCatalogDestination Components { get; } = new(
+        "component-index",
+        "components",
+        DemoNavIcons.Foundation);
+
+    public static DemoCatalogDestination Icon { get; } = new(
+        "icon",
+        "components/icon",
+        DemoNavIcons.Icon);
+
     public static DemoCatalogDestination Forms { get; } = new(
         "forms",
         "forms",
@@ -85,6 +130,41 @@ public static class DemoCatalogDestinations
         "navigation-drawer",
         "navigation-drawer",
         DemoNavIcons.NavigationDrawer);
+
+    public static DemoCatalogDestination Appointment { get; } = new(
+        "appointment",
+        "scenarios/appointment",
+        DemoNavIcons.Forms);
+
+    public static DemoCatalogDestination AnalysisView { get; } = new(
+        "analysis-view",
+        "scenarios/analysis",
+        DemoNavIcons.Foundation);
+
+    public static DemoCatalogDestination TaskNotifications { get; } = new(
+        "task-notifications",
+        "scenarios/tasks",
+        DemoNavIcons.Feedback);
+
+    public static DemoCatalogDestination OpticalEdit { get; } = new(
+        "optical-edit",
+        "scenarios/optical-edit",
+        DemoNavIcons.Foundation);
+
+    public static DemoCatalogDestination GuidedWorkspace { get; } = new(
+        "guided-workspace",
+        "scenarios/workspace",
+        DemoNavIcons.Layout);
+
+    public static DemoCatalogDestination BatchDetails { get; } = new(
+        "batch-details",
+        "scenarios/batch-details",
+        DemoNavIcons.Foundation);
+
+    public static DemoCatalogDestination ResourceAssignment { get; } = new(
+        "resource-assignment",
+        "scenarios/assignment",
+        DemoNavIcons.Forms);
 
     public static DemoCatalogDestination Releases { get; } = new(
         "releases",
@@ -134,6 +214,18 @@ public static class DemoCatalogDestinations
         Overview,
         .. ComponentGroups,
     ];
+
+    internal static IReadOnlyList<DemoCatalogDestination> Guides { get; } =
+        [Installation, QuickStart, RenderGuide, DesignSystem, Upgrade];
+
+    internal static IReadOnlyList<DemoCatalogDestination> Labs { get; } = [MaterialLab, EffectsLab];
+
+    internal static IReadOnlyList<DemoCatalogDestination> ReferenceNavigation { get; } = [Components, Icon];
+
+    internal static IEnumerable<DemoCatalogDestination> ComponentReferences =>
+        ReferenceDirectory.All.Select(entry => entry.Destination).Prepend(Icon);
+
+    internal static IReadOnlyList<DemoCatalogDestination> Scenarios { get; } = [TaskNotifications, AnalysisView, Appointment, OpticalEdit, GuidedWorkspace, BatchDetails, ResourceAssignment];
 
     internal static IReadOnlyList<DemoCatalogDestination> Project { get; } = [Releases];
 

@@ -16,15 +16,20 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
 
         await Page.GotoAsync(server.Urls.Root());
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "zh-Hans");
+        await Expect(Page.GetByTestId("landing-page")).ToHaveAttributeAsync("data-interactive", "true");
 
         await Page.GotoAsync(server.Urls.Root(DemoDestinationUrls.English));
         await Expect(Page.Locator("html")).ToHaveAttributeAsync("lang", "en-US");
+        await Expect(Page.GetByTestId("landing-page")).ToHaveAttributeAsync("data-interactive", "true");
         var language = Page.GetByRole(
             AriaRole.Radiogroup,
             new() { Name = "Catalog language", Exact = true });
+        await Expect(language.GetByRole(AriaRole.Radio, new() { Name = "English", Exact = true }))
+            .ToBeCheckedAsync();
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.English));
         await Expect(language.GetByRole(AriaRole.Radio, new() { Name = "English", Exact = true }))
             .ToBeCheckedAsync();
+        AssertNoUnexpectedBrowserErrors("catalog startup language");
     }
 
     [Theory]
@@ -225,14 +230,14 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
 
         await language.GetByText("中文", new() { Exact = true }).ClickAsync();
         await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
         language = Page.GetByRole(
             AriaRole.Radiogroup,
             new() { Name = "目录语言", Exact = true });
         chinese = language.GetByRole(AriaRole.Radio, new() { Name = "中文", Exact = true });
         await Expect(chinese).ToBeCheckedAsync();
 
-        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
         panel = Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" });
         await Expect(panel.GetByRole(AriaRole.Combobox, new() { Name = "月份" })).ToBeVisibleAsync();
@@ -247,8 +252,8 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
         await catalogNavigation.GetByRole(AriaRole.Link, new() { Name = "表单", Exact = true })
             .ClickAsync();
         await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
-        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
+        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" })).ToBeVisibleAsync();
         await input.PressAsync("Escape");
@@ -259,8 +264,8 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
         var componentGroups = Page.GetByTestId("landing-component-groups");
         await componentGroups.GetByTestId("landing-group-forms").ClickAsync();
         await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.Chinese));
-        await Expect(Page.GetByText("Interactive runtime ready")).ToBeVisibleAsync();
-        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "Delivery date" });
+        await Expect(Page.GetByText("交互运行时已就绪")).ToBeVisibleAsync();
+        input = Page.GetByRole(AriaRole.Combobox, new() { Name = "交付日期" });
         await input.ClickAsync();
         await Expect(Page.GetByRole(AriaRole.Dialog, new() { Name = "选择日期" })).ToBeVisibleAsync();
 
@@ -329,7 +334,7 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
     public async Task ProductivityWorkflowRunsInStandaloneWebAssembly()
     {
         BeginBrowserGateTest();
-        var response = await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Productivity));
+        var response = await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Productivity, DemoDestinationUrls.English));
 
         Assert.True(response?.Ok ?? false);
         await Expect(Page.GetByTestId("productivity-workbench"))
@@ -378,7 +383,7 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
         await workbenchNavigation.GetByRole(
             AriaRole.Link,
             new() { Name = "Productivity", Exact = true }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Productivity));
+        await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Productivity, DemoDestinationUrls.English));
 
         workbenchNavigation = Page.GetByRole(
             AriaRole.Navigation,
@@ -386,7 +391,7 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
         await workbenchNavigation.GetByRole(
             AriaRole.Link,
             new() { Name = "Assigned", Exact = true }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Productivity, query: "view=assigned"));
+        await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Productivity, DemoDestinationUrls.English, query: "view=assigned"));
 
         workbenchNavigation = Page.GetByRole(
             AriaRole.Navigation,
@@ -394,7 +399,7 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
         await workbenchNavigation.GetByRole(
             AriaRole.Link,
             new() { Name = "Waiting", Exact = true }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Productivity, query: "view=waiting"));
+        await Expect(Page).ToHaveURLAsync(server.Urls.To(DemoCatalogDestinations.Productivity, DemoDestinationUrls.English, query: "view=waiting"));
 
         workbenchNavigation = Page.GetByRole(
             AriaRole.Navigation,
@@ -402,16 +407,16 @@ public sealed class StandaloneWebAssemblyNavigationTests(StandaloneWebAssemblyFi
         await workbenchNavigation.GetByRole(
             AriaRole.Link,
             new() { Name = "Overview", Exact = true }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(server.Urls.Root());
+        await Expect(Page).ToHaveURLAsync(server.Urls.Root(DemoDestinationUrls.English));
 
-        await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Productivity));
+        await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Productivity, DemoDestinationUrls.English));
         var breadcrumbs = Page.GetByRole(
             AriaRole.Navigation,
             new() { Name = "Productivity breadcrumb", Exact = true });
         await breadcrumbs.GetByRole(
             AriaRole.Link,
             new() { Name = "Home", Exact = true }).ClickAsync();
-        await Expect(Page).ToHaveURLAsync(server.Urls.Root());
+        await Expect(Page).ToHaveURLAsync(server.Urls.Root(DemoDestinationUrls.English));
         AssertNoUnexpectedBrowserErrors("standalone WebAssembly productivity workflow");
     }
 

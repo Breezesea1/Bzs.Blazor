@@ -9,24 +9,6 @@ namespace Bzs.Blazor;
 public readonly record struct BzsToastId(Guid Value);
 
 /// <summary>
-/// Selects the semantic severity of a toast notification.
-/// </summary>
-public enum BzsToastSeverity
-{
-    /// <summary>Reports neutral informational feedback.</summary>
-    Information,
-
-    /// <summary>Reports successful completion.</summary>
-    Success,
-
-    /// <summary>Reports feedback that needs attention without interrupting the user.</summary>
-    Warning,
-
-    /// <summary>Reports an operation failure.</summary>
-    Error,
-}
-
-/// <summary>
 /// Describes why a toast was removed from its scoped service.
 /// </summary>
 public enum BzsToastDismissReason
@@ -80,7 +62,7 @@ public sealed record BzsToastOptions
     /// <summary>
     /// Gets or sets the semantic severity of the notification.
     /// </summary>
-    public BzsToastSeverity Severity { get; init; } = BzsToastSeverity.Information;
+    public BzsSeverity Severity { get; init; } = BzsSeverity.Information;
 
     /// <summary>
     /// Gets or sets an optional display duration. A <see langword="null" /> value
@@ -109,6 +91,12 @@ public sealed record BzsToastOptions
     /// Gets or sets an optional accessible name for the toast live region.
     /// </summary>
     public string? AccessibleName { get; init; }
+
+    /// <summary>Overrides selected settings from the overlay host's theme for this toast.</summary>
+    public BzsThemeOverrides? Appearance { get; init; }
+
+    /// <summary>Gets whether the notification is recorded in scoped history.</summary>
+    public bool KeepInHistory { get; init; } = true;
 }
 
 /// <summary>
@@ -121,6 +109,9 @@ public sealed record BzsToastServiceOptions
     /// dismisses the oldest active toast with <see cref="BzsToastDismissReason.Overflow" />.
     /// </summary>
     public int MaximumVisibleToasts { get; init; } = 5;
+
+    /// <summary>Gets the number of recent notifications retained in history. Zero disables history.</summary>
+    public int MaximumHistoryEntries { get; init; } = 50;
 
     /// <summary>Gets or sets the default information-toast display duration.</summary>
     public TimeSpan InformationDuration { get; init; } = TimeSpan.FromSeconds(5);
@@ -154,7 +145,7 @@ public sealed record BzsToastSnapshot
     /// <param name="accessibleName">The optional accessible name for the toast live region.</param>
     public BzsToastSnapshot(
         BzsToastId id,
-        BzsToastSeverity severity,
+        BzsSeverity severity,
         string message,
         string? title,
         string? group,
@@ -178,7 +169,7 @@ public sealed record BzsToastSnapshot
     public BzsToastId Id { get; }
 
     /// <summary>Gets the semantic severity.</summary>
-    public BzsToastSeverity Severity { get; }
+    public BzsSeverity Severity { get; }
 
     /// <summary>Gets the toast message.</summary>
     public string Message { get; }
@@ -200,6 +191,9 @@ public sealed record BzsToastSnapshot
 
     /// <summary>Gets the optional accessible name for the toast live region.</summary>
     public string? AccessibleName { get; }
+
+    /// <summary>Gets the optional appearance overrides carried to the overlay host.</summary>
+    public BzsThemeOverrides? Appearance { get; init; }
 }
 
 /// <summary>

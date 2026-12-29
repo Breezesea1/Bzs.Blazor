@@ -1,0 +1,14 @@
+<figure class="demo-reference-snippet" @ref="_root"
+        data-copy-success="@DemoText.ComponentReference.Copied"
+        data-copy-failure="@DemoText.ComponentReference.CopyUnavailable">
+    <figcaption>
+        <span>@Language</span>
+        <BzsButton Variant="BzsButtonVariant.Secondary" Size="BzsSize.Small"
+                   AccessibleName="@CopyLabel"
+                   Disabled="@(!_interactive)" data-copy-trigger="true">
+            @CopyLabel
+        </BzsButton>
+    </figcaption>
+    <pre tabindex="0" aria-label="@Language"><code>@Code</code></pre>
+    <p role="status" data-copy-status="true">@_initializationFailure</p>
+</figure>

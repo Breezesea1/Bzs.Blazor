@@ -1,0 +1,19 @@
+<BzsDateRangeInput Label="@L("预订时段", "Booking window")" Min="@(Alternate ? new DateOnly(2026, 6, 10) : null)"
+                   @bind-Value="_window" />
+<output>@L("预订时段", "Booking window") · @WindowText</output>
+
+@code {
+    private BzsDateRange? _window = new BzsDateRange(new DateOnly(2026, 6, 12), new DateOnly(2026, 6, 18));
+
+    private string WindowText => _window is { } range
+        ? $"{range.Start:yyyy-MM-dd} – {range.End:yyyy-MM-dd}" : L("未选择时段", "No window selected");
+
+    protected override void OnParametersSet()
+    {
+        var minimum = new DateOnly(2026, 6, 10);
+        if (Alternate && _window is { } range && range.Start < minimum)
+        {
+            _window = range.End >= minimum ? new BzsDateRange(minimum, range.End) : null;
+        }
+    }
+}

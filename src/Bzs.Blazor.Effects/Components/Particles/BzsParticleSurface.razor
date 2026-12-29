@@ -1,0 +1,20 @@
+@namespace Bzs.Blazor.Effects
+
+<bzs-graphics-surface @attributes="AdditionalAttributes" @ref="_element"
+                      data-particle-presentation="@Presentation" data-particle-text="@Text" data-particle-count="@Count"
+                      data-color="@Color" data-secondary-color="@BackgroundColor"
+                      data-speed="@GraphicsInterop.Number(Speed)" data-animate="@(Animate ? "true" : "false")"
+                      data-quality="@Quality" data-motion="@(Theme?.Motion == BzsMotion.Off ? "off" : null)"
+                      data-graphics-unavailable="@GraphicsMessages.Get("Unavailable")"
+                      data-graphics-invalid="@Messages.GetString("RenderFailed")"
+                      data-graphics-texture-unavailable="@Messages.GetString("TextUnavailable")"
+                      data-graphics-lost="@GraphicsMessages.Get("ContextLost")">
+    <canvas id="@CanvasId" width="0" height="0" hidden aria-hidden="true"></canvas>
+    @if (Presentation == BzsParticlePresentation.Text && !string.IsNullOrWhiteSpace(Text))
+    {
+        <p class="bzs-particle-label">@Text</p>
+    }
+    <div class="bzs-graphics-fallback">@FallbackContent</div>
+    <div class="bzs-graphics-content">@ChildContent</div>
+    <p class="bzs-graphics-status" role="status">@(_activationFailed ? GraphicsMessages.Get("AssetUnavailable") : null)</p>
+</bzs-graphics-surface>

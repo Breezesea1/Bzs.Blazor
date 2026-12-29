@@ -1,0 +1,38 @@
+@namespace Bzs.Blazor
+@inherits BzsInputBase<BzsDateRange?>
+
+<fieldset class="bzs-date-range-input" aria-describedby="@DescribedBy" aria-invalid="@(FieldError is null ? null : "true")"
+          disabled="@Disabled" aria-label="@(string.IsNullOrWhiteSpace(Label) ? Text("DateRange") : null)">
+    @if (!string.IsNullOrWhiteSpace(Label))
+    {
+        <legend>@Label</legend>
+    }
+    @if (!string.IsNullOrWhiteSpace(Description))
+    {
+        <p id="@DescriptionId">@Description</p>
+    }
+    <CascadingValue Value="_draft.Context" IsFixed="true">
+        <div class="bzs-date-range-input__parts">
+            <BzsDateInput TValue="DateOnly?" Id="@InputId" Name="@($"{InputName}.Start")" Label="@Text("RangeStart")"
+                          Value="_draft.Date" ValueChanged="ChangeStartAsync" ValueExpression="() => _draft.Date"
+                          Culture="Culture" Class="@Class" Style="@Style" Size="Size" Material="Material" Shape="Shape"
+                          Density="Density" Disabled="Disabled" ReadOnly="ReadOnly" Required="Required"
+                          Min="Min" Max="Max" Clearable="@(!Required)" aria-describedby="@DescribedBy" />
+            <BzsDateInput TValue="DateOnly?" Id="@($"{InputId}-end")" Name="@($"{InputName}.End")" Label="@Text("RangeEnd")"
+                          Value="_draft.Second" ValueChanged="ChangeEndAsync" ValueExpression="() => _draft.Second"
+                          Culture="Culture" Size="Size" Material="Material" Shape="Shape" Density="Density"
+                          Disabled="Disabled" ReadOnly="ReadOnly" Required="Required" Min="Min" Max="Max"
+                          Clearable="@(!Required)" aria-describedby="@DescribedBy" />
+        </div>
+    </CascadingValue>
+    @if (FieldError is { } error)
+    {
+        <p class="bzs-date-range-input__error" id="@ErrorId" role="alert">@error</p>
+    }
+    @if (Value is { } accepted)
+    {
+        <output class="bzs-date-range-input__value" for="@($"{InputId} {InputId}-end")">
+            @BzsDateEntryResources.Get(Culture, "RangeValue", FormatDate(accepted.Start), FormatDate(accepted.End))
+        </output>
+    }
+</fieldset>

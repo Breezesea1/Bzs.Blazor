@@ -1,0 +1,144 @@
+@using System
+@using System.Collections.Generic
+@using System.Globalization
+@using System.Linq
+@using System.Threading
+@using System.Threading.Tasks
+@using Microsoft.AspNetCore.Components
+@using Bzs.Blazor
+
+<div class="bzs-batch-details-workbench">
+    <section aria-label="@T("库存层级", "Stock hierarchy")">
+        <h3>@T("库存层级", "Stock hierarchy")</h3>
+        <p>@T("用 Tab 进入层级，用上、下方向键移动。按右方向键展开或进入子项，按左方向键收起或返回父项。用 Tab 聚焦详情按钮，按 Enter 或空格切换详情。", "Tab into the hierarchy and use Up and Down to move. Use Right to expand or enter a branch and Left to collapse or return to its parent. Tab to a detail button and press Enter or Space to toggle it.")</p>
+        <BzsDataGrid TItem="Stock" Caption="@T("库存层级", "Stock hierarchy")" Items="@Roots"
+                     ItemKey="static row => row.Id" TreeChildren="Children" RowAccessibleName="static row => row.Name"
+                     ShowPagination="false" ShowPageSizeSelector="false"
+                     @bind-ExpandedTreeItemKeys="_branches" @bind-ExpandedItemKeys="_details">
+            <DetailTemplate Context="record">
+                <p><strong>@T("记录编号 · 库位代码 · 已接受数量", "Record ID · location code · accepted units")</strong></p>
+                <p>@record.Id · @record.LocationCode · @record.Units</p>
+            </DetailTemplate>
+            <ChildContent>
+                <BzsDataGridColumn TItem="Stock" Key="name" Title="@T("库位", "Location")" ValueSelector="static row => row.Name" />
+                <BzsDataGridColumn TItem="Stock" Key="units" Title="@T("数量", "Units")" ValueSelector="static row => row.Units" />
+            </ChildContent>
+        </BzsDataGrid>
+    </section>
+
+    <section aria-label="@T("分区汇总", "Area summary")">
+        <h3>@T("分区汇总", "Area summary")</h3>
+        <p>@T("用 Tab 聚焦分区标题，按 Enter 或空格展开或收起。汇总只使用已接受的数量。", "Tab to an area heading and press Enter or Space to expand or collapse it. The summary uses accepted quantities.")</p>
+        <p>@(Summary == BzsDataGridAggregate.Average
+            ? T("显示每条记录的平均数量。", "Showing mean units per record.")
+            : T("显示各区的总数量。", "Showing total units per area."))</p>
+        <BzsDataGrid TItem="Stock" Caption="@T("分区汇总", "Area summary")" Items="_rows"
+                     ItemKey="static row => row.Id" Grouping="Grouping"
+                     ShowPagination="false" ShowPageSizeSelector="false">
+            <BzsDataGridColumn TItem="Stock" Key="name" Title="@T("库位", "Location")" ValueSelector="static row => row.Name" />
+            <BzsDataGridColumn TItem="Stock" Key="units" Title="@T("数量", "Units")" ValueSelector="static row => row.Units"
+                               Aggregate="Summary" AggregateValueSelector="static row => row.Units"
+                               Format="0.##" />
+        </BzsDataGrid>
+    </section>
+
+    <section aria-label="@T("批量修正", "Batch corrections")">
+        <h3>@T("批量修正", "Batch corrections")</h3>
+        <p>@T("用方向键移到数量单元格，按 F2 或 Enter 编辑，按 Esc 取消。暂存多条记录后，移到待提交的编辑并批量保存。若有冲突，选择该记录的修改按钮，焦点将移到有误的字段。", "Use the arrow keys to reach a Units cell, press F2 or Enter to edit, or Esc to cancel. Stage several records, then move to Pending edits and save the batch. If a record conflicts, use its Revise button to focus the field that needs correction.")</p>
+        <p>@T("试着将 101 改为 12、102 改为 4、103 改为 9。保存后，按提示将 102 改为 6 或以上再重试。", "Try changing 101 to 12, 102 to 4, and 103 to 9. After saving, follow the error on 102 and retry with 6 or more.")</p>
+        <p role="status" aria-label="@T("上次提交", "Last submission")">
+            @if (_lastSubmission is not null)
+            {
+                @T($"上次提交：{_lastSubmission}", $"Last submission: {_lastSubmission}")
+            }
+        </p>
+        <BzsDataGrid TItem="Stock" Caption="@T("可修正的库存记录", "Stock corrections")" Items="_rows"
+                     ItemKey="static row => row.Id" Editing="@Editing" KeyboardNavigation="true"
+                     ShowPagination="false" ShowPageSizeSelector="false">
+            <BzsDataGridColumn TItem="Stock" Key="id" Title="@T("记录编号", "Record ID")" ValueSelector="static row => row.Id" />
+            <BzsDataGridColumn TItem="Stock" Key="name" Title="@T("库位", "Location")" ValueSelector="static row => row.Name" />
+            <BzsDataGridColumn TItem="Stock" Key="units" Title="@T("数量", "Units")" ValueSelector="static row => row.Units">
+                <EditorTemplate Context="editor">
+                    <input id="@editor.InputId" class="bzs-batch-details-editor"
+                           type="text" inputmode="numeric" disabled="@editor.Busy"
+                           @bind:get="@(Convert.ToString(editor.Value, CultureInfo.CurrentCulture))"
+                           @bind:set="value => UpdateUnitsAsync(editor, value)" @bind:event="oninput"
+                           aria-describedby="@editor.ErrorId" aria-invalid="@(editor.ErrorId is null ? null : "true")" />
+                </EditorTemplate>
+            </BzsDataGridColumn>
+        </BzsDataGrid>
+    </section>
+</div>
+
+@code {
+    [Parameter]
+    public BzsDataGridAggregate Summary { get; set; } = BzsDataGridAggregate.Sum;
+
+    private Stock[] _rows = [];
+    private IReadOnlyList<object?> _branches = [];
+    private IReadOnlyList<object?> _details = [];
+    private string? _lastSubmission;
+
+    private static readonly BzsDataGridGrouping<Stock> Grouping = new(static row => row.North)
+    {
+        LabelSelector = static key => key is true ? T("北区", "North") : T("南区", "South"),
+    };
+
+    private BzsDataGridEditing<Stock> Editing => new()
+    {
+        Mode = BzsDataGridEditMode.Batch,
+        Validate = Validate,
+        SaveBatchAsync = SaveBatchAsync,
+    };
+
+    protected override void OnInitialized() => _rows =
+    [
+        new(101, null, T("北区货站", "North station"), "N-01", true, 10),
+        new(102, 101, T("货架 A", "Shelf A"), "A-02", true, 20),
+        new(103, null, T("南区货站", "South station"), "S-01", false, 7),
+        new(104, 103, T("货箱 B", "Bin B"), "B-02", false, 5),
+    ];
+
+    private Stock[] Roots => _rows.Where(row => row.ParentId is null).ToArray();
+    private Stock[] Children(Stock parent) => _rows.Where(row => row.ParentId == parent.Id).ToArray();
+
+    private static Task UpdateUnitsAsync(BzsDataGridEditorContext<Stock> editor, string? value)
+        => editor.ValueChanged.InvokeAsync(int.TryParse(value, NumberStyles.Integer, CultureInfo.CurrentCulture, out var units)
+            ? units : value);
+
+    private static IReadOnlyList<BzsDataGridEditError> Validate(BzsDataGridEditChange<Stock> change)
+        => change.Values["units"] is int and >= 0
+            ? []
+            : [new("units", T("输入非负整数。", "Enter a non-negative whole number."))];
+
+    private async Task<IReadOnlyList<BzsDataGridBatchOutcome>> SaveBatchAsync(
+        IReadOnlyList<BzsDataGridEditChange<Stock>> changes, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        _lastSubmission = string.Join(", ", changes.Select(change => change.ItemKey));
+        var accepted = new Dictionary<int, int>();
+        var outcomes = new List<BzsDataGridBatchOutcome>();
+        foreach (var change in changes)
+        {
+            var id = (int)change.ItemKey;
+            var units = (int)change.Values["units"]!;
+            if (id == 102 && units < 6)
+            {
+                outcomes.Add(new(id, BzsDataGridBatchStatus.Conflict,
+                    [new("units", T("货架 A 至少要保留 6 件库存。", "Shelf A must retain at least 6 units."))]));
+                continue;
+            }
+
+            accepted.Add(id, units);
+            outcomes.Add(new(id, BzsDataGridBatchStatus.Accepted));
+        }
+
+        _rows = _rows.Select(row => accepted.TryGetValue(row.Id, out var units) ? row with { Units = units } : row).ToArray();
+        await InvokeAsync(StateHasChanged);
+        return outcomes;
+    }
+
+    private static string T(string zh, string en) => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? zh : en;
+
+    private sealed record Stock(int Id, int? ParentId, string Name, string LocationCode, bool North, int Units);
+}

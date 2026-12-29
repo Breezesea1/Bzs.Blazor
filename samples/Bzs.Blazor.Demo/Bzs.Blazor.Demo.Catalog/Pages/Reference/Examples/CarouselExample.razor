@@ -1,0 +1,12 @@
+<BzsCarousel Items="@(Alternate ? WithBonus : Slides)" AccessibleName="@L("工作坊幻灯片", "Workshop slides")"
+             @bind-CurrentId="_current">
+    <ItemContent Context="slide">
+        <p>@L("当前幻灯片", "Current slide") · @slide.Label</p>
+    </ItemContent>
+</BzsCarousel>
+
+@code {
+    private readonly BzsCarouselItem[] Slides = [new("plan", L("规划", "Planning")), new("build", L("制作", "Building"))];
+    private IReadOnlyList<BzsCarouselItem> WithBonus => [.. Slides, new("bonus", L("附加提示", "Bonus tips"))];
+    private string _current = "plan";
+}

@@ -1,0 +1,34 @@
+.bzs-gallery {
+    display: grid;
+    isolation: isolate;
+    min-inline-size: 0;
+}
+
+.bzs-gallery > bzs-graphics-surface,
+.bzs-gallery ::deep > section {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    min-block-size: 0;
+}
+
+.bzs-gallery > bzs-graphics-surface {
+    align-self: end;
+    inline-size: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--bzs-radius-container);
+    z-index: -1;
+}
+
+.bzs-gallery__caption {
+    align-self: center;
+    justify-self: center;
+    padding: var(--bzs-layout-spacing-small);
+    overflow-wrap: anywhere;
+    color: var(--bzs-text);
+    background: var(--bzs-surface-raised);
+    border-radius: var(--bzs-radius-control);
+}
+
+.bzs-gallery > [data-graphics-ready] ~ * .bzs-gallery__caption {
+    align-self: end;
+}

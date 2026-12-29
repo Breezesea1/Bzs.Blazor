@@ -9,6 +9,10 @@ internal static class DemoCatalogChrome
     internal static IReadOnlyList<DemoCatalogSection> GetSections(bool includesServerRenderModes) =>
     [
         new(DemoText.Chrome.CatalogSection, Present(DemoCatalogDestinations.Catalog, includesServerRenderModes)),
+        new(DemoText.Chrome.GuidesSection, Present(DemoCatalogDestinations.Guides, includesServerRenderModes)),
+        new(DemoText.Chrome.LabsSection, Present(DemoCatalogDestinations.Labs, includesServerRenderModes)),
+        new(DemoText.Chrome.ScenariosSection, Present(DemoCatalogDestinations.Scenarios, includesServerRenderModes)),
+        new(DemoText.Chrome.ComponentReferenceSection, Present(DemoCatalogDestinations.ReferenceNavigation, includesServerRenderModes)),
         new(DemoText.Chrome.ProjectSection, Present(DemoCatalogDestinations.Project, includesServerRenderModes)),
         GetRuntimeSection(includesServerRenderModes),
     ];
@@ -49,6 +53,21 @@ internal static class DemoCatalogChrome
     // the active culture.
     private static DemoDestinationCopy Copy(DemoCatalogDestination destination) => destination.Id switch
     {
+        "component-index" => new(() => DemoText.Chrome.AllComponents, () => DemoText.Chrome.ComponentIndexSummary),
+        "installation" => new(() => DemoText.Chrome.Installation, () => DemoText.Chrome.InstallationSummary),
+        "quick-start" => new(() => DemoText.Chrome.QuickStart, () => DemoText.Chrome.QuickStartSummary),
+        "render-guide" => new(() => DemoText.Chrome.RenderGuide, () => DemoText.Chrome.RenderGuideSummary),
+        "upgrade" => new(() => DemoText.Chrome.Upgrade, () => DemoText.Chrome.UpgradeSummary),
+        "design-system" => new(() => DemoText.Chrome.DesignSystem, () => DemoText.Chrome.DesignSystemSummary),
+        "optical-edit" => new(() => DemoText.Chrome.OpticalEdit, () => DemoText.Chrome.OpticalEditSummary),
+        "guided-workspace" => new(() => DemoText.Chrome.GuidedWorkspace, () => DemoText.Chrome.GuidedWorkspaceSummary),
+        "batch-details" => new(() => DemoText.Chrome.BatchDetails, () => DemoText.Chrome.BatchDetailsSummary),
+        "resource-assignment" => new(() => DemoText.Chrome.ResourceAssignment, () => DemoText.Chrome.ResourceAssignmentSummary),
+        "appointment" => new(() => DemoText.Chrome.Appointment, () => DemoText.Chrome.AppointmentSummary),
+        "analysis-view" => new(() => DemoText.Chrome.AnalysisView, () => DemoText.Chrome.AnalysisViewSummary),
+        "task-notifications" => new(() => DemoText.Chrome.TaskNotifications, () => DemoText.Chrome.TaskNotificationsSummary),
+        "effects-lab" => new(() => DemoText.Chrome.EffectsLab, () => DemoText.Chrome.EffectsSummary),
+        "material-lab" => new(() => DemoText.Chrome.MaterialLab, () => DemoText.Chrome.MaterialSummary),
         "overview" => new(() => DemoText.Chrome.Overview),
         "theme-foundation" => new(
             () => DemoText.Chrome.ThemeFoundation,
@@ -56,6 +75,9 @@ internal static class DemoCatalogChrome
         "foundation" => new(
             () => DemoText.Chrome.FoundationComponents,
             () => DemoText.Landing.GroupFoundationDescription),
+        "icon" => new(
+            () => DemoText.Icon.Title,
+            () => DemoText.Icon.Summary),
         "forms" => new(
             () => DemoText.Chrome.Forms,
             () => DemoText.Landing.GroupFormsDescription),
@@ -91,6 +113,8 @@ internal static class DemoCatalogChrome
         "interactive-auto" => new(
             () => DemoText.Chrome.InteractiveAuto,
             () => DemoText.Landing.InteractiveAutoDescription),
+        _ when ReferenceDirectory.TryGet(destination, out var reference) =>
+            new(() => reference.Name, () => reference.Usage),
         _ => throw new ArgumentOutOfRangeException(
             nameof(destination),
             destination.Id,

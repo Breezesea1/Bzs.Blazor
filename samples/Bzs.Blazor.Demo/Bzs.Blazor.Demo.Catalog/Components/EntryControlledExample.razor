@@ -1,0 +1,31 @@
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="controlled-entry-title"
+                     Heading="@Copy("Controlled entry", "受控输入")"
+                     Description="@Copy("Propose a new project code. This example accepts only codes that start with PRJ-.", "输入新的项目编号。此示例只接受以 PRJ- 开头的编号。")">
+    <BzsTextInput Id="controlled-project-code"
+                  Label="@Copy("Project code", "项目编号")"
+                  Value="@_code" ValueChanged="ProposeCode" ValueExpression="() => _code" />
+    <p role="status">@_status</p>
+</DemoShowcaseSection>
+
+@code {
+    private string? _code = "PRJ-2048";
+    private string? _status;
+
+    private void ProposeCode(string? proposed)
+    {
+        if (proposed?.StartsWith("PRJ-", StringComparison.Ordinal) == true)
+        {
+            _code = proposed;
+            _status = Copy("Project code accepted.", "项目编号已更新。");
+        }
+        else
+        {
+            _status = Copy("Project code declined.", "项目编号未更新。");
+        }
+    }
+
+    private static string Copy(string english, string chinese) =>
+        DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? chinese : english;
+}

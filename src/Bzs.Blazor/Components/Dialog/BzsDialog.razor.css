@@ -1,14 +1,22 @@
 .bzs-dialog {
     position: fixed;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    overflow: visible;
     z-index: 1000;
     inset: 0;
     display: grid;
     place-items: center;
-    padding: 1rem;
+    padding: var(--bzs-panel-padding);
     pointer-events: none;
 }
 
 .bzs-dialog__backdrop {
+    animation: bzs-dialog-scrim var(--bzs-motion-dialog) var(--bzs-motion-easing);
     position: absolute;
     inset: 0;
     background-color: var(--bzs-scrim);
@@ -16,6 +24,7 @@
 }
 
 .bzs-dialog__panel {
+    animation: bzs-dialog-enter var(--bzs-motion-dialog) var(--bzs-motion-easing);
     position: relative;
     z-index: 1;
     box-sizing: border-box;
@@ -24,10 +33,10 @@
     inline-size: min(34rem, 100%);
     max-block-size: min(42rem, calc(100vh - 2rem));
     overflow: auto;
-    border: var(--bzs-border-width) solid var(--bzs-border);
-    border-radius: var(--bzs-radius-overlay);
+    border: var(--bzs-border-width) solid var(--bzs-glass-edge);
+    border-radius: var(--bzs-radius-modal);
     background-color: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-overlay);
+    box-shadow: var(--bzs-shadow-modal);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);
@@ -45,17 +54,20 @@
     display: flex;
     align-items: center;
     gap: var(--bzs-control-gap);
-    padding: 1rem;
+    padding: var(--bzs-panel-padding);
 }
 
 .bzs-dialog__header {
     justify-content: space-between;
-    border-block-end: var(--bzs-border-width) solid var(--bzs-border-subtle);
+    border-block-end: var(--bzs-border-width) solid
+        color-mix(in srgb, var(--bzs-hairline) var(--bzs-solid-opacity, 0%), transparent);
 }
 
 .bzs-dialog__footer {
     justify-content: flex-end;
-    border-block-start: var(--bzs-border-width) solid var(--bzs-border-subtle);
+    flex-wrap: wrap;
+    border-block-start: var(--bzs-border-width) solid
+        color-mix(in srgb, var(--bzs-hairline) var(--bzs-solid-opacity, 0%), transparent);
 }
 
 .bzs-dialog__title {
@@ -72,7 +84,7 @@
 
 .bzs-dialog__content {
     min-inline-size: 0;
-    padding: 1rem;
+    padding: var(--bzs-panel-padding);
     overflow-wrap: anywhere;
 }
 
@@ -83,7 +95,13 @@
     }
 
     .bzs-dialog__panel {
+        border-color: CanvasText;
         box-shadow: none;
+    }
+
+    .bzs-dialog__header,
+    .bzs-dialog__footer {
+        border-color: CanvasText;
     }
 }
 
@@ -91,4 +109,12 @@
     .bzs-dialog__panel {
         scroll-behavior: auto;
     }
+}
+
+@keyframes bzs-dialog-scrim {
+    from { opacity: 0; }
+}
+
+@keyframes bzs-dialog-enter {
+    from { scale: .97; }
 }

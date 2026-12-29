@@ -9,7 +9,7 @@ public sealed partial class BzsMessage : BzsComponentBase
     /// Gets or sets the semantic severity of the message.
     /// </summary>
     [Parameter]
-    public BzsMessageSeverity Severity { get; set; } = BzsMessageSeverity.Information;
+    public BzsSeverity Severity { get; set; } = BzsSeverity.Information;
 
     /// <summary>
     /// Gets or sets the optional concise message heading.
@@ -40,6 +40,8 @@ public sealed partial class BzsMessage : BzsComponentBase
                 ["role"] = IsAssertive ? "alert" : "status",
                 ["aria-live"] = IsAssertive ? "assertive" : "polite",
                 ["aria-atomic"] = "true",
+                ["data-bzs-color"] = BzsSeverityNames.Color(Severity),
+                ["data-bzs-glass-control"] = string.Empty,
                 ["data-bzs-message-severity"] = SeverityName,
             };
 

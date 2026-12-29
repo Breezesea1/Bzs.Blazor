@@ -1,0 +1,16 @@
+@inject NavigationManager Navigation
+
+<BzsNavMenu AccessibleName="@L("报表章节", "Report sections")">
+    <BzsNavItem Href="@FragmentLink("sales")" Label="@L("销售", "Sales")" Active="true" />
+    @if (Alternate)
+    {
+        <BzsNavItem Href="@FragmentLink("costs")" Label="@L("费用", "Costs")" Active="false" />
+    }
+</BzsNavMenu>
+<p id="sales">@L("销售", "Sales") · 720</p>
+<p id="costs">@L("费用", "Costs") · 510</p>
+
+@code {
+    private string FragmentLink(string fragment) =>
+        new UriBuilder(Navigation.Uri) { Fragment = fragment }.Uri.AbsoluteUri;
+}

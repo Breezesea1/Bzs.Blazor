@@ -1,9 +1,78 @@
 #nullable enable
+*REMOVED*Bzs.Blazor.BzsButton.Size.get -> Bzs.Blazor.BzsButtonSize
+*REMOVED*Bzs.Blazor.BzsButtonSize
+*REMOVED*Bzs.Blazor.BzsButtonSize.Large = 2 -> Bzs.Blazor.BzsButtonSize
+*REMOVED*Bzs.Blazor.BzsButtonSize.Medium = 1 -> Bzs.Blazor.BzsButtonSize
+*REMOVED*Bzs.Blazor.BzsButtonSize.Small = 0 -> Bzs.Blazor.BzsButtonSize
+*REMOVED*Bzs.Blazor.BzsButtonVariant.Danger = 4 -> Bzs.Blazor.BzsButtonVariant
 *REMOVED*Bzs.Blazor.BzsDateInput<TValue>.CloseFromBrowserAsync() -> System.Threading.Tasks.Task!
+*REMOVED*Bzs.Blazor.BzsMessage.Severity.get -> Bzs.Blazor.BzsMessageSeverity
+*REMOVED*Bzs.Blazor.BzsMessageSeverity
+*REMOVED*Bzs.Blazor.BzsMessageSeverity.Error = 3 -> Bzs.Blazor.BzsMessageSeverity
+*REMOVED*Bzs.Blazor.BzsMessageSeverity.Information = 0 -> Bzs.Blazor.BzsMessageSeverity
+*REMOVED*Bzs.Blazor.BzsMessageSeverity.Success = 1 -> Bzs.Blazor.BzsMessageSeverity
+*REMOVED*Bzs.Blazor.BzsMessageSeverity.Warning = 2 -> Bzs.Blazor.BzsMessageSeverity
 *REMOVED*Bzs.Blazor.BzsMultiSelect<TValue>.CloseFromBrowserAsync() -> System.Threading.Tasks.Task!
 *REMOVED*Bzs.Blazor.BzsSelect<TValue>.CloseFromBrowserAsync() -> System.Threading.Tasks.Task!
+*REMOVED*Bzs.Blazor.BzsSurfaceLevel.Base = 0 -> Bzs.Blazor.BzsSurfaceLevel
+*REMOVED*Bzs.Blazor.BzsSurfaceLevel.Overlay = 3 -> Bzs.Blazor.BzsSurfaceLevel
 *REMOVED*Bzs.Blazor.BzsThemeColors.BzsThemeColors(string! Canvas, string! Surface, string! SurfaceRaised, string! SurfaceInset, string! SurfaceOverlay, string! Text, string! TextMuted, string! Border, string! FocusRing, string! Primary, string! OnPrimary, string! Success, string! Warning, string! Error, string! Info, string! DisabledSurface, string! DisabledText) -> void
 *REMOVED*Bzs.Blazor.BzsThemeColors.Deconstruct(out string! Canvas, out string! Surface, out string! SurfaceRaised, out string! SurfaceInset, out string! SurfaceOverlay, out string! Text, out string! TextMuted, out string! Border, out string! FocusRing, out string! Primary, out string! OnPrimary, out string! Success, out string! Warning, out string! Error, out string! Info, out string! DisabledSurface, out string! DisabledText) -> void
+*REMOVED*Bzs.Blazor.BzsThemeDepth.BzsThemeDepth(string! RaisedShadow, string! InsetShadow, string! OverlayShadow, string! FocusShadow) -> void
+*REMOVED*Bzs.Blazor.BzsThemeDepth.Deconstruct(out string! RaisedShadow, out string! InsetShadow, out string! OverlayShadow, out string! FocusShadow) -> void
+*REMOVED*Bzs.Blazor.BzsThemeDepth.OverlayShadow.get -> string!
+*REMOVED*Bzs.Blazor.BzsThemeDepth.OverlayShadow.init -> void
+*REMOVED*Bzs.Blazor.BzsThemeShape.BzsThemeShape(string! ControlRadius, string! ContainerRadius, string! OverlayRadius, string! BorderWidth) -> void
+*REMOVED*Bzs.Blazor.BzsThemeShape.Deconstruct(out string! ControlRadius, out string! ContainerRadius, out string! OverlayRadius, out string! BorderWidth) -> void
+*REMOVED*Bzs.Blazor.BzsThemeShape.OverlayRadius.get -> string!
+*REMOVED*Bzs.Blazor.BzsThemeShape.OverlayRadius.init -> void
+*REMOVED*Bzs.Blazor.BzsThemeTypography.BzsThemeTypography(string! FontFamily, string! FontSize, string! SmallFontSize, string! LineHeight, string! FontWeightRegular, string! FontWeightMedium, string! FontWeightBold) -> void
+*REMOVED*Bzs.Blazor.BzsThemeTypography.Deconstruct(out string! FontFamily, out string! FontSize, out string! SmallFontSize, out string! LineHeight, out string! FontWeightRegular, out string! FontWeightMedium, out string! FontWeightBold) -> void
+*REMOVED*Bzs.Blazor.BzsToastOptions.Severity.get -> Bzs.Blazor.BzsToastSeverity
+*REMOVED*Bzs.Blazor.BzsToastSeverity
+*REMOVED*Bzs.Blazor.BzsToastSeverity.Error = 3 -> Bzs.Blazor.BzsToastSeverity
+*REMOVED*Bzs.Blazor.BzsToastSeverity.Information = 0 -> Bzs.Blazor.BzsToastSeverity
+*REMOVED*Bzs.Blazor.BzsToastSeverity.Success = 1 -> Bzs.Blazor.BzsToastSeverity
+*REMOVED*Bzs.Blazor.BzsToastSeverity.Warning = 2 -> Bzs.Blazor.BzsToastSeverity
+*REMOVED*Bzs.Blazor.BzsToastSnapshot.BzsToastSnapshot(Bzs.Blazor.BzsToastId id, Bzs.Blazor.BzsToastSeverity severity, string! message, string? title, string? group, string? duplicateKey, System.TimeSpan? duration, bool dismissible, string? accessibleName = null) -> void
+*REMOVED*Bzs.Blazor.BzsToastSnapshot.Severity.get -> Bzs.Blazor.BzsToastSeverity
+Bzs.Blazor.BzsAccordion
+Bzs.Blazor.BzsAccordion.AllowMultiple.get -> bool
+Bzs.Blazor.BzsAccordion.AllowMultiple.set -> void
+Bzs.Blazor.BzsAccordion.BzsAccordion() -> void
+Bzs.Blazor.BzsAccordion.ExpandedIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Bzs.Blazor.BzsAccordion.ExpandedIds.set -> void
+Bzs.Blazor.BzsAccordion.ExpandedIdsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyCollection<string!>!>
+Bzs.Blazor.BzsAccordion.ExpandedIdsChanged.set -> void
+Bzs.Blazor.BzsAccordion.HeadingLevel.get -> int
+Bzs.Blazor.BzsAccordion.HeadingLevel.set -> void
+Bzs.Blazor.BzsAccordion.Items.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsAccordionSection!>!
+Bzs.Blazor.BzsAccordion.Items.set -> void
+Bzs.Blazor.BzsAccordion.SectionContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Bzs.Blazor.BzsAccordionSection!>?
+Bzs.Blazor.BzsAccordion.SectionContent.set -> void
+Bzs.Blazor.BzsAccordionSection
+Bzs.Blazor.BzsAccordionSection.<Clone>$() -> Bzs.Blazor.BzsAccordionSection!
+Bzs.Blazor.BzsAccordionSection.BzsAccordionSection(string! Id, string! Label, bool Disabled = false) -> void
+Bzs.Blazor.BzsAccordionSection.Deconstruct(out string! Id, out string! Label, out bool Disabled) -> void
+Bzs.Blazor.BzsAccordionSection.Disabled.get -> bool
+Bzs.Blazor.BzsAccordionSection.Disabled.init -> void
+Bzs.Blazor.BzsAccordionSection.Equals(Bzs.Blazor.BzsAccordionSection? other) -> bool
+Bzs.Blazor.BzsAccordionSection.Id.get -> string!
+Bzs.Blazor.BzsAccordionSection.Id.init -> void
+Bzs.Blazor.BzsAccordionSection.Label.get -> string!
+Bzs.Blazor.BzsAccordionSection.Label.init -> void
+Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsAspect.Photo = 2 -> Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsAspect.Portrait = 4 -> Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsAspect.Square = 0 -> Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsAspect.Standard = 1 -> Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsAspect.Widescreen = 3 -> Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsAspectRatio
+Bzs.Blazor.BzsAspectRatio.BzsAspectRatio() -> void
+Bzs.Blazor.BzsAspectRatio.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsAspectRatio.ChildContent.set -> void
+Bzs.Blazor.BzsAspectRatio.Ratio.get -> Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsAspectRatio.Ratio.set -> void
 Bzs.Blazor.BzsAutocomplete<TValue>
 Bzs.Blazor.BzsAutocomplete<TValue>.BzsAutocomplete() -> void
 Bzs.Blazor.BzsAutocomplete<TValue>.ClearText.get -> string?
@@ -58,16 +127,12 @@ Bzs.Blazor.BzsAvatar.Name.get -> string?
 Bzs.Blazor.BzsAvatar.Name.set -> void
 Bzs.Blazor.BzsAvatar.Shape.get -> Bzs.Blazor.BzsAvatarShape
 Bzs.Blazor.BzsAvatar.Shape.set -> void
-Bzs.Blazor.BzsAvatar.Size.get -> Bzs.Blazor.BzsAvatarSize
+Bzs.Blazor.BzsAvatar.Size.get -> Bzs.Blazor.BzsSize
 Bzs.Blazor.BzsAvatar.Size.set -> void
 Bzs.Blazor.BzsAvatarShape
 Bzs.Blazor.BzsAvatarShape.Circle = 0 -> Bzs.Blazor.BzsAvatarShape
 Bzs.Blazor.BzsAvatarShape.Rounded = 1 -> Bzs.Blazor.BzsAvatarShape
 Bzs.Blazor.BzsAvatarShape.Square = 2 -> Bzs.Blazor.BzsAvatarShape
-Bzs.Blazor.BzsAvatarSize
-Bzs.Blazor.BzsAvatarSize.Large = 2 -> Bzs.Blazor.BzsAvatarSize
-Bzs.Blazor.BzsAvatarSize.Medium = 1 -> Bzs.Blazor.BzsAvatarSize
-Bzs.Blazor.BzsAvatarSize.Small = 0 -> Bzs.Blazor.BzsAvatarSize
 Bzs.Blazor.BzsBadge
 Bzs.Blazor.BzsBadge.AccessibleName.get -> string?
 Bzs.Blazor.BzsBadge.AccessibleName.set -> void
@@ -78,7 +143,7 @@ Bzs.Blazor.BzsBadge.Count.get -> int?
 Bzs.Blazor.BzsBadge.Count.set -> void
 Bzs.Blazor.BzsBadge.Maximum.get -> int
 Bzs.Blazor.BzsBadge.Maximum.set -> void
-Bzs.Blazor.BzsBadge.Severity.get -> Bzs.Blazor.BzsMessageSeverity
+Bzs.Blazor.BzsBadge.Severity.get -> Bzs.Blazor.BzsSeverity
 Bzs.Blazor.BzsBadge.Severity.set -> void
 Bzs.Blazor.BzsBadge.ShowZero.get -> bool
 Bzs.Blazor.BzsBadge.ShowZero.set -> void
@@ -99,6 +164,64 @@ Bzs.Blazor.BzsBreadcrumbs.Items.get -> System.Collections.Generic.IReadOnlyList<
 Bzs.Blazor.BzsBreadcrumbs.Items.set -> void
 Bzs.Blazor.BzsBreadcrumbs.SeparatorContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Bzs.Blazor.BzsBreadcrumbs.SeparatorContent.set -> void
+Bzs.Blazor.BzsButton.Color.get -> Bzs.Blazor.BzsColor?
+Bzs.Blazor.BzsButton.Color.set -> void
+Bzs.Blazor.BzsButton.Density.get -> Bzs.Blazor.BzsDensity?
+Bzs.Blazor.BzsButton.Density.set -> void
+Bzs.Blazor.BzsButton.Material.get -> Bzs.Blazor.BzsMaterial?
+Bzs.Blazor.BzsButton.Material.set -> void
+Bzs.Blazor.BzsButton.Shape.get -> Bzs.Blazor.BzsShape?
+Bzs.Blazor.BzsButton.Shape.set -> void
+Bzs.Blazor.BzsButton.Size.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsButtonGroup
+Bzs.Blazor.BzsButtonGroup.AccessibleName.get -> string?
+Bzs.Blazor.BzsButtonGroup.AccessibleName.set -> void
+Bzs.Blazor.BzsButtonGroup.BzsButtonGroup() -> void
+Bzs.Blazor.BzsButtonGroup.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsButtonGroup.ChildContent.set -> void
+Bzs.Blazor.BzsCard
+Bzs.Blazor.BzsCard.Actions.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsCard.Actions.set -> void
+Bzs.Blazor.BzsCard.BzsCard() -> void
+Bzs.Blazor.BzsCard.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsCard.ChildContent.set -> void
+Bzs.Blazor.BzsCard.HeaderContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsCard.HeaderContent.set -> void
+Bzs.Blazor.BzsCard.Title.get -> string?
+Bzs.Blazor.BzsCard.Title.set -> void
+Bzs.Blazor.BzsCarousel
+Bzs.Blazor.BzsCarousel.AccessibleName.get -> string?
+Bzs.Blazor.BzsCarousel.AccessibleName.set -> void
+Bzs.Blazor.BzsCarousel.BzsCarousel() -> void
+Bzs.Blazor.BzsCarousel.CurrentId.get -> string?
+Bzs.Blazor.BzsCarousel.CurrentId.set -> void
+Bzs.Blazor.BzsCarousel.CurrentIdChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.BzsCarousel.CurrentIdChanged.set -> void
+Bzs.Blazor.BzsCarousel.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsCarousel.EmptyContent.set -> void
+Bzs.Blazor.BzsCarousel.ItemContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Bzs.Blazor.BzsCarouselItem!>?
+Bzs.Blazor.BzsCarousel.ItemContent.set -> void
+Bzs.Blazor.BzsCarousel.Items.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsCarouselItem!>!
+Bzs.Blazor.BzsCarousel.Items.set -> void
+Bzs.Blazor.BzsCarousel.Ratio.get -> Bzs.Blazor.BzsAspect
+Bzs.Blazor.BzsCarousel.Ratio.set -> void
+Bzs.Blazor.BzsCarouselItem
+Bzs.Blazor.BzsCarouselItem.<Clone>$() -> Bzs.Blazor.BzsCarouselItem!
+Bzs.Blazor.BzsCarouselItem.BzsCarouselItem(string! Id, string! Label) -> void
+Bzs.Blazor.BzsCarouselItem.Deconstruct(out string! Id, out string! Label) -> void
+Bzs.Blazor.BzsCarouselItem.Equals(Bzs.Blazor.BzsCarouselItem? other) -> bool
+Bzs.Blazor.BzsCarouselItem.Id.get -> string!
+Bzs.Blazor.BzsCarouselItem.Id.init -> void
+Bzs.Blazor.BzsCarouselItem.Label.get -> string!
+Bzs.Blazor.BzsCarouselItem.Label.init -> void
+Bzs.Blazor.BzsCascader
+Bzs.Blazor.BzsCascader.BzsCascader() -> void
+Bzs.Blazor.BzsCascader.LevelLabels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Bzs.Blazor.BzsCascader.LevelLabels.set -> void
+Bzs.Blazor.BzsCascader.OptionsProvider.get -> System.Func<System.Collections.Generic.IReadOnlyList<string!>!, System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsSelectOption<string!>!>!>>?
+Bzs.Blazor.BzsCascader.OptionsProvider.set -> void
+Bzs.Blazor.BzsCascader.RootOptions.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsSelectOption<string!>!>!
+Bzs.Blazor.BzsCascader.RootOptions.set -> void
 Bzs.Blazor.BzsChip
 Bzs.Blazor.BzsChip.BzsChip() -> void
 Bzs.Blazor.BzsChip.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
@@ -121,6 +244,78 @@ Bzs.Blazor.BzsChip.SelectedChanged.get -> Microsoft.AspNetCore.Components.EventC
 Bzs.Blazor.BzsChip.SelectedChanged.set -> void
 Bzs.Blazor.BzsChip.StartIcon.get -> Bzs.Blazor.BzsIconData?
 Bzs.Blazor.BzsChip.StartIcon.set -> void
+Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsColor.Error = 4 -> Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsColor.Info = 5 -> Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsColor.Neutral = 1 -> Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsColor.Primary = 0 -> Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsColor.Success = 2 -> Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsColor.Warning = 3 -> Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsColorPicker
+Bzs.Blazor.BzsColorPicker.BzsColorPicker() -> void
+Bzs.Blazor.BzsColorPicker.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsColorPicker.Swatches.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsColorSwatch!>!
+Bzs.Blazor.BzsColorPicker.Swatches.set -> void
+Bzs.Blazor.BzsColorSwatch
+Bzs.Blazor.BzsColorSwatch.<Clone>$() -> Bzs.Blazor.BzsColorSwatch!
+Bzs.Blazor.BzsColorSwatch.BzsColorSwatch(string! Label, string! Value) -> void
+Bzs.Blazor.BzsColorSwatch.Deconstruct(out string! Label, out string! Value) -> void
+Bzs.Blazor.BzsColorSwatch.Equals(Bzs.Blazor.BzsColorSwatch? other) -> bool
+Bzs.Blazor.BzsColorSwatch.Label.get -> string!
+Bzs.Blazor.BzsColorSwatch.Label.init -> void
+Bzs.Blazor.BzsColorSwatch.Value.get -> string!
+Bzs.Blazor.BzsColorSwatch.Value.init -> void
+Bzs.Blazor.BzsCommand
+Bzs.Blazor.BzsCommand.<Clone>$() -> Bzs.Blazor.BzsCommand!
+Bzs.Blazor.BzsCommand.BzsCommand(string! Id, string! Label, string? Description = null, string? Keywords = null, bool Disabled = false) -> void
+Bzs.Blazor.BzsCommand.Deconstruct(out string! Id, out string! Label, out string? Description, out string? Keywords, out bool Disabled) -> void
+Bzs.Blazor.BzsCommand.Description.get -> string?
+Bzs.Blazor.BzsCommand.Description.init -> void
+Bzs.Blazor.BzsCommand.Disabled.get -> bool
+Bzs.Blazor.BzsCommand.Disabled.init -> void
+Bzs.Blazor.BzsCommand.Equals(Bzs.Blazor.BzsCommand? other) -> bool
+Bzs.Blazor.BzsCommand.Id.get -> string!
+Bzs.Blazor.BzsCommand.Id.init -> void
+Bzs.Blazor.BzsCommand.Keywords.get -> string?
+Bzs.Blazor.BzsCommand.Keywords.init -> void
+Bzs.Blazor.BzsCommand.Label.get -> string!
+Bzs.Blazor.BzsCommand.Label.init -> void
+Bzs.Blazor.BzsCommandPalette
+Bzs.Blazor.BzsCommandPalette.BzsCommandPalette() -> void
+Bzs.Blazor.BzsCommandPalette.CommandInvoked.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.BzsCommandPalette.CommandInvoked.set -> void
+Bzs.Blazor.BzsCommandPalette.Commands.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsCommand!>!
+Bzs.Blazor.BzsCommandPalette.Commands.set -> void
+Bzs.Blazor.BzsCommandPalette.EnableShortcut.get -> bool
+Bzs.Blazor.BzsCommandPalette.EnableShortcut.set -> void
+Bzs.Blazor.BzsCommandPalette.Open.get -> bool
+Bzs.Blazor.BzsCommandPalette.Open.set -> void
+Bzs.Blazor.BzsCommandPalette.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Bzs.Blazor.BzsCommandPalette.OpenChanged.set -> void
+Bzs.Blazor.BzsCommandPalette.Title.get -> string?
+Bzs.Blazor.BzsCommandPalette.Title.set -> void
+Bzs.Blazor.BzsConfirmation
+Bzs.Blazor.BzsConfirmation.BzsConfirmation() -> void
+Bzs.Blazor.BzsConfirmation.Options.get -> Bzs.Blazor.BzsConfirmationOptions!
+Bzs.Blazor.BzsConfirmation.Options.set -> void
+Bzs.Blazor.BzsConfirmationExtensions
+Bzs.Blazor.BzsConfirmationOptions
+Bzs.Blazor.BzsConfirmationOptions.<Clone>$() -> Bzs.Blazor.BzsConfirmationOptions!
+Bzs.Blazor.BzsConfirmationOptions.Appearance.get -> Bzs.Blazor.BzsThemeOverrides?
+Bzs.Blazor.BzsConfirmationOptions.Appearance.init -> void
+Bzs.Blazor.BzsConfirmationOptions.BzsConfirmationOptions(string! Title, string! Message) -> void
+Bzs.Blazor.BzsConfirmationOptions.CancelText.get -> string?
+Bzs.Blazor.BzsConfirmationOptions.CancelText.init -> void
+Bzs.Blazor.BzsConfirmationOptions.Color.get -> Bzs.Blazor.BzsColor
+Bzs.Blazor.BzsConfirmationOptions.Color.init -> void
+Bzs.Blazor.BzsConfirmationOptions.ConfirmText.get -> string?
+Bzs.Blazor.BzsConfirmationOptions.ConfirmText.init -> void
+Bzs.Blazor.BzsConfirmationOptions.Deconstruct(out string! Title, out string! Message) -> void
+Bzs.Blazor.BzsConfirmationOptions.Equals(Bzs.Blazor.BzsConfirmationOptions? other) -> bool
+Bzs.Blazor.BzsConfirmationOptions.Message.get -> string!
+Bzs.Blazor.BzsConfirmationOptions.Message.init -> void
+Bzs.Blazor.BzsConfirmationOptions.Title.get -> string!
+Bzs.Blazor.BzsConfirmationOptions.Title.init -> void
 Bzs.Blazor.BzsContextMenu
 Bzs.Blazor.BzsContextMenu.AccessibleName.get -> string?
 Bzs.Blazor.BzsContextMenu.AccessibleName.set -> void
@@ -153,21 +348,21 @@ Bzs.Blazor.BzsDataGrid<TItem>.ChildContent.get -> Microsoft.AspNetCore.Component
 Bzs.Blazor.BzsDataGrid<TItem>.ChildContent.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ClearAllFiltersText.get -> string?
 Bzs.Blazor.BzsDataGrid<TItem>.ClearAllFiltersText.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.ClientFiltering.get -> bool
-Bzs.Blazor.BzsDataGrid<TItem>.ClientFiltering.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ColumnChooserText.get -> string?
 Bzs.Blazor.BzsDataGrid<TItem>.ColumnChooserText.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.ColumnResized.get -> Microsoft.AspNetCore.Components.EventCallback<Bzs.Blazor.BzsDataGridColumnResizeEventArgs!>
-Bzs.Blazor.BzsDataGrid<TItem>.ColumnResized.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.CompactPagination.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.CompactPagination.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.Density.get -> Bzs.Blazor.BzsDataGridDensity
+Bzs.Blazor.BzsDataGrid<TItem>.CsvExportFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Bzs.Blazor.BzsDataGrid<TItem>.CsvExportFailed.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.Density.get -> Bzs.Blazor.BzsDensity?
 Bzs.Blazor.BzsDataGrid<TItem>.Density.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.DetailRowsExpanded.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.DetailRowsExpanded.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.DetailTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
 Bzs.Blazor.BzsDataGrid<TItem>.DetailTemplate.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsDataGrid<TItem>.Editing.get -> Bzs.Blazor.BzsDataGridEditing<TItem>?
+Bzs.Blazor.BzsDataGrid<TItem>.Editing.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.EmptyTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Bzs.Blazor.BzsDataGrid<TItem>.EmptyTemplate.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.EmptyText.get -> string?
@@ -182,20 +377,27 @@ Bzs.Blazor.BzsDataGrid<TItem>.ExpandedItemKeys.get -> System.Collections.Generic
 Bzs.Blazor.BzsDataGrid<TItem>.ExpandedItemKeys.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ExpandedItemKeysChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<object?>!>
 Bzs.Blazor.BzsDataGrid<TItem>.ExpandedItemKeysChanged.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.Filters.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridFilter!>!
-Bzs.Blazor.BzsDataGrid<TItem>.Filters.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.FiltersChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridFilter!>!>
-Bzs.Blazor.BzsDataGrid<TItem>.FiltersChanged.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.HiddenColumnKeys.get -> System.Collections.Generic.IReadOnlyList<string!>!
-Bzs.Blazor.BzsDataGrid<TItem>.HiddenColumnKeys.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.HiddenColumnKeysChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<string!>!>
-Bzs.Blazor.BzsDataGrid<TItem>.HiddenColumnKeysChanged.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.ExpandedTreeItemKeys.get -> System.Collections.Generic.IReadOnlyList<object?>!
+Bzs.Blazor.BzsDataGrid<TItem>.ExpandedTreeItemKeys.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.ExpandedTreeItemKeysChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<object?>!>
+Bzs.Blazor.BzsDataGrid<TItem>.ExpandedTreeItemKeysChanged.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.ExportCsvAsync(Bzs.Blazor.BzsDataGridCsvScope scope, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<string!>!
+Bzs.Blazor.BzsDataGrid<TItem>.FreezableColumns.get -> bool
+Bzs.Blazor.BzsDataGrid<TItem>.FreezableColumns.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.Grouping.get -> Bzs.Blazor.BzsDataGridGrouping<TItem>?
+Bzs.Blazor.BzsDataGrid<TItem>.Grouping.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ItemKey.get -> System.Func<TItem, object?>?
 Bzs.Blazor.BzsDataGrid<TItem>.ItemKey.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ItemKeyComparer.get -> System.Collections.Generic.IEqualityComparer<object?>?
 Bzs.Blazor.BzsDataGrid<TItem>.ItemKeyComparer.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>?
 Bzs.Blazor.BzsDataGrid<TItem>.Items.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.KeyboardNavigation.get -> bool
+Bzs.Blazor.BzsDataGrid<TItem>.KeyboardNavigation.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.Layout.get -> Bzs.Blazor.BzsGridLayout?
+Bzs.Blazor.BzsDataGrid<TItem>.Layout.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.LayoutChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Bzs.Blazor.BzsGridLayout!>
+Bzs.Blazor.BzsDataGrid<TItem>.LayoutChanged.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.Loading.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.Loading.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.LoadingTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment?
@@ -204,14 +406,6 @@ Bzs.Blazor.BzsDataGrid<TItem>.LoadingText.get -> string?
 Bzs.Blazor.BzsDataGrid<TItem>.LoadingText.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.MultiSort.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.MultiSort.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.Page.get -> int
-Bzs.Blazor.BzsDataGrid<TItem>.Page.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.PageChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
-Bzs.Blazor.BzsDataGrid<TItem>.PageChanged.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.PageSize.get -> int
-Bzs.Blazor.BzsDataGrid<TItem>.PageSize.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.PageSizeChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
-Bzs.Blazor.BzsDataGrid<TItem>.PageSizeChanged.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.PageSizeOptions.get -> System.Collections.Generic.IReadOnlyList<int>!
 Bzs.Blazor.BzsDataGrid<TItem>.PageSizeOptions.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.PageSizeText.get -> string?
@@ -222,8 +416,20 @@ Bzs.Blazor.BzsDataGrid<TItem>.Provider.get -> Bzs.Blazor.IBzsDataGridProvider<TI
 Bzs.Blazor.BzsDataGrid<TItem>.Provider.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ProviderFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
 Bzs.Blazor.BzsDataGrid<TItem>.ProviderFailed.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.Query.get -> Bzs.Blazor.BzsGridQuery?
+Bzs.Blazor.BzsDataGrid<TItem>.Query.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.QueryChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Bzs.Blazor.BzsGridQuery!>
+Bzs.Blazor.BzsDataGrid<TItem>.QueryChanged.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.RangeSelection.get -> bool
+Bzs.Blazor.BzsDataGrid<TItem>.RangeSelection.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.RangeSelectionFailed.get -> Microsoft.AspNetCore.Components.EventCallback<System.Exception!>
+Bzs.Blazor.BzsDataGrid<TItem>.RangeSelectionFailed.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.RefreshAsync() -> System.Threading.Tasks.Task!
+Bzs.Blazor.BzsDataGrid<TItem>.ReorderableColumns.get -> bool
+Bzs.Blazor.BzsDataGrid<TItem>.ReorderableColumns.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.ReportColumnMovedAsync(string! columnKey, string! targetColumnKey) -> System.Threading.Tasks.Task!
 Bzs.Blazor.BzsDataGrid<TItem>.ReportColumnResizedAsync(string! columnKey, double width) -> System.Threading.Tasks.Task!
+Bzs.Blazor.BzsDataGrid<TItem>.ReportViewportAsync(int firstVisibleRow, int visibleRowCount, int generation) -> System.Threading.Tasks.Task!
 Bzs.Blazor.BzsDataGrid<TItem>.ResizableColumns.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.ResizableColumns.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.RetryText.get -> string?
@@ -236,28 +442,20 @@ Bzs.Blazor.BzsDataGrid<TItem>.RowClick.get -> Microsoft.AspNetCore.Components.Ev
 Bzs.Blazor.BzsDataGrid<TItem>.RowClick.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.RowClickable.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.RowClickable.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SearchText.get -> string?
-Bzs.Blazor.BzsDataGrid<TItem>.SearchText.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SearchTextChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
-Bzs.Blazor.BzsDataGrid<TItem>.SearchTextChanged.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.SearchTextLabel.get -> string?
 Bzs.Blazor.BzsDataGrid<TItem>.SearchTextLabel.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.SelectAllText.get -> string?
 Bzs.Blazor.BzsDataGrid<TItem>.SelectAllText.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItem.get -> TItem?
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItem.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItemChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TItem?>
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItemChanged.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItems.get -> System.Collections.Generic.IReadOnlyList<TItem>!
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItems.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItemsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<TItem>!>
-Bzs.Blazor.BzsDataGrid<TItem>.SelectedItemsChanged.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.Selection.get -> Bzs.Blazor.BzsGridSelection<TItem>?
+Bzs.Blazor.BzsDataGrid<TItem>.Selection.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.SelectionChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Bzs.Blazor.BzsGridSelection<TItem>!>
+Bzs.Blazor.BzsDataGrid<TItem>.SelectionChanged.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.SelectionColumnText.get -> string?
 Bzs.Blazor.BzsDataGrid<TItem>.SelectionColumnText.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SelectionMode.get -> Bzs.Blazor.BzsDataGridSelectionMode
-Bzs.Blazor.BzsDataGrid<TItem>.SelectionMode.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ShowColumnChooser.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.ShowColumnChooser.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.ShowCsvExport.get -> bool
+Bzs.Blazor.BzsDataGrid<TItem>.ShowCsvExport.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ShowFilterSummary.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.ShowFilterSummary.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ShowPageSizeSelector.get -> bool
@@ -270,20 +468,18 @@ Bzs.Blazor.BzsDataGrid<TItem>.ShowSearch.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.ShowSearch.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ShowSelectAll.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.ShowSelectAll.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.Sort.get -> Bzs.Blazor.BzsDataGridSort?
-Bzs.Blazor.BzsDataGrid<TItem>.Sort.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SortChanged.get -> Microsoft.AspNetCore.Components.EventCallback<Bzs.Blazor.BzsDataGridSort?>
-Bzs.Blazor.BzsDataGrid<TItem>.SortChanged.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.Sorts.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridSort!>!
-Bzs.Blazor.BzsDataGrid<TItem>.Sorts.set -> void
-Bzs.Blazor.BzsDataGrid<TItem>.SortsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridSort!>!>
-Bzs.Blazor.BzsDataGrid<TItem>.SortsChanged.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.StickyHeader.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.StickyHeader.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.Striped.get -> bool
 Bzs.Blazor.BzsDataGrid<TItem>.Striped.set -> void
 Bzs.Blazor.BzsDataGrid<TItem>.ToolbarContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Bzs.Blazor.BzsDataGrid<TItem>.ToolbarContent.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.ToolbarMaterial.get -> Bzs.Blazor.BzsMaterial?
+Bzs.Blazor.BzsDataGrid<TItem>.ToolbarMaterial.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.TreeChildren.get -> System.Func<TItem, System.Collections.Generic.IReadOnlyList<TItem>?>?
+Bzs.Blazor.BzsDataGrid<TItem>.TreeChildren.set -> void
+Bzs.Blazor.BzsDataGrid<TItem>.Virtualization.get -> Bzs.Blazor.BzsGridVirtualization?
+Bzs.Blazor.BzsDataGrid<TItem>.Virtualization.set -> void
 Bzs.Blazor.BzsDataGridAggregate
 Bzs.Blazor.BzsDataGridAggregate.Average = 3 -> Bzs.Blazor.BzsDataGridAggregate
 Bzs.Blazor.BzsDataGridAggregate.Count = 1 -> Bzs.Blazor.BzsDataGridAggregate
@@ -295,6 +491,21 @@ Bzs.Blazor.BzsDataGridAlignment
 Bzs.Blazor.BzsDataGridAlignment.Center = 1 -> Bzs.Blazor.BzsDataGridAlignment
 Bzs.Blazor.BzsDataGridAlignment.End = 2 -> Bzs.Blazor.BzsDataGridAlignment
 Bzs.Blazor.BzsDataGridAlignment.Start = 0 -> Bzs.Blazor.BzsDataGridAlignment
+Bzs.Blazor.BzsDataGridBatchOutcome
+Bzs.Blazor.BzsDataGridBatchOutcome.<Clone>$() -> Bzs.Blazor.BzsDataGridBatchOutcome!
+Bzs.Blazor.BzsDataGridBatchOutcome.BzsDataGridBatchOutcome(object! ItemKey, Bzs.Blazor.BzsDataGridBatchStatus Status, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridEditError!>? Errors = null) -> void
+Bzs.Blazor.BzsDataGridBatchOutcome.Deconstruct(out object! ItemKey, out Bzs.Blazor.BzsDataGridBatchStatus Status, out System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridEditError!>? Errors) -> void
+Bzs.Blazor.BzsDataGridBatchOutcome.Equals(Bzs.Blazor.BzsDataGridBatchOutcome? other) -> bool
+Bzs.Blazor.BzsDataGridBatchOutcome.Errors.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridEditError!>?
+Bzs.Blazor.BzsDataGridBatchOutcome.Errors.init -> void
+Bzs.Blazor.BzsDataGridBatchOutcome.ItemKey.get -> object!
+Bzs.Blazor.BzsDataGridBatchOutcome.ItemKey.init -> void
+Bzs.Blazor.BzsDataGridBatchOutcome.Status.get -> Bzs.Blazor.BzsDataGridBatchStatus
+Bzs.Blazor.BzsDataGridBatchOutcome.Status.init -> void
+Bzs.Blazor.BzsDataGridBatchStatus
+Bzs.Blazor.BzsDataGridBatchStatus.Accepted = 0 -> Bzs.Blazor.BzsDataGridBatchStatus
+Bzs.Blazor.BzsDataGridBatchStatus.Conflict = 1 -> Bzs.Blazor.BzsDataGridBatchStatus
+Bzs.Blazor.BzsDataGridBatchStatus.Failed = 2 -> Bzs.Blazor.BzsDataGridBatchStatus
 Bzs.Blazor.BzsDataGridBooleanFilter
 Bzs.Blazor.BzsDataGridBooleanFilter.BzsDataGridBooleanFilter(string! columnKey, bool value) -> void
 Bzs.Blazor.BzsDataGridBooleanFilter.Value.get -> bool
@@ -314,6 +525,10 @@ Bzs.Blazor.BzsDataGridColumn<TItem>.BzsDataGridColumn() -> void
 Bzs.Blazor.BzsDataGridColumn<TItem>.CellTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
 Bzs.Blazor.BzsDataGridColumn<TItem>.CellTemplate.set -> void
 Bzs.Blazor.BzsDataGridColumn<TItem>.Dispose() -> void
+Bzs.Blazor.BzsDataGridColumn<TItem>.EditorTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Bzs.Blazor.BzsDataGridEditorContext<TItem>!>?
+Bzs.Blazor.BzsDataGridColumn<TItem>.EditorTemplate.set -> void
+Bzs.Blazor.BzsDataGridColumn<TItem>.ExportTextSelector.get -> System.Func<TItem, string?>?
+Bzs.Blazor.BzsDataGridColumn<TItem>.ExportTextSelector.set -> void
 Bzs.Blazor.BzsDataGridColumn<TItem>.FilterChoices.get -> System.Collections.Generic.IReadOnlyList<string!>!
 Bzs.Blazor.BzsDataGridColumn<TItem>.FilterChoices.set -> void
 Bzs.Blazor.BzsDataGridColumn<TItem>.FilterKind.get -> Bzs.Blazor.BzsDataGridFilterKind
@@ -350,10 +565,6 @@ Bzs.Blazor.BzsDataGridColumn<TItem>.Visible.get -> bool
 Bzs.Blazor.BzsDataGridColumn<TItem>.Visible.set -> void
 Bzs.Blazor.BzsDataGridColumn<TItem>.Width.get -> string?
 Bzs.Blazor.BzsDataGridColumn<TItem>.Width.set -> void
-Bzs.Blazor.BzsDataGridColumnResizeEventArgs
-Bzs.Blazor.BzsDataGridColumnResizeEventArgs.BzsDataGridColumnResizeEventArgs(string! columnKey, double width) -> void
-Bzs.Blazor.BzsDataGridColumnResizeEventArgs.ColumnKey.get -> string!
-Bzs.Blazor.BzsDataGridColumnResizeEventArgs.Width.get -> double
 Bzs.Blazor.BzsDataGridColumnSticky
 Bzs.Blazor.BzsDataGridColumnSticky.End = 2 -> Bzs.Blazor.BzsDataGridColumnSticky
 Bzs.Blazor.BzsDataGridColumnSticky.None = 0 -> Bzs.Blazor.BzsDataGridColumnSticky
@@ -365,13 +576,62 @@ Bzs.Blazor.BzsDataGridComparisonOperator.GreaterThanOrEqual = 5 -> Bzs.Blazor.Bz
 Bzs.Blazor.BzsDataGridComparisonOperator.LessThan = 2 -> Bzs.Blazor.BzsDataGridComparisonOperator
 Bzs.Blazor.BzsDataGridComparisonOperator.LessThanOrEqual = 3 -> Bzs.Blazor.BzsDataGridComparisonOperator
 Bzs.Blazor.BzsDataGridComparisonOperator.NotEquals = 1 -> Bzs.Blazor.BzsDataGridComparisonOperator
+Bzs.Blazor.BzsDataGridCsvScope
+Bzs.Blazor.BzsDataGridCsvScope.CurrentView = 0 -> Bzs.Blazor.BzsDataGridCsvScope
+Bzs.Blazor.BzsDataGridCsvScope.FullQuery = 1 -> Bzs.Blazor.BzsDataGridCsvScope
 Bzs.Blazor.BzsDataGridDateFilter
 Bzs.Blazor.BzsDataGridDateFilter.BzsDataGridDateFilter(string! columnKey, System.DateOnly value, Bzs.Blazor.BzsDataGridComparisonOperator operator = Bzs.Blazor.BzsDataGridComparisonOperator.Equals) -> void
 Bzs.Blazor.BzsDataGridDateFilter.Operator.get -> Bzs.Blazor.BzsDataGridComparisonOperator
 Bzs.Blazor.BzsDataGridDateFilter.Value.get -> System.DateOnly
-Bzs.Blazor.BzsDataGridDensity
-Bzs.Blazor.BzsDataGridDensity.Comfortable = 1 -> Bzs.Blazor.BzsDataGridDensity
-Bzs.Blazor.BzsDataGridDensity.Compact = 0 -> Bzs.Blazor.BzsDataGridDensity
+Bzs.Blazor.BzsDataGridEditChange<TItem>
+Bzs.Blazor.BzsDataGridEditChange<TItem>.<Clone>$() -> Bzs.Blazor.BzsDataGridEditChange<TItem>!
+Bzs.Blazor.BzsDataGridEditChange<TItem>.BzsDataGridEditChange(object! ItemKey, TItem OriginalItem, System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Values) -> void
+Bzs.Blazor.BzsDataGridEditChange<TItem>.Deconstruct(out object! ItemKey, out TItem OriginalItem, out System.Collections.Generic.IReadOnlyDictionary<string!, object?>! Values) -> void
+Bzs.Blazor.BzsDataGridEditChange<TItem>.Equals(Bzs.Blazor.BzsDataGridEditChange<TItem>? other) -> bool
+Bzs.Blazor.BzsDataGridEditChange<TItem>.ItemKey.get -> object!
+Bzs.Blazor.BzsDataGridEditChange<TItem>.ItemKey.init -> void
+Bzs.Blazor.BzsDataGridEditChange<TItem>.OriginalItem.get -> TItem
+Bzs.Blazor.BzsDataGridEditChange<TItem>.OriginalItem.init -> void
+Bzs.Blazor.BzsDataGridEditChange<TItem>.Values.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object?>!
+Bzs.Blazor.BzsDataGridEditChange<TItem>.Values.init -> void
+Bzs.Blazor.BzsDataGridEditError
+Bzs.Blazor.BzsDataGridEditError.<Clone>$() -> Bzs.Blazor.BzsDataGridEditError!
+Bzs.Blazor.BzsDataGridEditError.BzsDataGridEditError(string? ColumnKey, string! Message) -> void
+Bzs.Blazor.BzsDataGridEditError.ColumnKey.get -> string?
+Bzs.Blazor.BzsDataGridEditError.ColumnKey.init -> void
+Bzs.Blazor.BzsDataGridEditError.Deconstruct(out string? ColumnKey, out string! Message) -> void
+Bzs.Blazor.BzsDataGridEditError.Equals(Bzs.Blazor.BzsDataGridEditError? other) -> bool
+Bzs.Blazor.BzsDataGridEditError.Message.get -> string!
+Bzs.Blazor.BzsDataGridEditError.Message.init -> void
+Bzs.Blazor.BzsDataGridEditMode
+Bzs.Blazor.BzsDataGridEditMode.Batch = 2 -> Bzs.Blazor.BzsDataGridEditMode
+Bzs.Blazor.BzsDataGridEditMode.Cell = 0 -> Bzs.Blazor.BzsDataGridEditMode
+Bzs.Blazor.BzsDataGridEditMode.Row = 1 -> Bzs.Blazor.BzsDataGridEditMode
+Bzs.Blazor.BzsDataGridEditResult
+Bzs.Blazor.BzsDataGridEditResult.<Clone>$() -> Bzs.Blazor.BzsDataGridEditResult!
+Bzs.Blazor.BzsDataGridEditResult.BzsDataGridEditResult() -> void
+Bzs.Blazor.BzsDataGridEditResult.BzsDataGridEditResult(System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridEditError!>! errors) -> void
+Bzs.Blazor.BzsDataGridEditResult.Equals(Bzs.Blazor.BzsDataGridEditResult? other) -> bool
+Bzs.Blazor.BzsDataGridEditResult.Errors.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridEditError!>!
+Bzs.Blazor.BzsDataGridEditing<TItem>
+Bzs.Blazor.BzsDataGridEditing<TItem>.<Clone>$() -> Bzs.Blazor.BzsDataGridEditing<TItem>!
+Bzs.Blazor.BzsDataGridEditing<TItem>.BzsDataGridEditing() -> void
+Bzs.Blazor.BzsDataGridEditing<TItem>.Equals(Bzs.Blazor.BzsDataGridEditing<TItem>? other) -> bool
+Bzs.Blazor.BzsDataGridEditing<TItem>.Mode.get -> Bzs.Blazor.BzsDataGridEditMode
+Bzs.Blazor.BzsDataGridEditing<TItem>.Mode.init -> void
+Bzs.Blazor.BzsDataGridEditing<TItem>.SaveAsync.get -> System.Func<Bzs.Blazor.BzsDataGridEditChange<TItem>!, System.Threading.CancellationToken, System.Threading.Tasks.Task<Bzs.Blazor.BzsDataGridEditResult!>!>?
+Bzs.Blazor.BzsDataGridEditing<TItem>.SaveAsync.init -> void
+Bzs.Blazor.BzsDataGridEditing<TItem>.SaveBatchAsync.get -> System.Func<System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridEditChange<TItem>!>!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridBatchOutcome!>!>!>?
+Bzs.Blazor.BzsDataGridEditing<TItem>.SaveBatchAsync.init -> void
+Bzs.Blazor.BzsDataGridEditing<TItem>.Validate.get -> System.Func<Bzs.Blazor.BzsDataGridEditChange<TItem>!, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridEditError!>!>?
+Bzs.Blazor.BzsDataGridEditing<TItem>.Validate.init -> void
+Bzs.Blazor.BzsDataGridEditorContext<TItem>
+Bzs.Blazor.BzsDataGridEditorContext<TItem>.Busy.get -> bool
+Bzs.Blazor.BzsDataGridEditorContext<TItem>.ErrorId.get -> string?
+Bzs.Blazor.BzsDataGridEditorContext<TItem>.InputId.get -> string!
+Bzs.Blazor.BzsDataGridEditorContext<TItem>.Item.get -> TItem
+Bzs.Blazor.BzsDataGridEditorContext<TItem>.Value.get -> object?
+Bzs.Blazor.BzsDataGridEditorContext<TItem>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<object?>
 Bzs.Blazor.BzsDataGridFilter
 Bzs.Blazor.BzsDataGridFilter.ColumnKey.get -> string!
 Bzs.Blazor.BzsDataGridFilterKind
@@ -384,18 +644,31 @@ Bzs.Blazor.BzsDataGridFilterKind.Text = 1 -> Bzs.Blazor.BzsDataGridFilterKind
 Bzs.Blazor.BzsDataGridFooterContext<TItem>
 Bzs.Blazor.BzsDataGridFooterContext<TItem>.BzsDataGridFooterContext(System.Collections.Generic.IReadOnlyList<TItem>! items) -> void
 Bzs.Blazor.BzsDataGridFooterContext<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Bzs.Blazor.BzsDataGridGrouping<TItem>
+Bzs.Blazor.BzsDataGridGrouping<TItem>.BzsDataGridGrouping(System.Func<TItem, object?>! keySelector) -> void
+Bzs.Blazor.BzsDataGridGrouping<TItem>.InitiallyExpanded.get -> bool
+Bzs.Blazor.BzsDataGridGrouping<TItem>.InitiallyExpanded.init -> void
+Bzs.Blazor.BzsDataGridGrouping<TItem>.KeySelector.get -> System.Func<TItem, object?>!
+Bzs.Blazor.BzsDataGridGrouping<TItem>.LabelSelector.get -> System.Func<object?, string?>?
+Bzs.Blazor.BzsDataGridGrouping<TItem>.LabelSelector.init -> void
 Bzs.Blazor.BzsDataGridNumberFilter
 Bzs.Blazor.BzsDataGridNumberFilter.BzsDataGridNumberFilter(string! columnKey, decimal value, Bzs.Blazor.BzsDataGridComparisonOperator operator = Bzs.Blazor.BzsDataGridComparisonOperator.Equals) -> void
 Bzs.Blazor.BzsDataGridNumberFilter.Operator.get -> Bzs.Blazor.BzsDataGridComparisonOperator
 Bzs.Blazor.BzsDataGridNumberFilter.Value.get -> decimal
+Bzs.Blazor.BzsDataGridRangeRequest
+Bzs.Blazor.BzsDataGridRangeRequest.AnchorKey.get -> object!
+Bzs.Blazor.BzsDataGridRangeRequest.Query.get -> Bzs.Blazor.BzsDataGridRequest!
+Bzs.Blazor.BzsDataGridRangeRequest.TargetKey.get -> object!
 Bzs.Blazor.BzsDataGridRequest
-Bzs.Blazor.BzsDataGridRequest.BzsDataGridRequest(int page, int pageSize, Bzs.Blazor.BzsDataGridSort? sort = null, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridFilter!>? filters = null, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridSort!>? sorts = null, string? searchText = null) -> void
+Bzs.Blazor.BzsDataGridRequest.BzsDataGridRequest(int page, int pageSize, Bzs.Blazor.BzsDataGridSort? sort = null, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridFilter!>? filters = null, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridSort!>? sorts = null, string? searchText = null, Bzs.Blazor.BzsGridFilterGroup? filterGroup = null, Bzs.Blazor.BzsDataGridWindow? window = null) -> void
+Bzs.Blazor.BzsDataGridRequest.FilterGroup.get -> Bzs.Blazor.BzsGridFilterGroup?
 Bzs.Blazor.BzsDataGridRequest.Filters.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridFilter!>!
 Bzs.Blazor.BzsDataGridRequest.Page.get -> int
 Bzs.Blazor.BzsDataGridRequest.PageSize.get -> int
 Bzs.Blazor.BzsDataGridRequest.SearchText.get -> string?
 Bzs.Blazor.BzsDataGridRequest.Sort.get -> Bzs.Blazor.BzsDataGridSort?
 Bzs.Blazor.BzsDataGridRequest.Sorts.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridSort!>!
+Bzs.Blazor.BzsDataGridRequest.Window.get -> Bzs.Blazor.BzsDataGridWindow?
 Bzs.Blazor.BzsDataGridResult<TItem>
 Bzs.Blazor.BzsDataGridResult<TItem>.BzsDataGridResult(System.Collections.Generic.IReadOnlyList<TItem>! items, bool hasNextPage) -> void
 Bzs.Blazor.BzsDataGridResult<TItem>.BzsDataGridResult(System.Collections.Generic.IReadOnlyList<TItem>! items, int totalCount) -> void
@@ -433,7 +706,88 @@ Bzs.Blazor.BzsDataGridTextOperator.IsEmpty = 5 -> Bzs.Blazor.BzsDataGridTextOper
 Bzs.Blazor.BzsDataGridTextOperator.IsNotEmpty = 6 -> Bzs.Blazor.BzsDataGridTextOperator
 Bzs.Blazor.BzsDataGridTextOperator.NotContains = 4 -> Bzs.Blazor.BzsDataGridTextOperator
 Bzs.Blazor.BzsDataGridTextOperator.StartsWith = 1 -> Bzs.Blazor.BzsDataGridTextOperator
+Bzs.Blazor.BzsDataGridWindow
+Bzs.Blazor.BzsDataGridWindow.<Clone>$() -> Bzs.Blazor.BzsDataGridWindow!
+Bzs.Blazor.BzsDataGridWindow.BzsDataGridWindow(int startIndex, int count) -> void
+Bzs.Blazor.BzsDataGridWindow.Count.get -> int
+Bzs.Blazor.BzsDataGridWindow.Equals(Bzs.Blazor.BzsDataGridWindow? other) -> bool
+Bzs.Blazor.BzsDataGridWindow.StartIndex.get -> int
 Bzs.Blazor.BzsDateInput<TValue>.CloseFromBrowserAsync(bool restoreFocus = false) -> System.Threading.Tasks.Task!
+Bzs.Blazor.BzsDateRange
+Bzs.Blazor.BzsDateRange.BzsDateRange() -> void
+Bzs.Blazor.BzsDateRange.BzsDateRange(System.DateOnly Start, System.DateOnly End) -> void
+Bzs.Blazor.BzsDateRange.Deconstruct(out System.DateOnly Start, out System.DateOnly End) -> void
+Bzs.Blazor.BzsDateRange.End.get -> System.DateOnly
+Bzs.Blazor.BzsDateRange.End.init -> void
+Bzs.Blazor.BzsDateRange.Equals(Bzs.Blazor.BzsDateRange other) -> bool
+Bzs.Blazor.BzsDateRange.Start.get -> System.DateOnly
+Bzs.Blazor.BzsDateRange.Start.init -> void
+Bzs.Blazor.BzsDateRangeInput
+Bzs.Blazor.BzsDateRangeInput.BzsDateRangeInput() -> void
+Bzs.Blazor.BzsDateRangeInput.Culture.get -> System.Globalization.CultureInfo?
+Bzs.Blazor.BzsDateRangeInput.Culture.set -> void
+Bzs.Blazor.BzsDateRangeInput.Max.get -> System.DateOnly?
+Bzs.Blazor.BzsDateRangeInput.Max.set -> void
+Bzs.Blazor.BzsDateRangeInput.Min.get -> System.DateOnly?
+Bzs.Blazor.BzsDateRangeInput.Min.set -> void
+Bzs.Blazor.BzsDateTimeInput
+Bzs.Blazor.BzsDateTimeInput.BzsDateTimeInput() -> void
+Bzs.Blazor.BzsDateTimeInput.Culture.get -> System.Globalization.CultureInfo?
+Bzs.Blazor.BzsDateTimeInput.Culture.set -> void
+Bzs.Blazor.BzsDensity.Auto = 2 -> Bzs.Blazor.BzsDensity
+Bzs.Blazor.BzsDescriptionItem
+Bzs.Blazor.BzsDescriptionItem.BzsDescriptionItem() -> void
+Bzs.Blazor.BzsDescriptionItem.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsDescriptionItem.ChildContent.set -> void
+Bzs.Blazor.BzsDescriptionItem.Label.get -> string!
+Bzs.Blazor.BzsDescriptionItem.Label.set -> void
+Bzs.Blazor.BzsDescriptionItem.Value.get -> string?
+Bzs.Blazor.BzsDescriptionItem.Value.set -> void
+Bzs.Blazor.BzsDescriptions
+Bzs.Blazor.BzsDescriptions.BzsDescriptions() -> void
+Bzs.Blazor.BzsDescriptions.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsDescriptions.ChildContent.set -> void
+Bzs.Blazor.BzsDialogDismissReason.Navigation = 4 -> Bzs.Blazor.BzsDialogDismissReason
+Bzs.Blazor.BzsDialogOptions.Appearance.get -> Bzs.Blazor.BzsThemeOverrides?
+Bzs.Blazor.BzsDialogOptions.Appearance.init -> void
+Bzs.Blazor.BzsDialogOptions.DismissOnNavigation.get -> bool
+Bzs.Blazor.BzsDialogOptions.DismissOnNavigation.init -> void
+Bzs.Blazor.BzsDock
+Bzs.Blazor.BzsDock.AccessibleName.get -> string?
+Bzs.Blazor.BzsDock.AccessibleName.set -> void
+Bzs.Blazor.BzsDock.ActionInvoked.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.BzsDock.ActionInvoked.set -> void
+Bzs.Blazor.BzsDock.Actions.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDockAction!>!
+Bzs.Blazor.BzsDock.Actions.set -> void
+Bzs.Blazor.BzsDock.BzsDock() -> void
+Bzs.Blazor.BzsDock.Size.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsDock.Size.set -> void
+Bzs.Blazor.BzsDockAction
+Bzs.Blazor.BzsDockAction.<Clone>$() -> Bzs.Blazor.BzsDockAction!
+Bzs.Blazor.BzsDockAction.BzsDockAction(string! Id, string! Label, Bzs.Blazor.BzsIconData? Icon = null, bool Disabled = false, string? Shortcut = null, string? Controls = null) -> void
+Bzs.Blazor.BzsDockAction.Controls.get -> string?
+Bzs.Blazor.BzsDockAction.Controls.init -> void
+Bzs.Blazor.BzsDockAction.Deconstruct(out string! Id, out string! Label, out Bzs.Blazor.BzsIconData? Icon, out bool Disabled, out string? Shortcut, out string? Controls) -> void
+Bzs.Blazor.BzsDockAction.Disabled.get -> bool
+Bzs.Blazor.BzsDockAction.Disabled.init -> void
+Bzs.Blazor.BzsDockAction.Equals(Bzs.Blazor.BzsDockAction? other) -> bool
+Bzs.Blazor.BzsDockAction.Icon.get -> Bzs.Blazor.BzsIconData?
+Bzs.Blazor.BzsDockAction.Icon.init -> void
+Bzs.Blazor.BzsDockAction.Id.get -> string!
+Bzs.Blazor.BzsDockAction.Id.init -> void
+Bzs.Blazor.BzsDockAction.Label.get -> string!
+Bzs.Blazor.BzsDockAction.Label.init -> void
+Bzs.Blazor.BzsDockAction.Shortcut.get -> string?
+Bzs.Blazor.BzsDockAction.Shortcut.init -> void
+Bzs.Blazor.BzsDropZone
+Bzs.Blazor.BzsDropZone.BzsDropZone() -> void
+Bzs.Blazor.BzsDropZone.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsDropZone.ChildContent.set -> void
+Bzs.Blazor.BzsDropZone.Description.get -> string?
+Bzs.Blazor.BzsDropZone.Description.set -> void
+Bzs.Blazor.BzsDropZone.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsDropZone.Label.get -> string?
+Bzs.Blazor.BzsDropZone.Label.set -> void
 Bzs.Blazor.BzsFileUpload
 Bzs.Blazor.BzsFileUpload.Accept.get -> string?
 Bzs.Blazor.BzsFileUpload.Accept.set -> void
@@ -450,6 +804,8 @@ Bzs.Blazor.BzsFileUpload.FileRemoved.get -> Microsoft.AspNetCore.Components.Even
 Bzs.Blazor.BzsFileUpload.FileRemoved.set -> void
 Bzs.Blazor.BzsFileUpload.FileTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Microsoft.AspNetCore.Components.Forms.IBrowserFile!>?
 Bzs.Blazor.BzsFileUpload.FileTemplate.set -> void
+Bzs.Blazor.BzsFileUpload.FileTypeValidationMessage.get -> string?
+Bzs.Blazor.BzsFileUpload.FileTypeValidationMessage.set -> void
 Bzs.Blazor.BzsFileUpload.FilesLabel.get -> string?
 Bzs.Blazor.BzsFileUpload.FilesLabel.set -> void
 Bzs.Blazor.BzsFileUpload.MaximumFileCount.get -> int?
@@ -476,9 +832,155 @@ Bzs.Blazor.BzsFileUpload.RequiredValidationMessage.get -> string?
 Bzs.Blazor.BzsFileUpload.RequiredValidationMessage.set -> void
 Bzs.Blazor.BzsFileUpload.SelectionChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<Microsoft.AspNetCore.Components.Forms.IBrowserFile!>!>
 Bzs.Blazor.BzsFileUpload.SelectionChanged.set -> void
+Bzs.Blazor.BzsGlassQuality
+Bzs.Blazor.BzsGlassQuality.Advanced = 1 -> Bzs.Blazor.BzsGlassQuality
+Bzs.Blazor.BzsGlassQuality.Basic = 0 -> Bzs.Blazor.BzsGlassQuality
+Bzs.Blazor.BzsGlassQuality.Optical = 2 -> Bzs.Blazor.BzsGlassQuality
+Bzs.Blazor.BzsGlassSettings
+Bzs.Blazor.BzsGlassSettings.<Clone>$() -> Bzs.Blazor.BzsGlassSettings!
+Bzs.Blazor.BzsGlassSettings.Blur.get -> int
+Bzs.Blazor.BzsGlassSettings.Blur.init -> void
+Bzs.Blazor.BzsGlassSettings.BzsGlassSettings() -> void
+Bzs.Blazor.BzsGlassSettings.Equals(Bzs.Blazor.BzsGlassSettings? other) -> bool
+Bzs.Blazor.BzsGlassSettings.Intensity.get -> int
+Bzs.Blazor.BzsGlassSettings.Intensity.init -> void
+Bzs.Blazor.BzsGlassSettings.Opacity.get -> int
+Bzs.Blazor.BzsGlassSettings.Opacity.init -> void
+Bzs.Blazor.BzsGlassSettings.Radius.get -> int
+Bzs.Blazor.BzsGlassSettings.Radius.init -> void
+Bzs.Blazor.BzsGlassSettings.Refraction.get -> int
+Bzs.Blazor.BzsGlassSettings.Refraction.init -> void
+Bzs.Blazor.BzsGlassSettings.Saturation.get -> int
+Bzs.Blazor.BzsGlassSettings.Saturation.init -> void
+Bzs.Blazor.BzsGridColumnLayout
+Bzs.Blazor.BzsGridColumnLayout.BzsGridColumnLayout(string! columnKey, double? width = null, bool? visible = null, Bzs.Blazor.BzsDataGridColumnSticky? sticky = null) -> void
+Bzs.Blazor.BzsGridColumnLayout.ColumnKey.get -> string!
+Bzs.Blazor.BzsGridColumnLayout.Sticky.get -> Bzs.Blazor.BzsDataGridColumnSticky?
+Bzs.Blazor.BzsGridColumnLayout.Visible.get -> bool?
+Bzs.Blazor.BzsGridColumnLayout.Width.get -> double?
+Bzs.Blazor.BzsGridFilterExpression
+Bzs.Blazor.BzsGridFilterGroup
+Bzs.Blazor.BzsGridFilterGroup.BzsGridFilterGroup(Bzs.Blazor.BzsGridFilterJoin join, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsGridFilterExpression!>! conditions) -> void
+Bzs.Blazor.BzsGridFilterGroup.Conditions.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsGridFilterExpression!>!
+Bzs.Blazor.BzsGridFilterGroup.Join.get -> Bzs.Blazor.BzsGridFilterJoin
+Bzs.Blazor.BzsGridFilterGroup.Matches(System.Func<string!, object?>! valueForColumn) -> bool
+Bzs.Blazor.BzsGridFilterJoin
+Bzs.Blazor.BzsGridFilterJoin.All = 0 -> Bzs.Blazor.BzsGridFilterJoin
+Bzs.Blazor.BzsGridFilterJoin.Any = 1 -> Bzs.Blazor.BzsGridFilterJoin
+Bzs.Blazor.BzsGridLayout
+Bzs.Blazor.BzsGridLayout.BzsGridLayout(System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsGridColumnLayout!>? columns = null, System.Collections.Generic.IReadOnlyList<string!>? columnOrder = null) -> void
+Bzs.Blazor.BzsGridLayout.ColumnOrder.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Bzs.Blazor.BzsGridLayout.Columns.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsGridColumnLayout!>!
+Bzs.Blazor.BzsGridQuery
+Bzs.Blazor.BzsGridQuery.BzsGridQuery(int page = 1, int pageSize = 10, string? searchText = null, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridFilter!>? filters = null, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridSort!>? sorts = null, Bzs.Blazor.BzsGridFilterGroup? filterGroup = null) -> void
+Bzs.Blazor.BzsGridQuery.FilterGroup.get -> Bzs.Blazor.BzsGridFilterGroup?
+Bzs.Blazor.BzsGridQuery.Filters.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridFilter!>!
+Bzs.Blazor.BzsGridQuery.Page.get -> int
+Bzs.Blazor.BzsGridQuery.PageSize.get -> int
+Bzs.Blazor.BzsGridQuery.SearchText.get -> string?
+Bzs.Blazor.BzsGridQuery.Sorts.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsDataGridSort!>!
+Bzs.Blazor.BzsGridSelection<TItem>
+Bzs.Blazor.BzsGridSelection<TItem>.BzsGridSelection(Bzs.Blazor.BzsDataGridSelectionMode mode = Bzs.Blazor.BzsDataGridSelectionMode.None, System.Collections.Generic.IReadOnlyList<TItem>? items = null) -> void
+Bzs.Blazor.BzsGridSelection<TItem>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Bzs.Blazor.BzsGridSelection<TItem>.Mode.get -> Bzs.Blazor.BzsDataGridSelectionMode
+Bzs.Blazor.BzsGridViewSerializer
+Bzs.Blazor.BzsGridVirtualization
+Bzs.Blazor.BzsGridVirtualization.<Clone>$() -> Bzs.Blazor.BzsGridVirtualization!
+Bzs.Blazor.BzsGridVirtualization.BzsGridVirtualization(int viewportHeight = 360, int rowHeight = 44, int overscan = 3) -> void
+Bzs.Blazor.BzsGridVirtualization.Equals(Bzs.Blazor.BzsGridVirtualization? other) -> bool
+Bzs.Blazor.BzsGridVirtualization.Overscan.get -> int
+Bzs.Blazor.BzsGridVirtualization.RowHeight.get -> int
+Bzs.Blazor.BzsGridVirtualization.ViewportHeight.get -> int
+Bzs.Blazor.BzsIcon.Size.get -> Bzs.Blazor.BzsSize?
+Bzs.Blazor.BzsIcon.Size.set -> void
+Bzs.Blazor.BzsIconButton
+Bzs.Blazor.BzsIconButton.AccessibleName.get -> string?
+Bzs.Blazor.BzsIconButton.AccessibleName.set -> void
+Bzs.Blazor.BzsIconButton.BzsIconButton() -> void
+Bzs.Blazor.BzsIconButton.Click.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
+Bzs.Blazor.BzsIconButton.Click.set -> void
+Bzs.Blazor.BzsIconButton.Color.get -> Bzs.Blazor.BzsColor?
+Bzs.Blazor.BzsIconButton.Color.set -> void
+Bzs.Blazor.BzsIconButton.Density.get -> Bzs.Blazor.BzsDensity?
+Bzs.Blazor.BzsIconButton.Density.set -> void
+Bzs.Blazor.BzsIconButton.Disabled.get -> bool
+Bzs.Blazor.BzsIconButton.Disabled.set -> void
+Bzs.Blazor.BzsIconButton.Icon.get -> Bzs.Blazor.BzsIconData?
+Bzs.Blazor.BzsIconButton.Icon.set -> void
+Bzs.Blazor.BzsIconButton.Material.get -> Bzs.Blazor.BzsMaterial?
+Bzs.Blazor.BzsIconButton.Material.set -> void
+Bzs.Blazor.BzsIconButton.Shape.get -> Bzs.Blazor.BzsShape?
+Bzs.Blazor.BzsIconButton.Shape.set -> void
+Bzs.Blazor.BzsIconButton.Size.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsIconButton.Size.set -> void
+Bzs.Blazor.BzsIconButton.Variant.get -> Bzs.Blazor.BzsButtonVariant
+Bzs.Blazor.BzsIconButton.Variant.set -> void
+Bzs.Blazor.BzsInputBase<TValue>.Density.get -> Bzs.Blazor.BzsDensity?
+Bzs.Blazor.BzsInputBase<TValue>.Density.set -> void
+Bzs.Blazor.BzsInputBase<TValue>.Material.get -> Bzs.Blazor.BzsMaterial?
+Bzs.Blazor.BzsInputBase<TValue>.Material.set -> void
+Bzs.Blazor.BzsInputBase<TValue>.Shape.get -> Bzs.Blazor.BzsShape?
+Bzs.Blazor.BzsInputBase<TValue>.Shape.set -> void
+Bzs.Blazor.BzsInputBase<TValue>.Size.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsInputBase<TValue>.Size.set -> void
 Bzs.Blazor.BzsInputUpdateMode
 Bzs.Blazor.BzsInputUpdateMode.Change = 0 -> Bzs.Blazor.BzsInputUpdateMode
 Bzs.Blazor.BzsInputUpdateMode.Input = 1 -> Bzs.Blazor.BzsInputUpdateMode
+Bzs.Blazor.BzsLink
+Bzs.Blazor.BzsLink.BzsLink() -> void
+Bzs.Blazor.BzsLink.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsLink.ChildContent.set -> void
+Bzs.Blazor.BzsLink.Href.get -> string?
+Bzs.Blazor.BzsLink.Href.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>
+Bzs.Blazor.BzsList<TItem, TKey>.BzsList() -> void
+Bzs.Blazor.BzsList<TItem, TKey>.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsList<TItem, TKey>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsList<TItem, TKey>.EmptyContent.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.IsItemSelected.get -> System.Func<TItem, bool>?
+Bzs.Blazor.BzsList<TItem, TKey>.IsItemSelected.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.ItemActivated.get -> Microsoft.AspNetCore.Components.EventCallback<Bzs.Blazor.BzsListItemActivation<TItem, TKey>!>
+Bzs.Blazor.BzsList<TItem, TKey>.ItemActivated.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.ItemKey.get -> System.Func<TItem, TKey>!
+Bzs.Blazor.BzsList<TItem, TKey>.ItemKey.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.ItemName.get -> System.Func<TItem, string!>?
+Bzs.Blazor.BzsList<TItem, TKey>.ItemName.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+Bzs.Blazor.BzsList<TItem, TKey>.ItemTemplate.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Bzs.Blazor.BzsList<TItem, TKey>.Items.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.Label.get -> string?
+Bzs.Blazor.BzsList<TItem, TKey>.Label.set -> void
+Bzs.Blazor.BzsList<TItem, TKey>.Virtualization.get -> Bzs.Blazor.BzsListVirtualization?
+Bzs.Blazor.BzsList<TItem, TKey>.Virtualization.set -> void
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.<Clone>$() -> Bzs.Blazor.BzsListItemActivation<TItem, TKey>!
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.BzsListItemActivation(TKey Key, TItem Item, string! Name) -> void
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Deconstruct(out TKey Key, out TItem Item, out string! Name) -> void
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Equals(Bzs.Blazor.BzsListItemActivation<TItem, TKey>? other) -> bool
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Item.get -> TItem
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Item.init -> void
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Key.get -> TKey
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Key.init -> void
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Name.get -> string!
+Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Name.init -> void
+Bzs.Blazor.BzsListVirtualization
+Bzs.Blazor.BzsListVirtualization.<Clone>$() -> Bzs.Blazor.BzsListVirtualization!
+Bzs.Blazor.BzsListVirtualization.BzsListVirtualization(int viewportHeight = 360, int itemHeight = 44, int overscan = 3) -> void
+Bzs.Blazor.BzsListVirtualization.Equals(Bzs.Blazor.BzsListVirtualization? other) -> bool
+Bzs.Blazor.BzsListVirtualization.ItemHeight.get -> int
+Bzs.Blazor.BzsListVirtualization.Overscan.get -> int
+Bzs.Blazor.BzsListVirtualization.ViewportHeight.get -> int
+Bzs.Blazor.BzsMaskedInput
+Bzs.Blazor.BzsMaskedInput.BzsMaskedInput() -> void
+Bzs.Blazor.BzsMaskedInput.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsMaskedInput.IncompleteValidationMessage.get -> string?
+Bzs.Blazor.BzsMaskedInput.IncompleteValidationMessage.set -> void
+Bzs.Blazor.BzsMaskedInput.Mask.get -> string!
+Bzs.Blazor.BzsMaskedInput.Mask.set -> void
+Bzs.Blazor.BzsMaterial
+Bzs.Blazor.BzsMaterial.Glass = 0 -> Bzs.Blazor.BzsMaterial
+Bzs.Blazor.BzsMaterial.Solid = 1 -> Bzs.Blazor.BzsMaterial
 Bzs.Blazor.BzsMenu
 Bzs.Blazor.BzsMenu.AccessibleName.get -> string?
 Bzs.Blazor.BzsMenu.AccessibleName.set -> void
@@ -497,8 +999,14 @@ Bzs.Blazor.BzsMenu.Placement.get -> Bzs.Blazor.BzsPopoverPlacement
 Bzs.Blazor.BzsMenu.Placement.set -> void
 Bzs.Blazor.BzsMenu.TriggerAccessibleName.get -> string?
 Bzs.Blazor.BzsMenu.TriggerAccessibleName.set -> void
+Bzs.Blazor.BzsMenu.TriggerColor.get -> Bzs.Blazor.BzsColor?
+Bzs.Blazor.BzsMenu.TriggerColor.set -> void
 Bzs.Blazor.BzsMenu.TriggerContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Bzs.Blazor.BzsMenu.TriggerContent.set -> void
+Bzs.Blazor.BzsMenu.TriggerSize.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsMenu.TriggerSize.set -> void
+Bzs.Blazor.BzsMenu.TriggerVariant.get -> Bzs.Blazor.BzsButtonVariant
+Bzs.Blazor.BzsMenu.TriggerVariant.set -> void
 Bzs.Blazor.BzsMenuItem
 Bzs.Blazor.BzsMenuItem.Activated.get -> Microsoft.AspNetCore.Components.EventCallback
 Bzs.Blazor.BzsMenuItem.Activated.set -> void
@@ -522,6 +1030,11 @@ Bzs.Blazor.BzsMenuItem.ShortcutContent.get -> Microsoft.AspNetCore.Components.Re
 Bzs.Blazor.BzsMenuItem.ShortcutContent.set -> void
 Bzs.Blazor.BzsMenuItem.Text.get -> string?
 Bzs.Blazor.BzsMenuItem.Text.set -> void
+Bzs.Blazor.BzsMessage.Severity.get -> Bzs.Blazor.BzsSeverity
+Bzs.Blazor.BzsMotion
+Bzs.Blazor.BzsMotion.Off = 2 -> Bzs.Blazor.BzsMotion
+Bzs.Blazor.BzsMotion.Smooth = 0 -> Bzs.Blazor.BzsMotion
+Bzs.Blazor.BzsMotion.Spring = 1 -> Bzs.Blazor.BzsMotion
 Bzs.Blazor.BzsMultiSelect<TValue>.CloseFromBrowserAsync(bool restoreFocus = false) -> System.Threading.Tasks.Task!
 Bzs.Blazor.BzsNavItem
 Bzs.Blazor.BzsNavItem.AccessibleName.get -> string?
@@ -573,6 +1086,28 @@ Bzs.Blazor.BzsNavigationDrawer.ResizeHandleAccessibleName.get -> string?
 Bzs.Blazor.BzsNavigationDrawer.ResizeHandleAccessibleName.set -> void
 Bzs.Blazor.BzsNavigationDrawer.ResizeStep.get -> double
 Bzs.Blazor.BzsNavigationDrawer.ResizeStep.set -> void
+Bzs.Blazor.BzsNotificationCenter
+Bzs.Blazor.BzsNotificationCenter.BzsNotificationCenter() -> void
+Bzs.Blazor.BzsNotificationCenter.Dispose() -> void
+Bzs.Blazor.BzsNotificationCenter.Title.get -> string?
+Bzs.Blazor.BzsNotificationCenter.Title.set -> void
+Bzs.Blazor.BzsNotificationSnapshot
+Bzs.Blazor.BzsNotificationSnapshot.<Clone>$() -> Bzs.Blazor.BzsNotificationSnapshot!
+Bzs.Blazor.BzsNotificationSnapshot.BzsNotificationSnapshot(Bzs.Blazor.BzsToastSnapshot! Toast, bool IsRead) -> void
+Bzs.Blazor.BzsNotificationSnapshot.Deconstruct(out Bzs.Blazor.BzsToastSnapshot! Toast, out bool IsRead) -> void
+Bzs.Blazor.BzsNotificationSnapshot.Equals(Bzs.Blazor.BzsNotificationSnapshot? other) -> bool
+Bzs.Blazor.BzsNotificationSnapshot.IsRead.get -> bool
+Bzs.Blazor.BzsNotificationSnapshot.IsRead.init -> void
+Bzs.Blazor.BzsNotificationSnapshot.Toast.get -> Bzs.Blazor.BzsToastSnapshot!
+Bzs.Blazor.BzsNotificationSnapshot.Toast.init -> void
+Bzs.Blazor.BzsOpticalBackground
+Bzs.Blazor.BzsOpticalBackground.BzsOpticalBackground() -> void
+Bzs.Blazor.BzsOpticalBackground.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsOpticalBackground.ChildContent.set -> void
+Bzs.Blazor.BzsOpticalBackground.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsOpticalBackground.Source.get -> Bzs.Blazor.BzsOpticalSource?
+Bzs.Blazor.BzsOpticalBackground.Source.set -> void
+Bzs.Blazor.BzsOpticalSource
 Bzs.Blazor.BzsPagination
 Bzs.Blazor.BzsPagination.AccessibleName.get -> string?
 Bzs.Blazor.BzsPagination.AccessibleName.set -> void
@@ -599,6 +1134,14 @@ Bzs.Blazor.BzsPagination.PreviousPageLabel.get -> string?
 Bzs.Blazor.BzsPagination.PreviousPageLabel.set -> void
 Bzs.Blazor.BzsPagination.SiblingCount.get -> int
 Bzs.Blazor.BzsPagination.SiblingCount.set -> void
+Bzs.Blazor.BzsPanel
+Bzs.Blazor.BzsPanel.BzsPanel() -> void
+Bzs.Blazor.BzsPanel.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsPanel.ChildContent.set -> void
+Bzs.Blazor.BzsPanel.HeaderContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsPanel.HeaderContent.set -> void
+Bzs.Blazor.BzsPanel.Title.get -> string?
+Bzs.Blazor.BzsPanel.Title.set -> void
 Bzs.Blazor.BzsPasswordInput
 Bzs.Blazor.BzsPasswordInput.BzsPasswordInput() -> void
 Bzs.Blazor.BzsPasswordInput.DisposeAsync() -> System.Threading.Tasks.ValueTask
@@ -608,6 +1151,10 @@ Bzs.Blazor.BzsPasswordInput.Revealable.get -> bool
 Bzs.Blazor.BzsPasswordInput.Revealable.set -> void
 Bzs.Blazor.BzsPasswordInput.ShowPasswordText.get -> string?
 Bzs.Blazor.BzsPasswordInput.ShowPasswordText.set -> void
+Bzs.Blazor.BzsPinInput
+Bzs.Blazor.BzsPinInput.BzsPinInput() -> void
+Bzs.Blazor.BzsPinInput.Length.get -> int
+Bzs.Blazor.BzsPinInput.Length.set -> void
 Bzs.Blazor.BzsPopover
 Bzs.Blazor.BzsPopover.BzsPopover() -> void
 Bzs.Blazor.BzsPopover.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
@@ -645,23 +1192,206 @@ Bzs.Blazor.BzsPopoverPlacement.Start = 6 -> Bzs.Blazor.BzsPopoverPlacement
 Bzs.Blazor.BzsPopoverPlacement.Top = 4 -> Bzs.Blazor.BzsPopoverPlacement
 Bzs.Blazor.BzsPopoverPlacement.TopEnd = 5 -> Bzs.Blazor.BzsPopoverPlacement
 Bzs.Blazor.BzsPopoverPlacement.TopStart = 3 -> Bzs.Blazor.BzsPopoverPlacement
+Bzs.Blazor.BzsRangeSlider
+Bzs.Blazor.BzsRangeSlider.BzsRangeSlider() -> void
+Bzs.Blazor.BzsRangeSlider.Max.get -> decimal
+Bzs.Blazor.BzsRangeSlider.Max.set -> void
+Bzs.Blazor.BzsRangeSlider.Min.get -> decimal
+Bzs.Blazor.BzsRangeSlider.Min.set -> void
+Bzs.Blazor.BzsRangeSlider.Step.get -> decimal
+Bzs.Blazor.BzsRangeSlider.Step.set -> void
+Bzs.Blazor.BzsRating
+Bzs.Blazor.BzsRating.BzsRating() -> void
+Bzs.Blazor.BzsRating.ClearText.get -> string?
+Bzs.Blazor.BzsRating.ClearText.set -> void
+Bzs.Blazor.BzsRating.Maximum.get -> int
+Bzs.Blazor.BzsRating.Maximum.set -> void
+Bzs.Blazor.BzsScrollArea
+Bzs.Blazor.BzsScrollArea.AccessibleName.get -> string?
+Bzs.Blazor.BzsScrollArea.AccessibleName.set -> void
+Bzs.Blazor.BzsScrollArea.BzsScrollArea() -> void
+Bzs.Blazor.BzsScrollArea.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsScrollArea.ChildContent.set -> void
 Bzs.Blazor.BzsSelect<TValue>.CloseFromBrowserAsync(bool restoreFocus = false) -> System.Threading.Tasks.Task!
+Bzs.Blazor.BzsSeverity
+Bzs.Blazor.BzsSeverity.Error = 3 -> Bzs.Blazor.BzsSeverity
+Bzs.Blazor.BzsSeverity.Information = 0 -> Bzs.Blazor.BzsSeverity
+Bzs.Blazor.BzsSeverity.Success = 1 -> Bzs.Blazor.BzsSeverity
+Bzs.Blazor.BzsSeverity.Warning = 2 -> Bzs.Blazor.BzsSeverity
+Bzs.Blazor.BzsShape
+Bzs.Blazor.BzsShape.Circle = 5 -> Bzs.Blazor.BzsShape
+Bzs.Blazor.BzsShape.ExtraLarge = 3 -> Bzs.Blazor.BzsShape
+Bzs.Blazor.BzsShape.Large = 2 -> Bzs.Blazor.BzsShape
+Bzs.Blazor.BzsShape.Medium = 1 -> Bzs.Blazor.BzsShape
+Bzs.Blazor.BzsShape.Pill = 4 -> Bzs.Blazor.BzsShape
+Bzs.Blazor.BzsShape.Small = 0 -> Bzs.Blazor.BzsShape
+Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsSize.ExtraLarge = 4 -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsSize.ExtraSmall = 0 -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsSize.Large = 3 -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsSize.Medium = 2 -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsSize.Small = 1 -> Bzs.Blazor.BzsSize
 Bzs.Blazor.BzsSkeleton
 Bzs.Blazor.BzsSkeleton.Animated.get -> bool
 Bzs.Blazor.BzsSkeleton.Animated.set -> void
 Bzs.Blazor.BzsSkeleton.BzsSkeleton() -> void
 Bzs.Blazor.BzsSkeleton.Shape.get -> Bzs.Blazor.BzsSkeletonShape
 Bzs.Blazor.BzsSkeleton.Shape.set -> void
-Bzs.Blazor.BzsSkeleton.Size.get -> Bzs.Blazor.BzsSkeletonSize
+Bzs.Blazor.BzsSkeleton.Size.get -> Bzs.Blazor.BzsSize
 Bzs.Blazor.BzsSkeleton.Size.set -> void
 Bzs.Blazor.BzsSkeletonShape
 Bzs.Blazor.BzsSkeletonShape.Circle = 2 -> Bzs.Blazor.BzsSkeletonShape
 Bzs.Blazor.BzsSkeletonShape.Rectangle = 1 -> Bzs.Blazor.BzsSkeletonShape
 Bzs.Blazor.BzsSkeletonShape.Text = 0 -> Bzs.Blazor.BzsSkeletonShape
-Bzs.Blazor.BzsSkeletonSize
-Bzs.Blazor.BzsSkeletonSize.Large = 2 -> Bzs.Blazor.BzsSkeletonSize
-Bzs.Blazor.BzsSkeletonSize.Medium = 1 -> Bzs.Blazor.BzsSkeletonSize
-Bzs.Blazor.BzsSkeletonSize.Small = 0 -> Bzs.Blazor.BzsSkeletonSize
+Bzs.Blazor.BzsSlider
+Bzs.Blazor.BzsSlider.BzsSlider() -> void
+Bzs.Blazor.BzsSlider.Max.get -> decimal
+Bzs.Blazor.BzsSlider.Max.set -> void
+Bzs.Blazor.BzsSlider.Min.get -> decimal
+Bzs.Blazor.BzsSlider.Min.set -> void
+Bzs.Blazor.BzsSlider.Step.get -> decimal
+Bzs.Blazor.BzsSlider.Step.set -> void
+Bzs.Blazor.BzsSliderRange
+Bzs.Blazor.BzsSliderRange.BzsSliderRange() -> void
+Bzs.Blazor.BzsSliderRange.BzsSliderRange(decimal Lower, decimal Upper) -> void
+Bzs.Blazor.BzsSliderRange.Deconstruct(out decimal Lower, out decimal Upper) -> void
+Bzs.Blazor.BzsSliderRange.Equals(Bzs.Blazor.BzsSliderRange other) -> bool
+Bzs.Blazor.BzsSliderRange.Lower.get -> decimal
+Bzs.Blazor.BzsSliderRange.Lower.init -> void
+Bzs.Blazor.BzsSliderRange.Upper.get -> decimal
+Bzs.Blazor.BzsSliderRange.Upper.init -> void
+Bzs.Blazor.BzsSplitButton
+Bzs.Blazor.BzsSplitButton.BzsSplitButton() -> void
+Bzs.Blazor.BzsSplitButton.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsSplitButton.ChildContent.set -> void
+Bzs.Blazor.BzsSplitButton.Color.get -> Bzs.Blazor.BzsColor?
+Bzs.Blazor.BzsSplitButton.Color.set -> void
+Bzs.Blazor.BzsSplitButton.MenuAccessibleName.get -> string?
+Bzs.Blazor.BzsSplitButton.MenuAccessibleName.set -> void
+Bzs.Blazor.BzsSplitButton.MenuDisabled.get -> bool
+Bzs.Blazor.BzsSplitButton.MenuDisabled.set -> void
+Bzs.Blazor.BzsSplitButton.Open.get -> bool
+Bzs.Blazor.BzsSplitButton.Open.set -> void
+Bzs.Blazor.BzsSplitButton.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Bzs.Blazor.BzsSplitButton.OpenChanged.set -> void
+Bzs.Blazor.BzsSplitButton.Placement.get -> Bzs.Blazor.BzsPopoverPlacement
+Bzs.Blazor.BzsSplitButton.Placement.set -> void
+Bzs.Blazor.BzsSplitButton.PrimaryAccessibleName.get -> string?
+Bzs.Blazor.BzsSplitButton.PrimaryAccessibleName.set -> void
+Bzs.Blazor.BzsSplitButton.PrimaryClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
+Bzs.Blazor.BzsSplitButton.PrimaryClick.set -> void
+Bzs.Blazor.BzsSplitButton.PrimaryContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsSplitButton.PrimaryContent.set -> void
+Bzs.Blazor.BzsSplitButton.PrimaryDisabled.get -> bool
+Bzs.Blazor.BzsSplitButton.PrimaryDisabled.set -> void
+Bzs.Blazor.BzsSplitButton.Size.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsSplitButton.Size.set -> void
+Bzs.Blazor.BzsSplitButton.Variant.get -> Bzs.Blazor.BzsButtonVariant
+Bzs.Blazor.BzsSplitButton.Variant.set -> void
+Bzs.Blazor.BzsSplitter
+Bzs.Blazor.BzsSplitter.AccessibleName.get -> string?
+Bzs.Blazor.BzsSplitter.AccessibleName.set -> void
+Bzs.Blazor.BzsSplitter.BzsSplitter() -> void
+Bzs.Blazor.BzsSplitter.FirstPane.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsSplitter.FirstPane.set -> void
+Bzs.Blazor.BzsSplitter.FirstPaneSize.get -> double
+Bzs.Blazor.BzsSplitter.FirstPaneSize.set -> void
+Bzs.Blazor.BzsSplitter.FirstPaneSizeChanged.get -> Microsoft.AspNetCore.Components.EventCallback<double>
+Bzs.Blazor.BzsSplitter.FirstPaneSizeChanged.set -> void
+Bzs.Blazor.BzsSplitter.KeyboardStep.get -> double
+Bzs.Blazor.BzsSplitter.KeyboardStep.set -> void
+Bzs.Blazor.BzsSplitter.MaximumFirstPaneSize.get -> double
+Bzs.Blazor.BzsSplitter.MaximumFirstPaneSize.set -> void
+Bzs.Blazor.BzsSplitter.MinimumFirstPaneSize.get -> double
+Bzs.Blazor.BzsSplitter.MinimumFirstPaneSize.set -> void
+Bzs.Blazor.BzsSplitter.NotifySizeRequestedAsync(double size) -> System.Threading.Tasks.Task!
+Bzs.Blazor.BzsSplitter.Orientation.get -> Bzs.Blazor.BzsSplitterOrientation
+Bzs.Blazor.BzsSplitter.Orientation.set -> void
+Bzs.Blazor.BzsSplitter.SecondPane.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsSplitter.SecondPane.set -> void
+Bzs.Blazor.BzsSplitter.Toolbar.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsSplitter.Toolbar.set -> void
+Bzs.Blazor.BzsSplitterOrientation
+Bzs.Blazor.BzsSplitterOrientation.Horizontal = 0 -> Bzs.Blazor.BzsSplitterOrientation
+Bzs.Blazor.BzsSplitterOrientation.Vertical = 1 -> Bzs.Blazor.BzsSplitterOrientation
+Bzs.Blazor.BzsStatistic
+Bzs.Blazor.BzsStatistic.BzsStatistic() -> void
+Bzs.Blazor.BzsStatistic.Format.get -> string?
+Bzs.Blazor.BzsStatistic.Format.set -> void
+Bzs.Blazor.BzsStatistic.Label.get -> string!
+Bzs.Blazor.BzsStatistic.Label.set -> void
+Bzs.Blazor.BzsStatistic.Unit.get -> string?
+Bzs.Blazor.BzsStatistic.Unit.set -> void
+Bzs.Blazor.BzsStatistic.Value.get -> decimal?
+Bzs.Blazor.BzsStatistic.Value.set -> void
+Bzs.Blazor.BzsStatusColors
+Bzs.Blazor.BzsStatusColors.<Clone>$() -> Bzs.Blazor.BzsStatusColors!
+Bzs.Blazor.BzsStatusColors.BzsStatusColors(string! Text, string! Fill, string! Edge, string! Hover) -> void
+Bzs.Blazor.BzsStatusColors.Deconstruct(out string! Text, out string! Fill, out string! Edge, out string! Hover) -> void
+Bzs.Blazor.BzsStatusColors.Edge.get -> string!
+Bzs.Blazor.BzsStatusColors.Edge.init -> void
+Bzs.Blazor.BzsStatusColors.Equals(Bzs.Blazor.BzsStatusColors? other) -> bool
+Bzs.Blazor.BzsStatusColors.Fill.get -> string!
+Bzs.Blazor.BzsStatusColors.Fill.init -> void
+Bzs.Blazor.BzsStatusColors.Hover.get -> string!
+Bzs.Blazor.BzsStatusColors.Hover.init -> void
+Bzs.Blazor.BzsStatusColors.Text.get -> string!
+Bzs.Blazor.BzsStatusColors.Text.init -> void
+Bzs.Blazor.BzsStep
+Bzs.Blazor.BzsStep.<Clone>$() -> Bzs.Blazor.BzsStep!
+Bzs.Blazor.BzsStep.BzsStep(string! Id, string! Label, bool Disabled = false) -> void
+Bzs.Blazor.BzsStep.Deconstruct(out string! Id, out string! Label, out bool Disabled) -> void
+Bzs.Blazor.BzsStep.Disabled.get -> bool
+Bzs.Blazor.BzsStep.Disabled.init -> void
+Bzs.Blazor.BzsStep.Equals(Bzs.Blazor.BzsStep? other) -> bool
+Bzs.Blazor.BzsStep.Id.get -> string!
+Bzs.Blazor.BzsStep.Id.init -> void
+Bzs.Blazor.BzsStep.Label.get -> string!
+Bzs.Blazor.BzsStep.Label.init -> void
+Bzs.Blazor.BzsStepper
+Bzs.Blazor.BzsStepper.AccessibleName.get -> string?
+Bzs.Blazor.BzsStepper.AccessibleName.set -> void
+Bzs.Blazor.BzsStepper.BzsStepper() -> void
+Bzs.Blazor.BzsStepper.CompletedIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Bzs.Blazor.BzsStepper.CompletedIds.set -> void
+Bzs.Blazor.BzsStepper.CurrentId.get -> string?
+Bzs.Blazor.BzsStepper.CurrentId.set -> void
+Bzs.Blazor.BzsStepper.CurrentIdChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.BzsStepper.CurrentIdChanged.set -> void
+Bzs.Blazor.BzsStepper.StepContent.get -> Microsoft.AspNetCore.Components.RenderFragment<Bzs.Blazor.BzsStep!>?
+Bzs.Blazor.BzsStepper.StepContent.set -> void
+Bzs.Blazor.BzsStepper.Steps.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsStep!>!
+Bzs.Blazor.BzsStepper.Steps.set -> void
+Bzs.Blazor.BzsSurface.Material.get -> Bzs.Blazor.BzsMaterial?
+Bzs.Blazor.BzsSurface.Material.set -> void
+Bzs.Blazor.BzsSurface.Shape.get -> Bzs.Blazor.BzsShape?
+Bzs.Blazor.BzsSurface.Shape.set -> void
+Bzs.Blazor.BzsSurfaceLevel.Elevated = 3 -> Bzs.Blazor.BzsSurfaceLevel
+Bzs.Blazor.BzsSurfaceLevel.Flat = 0 -> Bzs.Blazor.BzsSurfaceLevel
+Bzs.Blazor.BzsSurfaceLevel.Floating = 4 -> Bzs.Blazor.BzsSurfaceLevel
+Bzs.Blazor.BzsSurfaceLevel.Modal = 5 -> Bzs.Blazor.BzsSurfaceLevel
+Bzs.Blazor.BzsTagInput
+Bzs.Blazor.BzsTagInput.BzsTagInput() -> void
+Bzs.Blazor.BzsTagInput.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsTagInput.Suggestions.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Bzs.Blazor.BzsTagInput.Suggestions.set -> void
+Bzs.Blazor.BzsTaskStatus
+Bzs.Blazor.BzsTaskStatus.BzsTaskStatus() -> void
+Bzs.Blazor.BzsTaskStatus.Message.get -> string?
+Bzs.Blazor.BzsTaskStatus.Message.set -> void
+Bzs.Blazor.BzsTaskStatus.ResultContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsTaskStatus.ResultContent.set -> void
+Bzs.Blazor.BzsTaskStatus.RetryRequested.get -> Microsoft.AspNetCore.Components.EventCallback
+Bzs.Blazor.BzsTaskStatus.RetryRequested.set -> void
+Bzs.Blazor.BzsTaskStatus.RetryText.get -> string?
+Bzs.Blazor.BzsTaskStatus.RetryText.set -> void
+Bzs.Blazor.BzsTaskStatus.State.get -> Bzs.Blazor.BzsTaskStatusState
+Bzs.Blazor.BzsTaskStatus.State.set -> void
+Bzs.Blazor.BzsTaskStatusState
+Bzs.Blazor.BzsTaskStatusState.Failed = 2 -> Bzs.Blazor.BzsTaskStatusState
+Bzs.Blazor.BzsTaskStatusState.Idle = 0 -> Bzs.Blazor.BzsTaskStatusState
+Bzs.Blazor.BzsTaskStatusState.Pending = 1 -> Bzs.Blazor.BzsTaskStatusState
+Bzs.Blazor.BzsTaskStatusState.Succeeded = 3 -> Bzs.Blazor.BzsTaskStatusState
 Bzs.Blazor.BzsTextInput.InputType.get -> Bzs.Blazor.BzsTextInputType
 Bzs.Blazor.BzsTextInput.InputType.set -> void
 Bzs.Blazor.BzsTextInput.UpdateMode.get -> Bzs.Blazor.BzsInputUpdateMode
@@ -670,12 +1400,122 @@ Bzs.Blazor.BzsTextInputType
 Bzs.Blazor.BzsTextInputType.Email = 1 -> Bzs.Blazor.BzsTextInputType
 Bzs.Blazor.BzsTextInputType.Search = 2 -> Bzs.Blazor.BzsTextInputType
 Bzs.Blazor.BzsTextInputType.Text = 0 -> Bzs.Blazor.BzsTextInputType
+Bzs.Blazor.BzsTheme.Glass.get -> Bzs.Blazor.BzsGlassSettings!
+Bzs.Blazor.BzsTheme.Glass.init -> void
+Bzs.Blazor.BzsTheme.SpacingUnit.get -> int
+Bzs.Blazor.BzsTheme.SpacingUnit.init -> void
+Bzs.Blazor.BzsTheme.ToStyleSheet(string! className) -> string!
 Bzs.Blazor.BzsThemeColors.BorderSubtle.get -> string!
 Bzs.Blazor.BzsThemeColors.BorderSubtle.init -> void
-Bzs.Blazor.BzsThemeColors.BzsThemeColors(string! Canvas, string! Surface, string! SurfaceRaised, string! SurfaceInset, string! SurfaceOverlay, string! Text, string! TextMuted, string! Border, string! BorderSubtle, string! FocusRing, string! Primary, string! OnPrimary, string! Success, string! Warning, string! Error, string! Info, string! DisabledSurface, string! DisabledText, string! Scrim) -> void
-Bzs.Blazor.BzsThemeColors.Deconstruct(out string! Canvas, out string! Surface, out string! SurfaceRaised, out string! SurfaceInset, out string! SurfaceOverlay, out string! Text, out string! TextMuted, out string! Border, out string! BorderSubtle, out string! FocusRing, out string! Primary, out string! OnPrimary, out string! Success, out string! Warning, out string! Error, out string! Info, out string! DisabledSurface, out string! DisabledText, out string! Scrim) -> void
+Bzs.Blazor.BzsThemeColors.BzsThemeColors(string! Canvas, string! Surface, string! SurfaceRaised, string! SurfaceInset, string! SurfaceOverlay, string! Text, string! TextMuted, string! Border, string! BorderSubtle, string! FocusRing, string! Primary, string! OnPrimary, string! Success, string! Warning, string! Error, string! Info, string! DisabledSurface, string! DisabledText, string! Scrim, Bzs.Blazor.BzsStatusColors! SuccessColors, Bzs.Blazor.BzsStatusColors! WarningColors, Bzs.Blazor.BzsStatusColors! ErrorColors, Bzs.Blazor.BzsStatusColors! InfoColors) -> void
+Bzs.Blazor.BzsThemeColors.Deconstruct(out string! Canvas, out string! Surface, out string! SurfaceRaised, out string! SurfaceInset, out string! SurfaceOverlay, out string! Text, out string! TextMuted, out string! Border, out string! BorderSubtle, out string! FocusRing, out string! Primary, out string! OnPrimary, out string! Success, out string! Warning, out string! Error, out string! Info, out string! DisabledSurface, out string! DisabledText, out string! Scrim, out Bzs.Blazor.BzsStatusColors! SuccessColors, out Bzs.Blazor.BzsStatusColors! WarningColors, out Bzs.Blazor.BzsStatusColors! ErrorColors, out Bzs.Blazor.BzsStatusColors! InfoColors) -> void
+Bzs.Blazor.BzsThemeColors.ErrorColors.get -> Bzs.Blazor.BzsStatusColors!
+Bzs.Blazor.BzsThemeColors.ErrorColors.init -> void
+Bzs.Blazor.BzsThemeColors.InfoColors.get -> Bzs.Blazor.BzsStatusColors!
+Bzs.Blazor.BzsThemeColors.InfoColors.init -> void
 Bzs.Blazor.BzsThemeColors.Scrim.get -> string!
 Bzs.Blazor.BzsThemeColors.Scrim.init -> void
+Bzs.Blazor.BzsThemeColors.SuccessColors.get -> Bzs.Blazor.BzsStatusColors!
+Bzs.Blazor.BzsThemeColors.SuccessColors.init -> void
+Bzs.Blazor.BzsThemeColors.WarningColors.get -> Bzs.Blazor.BzsStatusColors!
+Bzs.Blazor.BzsThemeColors.WarningColors.init -> void
+Bzs.Blazor.BzsThemeContext.GlassQuality.get -> Bzs.Blazor.BzsGlassQuality
+Bzs.Blazor.BzsThemeContext.Material.get -> Bzs.Blazor.BzsMaterial
+Bzs.Blazor.BzsThemeContext.Motion.get -> Bzs.Blazor.BzsMotion
+Bzs.Blazor.BzsThemeDepth.BzsThemeDepth(string! RaisedShadow, string! InsetShadow, string! ElevatedShadow, string! FloatingShadow, string! ModalShadow, string! FocusShadow) -> void
+Bzs.Blazor.BzsThemeDepth.Deconstruct(out string! RaisedShadow, out string! InsetShadow, out string! ElevatedShadow, out string! FloatingShadow, out string! ModalShadow, out string! FocusShadow) -> void
+Bzs.Blazor.BzsThemeDepth.ElevatedShadow.get -> string!
+Bzs.Blazor.BzsThemeDepth.ElevatedShadow.init -> void
+Bzs.Blazor.BzsThemeDepth.FloatingShadow.get -> string!
+Bzs.Blazor.BzsThemeDepth.FloatingShadow.init -> void
+Bzs.Blazor.BzsThemeDepth.ModalShadow.get -> string!
+Bzs.Blazor.BzsThemeDepth.ModalShadow.init -> void
+Bzs.Blazor.BzsThemeOverrides
+Bzs.Blazor.BzsThemeOverrides.<Clone>$() -> Bzs.Blazor.BzsThemeOverrides!
+Bzs.Blazor.BzsThemeOverrides.BzsThemeOverrides() -> void
+Bzs.Blazor.BzsThemeOverrides.Configure.get -> System.Func<Bzs.Blazor.BzsTheme!, Bzs.Blazor.BzsTheme!>?
+Bzs.Blazor.BzsThemeOverrides.Configure.init -> void
+Bzs.Blazor.BzsThemeOverrides.Density.get -> Bzs.Blazor.BzsDensity?
+Bzs.Blazor.BzsThemeOverrides.Density.init -> void
+Bzs.Blazor.BzsThemeOverrides.Equals(Bzs.Blazor.BzsThemeOverrides? other) -> bool
+Bzs.Blazor.BzsThemeOverrides.GlassQuality.get -> Bzs.Blazor.BzsGlassQuality?
+Bzs.Blazor.BzsThemeOverrides.GlassQuality.init -> void
+Bzs.Blazor.BzsThemeOverrides.Material.get -> Bzs.Blazor.BzsMaterial?
+Bzs.Blazor.BzsThemeOverrides.Material.init -> void
+Bzs.Blazor.BzsThemeOverrides.Mode.get -> Bzs.Blazor.BzsThemeMode?
+Bzs.Blazor.BzsThemeOverrides.Mode.init -> void
+Bzs.Blazor.BzsThemeOverrides.Motion.get -> Bzs.Blazor.BzsMotion?
+Bzs.Blazor.BzsThemeOverrides.Motion.init -> void
+Bzs.Blazor.BzsThemeProvider.CascadedContext.get -> Bzs.Blazor.BzsThemeContext?
+Bzs.Blazor.BzsThemeProvider.CascadedContext.set -> void
+Bzs.Blazor.BzsThemeProvider.GlassQuality.get -> Bzs.Blazor.BzsGlassQuality
+Bzs.Blazor.BzsThemeProvider.GlassQuality.set -> void
+Bzs.Blazor.BzsThemeProvider.Material.get -> Bzs.Blazor.BzsMaterial
+Bzs.Blazor.BzsThemeProvider.Material.set -> void
+Bzs.Blazor.BzsThemeProvider.Motion.get -> Bzs.Blazor.BzsMotion
+Bzs.Blazor.BzsThemeProvider.Motion.set -> void
+Bzs.Blazor.BzsThemeProvider.Overrides.get -> Bzs.Blazor.BzsThemeOverrides?
+Bzs.Blazor.BzsThemeProvider.Overrides.set -> void
+Bzs.Blazor.BzsThemeScope
+Bzs.Blazor.BzsThemeScope.BzsThemeScope() -> void
+Bzs.Blazor.BzsThemeScope.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsThemeScope.ChildContent.set -> void
+Bzs.Blazor.BzsThemeScope.Configure.get -> System.Func<Bzs.Blazor.BzsTheme!, Bzs.Blazor.BzsTheme!>?
+Bzs.Blazor.BzsThemeScope.Configure.set -> void
+Bzs.Blazor.BzsThemeScope.CspNonce.get -> string?
+Bzs.Blazor.BzsThemeScope.CspNonce.set -> void
+Bzs.Blazor.BzsThemeScope.Density.get -> Bzs.Blazor.BzsDensity?
+Bzs.Blazor.BzsThemeScope.Density.set -> void
+Bzs.Blazor.BzsThemeScope.GlassQuality.get -> Bzs.Blazor.BzsGlassQuality?
+Bzs.Blazor.BzsThemeScope.GlassQuality.set -> void
+Bzs.Blazor.BzsThemeScope.Material.get -> Bzs.Blazor.BzsMaterial?
+Bzs.Blazor.BzsThemeScope.Material.set -> void
+Bzs.Blazor.BzsThemeScope.Mode.get -> Bzs.Blazor.BzsThemeMode?
+Bzs.Blazor.BzsThemeScope.Mode.set -> void
+Bzs.Blazor.BzsThemeScope.Motion.get -> Bzs.Blazor.BzsMotion?
+Bzs.Blazor.BzsThemeScope.Motion.set -> void
+Bzs.Blazor.BzsThemeShape.BzsThemeShape(string! ControlRadius, string! ContainerRadius, string! SmallRadius, string! FloatingRadius, string! ModalRadius, string! BorderWidth) -> void
+Bzs.Blazor.BzsThemeShape.Deconstruct(out string! ControlRadius, out string! ContainerRadius, out string! SmallRadius, out string! FloatingRadius, out string! ModalRadius, out string! BorderWidth) -> void
+Bzs.Blazor.BzsThemeShape.FloatingRadius.get -> string!
+Bzs.Blazor.BzsThemeShape.FloatingRadius.init -> void
+Bzs.Blazor.BzsThemeShape.ModalRadius.get -> string!
+Bzs.Blazor.BzsThemeShape.ModalRadius.init -> void
+Bzs.Blazor.BzsThemeShape.SmallRadius.get -> string!
+Bzs.Blazor.BzsThemeShape.SmallRadius.init -> void
+Bzs.Blazor.BzsThemeTypography.BzsThemeTypography(string! FontFamily, string! FontSize, string! SmallFontSize, string! LineHeight, string! FontWeightRegular, string! FontWeightMedium, string! FontWeightSemibold, string! FontWeightBold) -> void
+Bzs.Blazor.BzsThemeTypography.Deconstruct(out string! FontFamily, out string! FontSize, out string! SmallFontSize, out string! LineHeight, out string! FontWeightRegular, out string! FontWeightMedium, out string! FontWeightSemibold, out string! FontWeightBold) -> void
+Bzs.Blazor.BzsThemeTypography.FontWeightSemibold.get -> string!
+Bzs.Blazor.BzsThemeTypography.FontWeightSemibold.init -> void
+Bzs.Blazor.BzsTimeInput
+Bzs.Blazor.BzsTimeInput.BzsTimeInput() -> void
+Bzs.Blazor.BzsTimeInput.Culture.get -> System.Globalization.CultureInfo?
+Bzs.Blazor.BzsTimeInput.Culture.set -> void
+Bzs.Blazor.BzsTimeline
+Bzs.Blazor.BzsTimeline.BzsTimeline() -> void
+Bzs.Blazor.BzsTimeline.DateFormat.get -> string!
+Bzs.Blazor.BzsTimeline.DateFormat.set -> void
+Bzs.Blazor.BzsTimeline.Items.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsTimelineEntry!>!
+Bzs.Blazor.BzsTimeline.Items.set -> void
+Bzs.Blazor.BzsTimelineEntry
+Bzs.Blazor.BzsTimelineEntry.BzsTimelineEntry(System.DateTimeOffset timestamp, string! title, string? description = null) -> void
+Bzs.Blazor.BzsTimelineEntry.Description.get -> string?
+Bzs.Blazor.BzsTimelineEntry.Timestamp.get -> System.DateTimeOffset
+Bzs.Blazor.BzsTimelineEntry.Title.get -> string!
+Bzs.Blazor.BzsToastOptions.Appearance.get -> Bzs.Blazor.BzsThemeOverrides?
+Bzs.Blazor.BzsToastOptions.Appearance.init -> void
+Bzs.Blazor.BzsToastOptions.KeepInHistory.get -> bool
+Bzs.Blazor.BzsToastOptions.KeepInHistory.init -> void
+Bzs.Blazor.BzsToastOptions.Severity.get -> Bzs.Blazor.BzsSeverity
+Bzs.Blazor.BzsToastService.DismissNotification(Bzs.Blazor.BzsToastId id) -> bool
+Bzs.Blazor.BzsToastService.History.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsNotificationSnapshot!>!
+Bzs.Blazor.BzsToastService.HistoryChanged -> System.EventHandler<System.EventArgs!>?
+Bzs.Blazor.BzsToastService.MarkRead(Bzs.Blazor.BzsToastId id) -> bool
+Bzs.Blazor.BzsToastServiceOptions.MaximumHistoryEntries.get -> int
+Bzs.Blazor.BzsToastServiceOptions.MaximumHistoryEntries.init -> void
+Bzs.Blazor.BzsToastSnapshot.Appearance.get -> Bzs.Blazor.BzsThemeOverrides?
+Bzs.Blazor.BzsToastSnapshot.Appearance.init -> void
+Bzs.Blazor.BzsToastSnapshot.BzsToastSnapshot(Bzs.Blazor.BzsToastId id, Bzs.Blazor.BzsSeverity severity, string! message, string? title, string? group, string? duplicateKey, System.TimeSpan? duration, bool dismissible, string? accessibleName = null) -> void
+Bzs.Blazor.BzsToastSnapshot.Severity.get -> Bzs.Blazor.BzsSeverity
 Bzs.Blazor.BzsTooltip
 Bzs.Blazor.BzsTooltip.BzsTooltip() -> void
 Bzs.Blazor.BzsTooltip.CloseFromBrowserAsync(bool restoreFocus = false) -> System.Threading.Tasks.Task!
@@ -698,30 +1538,252 @@ Bzs.Blazor.BzsTooltip.TriggerContent.get -> Microsoft.AspNetCore.Components.Rend
 Bzs.Blazor.BzsTooltip.TriggerContent.set -> void
 Bzs.Blazor.BzsTooltipTriggerContext
 Bzs.Blazor.BzsTooltipTriggerContext.Attributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>!
+Bzs.Blazor.BzsTransfer<TItem, TKey>
+Bzs.Blazor.BzsTransfer<TItem, TKey>.BzsTransfer() -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Disabled.get -> bool
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Disabled.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Filter.get -> System.Func<TItem, bool>?
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Filter.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.ItemKey.get -> System.Func<TItem, TKey>!
+Bzs.Blazor.BzsTransfer<TItem, TKey>.ItemKey.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.ItemName.get -> System.Func<TItem, string!>?
+Bzs.Blazor.BzsTransfer<TItem, TKey>.ItemName.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+Bzs.Blazor.BzsTransfer<TItem, TKey>.ItemTemplate.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Items.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Label.get -> string?
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Label.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Size.get -> Bzs.Blazor.BzsSize
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Size.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.SourceLabel.get -> string?
+Bzs.Blazor.BzsTransfer<TItem, TKey>.SourceLabel.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.TargetKeys.get -> System.Collections.Generic.IReadOnlyList<TKey>!
+Bzs.Blazor.BzsTransfer<TItem, TKey>.TargetKeys.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.TargetKeysChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<TKey>!>
+Bzs.Blazor.BzsTransfer<TItem, TKey>.TargetKeysChanged.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.TargetLabel.get -> string?
+Bzs.Blazor.BzsTransfer<TItem, TKey>.TargetLabel.set -> void
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Virtualization.get -> Bzs.Blazor.BzsListVirtualization?
+Bzs.Blazor.BzsTransfer<TItem, TKey>.Virtualization.set -> void
+Bzs.Blazor.BzsTreeNode
+Bzs.Blazor.BzsTreeNode.<Clone>$() -> Bzs.Blazor.BzsTreeNode!
+Bzs.Blazor.BzsTreeNode.BzsTreeNode(string! Id, string! Label, System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsTreeNode!>? Children = null, bool Disabled = false, Bzs.Blazor.BzsIconData? Icon = null) -> void
+Bzs.Blazor.BzsTreeNode.Children.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsTreeNode!>?
+Bzs.Blazor.BzsTreeNode.Children.init -> void
+Bzs.Blazor.BzsTreeNode.Deconstruct(out string! Id, out string! Label, out System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsTreeNode!>? Children, out bool Disabled, out Bzs.Blazor.BzsIconData? Icon) -> void
+Bzs.Blazor.BzsTreeNode.Disabled.get -> bool
+Bzs.Blazor.BzsTreeNode.Disabled.init -> void
+Bzs.Blazor.BzsTreeNode.Equals(Bzs.Blazor.BzsTreeNode? other) -> bool
+Bzs.Blazor.BzsTreeNode.Icon.get -> Bzs.Blazor.BzsIconData?
+Bzs.Blazor.BzsTreeNode.Icon.init -> void
+Bzs.Blazor.BzsTreeNode.Id.get -> string!
+Bzs.Blazor.BzsTreeNode.Id.init -> void
+Bzs.Blazor.BzsTreeNode.Label.get -> string!
+Bzs.Blazor.BzsTreeNode.Label.init -> void
+Bzs.Blazor.BzsTreeSelect
+Bzs.Blazor.BzsTreeSelect.BzsTreeSelect() -> void
+Bzs.Blazor.BzsTreeSelect.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Bzs.Blazor.BzsTreeSelect.Nodes.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsTreeNode!>!
+Bzs.Blazor.BzsTreeSelect.Nodes.set -> void
+Bzs.Blazor.BzsTreeView
+Bzs.Blazor.BzsTreeView.AccessibleName.get -> string?
+Bzs.Blazor.BzsTreeView.AccessibleName.set -> void
+Bzs.Blazor.BzsTreeView.BzsTreeView() -> void
+Bzs.Blazor.BzsTreeView.CurrentId.get -> string?
+Bzs.Blazor.BzsTreeView.CurrentId.set -> void
+Bzs.Blazor.BzsTreeView.CurrentIdChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
+Bzs.Blazor.BzsTreeView.CurrentIdChanged.set -> void
+Bzs.Blazor.BzsTreeView.ExpandedIds.get -> System.Collections.Generic.IReadOnlyCollection<string!>!
+Bzs.Blazor.BzsTreeView.ExpandedIds.set -> void
+Bzs.Blazor.BzsTreeView.ExpandedIdsChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyCollection<string!>!>
+Bzs.Blazor.BzsTreeView.ExpandedIdsChanged.set -> void
+Bzs.Blazor.BzsTreeView.NodeTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<Bzs.Blazor.BzsTreeNode!>?
+Bzs.Blazor.BzsTreeView.NodeTemplate.set -> void
+Bzs.Blazor.BzsTreeView.Nodes.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsTreeNode!>!
+Bzs.Blazor.BzsTreeView.Nodes.set -> void
+Bzs.Blazor.BzsTypography
+Bzs.Blazor.BzsTypography.BzsTypography() -> void
+Bzs.Blazor.BzsTypography.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsTypography.ChildContent.set -> void
+Bzs.Blazor.BzsTypography.HeadingLevel.get -> int?
+Bzs.Blazor.BzsTypography.HeadingLevel.set -> void
+Bzs.Blazor.BzsTypography.Supporting.get -> bool
+Bzs.Blazor.BzsTypography.Supporting.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.BzsVirtualList() -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.EmptyContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.EmptyContent.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.IsItemSelected.get -> System.Func<TItem, bool>?
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.IsItemSelected.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemActivated.get -> Microsoft.AspNetCore.Components.EventCallback<Bzs.Blazor.BzsListItemActivation<TItem, TKey>!>
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemActivated.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemKey.get -> System.Func<TItem, TKey>!
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemKey.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemName.get -> System.Func<TItem, string!>?
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemName.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemTemplate.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.ItemTemplate.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.Items.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.Label.get -> string?
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.Label.set -> void
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.Settings.get -> Bzs.Blazor.BzsListVirtualization!
+Bzs.Blazor.BzsVirtualList<TItem, TKey>.Settings.set -> void
 Bzs.Blazor.IBzsAutocompleteProvider<TValue>
 Bzs.Blazor.IBzsAutocompleteProvider<TValue>.GetSuggestionsAsync(string! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsAutocompleteOption<TValue>!>!>
+Bzs.Blazor.IBzsDataGridExportProvider<TItem>
+Bzs.Blazor.IBzsDataGridExportProvider<TItem>.GetExportRowsAsync(Bzs.Blazor.BzsDataGridRequest! query, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<TItem>!
 Bzs.Blazor.IBzsDataGridProvider<TItem>
 Bzs.Blazor.IBzsDataGridProvider<TItem>.GetItemsAsync(Bzs.Blazor.BzsDataGridRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<Bzs.Blazor.BzsDataGridResult<TItem>!>
+Bzs.Blazor.IBzsDataGridRangeProvider<TItem>
+Bzs.Blazor.IBzsDataGridRangeProvider<TItem>.GetRangeAsync(Bzs.Blazor.BzsDataGridRangeRequest! request, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<TItem>!>
+Bzs.Blazor.IBzsNotificationHistory
+Bzs.Blazor.IBzsNotificationHistory.DismissNotification(Bzs.Blazor.BzsToastId id) -> bool
+Bzs.Blazor.IBzsNotificationHistory.History.get -> System.Collections.Generic.IReadOnlyList<Bzs.Blazor.BzsNotificationSnapshot!>!
+Bzs.Blazor.IBzsNotificationHistory.HistoryChanged -> System.EventHandler<System.EventArgs!>?
+Bzs.Blazor.IBzsNotificationHistory.MarkRead(Bzs.Blazor.BzsToastId id) -> bool
+override Bzs.Blazor.BzsAccordionSection.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsAccordionSection.GetHashCode() -> int
+override Bzs.Blazor.BzsAccordionSection.ToString() -> string!
 override Bzs.Blazor.BzsAutocompleteOption<TValue>.Equals(object? obj) -> bool
 override Bzs.Blazor.BzsAutocompleteOption<TValue>.GetHashCode() -> int
 override Bzs.Blazor.BzsAutocompleteOption<TValue>.ToString() -> string!
 override Bzs.Blazor.BzsBreadcrumbItem.Equals(object? obj) -> bool
 override Bzs.Blazor.BzsBreadcrumbItem.GetHashCode() -> int
 override Bzs.Blazor.BzsBreadcrumbItem.ToString() -> string!
+override Bzs.Blazor.BzsCarouselItem.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsCarouselItem.GetHashCode() -> int
+override Bzs.Blazor.BzsCarouselItem.ToString() -> string!
+override Bzs.Blazor.BzsColorSwatch.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsColorSwatch.GetHashCode() -> int
+override Bzs.Blazor.BzsColorSwatch.ToString() -> string!
+override Bzs.Blazor.BzsCommand.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsCommand.GetHashCode() -> int
+override Bzs.Blazor.BzsCommand.ToString() -> string!
+override Bzs.Blazor.BzsConfirmationOptions.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsConfirmationOptions.GetHashCode() -> int
+override Bzs.Blazor.BzsConfirmationOptions.ToString() -> string!
+override Bzs.Blazor.BzsDataGridBatchOutcome.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsDataGridBatchOutcome.GetHashCode() -> int
+override Bzs.Blazor.BzsDataGridBatchOutcome.ToString() -> string!
+override Bzs.Blazor.BzsDataGridEditChange<TItem>.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsDataGridEditChange<TItem>.GetHashCode() -> int
+override Bzs.Blazor.BzsDataGridEditChange<TItem>.ToString() -> string!
+override Bzs.Blazor.BzsDataGridEditError.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsDataGridEditError.GetHashCode() -> int
+override Bzs.Blazor.BzsDataGridEditError.ToString() -> string!
+override Bzs.Blazor.BzsDataGridEditResult.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsDataGridEditResult.GetHashCode() -> int
+override Bzs.Blazor.BzsDataGridEditResult.ToString() -> string!
+override Bzs.Blazor.BzsDataGridEditing<TItem>.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsDataGridEditing<TItem>.GetHashCode() -> int
+override Bzs.Blazor.BzsDataGridEditing<TItem>.ToString() -> string!
 override Bzs.Blazor.BzsDataGridSort.Equals(object? obj) -> bool
 override Bzs.Blazor.BzsDataGridSort.GetHashCode() -> int
 override Bzs.Blazor.BzsDataGridSort.ToString() -> string!
+override Bzs.Blazor.BzsDataGridWindow.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsDataGridWindow.GetHashCode() -> int
+override Bzs.Blazor.BzsDataGridWindow.ToString() -> string!
+override Bzs.Blazor.BzsDateRange.GetHashCode() -> int
+override Bzs.Blazor.BzsDockAction.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsDockAction.GetHashCode() -> int
+override Bzs.Blazor.BzsDockAction.ToString() -> string!
+override Bzs.Blazor.BzsGlassSettings.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsGlassSettings.GetHashCode() -> int
+override Bzs.Blazor.BzsGlassSettings.ToString() -> string!
+override Bzs.Blazor.BzsGridVirtualization.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsGridVirtualization.GetHashCode() -> int
+override Bzs.Blazor.BzsGridVirtualization.ToString() -> string!
+override Bzs.Blazor.BzsListItemActivation<TItem, TKey>.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsListItemActivation<TItem, TKey>.GetHashCode() -> int
+override Bzs.Blazor.BzsListItemActivation<TItem, TKey>.ToString() -> string!
+override Bzs.Blazor.BzsListVirtualization.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsListVirtualization.GetHashCode() -> int
+override Bzs.Blazor.BzsListVirtualization.ToString() -> string!
+override Bzs.Blazor.BzsNotificationSnapshot.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsNotificationSnapshot.GetHashCode() -> int
+override Bzs.Blazor.BzsNotificationSnapshot.ToString() -> string!
+override Bzs.Blazor.BzsSliderRange.GetHashCode() -> int
+override Bzs.Blazor.BzsStatusColors.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsStatusColors.GetHashCode() -> int
+override Bzs.Blazor.BzsStatusColors.ToString() -> string!
+override Bzs.Blazor.BzsStep.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsStep.GetHashCode() -> int
+override Bzs.Blazor.BzsStep.ToString() -> string!
+override Bzs.Blazor.BzsThemeOverrides.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsThemeOverrides.GetHashCode() -> int
+override Bzs.Blazor.BzsThemeOverrides.ToString() -> string!
+override Bzs.Blazor.BzsTreeNode.Equals(object? obj) -> bool
+override Bzs.Blazor.BzsTreeNode.GetHashCode() -> int
+override Bzs.Blazor.BzsTreeNode.ToString() -> string!
+static Bzs.Blazor.BzsAccordionSection.operator !=(Bzs.Blazor.BzsAccordionSection? left, Bzs.Blazor.BzsAccordionSection? right) -> bool
+static Bzs.Blazor.BzsAccordionSection.operator ==(Bzs.Blazor.BzsAccordionSection? left, Bzs.Blazor.BzsAccordionSection? right) -> bool
 static Bzs.Blazor.BzsAutocompleteOption<TValue>.operator !=(Bzs.Blazor.BzsAutocompleteOption<TValue>? left, Bzs.Blazor.BzsAutocompleteOption<TValue>? right) -> bool
 static Bzs.Blazor.BzsAutocompleteOption<TValue>.operator ==(Bzs.Blazor.BzsAutocompleteOption<TValue>? left, Bzs.Blazor.BzsAutocompleteOption<TValue>? right) -> bool
 static Bzs.Blazor.BzsBreadcrumbItem.operator !=(Bzs.Blazor.BzsBreadcrumbItem? left, Bzs.Blazor.BzsBreadcrumbItem? right) -> bool
 static Bzs.Blazor.BzsBreadcrumbItem.operator ==(Bzs.Blazor.BzsBreadcrumbItem? left, Bzs.Blazor.BzsBreadcrumbItem? right) -> bool
+static Bzs.Blazor.BzsCarouselItem.operator !=(Bzs.Blazor.BzsCarouselItem? left, Bzs.Blazor.BzsCarouselItem? right) -> bool
+static Bzs.Blazor.BzsCarouselItem.operator ==(Bzs.Blazor.BzsCarouselItem? left, Bzs.Blazor.BzsCarouselItem? right) -> bool
+static Bzs.Blazor.BzsColorSwatch.operator !=(Bzs.Blazor.BzsColorSwatch? left, Bzs.Blazor.BzsColorSwatch? right) -> bool
+static Bzs.Blazor.BzsColorSwatch.operator ==(Bzs.Blazor.BzsColorSwatch? left, Bzs.Blazor.BzsColorSwatch? right) -> bool
+static Bzs.Blazor.BzsCommand.operator !=(Bzs.Blazor.BzsCommand? left, Bzs.Blazor.BzsCommand? right) -> bool
+static Bzs.Blazor.BzsCommand.operator ==(Bzs.Blazor.BzsCommand? left, Bzs.Blazor.BzsCommand? right) -> bool
+static Bzs.Blazor.BzsConfirmationExtensions.ConfirmAsync(this Bzs.Blazor.IBzsDialogService! dialogs, Bzs.Blazor.BzsConfirmationOptions! options, System.Threading.CancellationToken ct = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Bzs.Blazor.BzsDialogResult<bool>!>!
+static Bzs.Blazor.BzsConfirmationOptions.operator !=(Bzs.Blazor.BzsConfirmationOptions? left, Bzs.Blazor.BzsConfirmationOptions? right) -> bool
+static Bzs.Blazor.BzsConfirmationOptions.operator ==(Bzs.Blazor.BzsConfirmationOptions? left, Bzs.Blazor.BzsConfirmationOptions? right) -> bool
+static Bzs.Blazor.BzsDataGridBatchOutcome.operator !=(Bzs.Blazor.BzsDataGridBatchOutcome? left, Bzs.Blazor.BzsDataGridBatchOutcome? right) -> bool
+static Bzs.Blazor.BzsDataGridBatchOutcome.operator ==(Bzs.Blazor.BzsDataGridBatchOutcome? left, Bzs.Blazor.BzsDataGridBatchOutcome? right) -> bool
+static Bzs.Blazor.BzsDataGridEditChange<TItem>.operator !=(Bzs.Blazor.BzsDataGridEditChange<TItem>? left, Bzs.Blazor.BzsDataGridEditChange<TItem>? right) -> bool
+static Bzs.Blazor.BzsDataGridEditChange<TItem>.operator ==(Bzs.Blazor.BzsDataGridEditChange<TItem>? left, Bzs.Blazor.BzsDataGridEditChange<TItem>? right) -> bool
+static Bzs.Blazor.BzsDataGridEditError.operator !=(Bzs.Blazor.BzsDataGridEditError? left, Bzs.Blazor.BzsDataGridEditError? right) -> bool
+static Bzs.Blazor.BzsDataGridEditError.operator ==(Bzs.Blazor.BzsDataGridEditError? left, Bzs.Blazor.BzsDataGridEditError? right) -> bool
+static Bzs.Blazor.BzsDataGridEditResult.operator !=(Bzs.Blazor.BzsDataGridEditResult? left, Bzs.Blazor.BzsDataGridEditResult? right) -> bool
+static Bzs.Blazor.BzsDataGridEditResult.operator ==(Bzs.Blazor.BzsDataGridEditResult? left, Bzs.Blazor.BzsDataGridEditResult? right) -> bool
+static Bzs.Blazor.BzsDataGridEditing<TItem>.operator !=(Bzs.Blazor.BzsDataGridEditing<TItem>? left, Bzs.Blazor.BzsDataGridEditing<TItem>? right) -> bool
+static Bzs.Blazor.BzsDataGridEditing<TItem>.operator ==(Bzs.Blazor.BzsDataGridEditing<TItem>? left, Bzs.Blazor.BzsDataGridEditing<TItem>? right) -> bool
 static Bzs.Blazor.BzsDataGridSort.operator !=(Bzs.Blazor.BzsDataGridSort? left, Bzs.Blazor.BzsDataGridSort? right) -> bool
 static Bzs.Blazor.BzsDataGridSort.operator ==(Bzs.Blazor.BzsDataGridSort? left, Bzs.Blazor.BzsDataGridSort? right) -> bool
 static Bzs.Blazor.BzsDataGridTextFilter.RequiresValue(Bzs.Blazor.BzsDataGridTextOperator operator) -> bool
+static Bzs.Blazor.BzsDataGridWindow.operator !=(Bzs.Blazor.BzsDataGridWindow? left, Bzs.Blazor.BzsDataGridWindow? right) -> bool
+static Bzs.Blazor.BzsDataGridWindow.operator ==(Bzs.Blazor.BzsDataGridWindow? left, Bzs.Blazor.BzsDataGridWindow? right) -> bool
+static Bzs.Blazor.BzsDateRange.operator !=(Bzs.Blazor.BzsDateRange left, Bzs.Blazor.BzsDateRange right) -> bool
+static Bzs.Blazor.BzsDateRange.operator ==(Bzs.Blazor.BzsDateRange left, Bzs.Blazor.BzsDateRange right) -> bool
+static Bzs.Blazor.BzsDockAction.operator !=(Bzs.Blazor.BzsDockAction? left, Bzs.Blazor.BzsDockAction? right) -> bool
+static Bzs.Blazor.BzsDockAction.operator ==(Bzs.Blazor.BzsDockAction? left, Bzs.Blazor.BzsDockAction? right) -> bool
+static Bzs.Blazor.BzsGlassSettings.operator !=(Bzs.Blazor.BzsGlassSettings? left, Bzs.Blazor.BzsGlassSettings? right) -> bool
+static Bzs.Blazor.BzsGlassSettings.operator ==(Bzs.Blazor.BzsGlassSettings? left, Bzs.Blazor.BzsGlassSettings? right) -> bool
+static Bzs.Blazor.BzsGridViewSerializer.DeserializeLayout(string! json) -> Bzs.Blazor.BzsGridLayout!
+static Bzs.Blazor.BzsGridViewSerializer.DeserializeQuery(string! json) -> Bzs.Blazor.BzsGridQuery!
+static Bzs.Blazor.BzsGridViewSerializer.SerializeLayout(Bzs.Blazor.BzsGridLayout! layout) -> string!
+static Bzs.Blazor.BzsGridViewSerializer.SerializeQuery(Bzs.Blazor.BzsGridQuery! query) -> string!
+static Bzs.Blazor.BzsGridVirtualization.operator !=(Bzs.Blazor.BzsGridVirtualization? left, Bzs.Blazor.BzsGridVirtualization? right) -> bool
+static Bzs.Blazor.BzsGridVirtualization.operator ==(Bzs.Blazor.BzsGridVirtualization? left, Bzs.Blazor.BzsGridVirtualization? right) -> bool
 static Bzs.Blazor.BzsIcons.Columns.get -> Bzs.Blazor.BzsIconData!
 static Bzs.Blazor.BzsIcons.Eye.get -> Bzs.Blazor.BzsIconData!
 static Bzs.Blazor.BzsIcons.EyeOff.get -> Bzs.Blazor.BzsIconData!
 static Bzs.Blazor.BzsIcons.Filter.get -> Bzs.Blazor.BzsIconData!
 static Bzs.Blazor.BzsIcons.Refresh.get -> Bzs.Blazor.BzsIconData!
-Bzs.Blazor.BzsThemeProvider.CascadedContext.get -> Bzs.Blazor.BzsThemeContext?
-Bzs.Blazor.BzsThemeProvider.CascadedContext.set -> void
+static Bzs.Blazor.BzsListItemActivation<TItem, TKey>.operator !=(Bzs.Blazor.BzsListItemActivation<TItem, TKey>? left, Bzs.Blazor.BzsListItemActivation<TItem, TKey>? right) -> bool
+static Bzs.Blazor.BzsListItemActivation<TItem, TKey>.operator ==(Bzs.Blazor.BzsListItemActivation<TItem, TKey>? left, Bzs.Blazor.BzsListItemActivation<TItem, TKey>? right) -> bool
+static Bzs.Blazor.BzsListVirtualization.operator !=(Bzs.Blazor.BzsListVirtualization? left, Bzs.Blazor.BzsListVirtualization? right) -> bool
+static Bzs.Blazor.BzsListVirtualization.operator ==(Bzs.Blazor.BzsListVirtualization? left, Bzs.Blazor.BzsListVirtualization? right) -> bool
+static Bzs.Blazor.BzsNotificationSnapshot.operator !=(Bzs.Blazor.BzsNotificationSnapshot? left, Bzs.Blazor.BzsNotificationSnapshot? right) -> bool
+static Bzs.Blazor.BzsNotificationSnapshot.operator ==(Bzs.Blazor.BzsNotificationSnapshot? left, Bzs.Blazor.BzsNotificationSnapshot? right) -> bool
+static Bzs.Blazor.BzsOpticalSource.Canvas(string! elementId) -> Bzs.Blazor.BzsOpticalSource!
+static Bzs.Blazor.BzsOpticalSource.Gradient(string! startColor, string! endColor) -> Bzs.Blazor.BzsOpticalSource!
+static Bzs.Blazor.BzsOpticalSource.Image(string! url) -> Bzs.Blazor.BzsOpticalSource!
+static Bzs.Blazor.BzsSliderRange.operator !=(Bzs.Blazor.BzsSliderRange left, Bzs.Blazor.BzsSliderRange right) -> bool
+static Bzs.Blazor.BzsSliderRange.operator ==(Bzs.Blazor.BzsSliderRange left, Bzs.Blazor.BzsSliderRange right) -> bool
+static Bzs.Blazor.BzsStatusColors.operator !=(Bzs.Blazor.BzsStatusColors? left, Bzs.Blazor.BzsStatusColors? right) -> bool
+static Bzs.Blazor.BzsStatusColors.operator ==(Bzs.Blazor.BzsStatusColors? left, Bzs.Blazor.BzsStatusColors? right) -> bool
+static Bzs.Blazor.BzsStep.operator !=(Bzs.Blazor.BzsStep? left, Bzs.Blazor.BzsStep? right) -> bool
+static Bzs.Blazor.BzsStep.operator ==(Bzs.Blazor.BzsStep? left, Bzs.Blazor.BzsStep? right) -> bool
+static Bzs.Blazor.BzsThemeOverrides.operator !=(Bzs.Blazor.BzsThemeOverrides? left, Bzs.Blazor.BzsThemeOverrides? right) -> bool
+static Bzs.Blazor.BzsThemeOverrides.operator ==(Bzs.Blazor.BzsThemeOverrides? left, Bzs.Blazor.BzsThemeOverrides? right) -> bool
+static Bzs.Blazor.BzsTreeNode.operator !=(Bzs.Blazor.BzsTreeNode? left, Bzs.Blazor.BzsTreeNode? right) -> bool
+static Bzs.Blazor.BzsTreeNode.operator ==(Bzs.Blazor.BzsTreeNode? left, Bzs.Blazor.BzsTreeNode? right) -> bool
+~override Bzs.Blazor.BzsDateRange.Equals(object obj) -> bool
+~override Bzs.Blazor.BzsDateRange.ToString() -> string
+~override Bzs.Blazor.BzsSliderRange.Equals(object obj) -> bool
+~override Bzs.Blazor.BzsSliderRange.ToString() -> string
