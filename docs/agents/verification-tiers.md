@@ -44,6 +44,7 @@ Reach for it when the change touches, or could plausibly disturb:
 `tests/Bzs.Blazor.BrowserTests/run-browser-matrix.ps1` is the entry point: it restores and
 builds first, then runs the target matrix sequentially, and each target starts its own local
 Release Demo unless `-DemoBaseUrl` or `BZS_DEMO_BASE_URL` supplies an already-running one.
+Use `-NoBuild` only after building the runner and Demo in the same configuration.
 `docs/browser-test-matrix.md` holds the matrix reference — target order, browser install,
 the focused accessibility gate command, and where artifacts land — so change the matrix
 there rather than here.
@@ -91,12 +92,24 @@ A skipped visual comparison or optional browser remains an evidence gap.
 A **Release Gate** is this tier plus the environment-owned checks and provenance
 requirements that a developer machine cannot reproduce: the pinned Linux visual regression
 job, the tag and version rules, the successful-CI precondition, and the protected
-publication environment. `.github/workflows/ci.yml` runs `verify-release.ps1
--SkipVisualRegression` as its `release-gate` job on a push to `main`, because the pixel gate
-runs beside it in the `visual-regression` job of the same workflow.
-`.github/workflows/publish-nuget.yml` runs the same script in its `verify` job for the
-tagged commit and gates publication on that job, the Windows branded-browser job, and the
-visual regression job.
+publication environment. Both a `main` push and a validated tag call
+`.github/workflows/release-checks.yml`. Each run builds its own packages. The Windows
+branded-browser and pinned visual jobs run alongside these Linux checks.
+
+- `verify-release.ps1 -Stage Pack` builds the solution, runs unit tests, records the
+  complete non-visual browser test list and packs core and Effects once.
+- `verify-browser-shard.ps1` runs the functional suite across independent runners. The
+  Linux browser matrix runs separately. Each runner starts its own Demo.
+- `-Stage Core` and `-Stage Combined` test the same downloaded packages in parallel using
+  isolated consumers, including trimmed and AOT publications.
+- `-Stage Collect` checks the candidate identity, version, package hashes, test reports and
+  framework measurements. It compares the full test list with all shard results, including
+  skipped cases. Missing or repeated results fail the gate. The tag workflow uploads the
+  verified core package and symbols for publication only after collection succeeds.
+
+The `check-*` artifacts hold the per-job reports. The completed gate contains the packages
+and verification summary. When retrying after a new pack, rerun both consumers against
+that pack. Local `verify-release.ps1` defaults to the complete single-machine run.
 
 ### Release provenance
 

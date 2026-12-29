@@ -6,7 +6,8 @@ param(
     [string]$ArtifactsDirectory,
     [ValidateNotNullOrEmpty()]
     [string[]]$Targets = @("chromium", "mobile-chrome", "chrome", "msedge", "firefox", "webkit", "mobile-safari"),
-    [switch]$RequireAllTargets
+    [switch]$RequireAllTargets,
+    [switch]$NoBuild
 )
 
 Set-StrictMode -Version Latest
@@ -46,14 +47,11 @@ if (-not [string]::IsNullOrWhiteSpace($DemoBaseUrl)) {
     $env:BZS_DEMO_BASE_URL = $DemoBaseUrl.TrimEnd("/")
 }
 
-& dotnet restore $solutionPath
-if ($LASTEXITCODE -ne 0) {
-    exit $LASTEXITCODE
-}
-
-& dotnet build $solutionPath --configuration $Configuration --no-restore
-if ($LASTEXITCODE -ne 0) {
-    exit $LASTEXITCODE
+if (!$NoBuild) {
+    & dotnet build $solutionPath --configuration $Configuration
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
 }
 
 function Get-PlaywrightBrowserCache {

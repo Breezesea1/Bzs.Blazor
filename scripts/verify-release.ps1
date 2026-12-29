@@ -2,13 +2,14 @@
 param(
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
-    [ValidatePattern('^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$')]
     [string]$Version,
     [switch]$SkipVisualRegression,
     [switch]$IncludeVisualRegression,
     [switch]$SkipBrowserMatrix,
     [switch]$MeasureGraphics,
-    [switch]$SkipAot
+    [switch]$SkipAot,
+    [ValidateSet("Full", "Pack", "Core", "Combined", "Collect")]
+    [string]$Stage = "Full"
 )
 
 Set-StrictMode -Version Latest
@@ -58,6 +59,14 @@ $browserTestProject = Join-NativePath $repositoryRoot @("tests", "Bzs.Blazor.Bro
 $effectsTestFilter = "FullyQualifiedName~EffectsPackageSmokeTests|FullyQualifiedName~CompositionTests|FullyQualifiedName~MaterialPackageTests|FullyQualifiedName~UpgradePackageTests|FullyQualifiedName~OpticalGridPackageTests|FullyQualifiedName~LensTreatmentTests"
 $exportProject = Join-NativePath $repositoryRoot @("scripts", "export-samples", "Bzs.Blazor.ExportSamples.csproj")
 $releaseRoot = Join-NativePath $repositoryRoot @("artifacts", "release")
+$ciChecks = Join-Path $repositoryRoot "artifacts/checks"
+if ($Stage -ne "Full") {
+    # A partial CI task must never replace the evidence from a complete local release.
+    $releaseRoot = Join-Path $repositoryRoot "artifacts/ci-release"
+    if (!$SkipVisualRegression -or $SkipAot -or $SkipBrowserMatrix -or $MeasureGraphics -or $env:BZS_GRAPHICS_COST -eq "1") {
+        throw "CI requires the separate visual job and the full matrix and AOT checks."
+    }
+}
 $packageDirectory = Join-Path $releaseRoot "packages"
 $consumerRoot = Join-Path $releaseRoot "consumer"
 $effectsConsumerRoot = Join-Path $releaseRoot "consumer-effects"
@@ -80,7 +89,7 @@ if ($versionNodes.Count -ne 1 -or [string]::IsNullOrWhiteSpace($versionNodes[0].
 }
 
 $projectVersion = $versionNodes[0].InnerText.Trim()
-if ([string]::IsNullOrWhiteSpace($Version)) {
+if ([string]::IsNullOrEmpty($Version)) {
     $Version = $projectVersion
 }
 elseif ($Version -cne $projectVersion) {
@@ -966,78 +975,91 @@ Write-Host "Release candidate: $candidate"
 Reset-Directory $releaseRoot | Out-Null
 New-Item -ItemType Directory -Path $packageDirectory | Out-Null
 
-Invoke-DotNet @("clean", $solutionPath, "--configuration", $Configuration)
-Invoke-DotNet @("restore", $solutionPath)
-Invoke-DotNet @("build", $solutionPath, "--configuration", $Configuration, "--no-restore") -RejectIlWarnings
-Invoke-LocalCandidateChecks {
-    $solutionTests = Join-Path $releaseRoot "solution-tests"
-    $testArguments = @("test", $solutionPath, "--configuration", $Configuration, "--no-build", "--no-restore",
-        "--results-directory", $solutionTests, "--logger", "trx")
-    if ($SkipVisualRegression) {
-        $testArguments += @("--filter", "FullyQualifiedName!~VisualRegressionTests")
-    }
-    Invoke-DotNet $testArguments
-    $reports = @(Get-ChildItem -LiteralPath $solutionTests -File -Filter "*.trx")
-    foreach ($suite in "Bzs.Blazor.Tests", "Bzs.Blazor.BrowserTests") {
-        $report = @($reports | Where-Object {
-            Select-String -LiteralPath $_.FullName -SimpleMatch "testName=`"$suite." -Quiet
-        })
-        if ($report.Count -ne 1) {
-            throw "Expected one test report for $suite, found $($report.Count)."
+$buildPackages = $Stage -in "Full", "Pack"
+if ($buildPackages) {
+    Invoke-DotNet @("clean", $solutionPath, "--configuration", $Configuration)
+    Invoke-DotNet @("restore", $solutionPath)
+    Invoke-DotNet @("build", $solutionPath, "--configuration", $Configuration, "--no-restore") -RejectIlWarnings
+    Invoke-LocalCandidateChecks {
+        $solutionTests = Join-Path $releaseRoot "solution-tests"
+        $testProject = if ($Stage -eq "Pack") { Join-Path $repositoryRoot "tests/Bzs.Blazor.Tests" } else { $solutionPath }
+        $testArguments = @("test", $testProject, "--configuration", $Configuration, "--no-build", "--no-restore",
+            "--results-directory", $solutionTests, "--logger", "trx")
+        if ($SkipVisualRegression) {
+            $testArguments += @("--filter", "FullyQualifiedName!~VisualRegressionTests")
         }
-        $verificationResults.Add("$suite — $(Read-ReleaseTestEvidence $report[0].FullName)")
+        Invoke-DotNet $testArguments
+        $verificationResults.Add((Get-SolutionTestEvidence $solutionTests "Bzs.Blazor.Tests"))
+
+        if ($Stage -eq "Pack") {
+            $assembly = Join-Path (Split-Path $browserTestProject) "bin/$Configuration/net10.0/Bzs.Blazor.BrowserTests.dll"
+            $discovered = & dotnet vstest $assembly --ListTests "--TestCaseFilter:FullyQualifiedName!~VisualRegressionTests"
+            if ($LASTEXITCODE -ne 0) { throw "Browser test discovery failed." }
+            $names = @($discovered | Where-Object { $_ -match '^    \S' } | ForEach-Object { $_.Trim() })
+            if (!$names.Count) { throw "Browser discovery returned no tests." }
+            $names | Set-Content -LiteralPath (Join-Path $releaseRoot "browser-tests.txt")
+            return
+        }
+
+        $verificationResults.Add((Get-SolutionTestEvidence $solutionTests "Bzs.Blazor.BrowserTests"))
+        if (!$SkipBrowserMatrix) {
+            $browserMatrixScript = Join-NativePath $repositoryRoot @(
+                "tests", "Bzs.Blazor.BrowserTests", "run-browser-matrix.ps1")
+            $matrix = Join-Path $releaseRoot "browser-matrix"
+            $targets = @("chromium", "mobile-chrome", "chrome", "msedge", "firefox", "webkit", "mobile-safari")
+            & pwsh $browserMatrixScript -NoBuild -Configuration $Configuration -ArtifactsDirectory $matrix -Targets ($targets -join ",")
+            if ($LASTEXITCODE -ne 0) {
+                throw "The browser matrix failed."
+            }
+            foreach ($result in Get-MatrixTestEvidence $matrix $targets) {
+                $verificationResults.Add($result)
+            }
+        }
+
+        if ($collectGraphics) {
+            $graphics = Join-Path $releaseRoot "graphics"
+            $env:BZS_GRAPHICS_COST = "1"
+            $env:BZS_GRAPHICS_COST_TRACE_DIR = Join-Path $graphics "traces"
+            Invoke-DotNet @("test", $browserTestProject, "--configuration", $Configuration,
+                "--no-build", "--no-restore", "--filter", "FullyQualifiedName~GraphicsCostTests",
+                "--results-directory", $graphics, "--logger", "trx;LogFileName=graphics.trx")
+            $required = @("MaterialLabMeasuresMovingAndSettledPointer",
+                "ComparisonMatchesBrowserDrawCadenceAndReleasesGraphics",
+                "OpticalBackgroundReusesEachSourceFrameAcrossTwoPanels")
+            $verificationResults.Add("Graphics — $(Read-ReleaseTestEvidence (Join-Path $graphics 'graphics.trx') $required)")
+        }
+        else {
+            $verificationResults.Add("Graphics — skipped. Use -MeasureGraphics to include the Chromium probe and traces.")
+        }
     }
 
-    if (!$SkipBrowserMatrix) {
-        $browserMatrixScript = Join-NativePath $repositoryRoot @(
-            "tests", "Bzs.Blazor.BrowserTests", "run-browser-matrix.ps1")
-        $matrix = Join-Path $releaseRoot "browser-matrix"
-        $targets = @("chromium", "mobile-chrome", "chrome", "msedge", "firefox", "webkit", "mobile-safari")
-        & pwsh $browserMatrixScript -Configuration $Configuration -ArtifactsDirectory $matrix -Targets ($targets -join ",")
-        if ($LASTEXITCODE -ne 0) {
-            throw "The browser matrix failed."
-        }
-        foreach ($result in Get-MatrixTestEvidence $matrix $targets) {
-            $verificationResults.Add($result)
-        }
-    }
-
-    if ($collectGraphics) {
-        $graphics = Join-Path $releaseRoot "graphics"
-        $env:BZS_GRAPHICS_COST = "1"
-        $env:BZS_GRAPHICS_COST_TRACE_DIR = Join-Path $graphics "traces"
-        Invoke-DotNet @("test", $browserTestProject, "--configuration", $Configuration,
-            "--no-build", "--no-restore", "--filter", "FullyQualifiedName~GraphicsCostTests",
-            "--results-directory", $graphics, "--logger", "trx;LogFileName=graphics.trx")
-        $required = @("MaterialLabMeasuresMovingAndSettledPointer",
-            "ComparisonMatchesBrowserDrawCadenceAndReleasesGraphics",
-            "OpticalBackgroundReusesEachSourceFrameAcrossTwoPanels")
-        $verificationResults.Add("Graphics — $(Read-ReleaseTestEvidence (Join-Path $graphics 'graphics.trx') $required)")
-    }
-    else {
-        $verificationResults.Add("Graphics — skipped. Use -MeasureGraphics to include the Chromium probe and traces.")
-    }
+    Invoke-DotNet @(
+        "pack", $packageProject,
+        "--configuration", $Configuration,
+        "--no-build", "--no-restore",
+        "--output", $packageDirectory,
+        "-p:Version=$Version")
+    Invoke-DotNet @(
+        "pack", $effectsProject,
+        "--configuration", $Configuration,
+        "--no-build", "--no-restore",
+        "--output", $packageDirectory,
+        "-p:Version=$Version")
 }
-
-Invoke-DotNet @(
-    "pack", $packageProject,
-    "--configuration", $Configuration,
-    "--no-build", "--no-restore",
-    "--output", $packageDirectory,
-    "-p:Version=$Version")
-Invoke-DotNet @(
-    "pack", $effectsProject,
-    "--configuration", $Configuration,
-    "--no-build", "--no-restore",
-    "--output", $packageDirectory,
-    "-p:Version=$Version")
+else {
+    # All consumers and the final gate use the bytes from the same Pack job.
+    $inputPackages = Join-Path $ciChecks "check-pack/packages"
+    Get-ChildItem -LiteralPath $inputPackages -File | Copy-Item -Destination $packageDirectory
+}
 
 $packagePath = Join-Path $packageDirectory "Bzs.Blazor.$Version.nupkg"
 $symbolPackagePath = Join-Path $packageDirectory "Bzs.Blazor.$Version.snupkg"
 $effectsPackagePath = Join-Path $packageDirectory "Bzs.Blazor.Effects.$Version.nupkg"
 $effectsSymbolPackagePath = Join-Path $packageDirectory "Bzs.Blazor.Effects.$Version.snupkg"
-Compress-PackageForSizeBudget $packagePath
-Compress-PackageForSizeBudget $effectsPackagePath
+if ($buildPackages) {
+    Compress-PackageForSizeBudget $packagePath
+    Compress-PackageForSizeBudget $effectsPackagePath
+}
 Assert-PackageContents $packagePath $symbolPackagePath $Version
 Assert-EffectsPackageContents $effectsPackagePath $effectsSymbolPackagePath $Version
 $packageSizeBytes = Assert-FileSizeBudget `
@@ -1052,102 +1074,160 @@ $effectsSizeBytes = Assert-FileSizeBudget $effectsPackagePath $effectsSizeBudget
 $effectsSymbolSizeBytes = Assert-FileSizeBudget $effectsSymbolPackagePath $effectsSymbolSizeBudgetBytes "Effects symbol package"
 $frameworkSizes = [ordered]@{}
 
-Reset-Directory $consumerRoot | Out-Null
-Reset-Directory $consumerPackagesDirectory | Out-Null
-Copy-ConsumerTemplate -Destination $consumerRoot
-
-$hostProject = Join-NativePath $consumerRoot @("Bzs.Blazor.Consumer", "Bzs.Blazor.Consumer.csproj")
-$clientProject = Join-NativePath $consumerRoot @("Bzs.Blazor.Consumer.Client", "Bzs.Blazor.Consumer.Client.csproj")
-$aotProject = Join-NativePath $consumerRoot @("Bzs.Blazor.Consumer.Aot", "Bzs.Blazor.Consumer.Aot.csproj")
-Set-ConsumerPackageVersion @($hostProject, $clientProject, $aotProject) $Version
-Invoke-DotNet @("run", "--project", $exportProject, "--configuration", $Configuration, "--", $consumerRoot)
-$projectText = Get-Content -Raw $hostProject, $clientProject, $aotProject
-if ($projectText -match 'src[\\/]Bzs\.Blazor|Bzs\.Blazor\.csproj') {
-    throw "The temporary consumer contains a forbidden runtime project reference."
+if ($Stage -in "Full", "Core", "Combined") {
+    Reset-Directory $consumerPackagesDirectory | Out-Null
+    $restoreSources = @(
+        "-p:RestoreAdditionalProjectSources=$packageDirectory",
+        "-p:RestorePackagesPath=$consumerPackagesDirectory")
+    Invoke-DotNet @("restore", $consumerTestProject)
+    Invoke-DotNet @("build", $consumerTestProject, "--configuration", $Configuration, "--no-restore")
 }
 
-$restoreSources = @(
-    "-p:RestoreAdditionalProjectSources=$packageDirectory",
-    "-p:RestorePackagesPath=$consumerPackagesDirectory")
-Invoke-DotNet (@("restore", $hostProject) + $restoreSources)
-Assert-ConsumerRuntimePackages -HostProject $hostProject
-Assert-RestoredPackageMatches $packagePath $Version
-Invoke-DotNet @("build", $hostProject, "--configuration", $Configuration, "--no-restore", "-warnaserror:RZ10012")
-Invoke-DotNet @("restore", $consumerTestProject)
-Invoke-DotNet @("build", $consumerTestProject, "--configuration", $Configuration, "--no-restore")
-$staticWebAssetsManifestPath = Join-NativePath $consumerRoot @(
-    "Bzs.Blazor.Consumer", "obj", $Configuration, "net10.0", "staticwebassets.build.endpoints.json")
-if (-not (Test-Path -LiteralPath $staticWebAssetsManifestPath -PathType Leaf)) {
-    throw "The temporary consumer did not generate a static web asset endpoint manifest."
+if ($Stage -in "Full", "Core") {
+    Reset-Directory $consumerRoot | Out-Null
+    Copy-ConsumerTemplate -Destination $consumerRoot
+
+    $hostProject = Join-NativePath $consumerRoot @("Bzs.Blazor.Consumer", "Bzs.Blazor.Consumer.csproj")
+    $clientProject = Join-NativePath $consumerRoot @("Bzs.Blazor.Consumer.Client", "Bzs.Blazor.Consumer.Client.csproj")
+    $aotProject = Join-NativePath $consumerRoot @("Bzs.Blazor.Consumer.Aot", "Bzs.Blazor.Consumer.Aot.csproj")
+    Set-ConsumerPackageVersion @($hostProject, $clientProject, $aotProject) $Version
+    Invoke-DotNet @("run", "--project", $exportProject, "--configuration", $Configuration, "--", $consumerRoot)
+    $projectText = Get-Content -Raw $hostProject, $clientProject, $aotProject
+    if ($projectText -match 'src[\\/]Bzs\.Blazor|Bzs\.Blazor\.csproj') {
+        throw "The temporary consumer contains a forbidden runtime project reference."
+    }
+
+    Invoke-DotNet (@("restore", $hostProject) + $restoreSources)
+    Assert-ConsumerRuntimePackages -HostProject $hostProject
+    Assert-RestoredPackageMatches $packagePath $Version
+    Invoke-DotNet @("build", $hostProject, "--configuration", $Configuration, "--no-restore", "-warnaserror:RZ10012")
+    $staticWebAssetsManifestPath = Join-NativePath $consumerRoot @(
+        "Bzs.Blazor.Consumer", "obj", $Configuration, "net10.0", "staticwebassets.build.endpoints.json")
+    if (-not (Test-Path -LiteralPath $staticWebAssetsManifestPath -PathType Leaf)) {
+        throw "The temporary consumer did not generate a static web asset endpoint manifest."
+    }
+
+    $coreConsumerSmoke = @{
+        ProcessArguments = @(
+            "run", "--project", $hostProject,
+            "--configuration", $Configuration,
+            "--no-build", "--no-restore", "--")
+        WorkingDirectory = $consumerRoot
+        Runtimes = "server,wasm,auto"
+        AspNetCoreEnvironment = "Development"
+        PackagePath = $packagePath
+        StaticWebAssetsManifestPath = $staticWebAssetsManifestPath
+    }
+    Invoke-PackageConsumerSmoke @coreConsumerSmoke -LogName "consumer-source"
+
+    Invoke-PackageConsumerSmoke @coreConsumerSmoke `
+        -LogName "consumer-core-boundary" `
+        -TestProject $browserTestProject `
+        -TestFilter $effectsTestFilter `
+        -EffectsCombination "core"
 }
 
-$coreConsumerSmoke = @{
-    ProcessArguments = @(
-        "run", "--project", $hostProject,
-        "--configuration", $Configuration,
-        "--no-build", "--no-restore", "--")
-    WorkingDirectory = $consumerRoot
-    Runtimes = "server,wasm,auto"
-    AspNetCoreEnvironment = "Development"
-    PackagePath = $packagePath
-    StaticWebAssetsManifestPath = $staticWebAssetsManifestPath
+if ($Stage -in "Full", "Combined") {
+    Reset-Directory $effectsConsumerRoot | Out-Null
+    Copy-ConsumerTemplate -Destination $effectsConsumerRoot
+    $effectsHostProject = Join-NativePath $effectsConsumerRoot @("Bzs.Blazor.Consumer", "Bzs.Blazor.Consumer.csproj")
+    $effectsClientProject = Join-NativePath $effectsConsumerRoot @("Bzs.Blazor.Consumer.Client", "Bzs.Blazor.Consumer.Client.csproj")
+    $effectsAotProject = Join-NativePath $effectsConsumerRoot @("Bzs.Blazor.Consumer.Aot", "Bzs.Blazor.Consumer.Aot.csproj")
+    Set-ConsumerPackageVersion @($effectsHostProject, $effectsClientProject, $effectsAotProject) $Version
+    Add-EffectsConsumerOverlay -ProjectPaths @($effectsClientProject, $effectsAotProject)
+    Invoke-DotNet @("run", "--project", $exportProject, "--configuration", $Configuration, "--", $effectsConsumerRoot, "--effects")
+
+    Invoke-DotNet (@("restore", $effectsHostProject) + $restoreSources)
+    Assert-ConsumerRuntimePackages -HostProject $effectsHostProject -WithEffects
+    Assert-RestoredPackageMatches $packagePath $Version
+    Assert-RestoredPackageMatches $effectsPackagePath $Version -PackageId "Bzs.Blazor.Effects"
+    Invoke-DotNet @("build", $effectsHostProject, "--configuration", $Configuration, "--no-restore", "-warnaserror:RZ10012")
+    $effectsEndpointManifest = Join-NativePath $effectsConsumerRoot @(
+        "Bzs.Blazor.Consumer", "obj", $Configuration, "net10.0", "staticwebassets.build.endpoints.json")
+    if (-not (Test-Path -LiteralPath $effectsEndpointManifest -PathType Leaf)) {
+        throw "The combined consumer did not generate a static web asset endpoint manifest."
+    }
+
+    Assert-CombinedAssetIntegrity $effectsEndpointManifest "build"
+    Invoke-PackageConsumerSmoke `
+        -ProcessArguments @(
+            "run", "--project", $effectsHostProject,
+            "--configuration", $Configuration,
+            "--no-build", "--no-restore", "--") `
+        -WorkingDirectory $effectsConsumerRoot `
+        -Runtimes "server,wasm,auto" `
+        -LogName "consumer-effects" `
+        -AspNetCoreEnvironment "Development" `
+        -PackagePath $effectsPackagePath `
+        -StaticWebAssetsManifestPath $effectsEndpointManifest `
+        -TestProject $browserTestProject `
+        -TestFilter $effectsTestFilter `
+        -EffectsCombination "combined"
 }
-Invoke-PackageConsumerSmoke @coreConsumerSmoke -LogName "consumer-source"
 
-Invoke-PackageConsumerSmoke @coreConsumerSmoke `
-    -LogName "consumer-core-boundary" `
-    -TestProject $browserTestProject `
-    -TestFilter $effectsTestFilter `
-    -EffectsCombination "core"
-
-Reset-Directory $effectsConsumerRoot | Out-Null
-Copy-ConsumerTemplate -Destination $effectsConsumerRoot
-$effectsHostProject = Join-NativePath $effectsConsumerRoot @("Bzs.Blazor.Consumer", "Bzs.Blazor.Consumer.csproj")
-$effectsClientProject = Join-NativePath $effectsConsumerRoot @("Bzs.Blazor.Consumer.Client", "Bzs.Blazor.Consumer.Client.csproj")
-$effectsAotProject = Join-NativePath $effectsConsumerRoot @("Bzs.Blazor.Consumer.Aot", "Bzs.Blazor.Consumer.Aot.csproj")
-Set-ConsumerPackageVersion @($effectsHostProject, $effectsClientProject, $effectsAotProject) $Version
-Add-EffectsConsumerOverlay -ProjectPaths @($effectsClientProject, $effectsAotProject)
-Invoke-DotNet @("run", "--project", $exportProject, "--configuration", $Configuration, "--", $effectsConsumerRoot, "--effects")
-
-Invoke-DotNet (@("restore", $effectsHostProject) + $restoreSources)
-Assert-ConsumerRuntimePackages -HostProject $effectsHostProject -WithEffects
-Assert-RestoredPackageMatches $packagePath $Version
-Assert-RestoredPackageMatches $effectsPackagePath $Version -PackageId "Bzs.Blazor.Effects"
-Invoke-DotNet @("build", $effectsHostProject, "--configuration", $Configuration, "--no-restore", "-warnaserror:RZ10012")
-$effectsEndpointManifest = Join-NativePath $effectsConsumerRoot @(
-    "Bzs.Blazor.Consumer", "obj", $Configuration, "net10.0", "staticwebassets.build.endpoints.json")
-if (-not (Test-Path -LiteralPath $effectsEndpointManifest -PathType Leaf)) {
-    throw "The combined consumer did not generate a static web asset endpoint manifest."
-}
-
-Assert-CombinedAssetIntegrity $effectsEndpointManifest "build"
-Invoke-PackageConsumerSmoke `
-    -ProcessArguments @(
-        "run", "--project", $effectsHostProject,
-        "--configuration", $Configuration,
-        "--no-build", "--no-restore", "--") `
-    -WorkingDirectory $effectsConsumerRoot `
-    -Runtimes "server,wasm,auto" `
-    -LogName "consumer-effects" `
-    -AspNetCoreEnvironment "Development" `
-    -PackagePath $effectsPackagePath `
-    -StaticWebAssetsManifestPath $effectsEndpointManifest `
-    -TestProject $browserTestProject `
-    -TestFilter $effectsTestFilter `
-    -EffectsCombination "combined"
-
-if (-not $SkipAot) {
+if (!$SkipAot -and $Stage -in "Full", "Core", "Combined") {
     $workloadList = dotnet workload list | Out-String
     if ($workloadList -notmatch '(?m)^wasm-tools\s') {
         throw "The wasm-tools workload is required. Run 'dotnet workload install wasm-tools'."
     }
-
-    Publish-PackageConsumer $consumerRoot $hostProject $aotProject "core"
-    Publish-PackageConsumer $effectsConsumerRoot $effectsHostProject $effectsAotProject "combined"
+    if ($Stage -in "Full", "Core") {
+        Publish-PackageConsumer $consumerRoot $hostProject $aotProject "core"
+    }
+    if ($Stage -in "Full", "Combined") {
+        Publish-PackageConsumer $effectsConsumerRoot $effectsHostProject $effectsAotProject "combined"
+    }
 }
 
 if ((Get-CandidateIdentity) -cne $candidate) {
     throw "The candidate changed during verification. Repeat the gate against one set of inputs."
+}
+
+if ($Stage -ne "Full") {
+    $packages = @($packagePath, $symbolPackagePath, $effectsPackagePath, $effectsSymbolPackagePath)
+    $hashes = @($packages | Get-FileHash -Algorithm SHA256 | Select-Object -ExpandProperty Hash)
+    if ($Stage -ne "Collect") {
+        $evidence = @{
+            Stage = $Stage
+            Candidate = $candidate
+            Configuration = $Configuration
+            Version = $Version
+            Hashes = $hashes
+            FrameworkSizes = $frameworkSizes
+        }
+        $evidence | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $releaseRoot "evidence.json")
+        Write-Host "Completed the $Stage stage. The release gate requires all stages."
+        return
+    }
+
+    foreach ($part in "pack", "core", "combined") {
+        $directory = Join-Path $ciChecks "check-$part"
+        $evidence = Get-Content -Raw -LiteralPath (Join-Path $directory "evidence.json") | ConvertFrom-Json -AsHashtable
+        Assert-ReleaseStage $evidence $part $candidate $Configuration $Version $hashes $aotFrameworkSizeBudgetBytes
+        if ($part -eq "pack") {
+            $verificationResults.Add((Get-SolutionTestEvidence (Join-Path $directory "solution-tests") "Bzs.Blazor.Tests"))
+            continue
+        }
+        foreach ($result in Get-ConsumerTestEvidence (Join-Path $directory "package-consumer-tests") $part) {
+            $verificationResults.Add($result)
+        }
+        foreach ($size in $evidence.FrameworkSizes.GetEnumerator()) {
+            $frameworkSizes.Add($size.Key, $size.Value)
+        }
+    }
+    $discovered = @(Get-Content -LiteralPath (Join-Path $ciChecks "check-pack/browser-tests.txt"))
+    $reported = [Collections.Generic.List[string]]::new()
+    foreach ($shard in (Get-BrowserShardFilters).Keys) {
+        $report = Join-Path $ciChecks "check-$shard/browser.trx"
+        $counts = Read-ReleaseTestEvidence -Path $report -ExecutedNames $reported
+        $verificationResults.Add("Browser $shard — $counts")
+    }
+    Assert-BrowserCoverage $discovered $reported.ToArray()
+    $verificationResults.Add("Browser discovery — $($reported.Count) results match the complete non-visual suite.")
+    $targets = @("chromium", "mobile-chrome", "chrome", "msedge", "firefox", "webkit", "mobile-safari")
+    foreach ($result in Get-MatrixTestEvidence (Join-Path $ciChecks "check-matrix") $targets -RequirePlaywrightTargets) {
+        $verificationResults.Add($result)
+    }
+    $verificationResults.Add("Graphics — skipped. Use -MeasureGraphics in a full local run.")
 }
 
 $remoteUrl = git -C $repositoryRoot remote get-url origin 2>$null
@@ -1159,11 +1239,11 @@ else {
 }
 
 @"
-# Bzs.Blazor $Version local verification
+# Bzs.Blazor $Version $(if ($Stage -eq "Full") { "local" } else { "CI" }) verification
 
 - Candidate: $candidate
 - Configuration: $Configuration
-- Solution test evidence: $(Join-Path $releaseRoot "solution-tests")
+- Solution test evidence: $(if ($Stage -eq "Full") { Join-Path $releaseRoot "solution-tests" } else { "check-pack and check-* browser artifacts in this workflow run" })
 - Package: $packagePath
 - Package size: $packageSizeBytes / $packageSizeBudgetBytes bytes
 - Symbols: $symbolPackagePath
@@ -1199,6 +1279,6 @@ $(foreach ($measurement in $frameworkSizes.GetEnumerator()) {
 })
 "@ | Set-Content -Path $summaryPath -Encoding utf8
 
-Write-Host "Local release checks passed. Review the summary for skipped checks."
+Write-Host "Release checks passed. Review the summary for skipped checks."
 Write-Host "Package: $packagePath"
 Write-Host "Summary: $summaryPath"

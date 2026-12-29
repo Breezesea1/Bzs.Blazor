@@ -16,10 +16,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  verify:
-    name: Verify release package
+  provenance:
+    name: Validate tag and successful main CI
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
     permissions:
       actions: read
       contents: read
@@ -94,49 +94,12 @@ jobs:
 
           "version=$version" | Add-Content -LiteralPath $env:GITHUB_OUTPUT
 
-      - name: Set up .NET SDK
-        uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
-        with:
-          dotnet-version: 10.0.302
-
-      - name: Install WASM workload
-        shell: pwsh
-        run: dotnet workload install wasm-tools --skip-manifest-update
-
-      - name: Build Playwright runner
-        shell: pwsh
-        run: dotnet build tests/Bzs.Blazor.BrowserTests/Bzs.Blazor.BrowserTests.csproj --configuration Release
-
-      - name: Install Playwright browsers
-        shell: pwsh
-        run: pwsh tests/Bzs.Blazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium firefox webkit
-
-      - name: Run complete release gate
-        shell: pwsh
-        run: pwsh -NoProfile -File scripts/verify-release.ps1 -Configuration Release -Version '${{ steps.version.outputs.version }}' -SkipVisualRegression
-
-      - name: Upload verified packages
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: nuget-${{ steps.version.outputs.version }}
-          if-no-files-found: error
-          retention-days: 30
-          path: |
-            artifacts/release/packages/Bzs.Blazor.${{ steps.version.outputs.version }}.nupkg
-            artifacts/release/packages/Bzs.Blazor.${{ steps.version.outputs.version }}.snupkg
-            artifacts/release/verification-summary.md
-
-      - name: Upload failed release evidence
-        if: ${{ failure() }}
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: failed-release-${{ github.run_id }}
-          if-no-files-found: warn
-          retention-days: 14
-          path: |
-            artifacts/release/**
-            TestResults/**
-            tests/**/TestResults/**
+  verify:
+    name: Verify release package
+    needs: provenance
+    uses: ./.github/workflows/release-checks.yml
+    with:
+      version: ${{ needs.provenance.outputs.version }}
 
   windows-branded-browsers:
     name: Windows branded browsers
@@ -156,19 +119,17 @@ jobs:
         shell: pwsh
         run: dotnet build tests/Bzs.Blazor.BrowserTests/Bzs.Blazor.BrowserTests.csproj --configuration Release
 
-      - name: Install Playwright browser
-        shell: pwsh
-        run: pwsh tests/Bzs.Blazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install chromium
-
       - name: Run required Chrome and Edge browser matrix
         shell: pwsh
-        run: ./tests/Bzs.Blazor.BrowserTests/run-browser-matrix.ps1 -Configuration Release -Targets chrome,msedge -RequireAllTargets -ArtifactsDirectory TestResults/browser-matrix
+        run: ./tests/Bzs.Blazor.BrowserTests/run-browser-matrix.ps1 -NoBuild -Configuration Release -Targets chrome,msedge -RequireAllTargets
 
       - name: Upload browser evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: publish-windows-branded-browsers-${{ github.run_id }}
+          overwrite: true
+          compression-level: 0
           if-no-files-found: warn
           retention-days: 14
           path: TestResults/**
@@ -199,7 +160,7 @@ jobs:
 
       - name: Install Playwright browser
         shell: pwsh
-        run: pwsh tests/Bzs.Blazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps chromium
+        run: pwsh tests/Bzs.Blazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps --only-shell chromium
 
       - name: Run visual regression gate
         shell: pwsh
@@ -210,6 +171,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: publish-visual-regression-${{ github.run_id }}
+          overwrite: true
           if-no-files-found: warn
           retention-days: 14
           path: |
@@ -219,6 +181,7 @@ jobs:
   publish:
     name: Publish to nuget.org
     needs:
+      - provenance
       - verify
       - windows-branded-browsers
       - visual-regression
@@ -237,7 +200,7 @@ jobs:
       - name: Download verified packages
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: nuget-${{ needs.verify.outputs.version }}
+          name: nuget-${{ needs.provenance.outputs.version }}
           path: release-artifacts
 
       - name: Validate NuGet.org username
@@ -259,7 +222,7 @@ jobs:
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE_VERSION: ${{ needs.verify.outputs.version }}
+          PACKAGE_VERSION: ${{ needs.provenance.outputs.version }}
         run: |
           $package = "release-artifacts/packages/Bzs.Blazor.$($env:PACKAGE_VERSION).nupkg"
           $symbols = "release-artifacts/packages/Bzs.Blazor.$($env:PACKAGE_VERSION).snupkg"

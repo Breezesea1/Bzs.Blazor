@@ -78,4 +78,34 @@ finally {
     Remove-Item -LiteralPath $report.FullName
 }
 
+# Reordering across workers is normal. A missing or repeated theory case is a gate failure.
+$cases = @("Catalog(batch: 0)", "Catalog(batch: 1)", "Inputs")
+Assert-BrowserCoverage $cases @($cases[2], $cases[0], $cases[1])
+Assert-RejectedEvidence { Assert-BrowserCoverage $cases @($cases[0], $cases[1]) } "missing"
+Assert-RejectedEvidence { Assert-BrowserCoverage $cases @($cases[0], $cases[0], $cases[2]) } "repeated"
+
+$hashes = @("core", "symbols", "effects", "effects-symbols")
+$stage = @{
+    Stage = "combined"
+    Candidate = "candidate A"
+    Configuration = "Release"
+    Version = "1.0.0"
+    Hashes = $hashes
+    FrameworkSizes = @{ "combined trimmed" = 100; "combined aot" = 200 }
+}
+Assert-ReleaseStage $stage "combined" "candidate A" "Release" "1.0.0" $hashes 200
+Assert-RejectedEvidence {
+    Assert-ReleaseStage $stage "combined" "candidate B" "Release" "1.0.0" $hashes 200
+} "different release candidate"
+Assert-RejectedEvidence {
+    Assert-ReleaseStage $stage "combined" "candidate A" "Release" "1.0.0" @("other", "symbols", "effects", "effects-symbols") 200
+} "different release candidate"
+Assert-RejectedEvidence {
+    Assert-ReleaseStage $stage "combined" "candidate A" "Release" "1.0.0" $hashes 199
+} "out-of-budget combined aot"
+$stage.FrameworkSizes.Remove("combined aot")
+Assert-RejectedEvidence {
+    Assert-ReleaseStage $stage "combined" "candidate A" "Release" "1.0.0" $hashes 200
+} "Missing or out-of-budget combined aot"
+
 Write-Host "Release evidence checks passed."

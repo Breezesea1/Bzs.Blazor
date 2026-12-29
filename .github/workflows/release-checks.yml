@@ -1,0 +1,206 @@
+name: Linux release checks
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.cache/ms-playwright
+  RELEASE_VERSION: ${{ inputs.version }}
+
+jobs:
+  pack:
+    name: Build, test and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+      # A retry of failed jobs can reuse the earlier successful provenance job.
+      - name: Recheck the release commit against current main before packing
+        if: ${{ github.ref_type == 'tag' }}
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -cne "v$env:RELEASE_VERSION") {
+              throw "The release version does not match the triggering tag."
+          }
+          $main = git ls-remote --exit-code origin refs/heads/main
+          if ($LASTEXITCODE -ne 0) { throw "Could not resolve origin/main." }
+          $commit = git rev-parse --verify HEAD
+          if ($LASTEXITCODE -ne 0 -or $commit -cne ($main -split '\s+')[0]) {
+              throw "Release tags must point to the current origin/main commit."
+          }
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.302
+      - name: Build one candidate and discover browser tests
+        shell: pwsh
+        run: ./scripts/verify-release.ps1 -Stage Pack -Version $env:RELEASE_VERSION -SkipVisualRegression
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: check-pack
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+          path: artifacts/ci-release/
+
+  browser:
+    name: Browser / ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard:
+          - catalog-0
+          - catalog-1
+          - catalog-2
+          - catalog-3
+          - catalog-navigation
+          - navigation
+          - optics
+          - inputs
+          - workflows
+          - other
+          - matrix
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.302
+      # The standalone fixture publishes in Release and uses the native WASM linker.
+      - name: Install WASM workload for standalone Demo publishing
+        if: ${{ matrix.shard != 'matrix' }}
+        run: dotnet workload install wasm-tools --skip-manifest-update
+      - name: Build Playwright runner
+        run: dotnet build tests/Bzs.Blazor.BrowserTests/Bzs.Blazor.BrowserTests.csproj -c Release
+      - name: Install browsers for this shard
+        shell: pwsh
+        run: |
+          $install = @("--only-shell", "chromium")
+          if ("${{ matrix.shard }}" -eq "matrix") { $install = @("chromium", "firefox", "webkit") }
+          ./tests/Bzs.Blazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps @install
+      - name: Run shard
+        shell: pwsh
+        run: ./scripts/verify-browser-shard.ps1 -Shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: check-${{ matrix.shard }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+          path: artifacts/browser-checks/${{ matrix.shard }}/**/*.trx
+      - name: Preserve matrix traces separately from the reports downloaded by Collect
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() && matrix.shard == 'matrix' }}
+        with:
+          name: linux-browser-matrix
+          overwrite: true
+          compression-level: 0
+          retention-days: 14
+          path: |
+            artifacts/browser-checks/matrix/
+            !artifacts/browser-checks/matrix/**/*.trx
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ failure() }}
+        with:
+          name: browser-failure-${{ matrix.shard }}
+          overwrite: true
+          retention-days: 14
+          path: |
+            TestResults/**
+            tests/**/TestResults/**
+
+  consumer:
+    name: Package consumer / ${{ matrix.combination }}
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        combination: [core, combined]
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: 10.0.302
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: check-pack
+          path: artifacts/checks/check-pack
+      - name: Install WASM workload
+        run: dotnet workload install wasm-tools --skip-manifest-update
+      - name: Build Playwright runner
+        run: dotnet build tests/Bzs.Blazor.BrowserTests/Bzs.Blazor.BrowserTests.csproj -c Release
+      - name: Install Chromium
+        shell: pwsh
+        run: ./tests/Bzs.Blazor.BrowserTests/bin/Release/net10.0/playwright.ps1 install --with-deps --only-shell chromium
+      - name: Verify installation, trimming and AOT
+        shell: pwsh
+        run: ./scripts/verify-release.ps1 -Stage ${{ matrix.combination }} -Version $env:RELEASE_VERSION -SkipVisualRegression
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: check-${{ matrix.combination }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            artifacts/ci-release/evidence.json
+            artifacts/ci-release/package-consumer-tests/**
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ failure() }}
+        with:
+          name: consumer-failure-${{ matrix.combination }}
+          overwrite: true
+          retention-days: 14
+          path: |
+            TestResults/**
+            tests/**/TestResults/**
+            artifacts/ci-release/**/*.log
+
+  collect:
+    name: Verify evidence and packages
+    needs: [pack, browser, consumer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: check-*
+          path: artifacts/checks
+      - name: Verify coverage and candidate identity
+        shell: pwsh
+        run: ./scripts/verify-release.ps1 -Stage Collect -Version $env:RELEASE_VERSION -SkipVisualRegression
+      - name: Upload CI verification summary and packages
+        if: ${{ inputs.version == '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-gate-${{ github.run_id }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+          path: artifacts/ci-release/
+      - name: Upload verified release package and symbols
+        if: ${{ inputs.version != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: nuget-${{ inputs.version }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            artifacts/ci-release/packages/Bzs.Blazor.${{ inputs.version }}.nupkg
+            artifacts/ci-release/packages/Bzs.Blazor.${{ inputs.version }}.snupkg
+            artifacts/ci-release/verification-summary.md
