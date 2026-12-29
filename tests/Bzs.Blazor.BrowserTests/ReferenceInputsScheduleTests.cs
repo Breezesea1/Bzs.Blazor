@@ -93,6 +93,7 @@ public sealed partial class ReferenceInputsTests
         await Expect(Result(preview, "Volume · 5%")).ToBeVisibleAsync();
 
         await setting.ClickAsync();
+        await Expect(slider).ToHaveAttributeAsync("step", "10");
         await slider.PressAsync("Home");
         await slider.PressAsync("ArrowRight");
         await Expect(Result(preview, "Volume · 10%")).ToBeVisibleAsync();
@@ -108,6 +109,8 @@ public sealed partial class ReferenceInputsTests
         await Expect(Result(preview, "Temperature band · 25–80 °C")).ToBeVisibleAsync();
 
         await setting.ClickAsync();
+        await Expect(upper).ToHaveAttributeAsync("step", "10");
+        await Expect(Result(preview, "Temperature band · 30–80 °C")).ToBeVisibleAsync();
         await upper.PressAsync("ArrowLeft");
         await Expect(Result(preview, "Temperature band · 30–70 °C")).ToBeVisibleAsync();
     }
