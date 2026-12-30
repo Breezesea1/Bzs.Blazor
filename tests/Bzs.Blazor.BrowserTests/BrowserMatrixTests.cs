@@ -163,15 +163,20 @@ public sealed class BrowserMatrixTests(DemoServerFixture server)
             await tooltipTrigger.FocusAsync();
             await Expect(page.GetByRole(AriaRole.Tooltip)).ToBeVisibleAsync();
             await page.Keyboard.PressAsync("Escape");
+            await Expect(page.GetByRole(AriaRole.Tooltip)).ToHaveCountAsync(0);
         }
 
-        await page.GetByRole(AriaRole.Button, new() { Name = "Open review details" }).ClickAsync();
-        await Expect(page.GetByRole(AriaRole.Dialog, new() { Name = "Review details" }))
-            .ToBeVisibleAsync();
+        var reviewDetailsTrigger = page.GetByRole(AriaRole.Button, new() { Name = "Open review details" });
+        await reviewDetailsTrigger.ClickAsync();
+        var reviewDetails = page.GetByRole(AriaRole.Dialog, new() { Name = "Review details" });
+        await Expect(reviewDetails).ToBeVisibleAsync();
         await page.Keyboard.PressAsync("Escape");
+        await Expect(reviewDetails).ToHaveCountAsync(0);
+        await Expect(reviewDetailsTrigger).ToBeFocusedAsync();
 
         var menuTrigger = page.GetByRole(AriaRole.Button, new() { Name = "Open review actions" });
         await menuTrigger.FocusAsync();
+        await Expect(menuTrigger).ToBeFocusedAsync();
         await menuTrigger.PressAsync("Enter");
         var markReady = page.GetByRole(AriaRole.Menuitem, new() { Name = "Mark ready" });
         await Expect(markReady).ToBeFocusedAsync();
