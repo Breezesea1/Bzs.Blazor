@@ -79,9 +79,13 @@ public abstract partial class CatalogInventoryJourney
         await WarmCatalogAsync(culture);
         var actual = await Navigation.GetByRole(AriaRole.Link).EvaluateAllAsync<string[]>(
             "links => links.map(link => link.href)");
-        // The brand and sign-out links also return to the overview.
+        // The brand link returns to the overview; the footer links to the current release and GitHub repository.
         var expected = entries.Select(entry => Urls.To(entry.Destination, culture))
-            .Concat([Urls.Root(culture), Urls.Root(culture)]);
+            .Concat([
+                Urls.Root(culture),
+                Urls.To(DemoCatalogDestinations.Releases, culture),
+                "https://github.com/Breezesea1/Bzs.Blazor",
+            ]);
         Assert.Equal(expected.Order(StringComparer.Ordinal), actual.Order(StringComparer.Ordinal));
 
         foreach (var entry in entries)

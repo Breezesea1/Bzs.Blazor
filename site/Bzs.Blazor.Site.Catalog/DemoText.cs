@@ -108,7 +108,7 @@ public static class DemoText
 
         public static string ProjectRepository => Get("GitHub 仓库", "GitHub repository");
 
-        public static string CurrentReleaseAccessibleName => Get("查看当前版本说明", "View current release notes");
+        public static string CurrentReleaseAccessibleName => Get("查看当前版本", "Current version");
 
         public static string OpenNavigation => Get("打开导航", "Open navigation");
 

@@ -155,7 +155,7 @@ public sealed class StandaloneReportHistoryTests(StandaloneWebAssemblyFixture se
         BeginBrowserGateTest();
         await Page.GotoAsync(server.Urls.Root(DemoDestinationUrls.English));
         await Page.GetByTestId("landing-show-toast").ClickAsync();
-        var landingToast = Page.GetByRole(AriaRole.Status, new() { Name = "Demo toast" });
+        var landingToast = Page.GetByRole(AriaRole.Status, new() { Name = "Sample toast" });
         await Expect(landingToast).ToContainTextAsync("Saved");
         await landingToast.GetByRole(AriaRole.Button).ClickAsync();
         await Page.EvaluateAsync("() => { window.reportHistoryJourney = true; }");
