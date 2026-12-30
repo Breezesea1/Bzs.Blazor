@@ -5,21 +5,21 @@
         <div class="status-pack-primitives__controls">
             <label>
                 @Text("配色", "Status color scheme")
-                <select @bind="_mode">
+                <select class="bzs-input" data-bzs-light="field" @bind="_mode">
                     <option value="@BzsThemeMode.Light">@Text("浅色", "Light")</option>
                     <option value="@BzsThemeMode.Dark">@Text("深色", "Dark")</option>
                 </select>
             </label>
             <label>
                 @Text("材质", "Status material")
-                <select @bind="_material">
+                <select class="bzs-input" data-bzs-light="field" @bind="_material">
                     <option value="@BzsMaterial.Glass">@Text("玻璃", "Glass")</option>
                     <option value="@BzsMaterial.Solid">@Text("实色", "Solid")</option>
                 </select>
             </label>
             <label>
                 @Text("密度", "Status density")
-                <select @bind="_density">
+                <select class="bzs-input" data-bzs-light="field" @bind="_density">
                     <option value="@BzsDensity.Compact">@Text("紧凑", "Compact")</option>
                     <option value="@BzsDensity.Comfortable">@Text("舒适", "Comfortable")</option>
                 </select>

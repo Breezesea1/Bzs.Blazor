@@ -26,7 +26,7 @@ public sealed class EntryTextBrowserTests(DemoServerFixture server) : BrowserGat
     }
 
     [Fact]
-    public async Task InvalidEntryKeepsItsFieldAssociationAndKeyboardRingThroughCorrection()
+    public async Task InvalidEntryKeepsItsFieldAssociationAndKeyboardFocusThroughCorrection()
     {
         BeginBrowserGateTest();
         await OpenFormsAsync();
@@ -40,14 +40,13 @@ public sealed class EntryTextBrowserTests(DemoServerFixture server) : BrowserGat
         await Expect(status).ToHaveTextAsync("Correct the highlighted fields.");
         await Expect(field).ToHaveAttributeAsync("aria-invalid", "true");
         await Expect(field).ToHaveAccessibleDescriptionAsync("Used for approval notifications. Enter a valid work email.");
-        var idleAlpha = await BackgroundAlphaAsync(field);
+        Assert.Equal(86, await ControlContrast.BackgroundOpacityPercentAsync(field));
 
         await Page.GetByRole(AriaRole.Textbox, new() { Name = "Full name", Exact = true }).FocusAsync();
         await Page.Keyboard.PressAsync("Tab");
-        await Expect(field).ToBeFocusedAsync();
-        await Expect(field).Not.ToHaveCSSAsync("outline-style", "none");
+        await ControlContrast.AssertFocusAsync(field);
         await Expect(field).ToHaveAttributeAsync("aria-invalid", "true");
-        Assert.True(await BackgroundAlphaAsync(field) > idleAlpha, "A focused glass field should become more opaque.");
+        Assert.Equal(100, await ControlContrast.BackgroundOpacityPercentAsync(field));
 
         await field.FillAsync("reviewer@example.com");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Validate profile" }).ClickAsync();
@@ -121,15 +120,4 @@ public sealed class EntryTextBrowserTests(DemoServerFixture server) : BrowserGat
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Forms, DemoDestinationUrls.English));
         await Expect(Page.GetByText("Interactive runtime ready", new() { Exact = true })).ToBeVisibleAsync();
     }
-
-    private static Task<int> BackgroundAlphaAsync(ILocator field) => field.EvaluateAsync<int>("""
-        async element => {
-            await Promise.all(element.getAnimations().map(animation => animation.finished.catch(() => {})));
-            const canvas = document.createElement('canvas');
-            const context = canvas.getContext('2d');
-            context.fillStyle = getComputedStyle(element).backgroundColor;
-            context.fillRect(0, 0, 1, 1);
-            return context.getImageData(0, 0, 1, 1).data[3];
-        }
-        """);
 }

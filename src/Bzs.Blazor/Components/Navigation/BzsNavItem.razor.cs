@@ -249,6 +249,10 @@ public sealed partial class BzsNavItem : BzsComponentBase
             "bzs-nav-item__link",
             isControlled && Active == true ? "bzs-nav-item__link--active" : null,
             customClass);
+        if (!Disabled)
+        {
+            attributes.TryAdd("data-bzs-light", "navigation");
+        }
 
         AddAccessibleName(attributes);
         if (isControlled && Active == true)

@@ -68,8 +68,7 @@
                         ShowDelay="@TimeSpan.Zero"
                         HideDelay="@TimeSpan.Zero">
                 <TriggerContent Context="trigger">
-                    <BzsButton Variant="BzsButtonVariant.Secondary"
-                               Class="demo-inline-command"
+                    <BzsButton Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Pill"
                                data-testid="productivity-tooltip-trigger"
                                @attributes="trigger.Attributes">@T("将焦点移到此处", "Focus me")</BzsButton>
                 </TriggerContent>

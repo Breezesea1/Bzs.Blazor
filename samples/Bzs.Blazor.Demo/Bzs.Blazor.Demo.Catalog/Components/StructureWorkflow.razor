@@ -14,7 +14,7 @@
                                 @if (section.Id == "notes")
                                 {
                                     <label for="transfer-note">@Translate("Transfer note", "转运备注")</label>
-                                    <InputTextArea id="transfer-note" class="structure-workflow-field" @bind-Value="_draft.Note" />
+                                    <InputTextArea id="transfer-note" class="bzs-input structure-workflow-field" data-bzs-light="field" @bind-Value="_draft.Note" />
                                 }
                                 else
                                 {
@@ -30,7 +30,7 @@
                                 @if (section.Id == "recipient")
                                 {
                                     <label for="transfer-recipient">@Translate("Recipient name", "收货人姓名")</label>
-                                    <InputText id="transfer-recipient" class="structure-workflow-field" @ref="_recipientInput"
+                                    <InputText id="transfer-recipient" class="bzs-input structure-workflow-field" data-bzs-light="field" @ref="_recipientInput"
                                                @bind-Value="_draft.Recipient" aria-describedby="transfer-recipient-error" aria-required="true"
                                                aria-invalid="@(_invalid ? "true" : null)" />
                                     <div id="transfer-recipient-error"><ValidationMessage For="@(() => _draft.Recipient)" /></div>

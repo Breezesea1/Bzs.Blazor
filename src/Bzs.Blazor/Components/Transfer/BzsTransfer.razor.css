@@ -7,7 +7,7 @@
 .bzs-transfer__panel {
     min-inline-size: 0;
     overflow: hidden;
-    border: var(--bzs-border-width) solid transparent;
+    border: var(--bzs-border-width) solid var(--bzs-glass-edge);
     border-radius: var(--bzs-radius-container);
     background: var(--bzs-surface);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);

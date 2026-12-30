@@ -25,7 +25,7 @@
             <div class="bzs-effects-controls">
                 <label>
                     @Text("背景", "Background")
-                    <select value="@_settings.Background" @onchange="eventArgs => ChangeChoice<BzsShaderBackground>(eventArgs, value => _settings with { Background = value })">
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Background" @onchange="eventArgs => ChangeChoice<BzsShaderBackground>(eventArgs, value => _settings with { Background = value })">
                         @foreach (var background in Backgrounds)
                         {
                             <option value="@background">@Label(background)</option>
@@ -34,7 +34,7 @@
                 </label>
                 <label>
                     @Text("主题", "Theme")
-                    <select value="@_settings.Mode" @onchange="eventArgs => ChangeChoice<BzsThemeMode>(eventArgs, value => _settings with { Mode = value })">
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Mode" @onchange="eventArgs => ChangeChoice<BzsThemeMode>(eventArgs, value => _settings with { Mode = value })">
                         @foreach (var mode in Enum.GetValues<BzsThemeMode>())
                         {
                             <option value="@mode">@Label(mode)</option>
@@ -43,7 +43,7 @@
                 </label>
                 <label>
                     @Text("渲染画质", "Render quality")
-                    <select value="@_settings.Quality" @onchange="eventArgs => ChangeChoice<BzsEffectQuality>(eventArgs, value => _settings with { Quality = value })">
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Quality" @onchange="eventArgs => ChangeChoice<BzsEffectQuality>(eventArgs, value => _settings with { Quality = value })">
                         @foreach (var quality in Enum.GetValues<BzsEffectQuality>())
                         {
                             <option value="@quality">@Label(quality)</option>
@@ -52,20 +52,20 @@
                 </label>
                 <label>
                     @Text("动画", "Motion")
-                    <select value="@_settings.Motion" @onchange="eventArgs => ChangeChoice<BzsMotion>(eventArgs, value => _settings with { Motion = value })">
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Motion" @onchange="eventArgs => ChangeChoice<BzsMotion>(eventArgs, value => _settings with { Motion = value })">
                         <option value="@BzsMotion.Smooth">@Text("遵循设备偏好", "Follow device preference")</option>
                         <option value="@BzsMotion.Off">@Text("关闭", "Off")</option>
                     </select>
                 </label>
                 <label>
                     @Text("背景强度", "Background intensity")
-                    <input type="range" min="0" max="1" step="@RangeStep(_settings.Intensity)" value="@Number(_settings.Intensity)"
+                    <input class="bzs-range-input demo-lab-range" type="range" min="0" max="1" step="@RangeStep(_settings.Intensity)" value="@Number(_settings.Intensity)"
                            @onchange="eventArgs => ChangeStrength(eventArgs, value => _settings with { Intensity = value })" />
                     <span aria-hidden="true">@Percent(_settings.Intensity)</span>
                 </label>
                 <label>
                     @Text("文字效果", "Text treatment")
-                    <select value="@_settings.Text" @onchange="eventArgs => ChangeChoice<BzsEffectTextTreatment>(eventArgs, value => _settings with { Text = value })">
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Text" @onchange="eventArgs => ChangeChoice<BzsEffectTextTreatment>(eventArgs, value => _settings with { Text = value })">
                         @foreach (var treatment in Enum.GetValues<BzsEffectTextTreatment>())
                         {
                             <option value="@treatment">@Label(treatment)</option>
@@ -74,7 +74,7 @@
                 </label>
                 <label>
                     @Text("状态效果", "Status effect")
-                    <select value="@_settings.Status" @onchange="eventArgs => ChangeChoice<BzsEffectStatusKind>(eventArgs, value => _settings with { Status = value })">
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Status" @onchange="eventArgs => ChangeChoice<BzsEffectStatusKind>(eventArgs, value => _settings with { Status = value })">
                         @foreach (var state in Statuses)
                         {
                             <option value="@state">@Label(state)</option>
@@ -98,7 +98,7 @@
             <div class="bzs-effects-actions">
                 <label>
                     @Text("预设", "Preset")
-                    <select value="@PresetName" @onchange="ChangePreset">
+                    <select class="bzs-input" data-bzs-light="field" value="@PresetName" @onchange="ChangePreset">
                         <option value="Custom" disabled>@Text("自定义", "Custom")</option>
                         <option value="Halo">@Text("光晕", "Halo")</option>
                         <option value="HaloFade">@Text("光晕与渐入", "Halo and fade")</option>
@@ -106,7 +106,7 @@
                 </label>
                 <label>
                     @Text("新图层", "New layer")
-                    <select @ref="_newLayerSelector" value="@NextLayer" @onchange="SelectLayer">
+                    <select class="bzs-input" data-bzs-light="field" @ref="_newLayerSelector" value="@NextLayer" @onchange="SelectLayer">
                         @foreach (var kind in AvailableLayers)
                         {
                             <option value="@kind">@Label(kind)</option>
@@ -131,7 +131,7 @@
                             <div class="bzs-effects-layer-controls">
                                 <label>
                                     @Text($"{name}强度", $"{name} strength")
-                                    <input type="range" min="0" max="1" step="@RangeStep(layer.Strength)"
+                                    <input class="bzs-range-input demo-lab-range" type="range" min="0" max="1" step="@RangeStep(layer.Strength)"
                                            value="@Number(layer.Strength)" disabled="@(!layer.Enabled)"
                                            @onchange="eventArgs => ChangeStrength(eventArgs, strength => WithLayer(layer with { Strength = strength }))" />
                                     <span aria-hidden="true">@Percent(layer.Strength)</span>
@@ -173,7 +173,7 @@
             <legend class="bzs-effects-sr-only">@Text("导入配置", "Import configuration")</legend>
             <label>
                 @Text("场景 JSON", "Scene JSON")
-                <textarea rows="6" spellcheck="false" @bind="ImportDraft"
+                <textarea class="bzs-input bzs-textarea" data-bzs-light="field" rows="6" spellcheck="false" @bind="ImportDraft"
                           aria-invalid="@(_importError is not null ? "true" : null)"
                           aria-describedby="@(_importError is not null ? "effects-import-error" : null)"></textarea>
             </label>

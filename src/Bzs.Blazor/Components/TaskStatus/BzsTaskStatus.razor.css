@@ -20,8 +20,9 @@
 }
 
 .bzs-task-status__summary:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-task-status__message { display: block; }

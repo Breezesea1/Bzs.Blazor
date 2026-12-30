@@ -21,6 +21,8 @@ public sealed class EntryFileBrowserTests(DemoServerFixture server) : BrowserGat
         var chooser = await Page.RunAndWaitForFileChooserAsync(() => Page.Keyboard.PressAsync("Enter"));
         await chooser.SetFilesAsync([first, second]);
         await Expect(status).ToHaveTextAsync("Selected agenda.txt, recap.txt.");
+        // The file module can populate the new native picker after the status renders.
+        await Expect(input).Not.ToHaveValueAsync(string.Empty);
         var name = await input.GetAttributeAsync("name");
         Assert.False(string.IsNullOrWhiteSpace(name));
 
@@ -160,8 +162,11 @@ public sealed class EntryFileBrowserTests(DemoServerFixture server) : BrowserGat
     internal static Task DropAsync(ILocator target, params string[] names) =>
         DragAsync(target, names, ["dragenter", "dragover", "drop"]);
 
-    private static Task DragAsync(ILocator target, string[] names, string[] events) =>
-        target.EvaluateAsync("""
+    private static async Task DragAsync(ILocator target, string[] names, string[] events)
+    {
+        var zone = target.Locator("xpath=ancestor-or-self::*[@data-bzs-drop-zone][1]");
+        await Assertions.Expect(zone).ToHaveAttributeAsync("data-bzs-drop-ready", "true");
+        await target.EvaluateAsync("""
             (element, [names, events]) => {
                 const transfer = new DataTransfer();
                 for (const name of names) {
@@ -172,6 +177,7 @@ public sealed class EntryFileBrowserTests(DemoServerFixture server) : BrowserGat
                 }
             }
             """, new[] { names, events });
+    }
 
     private async Task OpenFormsAsync()
     {

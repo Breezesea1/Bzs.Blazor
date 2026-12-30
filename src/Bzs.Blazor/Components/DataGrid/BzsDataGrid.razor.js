@@ -513,8 +513,8 @@ class GridViewport {
     #rowHeight;
     #generation;
     #lastReport;
-    #failedScrollTop = null;
-    #anchoredTotal = null;
+    #failedScroll = null;
+    #endAnchor = null;
     #frame = 0;
 
     constructor(viewport, table, reference) {
@@ -539,8 +539,9 @@ class GridViewport {
         const attaching = this.#generation === undefined;
         // A reader can scroll the initial rows before the interop module arrives.
         // Capture the end before the real row height and spacers change its position.
-        const startedAtEnd = attaching && viewport.scrollTop > 0
-            && viewport.scrollTop >= viewport.scrollHeight - viewport.clientHeight - 1;
+        if (attaching) {
+            this.#captureEnd();
+        }
         viewport.style.setProperty("--bzs-grid-window-height", `${height}px`);
         viewport.style.setProperty("--bzs-grid-row-height", `${rowHeight}px`);
         this.#rowHeight = rowHeight;
@@ -548,9 +549,9 @@ class GridViewport {
         if (this.#generation !== generation) {
             this.#generation = generation;
             this.#lastReport = null;
-            this.#failedScrollTop = null;
-            this.#anchoredTotal = startedAtEnd ? Number(viewport.dataset.bzsWindowTotal) : null;
+            this.#failedScroll = null;
             if (!attaching) {
+                this.#endAnchor = null;
                 viewport.scrollTop = 0;
             }
         }
@@ -559,14 +560,19 @@ class GridViewport {
         const count = Number(viewport.dataset.bzsWindowCount);
         const start = Number(viewport.dataset.bzsWindowStart);
         const failed = viewport.hasAttribute("data-bzs-window-failed");
-        if (failed && this.#failedScrollTop === null && count > 0) {
-            this.#failedScrollTop = viewport.scrollTop;
+        // A newer scroll can precede the next animation-frame report. Never
+        // replace that request with the fallback position of a failed window.
+        if (failed && this.#failedScroll === null && count > 0 && this.#measurement().report === this.#lastReport) {
+            const requested = viewport.scrollTop;
             viewport.scrollTop = start * rowHeight;
+            this.#failedScroll = { requested, top: viewport.scrollTop };
             this.#lastReport = this.#measurement().report;
-        } else if (!failed && !viewport.hasAttribute("data-bzs-window-loading") && this.#failedScrollTop !== null) {
-            viewport.scrollTop = this.#failedScrollTop;
-            this.#failedScrollTop = null;
-            this.#lastReport = this.#measurement().report;
+        } else if (!failed && !viewport.hasAttribute("data-bzs-window-loading") && this.#failedScroll !== null) {
+            const { requested } = this.#failedScroll;
+            this.#failedScroll = null;
+            viewport.scrollTop = requested;
+            // If the retried row no longer fits, report the actual visible window.
+            this.#lastReport = viewport.scrollTop === requested ? this.#measurement().report : null;
         }
         this.#schedule();
     }
@@ -580,9 +586,35 @@ class GridViewport {
         this.#viewport.style.removeProperty("--bzs-grid-row-height");
     }
 
+    #captureEnd() {
+        const viewport = this.#viewport;
+        const top = viewport.scrollTop;
+        this.#endAnchor = top > 0 && top >= viewport.scrollHeight - viewport.clientHeight - 1
+            ? { top, total: Number(viewport.dataset.bzsWindowTotal) }
+            : null;
+    }
+
+    #leftPosition(top) {
+        const viewport = this.#viewport;
+        const current = viewport.scrollTop;
+        // Replacing a window may clamp the offset to a shorter table's end
+        // (even zero) before the new spacers arrive. That's not a user scroll.
+        return current !== top && (current > top || current < viewport.scrollHeight - viewport.clientHeight - 1);
+    }
+
     #applyWindow() {
         const viewport = this.#viewport;
         const total = Number(viewport.dataset.bzsWindowTotal);
+        if (this.#endAnchor && (this.#endAnchor.total !== total || this.#leftPosition(this.#endAnchor.top))) {
+            this.#endAnchor = null;
+        }
+        // Scrolling a few pixels within the fallback row doesn't request a
+        // different window. Only another window supersedes the retry.
+        if (this.#failedScroll && this.#leftPosition(this.#failedScroll.top)
+            && this.#measurement().report !== this.#lastReport) {
+            this.#failedScroll = null;
+        }
+
         const start = Math.min(Number(viewport.dataset.bzsWindowStart), total);
         const count = Number(viewport.dataset.bzsWindowCount);
         const before = this.#table.querySelector(':scope > tbody > [data-bzs-grid-spacer="before"] > td');
@@ -590,12 +622,15 @@ class GridViewport {
         before?.style.setProperty("height", `${start * this.#rowHeight}px`);
         after?.style.setProperty("height", `${Math.max(0, total - start - count) * this.#rowHeight}px`);
 
-        // Replacing a window can briefly shorten the table before the spacers are applied.
-        // Only restore the end of the same result set. Appends retain the reader's offset.
-        if (this.#anchoredTotal !== total) {
-            this.#anchoredTotal = null;
-        } else if (this.#failedScrollTop === null && !viewport.hasAttribute("data-bzs-window-failed")) {
+        if (this.#failedScroll && this.#failedScroll.top !== viewport.scrollTop) {
+            // A smaller result can clamp the fallback and dispatch a scroll
+            // frame before update() receives the successful retry.
+            this.#failedScroll.top = viewport.scrollTop;
+            this.#lastReport = this.#measurement().report;
+        }
+        if (this.#endAnchor && !this.#failedScroll && !viewport.hasAttribute("data-bzs-window-failed")) {
             viewport.scrollTop = viewport.scrollHeight;
+            this.#endAnchor.top = viewport.scrollTop;
         }
     }
 
@@ -604,9 +639,7 @@ class GridViewport {
         const offset = this.#viewport.scrollTop - virtualHeaderOffset(this.#viewport, this.#table);
         const first = Math.floor(Math.max(0, offset) / this.#rowHeight);
         const count = Math.ceil(height / this.#rowHeight) + 1;
-        const end = this.#viewport.scrollHeight - height;
-        const atEnd = end > 0 && this.#viewport.scrollTop >= end - 1;
-        return { height, first, count, atEnd, report: first + '/' + count };
+        return { height, first, count, report: first + '/' + count };
     }
 
     #schedule() {
@@ -616,14 +649,14 @@ class GridViewport {
 
         this.#frame = requestAnimationFrame(() => {
             this.#frame = 0;
-            const { height, first, count, atEnd, report } = this.#measurement();
+            const { height, first, count, report } = this.#measurement();
             if (!height) {
                 return;
             }
-            this.#anchoredTotal = atEnd ? Number(this.#viewport.dataset.bzsWindowTotal) : null;
+            this.#captureEnd();
             if (this.#lastReport !== report) {
                 this.#lastReport = report;
-                this.#failedScrollTop = null;
+                this.#failedScroll = null;
                 this.#reference.invokeMethodAsync("ReportViewportAsync", first, count, this.#generation)
                     .catch(() => { /* The grid may be disconnected. */ });
             }

@@ -53,10 +53,12 @@ export function attach(zone) {
         picker.files = event.dataTransfer.files;
         picker.dispatchEvent(new Event('change', { bubbles: true }));
     }, options);
+    zone.setAttribute('data-bzs-drop-ready', 'true');
 }
 
 export function detach(zone) {
     controllers.get(zone)?.abort();
     controllers.delete(zone);
+    zone?.removeAttribute('data-bzs-drop-ready');
     zone?.removeAttribute('data-bzs-drag-active');
 }

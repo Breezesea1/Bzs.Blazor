@@ -3,14 +3,14 @@
 <DemoShowcaseSection HeadingId="grid-flow-virtual" Heading="@L("虚拟滚动", "Virtual scrolling")"
                      Description="@L("在 10,003 条记录中滚动。提供程序按窗口加载，失败时可以重试。", "Scroll through 10,003 records. Provider mode loads one window at a time and offers retry.")">
     <div class="grid-flow-controls">
-        <label><input type="checkbox" @bind="_remote" /> @L("按窗口加载", "Load provider windows")</label>
-        <BzsButton Size="BzsSize.Small" Click="() => _short = !_short">@L("调整视口高度", "Resize viewport")</BzsButton>
+        <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@L("按窗口加载", "Load provider windows")" @bind-Value="_remote" />
+        <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Click="() => _short = !_short">@L("调整视口高度", "Resize viewport")</BzsButton>
         @if (_remote)
         {
-            <BzsButton Size="BzsSize.Small" Click="FailWindow">@L("让下个窗口失败", "Fail next window")</BzsButton>
+            <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary" Click="FailWindow">@L("让下个窗口失败", "Fail next window")</BzsButton>
         }
     </div>
-    <div class="@(_short ? "grid-flow-small-window" : null)">
+    <div class="grid-flow-window" data-short="@(_short ? "true" : null)">
         <BzsDataGrid TItem="GridFlowRow" Caption="@L("虚拟库存", "Virtual stock")"
                      Items="@(_remote ? null : Rows)" Provider="@(_remote ? _provider : null)"
                      @bind-Query="_query" @bind-Selection="_selection"

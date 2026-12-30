@@ -9,14 +9,14 @@
         <legend>@Text("交互预览设置", "Interactive preview settings")</legend>
         <label>
             @Text("动画", "Preview motion")
-            <select @bind:get="_settings.Motion" @bind:set="value => _settings = _settings with { Motion = value }">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Motion" @bind:set="value => _settings = _settings with { Motion = value }">
                 <option value="@BzsMotion.Smooth">@Name(BzsMotion.Smooth)</option>
                 <option value="@BzsMotion.Off">@Name(BzsMotion.Off)</option>
             </select>
         </label>
         <label>
             @Text("文字效果", "Text treatment")
-            <select @bind:get="_settings.Text" @bind:set="value => _settings = _settings with { Text = value }">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Text" @bind:set="value => _settings = _settings with { Text = value }">
                 @foreach (var value in Enum.GetValues<BzsEffectTextTreatment>())
                 {
                     <option value="@value">@Name(value)</option>
@@ -25,7 +25,7 @@
         </label>
         <label>
             @Text("入场动画", "Entrance motion")
-            <select @bind:get="_settings.Entrance" @bind:set="value => _settings = _settings with { Entrance = value }">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Entrance" @bind:set="value => _settings = _settings with { Entrance = value }">
                 @foreach (var value in Entrances)
                 {
                     <option value="@value">@Name(value)</option>
@@ -34,7 +34,7 @@
         </label>
         <label>
             @Text("边界光", "Edge lighting")
-            <select @bind:get="_settings.Edge" @bind:set="value => _settings = _settings with { Edge = value }">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Edge" @bind:set="value => _settings = _settings with { Edge = value }">
                 @foreach (var value in Edges)
                 {
                     <option value="@value">@Name(value)</option>
@@ -43,7 +43,7 @@
         </label>
         <label>
             @Text("指针反馈", "Pointer response")
-            <select @bind:get="_settings.Pointer" @bind:set="value => _settings = _settings with { Pointer = value }">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Pointer" @bind:set="value => _settings = _settings with { Pointer = value }">
                 @foreach (var value in Pointers)
                 {
                     <option value="@value">@Name(value)</option>
@@ -52,7 +52,7 @@
         </label>
         <label>
             @Text("场景过渡", "Station transition")
-            <select @bind:get="_settings.Transition" @bind:set="value => _settings = _settings with { Transition = value }">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Transition" @bind:set="value => _settings = _settings with { Transition = value }">
                 @foreach (var value in Enum.GetValues<BzsPageTransitionKind>())
                 {
                     <option value="@value">@Name(value)</option>
@@ -61,7 +61,7 @@
         </label>
         <label>
             @Text("当前活动", "Activity state")
-            <select @bind:get="_settings.Activity" @bind:set="value => _settings = _settings with { Activity = value }">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Activity" @bind:set="value => _settings = _settings with { Activity = value }">
                 @foreach (var value in Enum.GetValues<BzsEffectStatusKind>())
                 {
                     <option value="@value">@Name(value)</option>
@@ -70,7 +70,7 @@
         </label>
         <label>
             @Text("时长（毫秒）", "Duration (ms)")
-            <input type="range" min="100" max="1200" step="20" @bind:get="_settings.Duration"
+            <input class="bzs-range-input demo-lab-range" type="range" min="100" max="1200" step="20" @bind:get="_settings.Duration"
                    @bind:set="value => _settings = _settings with { Duration = value }" />
             <output>@_settings.Duration</output>
         </label>
@@ -78,16 +78,14 @@
         {
             <label>
                 @Text("语音电平", "Voice level")
-                <input type="range" min="0" max="100" step="5" @bind:get="_settings.VoiceLevel"
+                <input class="bzs-range-input demo-lab-range" type="range" min="0" max="100" step="5" @bind:get="_settings.VoiceLevel"
                        @bind:set="value => _settings = _settings with { VoiceLevel = value }" />
                 <output>@_settings.VoiceLevel%</output>
             </label>
         }
-        <label class="bzs-interactive-toggle">
-            <input type="checkbox" @bind:get="_settings.Attraction"
-                   @bind:set="value => _settings = _settings with { Attraction = value }" />
-            @Text("卡片和操作栏吸引效果", "Card and dock attraction")
-        </label>
+        <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Text("卡片和操作栏吸引效果", "Card and dock attraction")"
+                     @bind-Value:get="_settings.Attraction"
+                     @bind-Value:set="value => _settings = _settings with { Attraction = value }" />
     </fieldset>
 
     <BzsThemeScope Motion="@_settings.Motion">

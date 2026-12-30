@@ -22,7 +22,7 @@
     border: var(--bzs-border-width) solid var(--bzs-glass-edge);
     border-radius: var(--bzs-radius-floating);
     background: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-floating);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-floating);
     color: var(--bzs-text);
     list-style: none;
 }

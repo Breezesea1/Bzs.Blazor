@@ -11,7 +11,7 @@
         var expanded = _expanded.Contains(section.Id);
         <div class="bzs-accordion__section" @key="section.Id">
             <div role="heading" aria-level="@HeadingLevel" class="bzs-accordion__heading">
-                <button id="@toggleId" class="bzs-accordion__toggle" type="button" data-bzs-accordion-toggle data-bzs-glass-control=""
+                <button id="@toggleId" class="bzs-accordion__toggle" type="button" data-bzs-accordion-toggle data-bzs-light="control" data-bzs-glass-control=""
                         aria-controls="@panelId" aria-expanded="@(expanded ? "true" : "false")" disabled="@section.Disabled"
                         @onclick="() => RequestToggleAsync(section)">
                     <span>@section.Label</span>

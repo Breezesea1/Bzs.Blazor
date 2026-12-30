@@ -99,17 +99,7 @@ public sealed class AccessibilityGateTests(DemoServerFixture server) : BrowserGa
         await Page.GetByTestId("open-controlled-dialog").ClickAsync();
         var panel = Page.GetByRole(AriaRole.Dialog, new() { Name = "Controlled dialog" });
         await Expect(panel).ToBeVisibleAsync();
-        var sampled = await panel.EvaluateAsync<bool>("""
-            element => {
-                const entry = element.getAnimations().filter(animation => animation instanceof CSSAnimation);
-                for (const animation of entry) {
-                    animation.pause();
-                    animation.currentTime = animation.effect.getTiming().duration / 4;
-                }
-                return entry.length > 0;
-            }
-            """);
-        Assert.True(sampled, "Expected to observe the dialog entry animation.");
+        await PauseEntryAtQuarterAsync(panel);
         await AssertNoCriticalOrSeriousAxeViolationsAsync($"dialog entry in {theme} mode");
     }
 
@@ -148,6 +138,7 @@ public sealed class AccessibilityGateTests(DemoServerFixture server) : BrowserGa
     public async Task ProductivityExpandedStatesHaveNoCriticalOrSeriousAxeViolations()
     {
         BeginBrowserGateTest();
+        await Page.EmulateMediaAsync(new() { ReducedMotion = ReducedMotion.NoPreference });
         await Page.GotoAsync(server.Urls.To(DemoCatalogDestinations.Productivity, DemoDestinationUrls.English));
         await Expect(Page.GetByRole(AriaRole.Table, new() { Name = "Review queue" })
             .Locator("tbody tr")).ToHaveCountAsync(5);
@@ -159,9 +150,19 @@ public sealed class AccessibilityGateTests(DemoServerFixture server) : BrowserGa
         await AssertNoCriticalOrSeriousAxeViolationsAsync("open Productivity autocomplete");
         await Page.GetByRole(AriaRole.Option, new() { Name = "Alicia Santos" }).ClickAsync();
 
+        // A normal axe run can miss the first frames of a short dropdown animation.
+        await Page.GetByTestId("demo-global-theme-provider")
+            .EvaluateAsync("host => host.style.setProperty('--bzs-motion-dropdown', '20s')");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Open review actions" }).ClickAsync();
-        await Expect(Page.GetByRole(AriaRole.Menu, new() { Name = "Review actions" }))
-            .ToBeVisibleAsync();
+        var menu = Page.GetByRole(AriaRole.Menu, new() { Name = "Review actions" });
+        await Expect(menu).ToBeVisibleAsync();
+        await PauseEntryAtQuarterAsync(menu);
+        await AssertNoCriticalOrSeriousAxeViolationsAsync("Productivity menu during entry");
+        await menu.EvaluateAsync("""
+            element => element.getAnimations()
+                .filter(animation => animation instanceof CSSAnimation)
+                .forEach(animation => animation.finish())
+            """);
         await AssertNoCriticalOrSeriousAxeViolationsAsync("open Productivity menu");
     }
 
@@ -364,6 +365,21 @@ public sealed class AccessibilityGateTests(DemoServerFixture server) : BrowserGa
         await Expect(Page.GetByRole(AriaRole.Menuitem, new() { Name = "Assign reviewer" }))
             .ToBeFocusedAsync();
         await AssertNoHorizontalPageOverflowAsync(Page, "RTL productivity");
+    }
+
+    private static async Task PauseEntryAtQuarterAsync(ILocator panel)
+    {
+        var sampled = await panel.EvaluateAsync<bool>("""
+            element => {
+                const entry = element.getAnimations().filter(animation => animation instanceof CSSAnimation);
+                for (const animation of entry) {
+                    animation.pause();
+                    animation.currentTime = animation.effect.getTiming().duration / 4;
+                }
+                return entry.length > 0;
+            }
+            """);
+        Assert.True(sampled, "Expected to observe a panel entry animation.");
     }
 
     private async Task AssertNoCriticalOrSeriousAxeViolationsAsync(string state)

@@ -24,7 +24,7 @@ public sealed partial class BzsRangeSlider : BzsInputBase<BzsSliderRange>
 
     private IReadOnlyDictionary<string, object> EndpointAttributes(bool upper)
     {
-        var attributes = new Dictionary<string, object>(BuildInputAttributes("bzs-range-slider__input", "range", supportsReadOnly: false),
+        var attributes = new Dictionary<string, object>(BuildInputAttributes("bzs-range-input bzs-range-slider__input", "range", supportsReadOnly: false),
             StringComparer.OrdinalIgnoreCase)
         {
             ["id"] = upper ? UpperId : InputId,

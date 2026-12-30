@@ -65,8 +65,9 @@
 }
 .bzs-list:focus-visible,
 .bzs-list__action:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: -2px;
+    box-shadow: var(--bzs-focus-light);
 }
 .bzs-list__empty {
     padding: var(--bzs-space-3);

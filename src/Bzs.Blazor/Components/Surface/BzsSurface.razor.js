@@ -117,7 +117,12 @@ export function startInteractionLight() {
     document.addEventListener('pointermove', move, options);
     document.addEventListener('pointerdown', event => {
         if (!event.isPrimary || event.button !== 0) return;
-        pressed = event.target.closest?.(selector);
+        // Native switches, checkboxes and sliders paint their glass on an adjacent track.
+        const target = event.target;
+        const track = target.matches?.('input[type="checkbox"], input[type="range"]')
+            ? target.nextElementSibling
+            : null;
+        pressed = track?.matches(selector) ? track : target.closest?.(selector);
         move(event);
     }, options);
     document.addEventListener('pointerup', event => {

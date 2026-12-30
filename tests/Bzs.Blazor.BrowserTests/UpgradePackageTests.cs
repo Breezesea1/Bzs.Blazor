@@ -31,9 +31,8 @@ public sealed class UpgradePackageTests : BrowserGatePageTest
         }
 
         await Expect(archive).ToHaveCSSAsync("color", "rgb(153, 28, 49)");
-        await Expect(archive).ToBeFocusedAsync();
-        await Expect(archive).ToHaveCSSAsync("outline-width", "2px");
-        await AssertErrorOutlineAndFocusAsync(archive);
+        await ControlContrast.AssertFocusAsync(archive);
+        await AssertErrorBorderAsync(archive);
         await Expect(archive).ToHaveCSSAsync("min-height", "30px");
         await Expect(Page.Locator("[data-bzs-avatar-visual]")).ToHaveCSSAsync("height", "42px");
         var lead = Page.GetByRole(AriaRole.Columnheader, new() { Name = "Lead" });
@@ -79,39 +78,21 @@ public sealed class UpgradePackageTests : BrowserGatePageTest
         AssertNoUnexpectedBrowserErrors("migrated review archive");
     }
 
-    private async Task AssertErrorOutlineAndFocusAsync(ILocator button)
+    private static async Task AssertErrorBorderAsync(ILocator button)
     {
-        // Check the visible strokes together. Focus shadows can hide a simulated
-        // inset border even though the computed colour is still correct.
-        var box = (await button.BoundingBoxAsync())!;
-        const int margin = 7;
-        var png = PngScreenshot.Load(await Page.ScreenshotAsync(new()
+        // Keyboard light must leave all four sides of the semantic border visible.
+        var png = PngScreenshot.Load(await button.ScreenshotAsync(new()
         {
             Scale = ScreenshotScale.Css,
             Animations = ScreenshotAnimations.Disabled,
-            Clip = new()
-            {
-                X = box.X - margin, Y = box.Y - margin,
-                Width = box.Width + 2 * margin, Height = box.Height + 2 * margin
-            }
         }));
         CheckEdge(i => png[png.Width / 2, i]);
         CheckEdge(i => png[png.Width / 2, png.Height - 1 - i]);
         CheckEdge(i => png[i, png.Height / 2]);
         CheckEdge(i => png[png.Width - 1 - i, png.Height / 2]);
 
-        static void CheckEdge(Func<int, ScreenshotPixel> sample)
-        {
-            // Moving inwards across each straight side, expect the two-pixel
-            // focus ring, a gap and the one-pixel semantic error outline.
-            var band = Enumerable.Range(0, margin + 3).Select(i => sample(i) switch
-            {
-                { R: 72, G: 52, B: 205 } => 'F',
-                { R: 191, G: 65, B: 84 } => 'E',
-                _ => '.'
-            });
-            Assert.Equal("FF..E", string.Concat(band).Trim('.'));
-        }
+        static void CheckEdge(Func<int, ScreenshotPixel> sample) =>
+            Assert.Single(Enumerable.Range(0, 3).Select(sample), pixel => pixel is { R: 191, G: 65, B: 84 });
     }
 
     private sealed class UpgradeConsumerFactAttribute : FactAttribute

@@ -92,7 +92,7 @@ public sealed partial class MaterialPackageTests : BrowserGatePageTest
 
         const string lightBrand = "rgb(33, 82, 142)";
         const string darkBrand = "rgb(222, 209, 255)";
-        const string builtInDark = "rgb(169, 162, 255)";
+        const string builtInDark = "rgb(152, 206, 228)";
         var scoped = Page.GetByRole(AriaRole.Button, new() { Name = "Scoped action" });
         var parent = Page.GetByRole(AriaRole.Button, new() { Name = "Parent action" });
         var independent = Page.GetByRole(AriaRole.Button, new() { Name = "Independent action" });

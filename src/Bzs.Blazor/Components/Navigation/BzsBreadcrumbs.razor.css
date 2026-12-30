@@ -52,9 +52,9 @@
 
 .bzs-breadcrumbs__link:focus-visible {
     border-radius: var(--bzs-radius-control);
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
-    box-shadow: var(--bzs-shadow-focus);
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-breadcrumbs [aria-current="page"] {

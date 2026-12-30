@@ -61,28 +61,13 @@
     font-weight: 500;
 }
 
-.bzs-effects-lab :is(select, textarea) {
-    box-sizing: border-box;
-    max-inline-size: 100%;
-    padding: .375rem .5rem;
-    border: 1px solid var(--bzs-field-edge);
-    box-shadow: var(--bzs-shadow-inset);
-    border-radius: var(--bzs-radius-control);
-    background: var(--bzs-field-fill);
-    color: var(--bzs-text);
+.bzs-effects-lab ::deep fieldset > .bzs-field:has(.bzs-checkbox) {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-self: start;
+    gap: var(--bzs-space-3);
     min-block-size: var(--bzs-control-height);
-    font: inherit;
-}
-
-.bzs-effects-lab :is(select, textarea, input):focus-visible {
-    outline: 2px solid var(--bzs-focus-ring, currentColor);
-    outline-offset: 2px;
-}
-
-.bzs-effects-lab input[type="range"] {
-    inline-size: 100%;
-    margin: 0;
-    accent-color: var(--bzs-primary);
 }
 
 .bzs-effects-layers {
@@ -101,7 +86,8 @@
     gap: .875rem;
     padding: .75rem;
     border-radius: var(--bzs-radius-container);
-    background: var(--bzs-surface-raised);
+    background: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
 }
 
 .bzs-effects-layer-controls {

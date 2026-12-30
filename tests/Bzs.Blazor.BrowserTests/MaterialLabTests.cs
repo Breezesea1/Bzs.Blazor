@@ -54,7 +54,7 @@ public sealed class MaterialLabTests(DemoServerFixture server) : BrowserGatePage
         await Expect(Page.GetByTestId("material-preview-panel")).ToHaveCSSAsync("backdrop-filter", "none");
         await Expect(title).ToHaveValueAsync("Atlas");
         var submit = editor.GetByRole(AriaRole.Button, new() { Name = "Save draft" });
-        await Expect(submit).ToHaveCSSAsync("background-color", "rgb(169, 162, 255)");
+        await Expect(submit).ToHaveCSSAsync("background-color", "rgb(152, 206, 228)");
         await Page.GetByRole(AriaRole.Button, new() { Name = "Open edit dialog" }).ClickAsync();
         var dialog = Page.GetByRole(AriaRole.Dialog, new() { Name = "Edit project" });
         await Expect(dialog).ToBeVisibleAsync();
@@ -154,7 +154,7 @@ public sealed class MaterialLabTests(DemoServerFixture server) : BrowserGatePage
         var json = Page.GetByRole(AriaRole.Textbox, new() { Name = "Theme JSON" });
         var apply = Page.GetByRole(AriaRole.Button, new() { Name = "Import JSON" });
         var original = await json.InputValueAsync();
-        var accepted = original.Replace("#584BE4", "#21528E").Replace("\"spacing\": 4", "\"spacing\": 6");
+        var accepted = original.Replace("#1B5C79", "#21528E").Replace("\"spacing\": 4", "\"spacing\": 6");
         await json.FillAsync(accepted);
         await apply.ClickAsync();
         var save = Page.GetByTestId("material-editor").GetByRole(AriaRole.Button, new() { Name = "Save draft" });
@@ -168,7 +168,7 @@ public sealed class MaterialLabTests(DemoServerFixture server) : BrowserGatePage
         await Expect(title).ToHaveValueAsync("Draft in progress");
         await json.FillAsync(original);
         await apply.ClickAsync();
-        await Expect(save).ToHaveCSSAsync("background-color", "rgb(88, 75, 228)");
+        await Expect(save).ToHaveCSSAsync("background-color", "rgb(27, 92, 121)");
         await Expect(Page.GetByRole(AriaRole.Alert)).ToHaveCountAsync(0);
         AssertNoUnexpectedBrowserErrors("material theme export");
     }

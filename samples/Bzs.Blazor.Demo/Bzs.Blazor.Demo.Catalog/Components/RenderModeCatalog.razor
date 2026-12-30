@@ -38,26 +38,26 @@
                              Heading="@T("基础组件", "Foundation")"
                              Description="@T("在此工作台中查看主题、密度、语义表面、图标与按钮状态。", "Theme, density, semantic surface, icon, and button states are kept within the route-owned workbench.")">
             <div class="demo-render-catalog__control-groups">
-                <div class="demo-control-row" role="group" aria-label="@T("主题模式", "Theme mode")">
-                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                <div class="demo-segments" role="group" aria-label="@T("主题模式", "Theme mode")">
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Size="BzsSize.Small"
                                Disabled="@(!CanInteract)"
                                aria-pressed="@(_mode == BzsThemeMode.Light ? "true" : "false")"
                                Click="() => SetModeAsync(BzsThemeMode.Light)">@T("浅色", "Light")</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Size="BzsSize.Small"
                                Disabled="@(!CanInteract)"
                                aria-pressed="@(_mode == BzsThemeMode.Dark ? "true" : "false")"
                                Click="() => SetModeAsync(BzsThemeMode.Dark)">@T("深色", "Dark")</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Size="BzsSize.Small"
                                Disabled="@(!CanInteract)"
                                aria-pressed="@(_mode == BzsThemeMode.System ? "true" : "false")"
                                Click="() => SetModeAsync(BzsThemeMode.System)">@T("系统", "System")</BzsButton>
                 </div>
-                <div class="demo-control-row" role="group" aria-label="@T("密度", "Density")">
-                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                <div class="demo-segments" role="group" aria-label="@T("密度", "Density")">
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Size="BzsSize.Small"
                                Disabled="@(!CanInteract)"
                                aria-pressed="@(_density == BzsDensity.Compact ? "true" : "false")"
                                Click="() => SetDensityAsync(BzsDensity.Compact)">@T("紧凑", "Compact")</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Size="BzsSize.Small"
                                Disabled="@(!CanInteract)"
                                aria-pressed="@(_density == BzsDensity.Comfortable ? "true" : "false")"
                                Click="() => SetDensityAsync(BzsDensity.Comfortable)">@T("舒适", "Comfortable")</BzsButton>

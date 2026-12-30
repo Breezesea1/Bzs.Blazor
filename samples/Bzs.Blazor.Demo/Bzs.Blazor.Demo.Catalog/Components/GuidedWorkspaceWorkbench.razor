@@ -6,7 +6,7 @@
     <div>
         <label class="bzs-guided-workspace-field">
             @T("窗格布局", "Pane layout")
-            <select @bind="_layout">
+            <select class="bzs-input" data-bzs-light="field" @bind="_layout">
                 <option value="Automatic">@T("自动", "Automatic")</option>
                 <option value="Horizontal">@T("左右排列", "Side by side")</option>
                 <option value="Vertical">@T("上下排列", "Stacked")</option>
@@ -14,7 +14,7 @@
         </label>
         <label class="bzs-guided-workspace-field">
             @T("键盘调整幅度", "Keyboard resize step")
-            <select @bind="_keyboardStep">
+            <select class="bzs-input" data-bzs-light="field" @bind="_keyboardStep">
                 <option value="5">@T("5 个百分点", "5 percentage points")</option>
                 <option value="10">@T("10 个百分点", "10 percentage points")</option>
             </select>
@@ -65,7 +65,7 @@
                 <h3>@T("记录检查", "Record inspector")</h3>
                 <label class="bzs-guided-workspace-field">
                     @T("设备记录", "Equipment record")
-                    <select @bind="_recordId" disabled="@(!RendererInfo.IsInteractive)">
+                    <select class="bzs-input" data-bzs-light="field" @bind="_recordId" disabled="@(!RendererInfo.IsInteractive)">
                         <option value="camera">@T("相机套件", "Camera kit")</option>
                         <option value="recorder">@T("现场录音机", "Field recorder")</option>
                     </select>

@@ -4,28 +4,27 @@
 <PageTitle>@DemoText.Chrome.Forms - Bzs.Blazor</PageTitle>
 
 <BzsThemeProvider Mode="@_mode" ModeChanged="SetMode" Density="@_density" DensityChanged="SetDensity" Class="demo-form-stage">
-    <section class="demo-page" aria-labelledby="forms-title">
+    <section class="demo-page demo-form-page" aria-labelledby="forms-title">
         <header class="demo-page-header">
-            <p class="demo-eyebrow">@T("原生表单", "Native forms")</p>
             <h1 id="forms-title">@T("个人资料编辑器", "Profile editor")</h1>
             <p class="demo-page-summary">
                 @T("紧凑控件、验证和不同语言的示例共用 Blazor 原生表单机制。", "Compact controls, validation, and locale specimens use the same native Blazor form contract.")
             </p>
         </header>
 
-        <section class="demo-panel demo-form-settings" aria-label="@T("表单显示设置", "Form display settings")">
+        <section class="demo-form-settings" aria-label="@T("表单显示设置", "Form display settings")">
             <div class="demo-form-setting">
                 <p class="demo-form-setting-label">@T("外观", "Appearance")</p>
-                <div class="demo-control-row" role="group" aria-label="@T("主题模式", "Theme mode")">
-                    <BzsButton Variant="@(_mode == BzsThemeMode.Light ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Light ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Light)">@T("浅色", "Light")</BzsButton>
-                    <BzsButton Variant="@(_mode == BzsThemeMode.Dark ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Dark ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Dark)">@T("深色", "Dark")</BzsButton>
+                <div class="demo-segments" role="group" aria-label="@T("主题模式", "Theme mode")">
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Light ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Light)">@T("浅色", "Light")</BzsButton>
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Disabled="@(!_isInteractive)" aria-pressed="@(_mode == BzsThemeMode.Dark ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Dark)">@T("深色", "Dark")</BzsButton>
                 </div>
             </div>
             <div class="demo-form-setting">
                 <p class="demo-form-setting-label">@T("密度", "Density")</p>
-                <div class="demo-control-row" role="group" aria-label="@T("表单密度", "Form density")">
-                    <BzsButton Variant="@(_density == BzsDensity.Compact ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Compact ? "true" : "false")" Click="() => SetDensity(BzsDensity.Compact)">@T("紧凑", "Compact")</BzsButton>
-                    <BzsButton Variant="@(_density == BzsDensity.Comfortable ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Comfortable ? "true" : "false")" Click="() => SetDensity(BzsDensity.Comfortable)">@T("舒适", "Comfortable")</BzsButton>
+                <div class="demo-segments" role="group" aria-label="@T("表单密度", "Form density")">
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Compact ? "true" : "false")" Click="() => SetDensity(BzsDensity.Compact)">@T("紧凑", "Compact")</BzsButton>
+                    <BzsButton Variant="BzsButtonVariant.Ghost" Disabled="@(!_isInteractive)" aria-pressed="@(_density == BzsDensity.Comfortable ? "true" : "false")" Click="() => SetDensity(BzsDensity.Comfortable)">@T("舒适", "Comfortable")</BzsButton>
                 </div>
             </div>
             <p class="demo-runtime-status" role="status">
@@ -36,7 +35,7 @@
         <EditForm Model="@ActiveProfile" OnValidSubmit="SubmitValid" OnInvalidSubmit="SubmitInvalid" FormName="demo-profile" class="demo-form-workbench">
             <DataAnnotationsValidator />
 
-            <DemoShowcaseSection Class="demo-form-section"
+            <DemoShowcaseSection Class="demo-form-section demo-form-section--profile"
                                  HeadingId="profile-fields-title"
                                  Heading="@T("个人资料详情", "Profile details")"
                                  Description="@T("验证后，必填字段会在字段旁显示错误。", "Required fields report errors inline after validation.")">
@@ -65,6 +64,9 @@
                                     Description="@T("此个人资料可用的席位数。", "Available seats for this profile.")"
                                     Required="true"
                                     Step="1" />
+                </div>
+
+                <div class="demo-form-grid demo-form-grid--delivery">
                     <BzsDateInput TValue="DateOnly?"
                                   Id="profile-delivery-date"
                                   @bind-Value="ActiveProfile.DeliveryDate"
@@ -78,7 +80,6 @@
                                @bind-Value="ActiveProfile.Workspace"
                                Options="WorkspaceOptions"
                                Label="@T("工作区", "Workspace")"
-                               Description="@T("选择默认的制作区域。", "Choose the default production area.")"
                                Required="true" />
                     <BzsMultiSelect TValue="string"
                                     Id="profile-review-areas"
@@ -88,31 +89,31 @@
                                     Description="@T("搜索并选择多个制作区域。", "Search and select more than one production area.")"
                                     Required="true"
                                     PlaceholderOption="@T("选择区域", "Choose areas")" />
+                </div>
+
+                <div class="demo-form-grid demo-form-grid--preferences">
                     <BzsToggle Id="profile-notifications"
                                @bind-Value="ActiveProfile.ReceiveNotifications"
                                Label="@T("接收审批通知", "Receive approval notifications")"
-                               Description="@T("使用紧凑开关即时开启或关闭通知。", "Use the compact switch for immediate binary settings.")"
                                OnText="@T("是", "True")"
                                OffText="@T("否", "False")" />
-                    <div class="demo-form-field-full">
-                        <BzsRadioGroup TValue="string"
-                                       Id="profile-workflow"
-                                       @bind-Value="ActiveProfile.Workflow"
-                                       Options="WorkflowOptions"
-                                       Label="@T("工作流视图", "Workflow view")"
-                                       Description="@T("选择一个工作区视图。", "Choose one mutually exclusive workspace view.")" />
-                    </div>
-                    <div class="demo-form-field-full">
-                        <BzsTextArea Id="profile-release-notes"
-                                     @bind-Value="ActiveProfile.ReleaseNotes"
-                                     Label="@T("发布备注", "Release notes")"
-                                     Description="@T("给下一位审核人员的简短交接说明。", "A short handoff note for the next reviewer.")"
-                                     Rows="3" />
-                    </div>
+                    <BzsRadioGroup TValue="string"
+                                   Id="profile-workflow"
+                                   Variant="BzsRadioGroupVariant.Segmented"
+                                   Shape="BzsShape.Pill"
+                                   @bind-Value="ActiveProfile.Workflow"
+                                   Options="WorkflowOptions"
+                                   Label="@T("工作流视图", "Workflow view")" />
                 </div>
 
+                <BzsTextArea Id="profile-release-notes"
+                             @bind-Value="ActiveProfile.ReleaseNotes"
+                             Label="@T("发布备注", "Release notes")"
+                             Description="@T("给下一位审核人员的简短交接说明。", "A short handoff note for the next reviewer.")"
+                             Rows="3" />
+
                 <div class="demo-form-actions">
-                    <BzsButton Type="BzsButtonType.Submit">@T("验证个人资料", "Validate profile")</BzsButton>
+                    <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill" Size="BzsSize.Large">@T("验证个人资料", "Validate profile")</BzsButton>
                     <p role="status" data-testid="profile-form-status">@_formStatus</p>
                 </div>
             </DemoShowcaseSection>

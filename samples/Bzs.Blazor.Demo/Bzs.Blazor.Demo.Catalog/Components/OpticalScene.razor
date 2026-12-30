@@ -2,37 +2,40 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
-<section class="demo-panel" aria-labelledby="optical-title">
+<section class="demo-panel optical-demo" aria-labelledby="optical-title">
     <h2 id="optical-title">@Copy("光学背景", "Optical backgrounds")</h2>
     <p>@Copy("比较进阶玻璃的柔化效果与光学玻璃的边缘折射。选择画布后，可以逐帧更新两个面板共用的背景。", "Compare the softer backdrop of Advanced glass with the refracted edges of Optical glass. Choose Canvas to advance the background shared by both panels.")</p>
     <div class="optical-demo-controls">
         <label>
             @Copy("玻璃质量", "Glass quality")
-            <select @bind="_quality" disabled="@(!_interactive)">
+            <select class="bzs-input" data-bzs-light="field" @bind="_quality" disabled="@(!_interactive)">
                 <option value="optical">@Copy("光学", "Optical")</option>
                 <option value="advanced">@Copy("进阶", "Advanced")</option>
             </select>
+            <BzsIcon Icon="BzsIcons.ChevronDown" />
         </label>
         <label>
             @Copy("背景来源", "Background source")
-            <select @bind="_source" disabled="@(!_interactive)">
+            <select class="bzs-input" data-bzs-light="field" @bind="_source" disabled="@(!_interactive)">
                 <option value="image">@Copy("图案", "Pattern")</option>
                 <option value="gradient">@Copy("渐变", "Gradient")</option>
                 <option value="canvas">@Copy("画布", "Canvas")</option>
                 <option value="none">@Copy("无", "None")</option>
             </select>
+            <BzsIcon Icon="BzsIcons.ChevronDown" />
         </label>
-        <button class="optical-demo-button" type="button" @ref="_advance"
-                disabled="@(!_interactive || _source != "canvas")">@Copy("下一帧", "Advance frame")</button>
+        <button class="bzs-input optical-demo-button" type="button" @ref="_advance"
+                data-bzs-light="action"
+                hidden="@(_source != "canvas")" disabled="@(!_interactive || _source != "canvas")">@Copy("下一帧", "Advance frame")</button>
     </div>
     <canvas id="optical-demo-source" @ref="_canvas" width="480" height="200" hidden></canvas>
-    <BzsThemeScope GlassQuality="@(_quality == "optical" ? BzsGlassQuality.Optical : BzsGlassQuality.Advanced)">
-        <BzsOpticalBackground Source="@Source" data-testid="optical-scene">
+    <BzsThemeScope Class="optical-demo-scope" GlassQuality="@(_quality == "optical" ? BzsGlassQuality.Optical : BzsGlassQuality.Advanced)">
+        <BzsOpticalBackground Class="optical-demo-scene" Source="@Source" data-testid="optical-scene">
             <div class="optical-demo-panels">
                 <BzsSurface Level="BzsSurfaceLevel.Elevated" Class="optical-demo-panel" data-testid="optical-edit-panel">
                     <label>
                         @Copy("草稿", "Draft")
-                        <input class="optical-demo-input" @bind="_draft" @bind:event="oninput" disabled="@(!_interactive)" />
+                        <input class="bzs-input" data-bzs-light="field" @bind="_draft" @bind:event="oninput" disabled="@(!_interactive)" />
                     </label>
                 </BzsSurface>
                 <BzsSurface Level="BzsSurfaceLevel.Floating" Class="optical-demo-panel" data-testid="optical-review-panel">
@@ -57,8 +60,7 @@
 </section>
 
 @code {
-    private static readonly BzsOpticalSource Pattern = BzsOpticalSource.Image(OpticalPattern.Url);
-    private static readonly BzsOpticalSource ColorGradient = BzsOpticalSource.Gradient("#2e357e", "#554a91");
+    private static readonly BzsOpticalSource ColorGradient = BzsOpticalSource.Gradient("#264455", "#7195A4");
     private static readonly BzsOpticalSource LiveCanvas = BzsOpticalSource.Canvas("optical-demo-source");
 
     private string _quality = "optical";
@@ -77,7 +79,7 @@
 
     private BzsOpticalSource? Source => _source switch
     {
-        "image" => Pattern,
+        "image" => GlassRibbon.FineStripes,
         "gradient" => ColorGradient,
         "canvas" => LiveCanvas,
         _ => null,

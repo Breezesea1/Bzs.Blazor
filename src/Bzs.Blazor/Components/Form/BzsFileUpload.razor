@@ -4,6 +4,7 @@
 <BzsField InputId="@InputId" Label="@Label" Description="@Description" Error="@FieldError" Required="@Required">
     <div class="bzs-file-upload">
         <div class="bzs-file-upload__picker"
+             data-bzs-light="@(Disabled || ReadOnly ? null : "control")"
              data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"
              data-bzs-size="@BzsAppearanceNames.Name(Size)"
              data-bzs-shape="@(Shape is { } shape ? BzsAppearanceNames.Name(shape) : null)"

@@ -13,8 +13,8 @@
     max-inline-size: 100%;
     padding: var(--bzs-radio-inset);
     border-radius: var(--bzs-radio-radius);
-    background-color: var(--bzs-field-fill);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-inset);
+    background-color: var(--bzs-track-fill);
+    box-shadow: var(--bzs-shadow-inset);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);
@@ -76,17 +76,17 @@
 
 .bzs-radio-group__option:hover >
     .bzs-radio-group__input:not([data-bzs-selected], :where([data-bzs-passive]) :checked, :disabled) + .bzs-radio-group__label {
-    background-color: var(--bzs-surface);
+    background-color: var(--bzs-control-fill);
 }
 
 .bzs-radio-group__input:is([data-bzs-selected], :where([data-bzs-passive]) :checked) + .bzs-radio-group__label,
 .bzs-radio-group__indicator {
     background-color: var(--bzs-control-fill);
-    background-image: linear-gradient(var(--bzs-primary), var(--bzs-primary));
-    background-position: center calc(100% - 2px);
-    background-size: 1rem 2px;
-    background-repeat: no-repeat;
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+
+.bzs-radio-group__input:is([data-bzs-selected], :where([data-bzs-passive]) :checked) + .bzs-radio-group__label {
+    color: var(--bzs-focus-ring);
 }
 
 .bzs-radio-group__indicator {
@@ -104,16 +104,18 @@
     display: block;
 }
 
-.bzs-radio-group:has(> .bzs-radio-group__indicator[data-bzs-positioned])
+:where(.bzs-radio-group:has(> .bzs-radio-group__indicator[data-bzs-positioned]))
     .bzs-radio-group__input[data-bzs-selected] + .bzs-radio-group__label {
-    background: transparent;
+    background-color: transparent;
     box-shadow: none;
     transition: none;
 }
 
 /* WebKit can move native radio focus by arrow key without matching :focus-visible. */
 .bzs-radio-group__input:is(:focus-visible, :where([data-bzs-passive]) :focus) + .bzs-radio-group__label {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
+    outline-offset: 1px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-radio-group__input:disabled {

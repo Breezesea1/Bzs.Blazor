@@ -13,7 +13,7 @@
                          Heading="@T("核对库存记录", "Reconcile stock records")">
         <label class="bzs-batch-details-measure">
             @T("汇总方式", "Summary measure")
-            <select @bind="_summary" disabled="@(!RendererInfo.IsInteractive)">
+            <select class="bzs-input" data-bzs-light="field" @bind="_summary" disabled="@(!RendererInfo.IsInteractive)">
                 <option value="@BzsDataGridAggregate.Sum">@T("总数量", "Total units")</option>
                 <option value="@BzsDataGridAggregate.Average">@T("平均数量", "Average units")</option>
             </select>

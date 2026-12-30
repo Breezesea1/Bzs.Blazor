@@ -45,7 +45,7 @@
     font-weight: var(--bzs-font-weight-semibold);
 }
 .bzs-tree__item[aria-disabled="true"] > .bzs-tree__row { cursor: default; color: var(--bzs-disabled-text); }
-.bzs-tree__item:focus-visible > .bzs-tree__row { outline: 2px solid var(--bzs-focus-ring); outline-offset: -2px; }
+.bzs-tree__item:focus-visible > .bzs-tree__row { outline: var(--bzs-focus-outline); outline-offset: -2px; box-shadow: var(--bzs-focus-light); }
 
 @media (forced-colors: active) {
     .bzs-tree__item[aria-current="page"] > .bzs-tree__row { border-inline-start-color: Highlight; }

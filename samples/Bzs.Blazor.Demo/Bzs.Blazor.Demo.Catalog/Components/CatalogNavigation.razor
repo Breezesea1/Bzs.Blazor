@@ -1,6 +1,6 @@
 <div class="demo-nav">
     <div class="demo-brand">
-        <a class="demo-brand-link" href="@Links.To(DemoCatalogDestinations.Overview)">
+        <a class="demo-brand-link" href="@Links.To(DemoCatalogDestinations.Overview)" data-bzs-light="action">
             <img class="demo-brand-mark" src="_content/Bzs.Blazor.Demo.Catalog/demo-logo.svg" alt="" width="36" height="36" />
             <span class="demo-brand-copy">
                 <strong>Bzs.Blazor</strong>
@@ -10,6 +10,7 @@
         <BzsButton Class="demo-navigation-toggle demo-navigation-toggle--close"
                    Variant="BzsButtonVariant.Secondary"
                    Size="BzsSize.Small"
+                   Shape="BzsShape.Circle"
                    StartIcon="@BzsIcons.ChevronLeft"
                    AccessibleName="@DemoText.Chrome.CloseNavigation"
                    data-demo-navigation-toggle="true"
@@ -26,6 +27,7 @@
             {
                 <NavLink class="demo-nav-link"
                          href="@Links.To(entry.Destination)"
+                         data-bzs-light="navigation"
                          data-enhance-nav="@(entry.Destination == DemoCatalogDestinations.MaterialLab ? "false" : null)"
                          Match="@(ReferenceEquals(entry.Destination, DemoCatalogDestinations.Overview) ? NavLinkMatch.All : NavLinkMatch.Prefix)"
                          @key="entry.Destination.Id">
@@ -42,7 +44,10 @@
                    Size="BzsSize.Medium"
                    Class="demo-user-identity">
             <ActionContent>
-                <a class="demo-user-action" href="@Links.To(DemoCatalogDestinations.Overview)" aria-label="@DemoText.Chrome.SignOutAccessibleName">
+                <a class="demo-user-action"
+                   href="@Links.To(DemoCatalogDestinations.Overview)"
+                   aria-label="@DemoText.Chrome.SignOutAccessibleName"
+                   data-bzs-light="action">
                     <BzsIcon Icon="DemoNavIcons.LogOut" />
                     <span class="demo-user-action-label">@DemoText.Chrome.Exit</span>
                 </a>

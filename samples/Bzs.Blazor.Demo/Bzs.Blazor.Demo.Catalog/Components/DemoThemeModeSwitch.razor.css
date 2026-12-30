@@ -4,16 +4,16 @@
     align-items: center;
     gap: 0.125rem;
     border: 0;
-    border-radius: var(--bzs-radius-control);
-    padding: 0.125rem;
-    background: var(--bzs-surface-inset);
+    border-radius: var(--bzs-radius-pill);
+    padding: .1875rem;
+    background-color: var(--bzs-track-fill);
     box-shadow: var(--bzs-shadow-inset);
 }
 
 .demo-theme-switch ::deep .demo-theme-switch-option {
     min-block-size: 1.875rem;
     border: 0;
-    border-radius: calc(var(--bzs-radius-control) - 0.125rem);
+    border-radius: var(--bzs-radius-pill);
     padding-inline: 0.5rem;
     background: transparent;
     color: var(--bzs-text-muted);
@@ -28,14 +28,16 @@
 }
 
 .demo-theme-switch ::deep .demo-theme-switch-option[aria-pressed="true"] {
-    background: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
+    background-color: var(--bzs-control-fill);
+    background-image: var(--bzs-pointer-light, none);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-text);
 }
 
 .demo-theme-switch ::deep .demo-theme-switch-option:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 0.125rem;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .demo-theme-switch ::deep .demo-theme-switch-option svg {

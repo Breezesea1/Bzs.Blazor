@@ -1,7 +1,7 @@
 @typeparam TItem
 
 @* The grid supplies the label and validation message for this draft. *@
-<input class="bzs-input" id="@Editor.InputId" type="text" disabled="@Editor.Busy"
+<input class="bzs-input" data-bzs-light="field" id="@Editor.InputId" type="text" disabled="@Editor.Busy"
        aria-describedby="@Editor.ErrorId" aria-invalid="@(Editor.ErrorId is null ? null : "true")"
        @bind:get="Text" @bind:set="ChangeAsync" @bind:event="oninput" />
 

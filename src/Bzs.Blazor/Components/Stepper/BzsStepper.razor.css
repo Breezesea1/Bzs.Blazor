@@ -33,7 +33,7 @@
         color-mix(in srgb, var(--bzs-primary) 9%, var(--bzs-surface)) var(--bzs-solid-opacity, 84%),
         transparent);
 }
-.bzs-stepper__step:focus-visible { outline: 2px solid var(--bzs-focus-ring); outline-offset: 2px; }
+.bzs-stepper__step:focus-visible { outline: var(--bzs-focus-outline); outline-offset: 2px; box-shadow: var(--bzs-focus-light); }
 .bzs-stepper__step:disabled { color: var(--bzs-disabled-text); cursor: default; }
 .bzs-stepper__index {
     display: grid;

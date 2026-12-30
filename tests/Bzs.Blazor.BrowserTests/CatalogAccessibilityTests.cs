@@ -49,18 +49,10 @@ public sealed class CatalogAccessibilityTests(DemoServerFixture server, ITestOut
         var json = ThemeJson(Page);
         var label = json.Locator("..");
         var capture = PngScreenshot.Load(await label.ScreenshotAsync(new() { Scale = ScreenshotScale.Css }));
-        var x = capture.Width / 2;
-        var edge = capture.Height - 2;
-        var outside = Contrast(capture[x, edge], capture[x, 12]);
-        var inside = Contrast(capture[x, edge], capture[x, edge - 6]);
-        output.WriteLine($"{theme} JSON boundary outside {outside:F2}:1, inside {inside:F2}:1");
-        Assert.True(Math.Min(outside, inside) >= 3, $"Expected a 3:1 input edge, measured {outside:F2}:1 outside and {inside:F2}:1 inside.");
+        await ControlContrast.AssertCornerAsync(json, topLeft: theme == "Dark", outside: capture[capture.Width / 2, 12]);
 
         await Page.GetByRole(AriaRole.Button, new() { Name = "Reset appearance", Exact = true }).PressAsync("Tab");
-        await Expect(json).ToBeFocusedAsync();
-        await Expect(json).ToHaveCSSAsync("outline-style", "solid");
-        await Expect(json).ToHaveCSSAsync("outline-width", "2px");
-        await Expect(json).ToHaveCSSAsync("outline-offset", "2px");
+        await ControlContrast.AssertFocusAsync(json);
     }
 
     [Fact]
@@ -144,23 +136,7 @@ public sealed class CatalogAccessibilityTests(DemoServerFixture server, ITestOut
             }
             """);
         var pixels = PngScreenshot.Load(await link.ScreenshotAsync(new() { Animations = ScreenshotAnimations.Disabled }));
-        return Contrast(new ScreenshotPixel((byte)fore[0], (byte)fore[1], (byte)fore[2]), pixels[pixels.Width - 10, pixels.Height / 2]);
-    }
-
-    private static double Contrast(ScreenshotPixel first, ScreenshotPixel second)
-    {
-        static double Channel(byte value)
-        {
-            var rgb = value / 255d;
-            return rgb <= .04045 ? rgb / 12.92 : Math.Pow((rgb + .055) / 1.055, 2.4);
-        }
-
-        static double Luminance(ScreenshotPixel pixel) =>
-            .2126 * Channel(pixel.R) + .7152 * Channel(pixel.G) + .0722 * Channel(pixel.B);
-
-        var a = Luminance(first);
-        var b = Luminance(second);
-        return (Math.Max(a, b) + .05) / (Math.Min(a, b) + .05);
+        return ControlContrast.Between(new ScreenshotPixel((byte)fore[0], (byte)fore[1], (byte)fore[2]), pixels[pixels.Width - 10, pixels.Height / 2]);
     }
 
     private sealed class ChromiumTheoryAttribute : TheoryAttribute

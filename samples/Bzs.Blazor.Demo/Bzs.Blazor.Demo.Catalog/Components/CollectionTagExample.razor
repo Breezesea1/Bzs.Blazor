@@ -8,8 +8,8 @@
                      Required="true" Suggestions="Suggestions"
                      Value="_project.Tags" ValueChanged="Propose" ValueExpression="() => _project.Tags" />
         <div class="demo-form-actions">
-            <label><input type="checkbox" @bind="_hold" /> @Copy("Keep accepted tags", "保留已接受的标签")</label>
-            <BzsButton Type="BzsButtonType.Submit">@Copy("Check tags", "检查标签")</BzsButton>
+            <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Copy("Keep accepted tags", "保留已接受的标签")" @bind-Value="_hold" />
+            <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Check tags", "检查标签")</BzsButton>
         </div>
         <p role="status" data-testid="collection-tag-result">@_result</p>
     </EditForm>

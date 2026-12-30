@@ -20,7 +20,7 @@
     max-inline-size: 100%;
     padding: 0.1875rem;
     border-radius: var(--bzs-radius-container);
-    background-color: var(--bzs-field-fill);
+    background-color: var(--bzs-track-fill);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-inset);
 }
 
@@ -51,29 +51,23 @@
 
 .bzs-tabs__tab[aria-selected="true"] {
     background-color: var(--bzs-control-fill);
-    box-shadow: var(--bzs-shadow-raised);
-    color: var(--bzs-text);
-}
-
-.bzs-tabs__tab[aria-selected="true"]::after {
-    position: absolute;
-    inset-inline: var(--bzs-control-padding-inline);
-    inset-block-end: 0.1875rem;
-    block-size: 0.125rem;
-    border-radius: var(--bzs-radius-pill, 999px);
-    background-color: var(--bzs-primary);
-    content: "";
-    pointer-events: none;
+    background-image: var(--bzs-pointer-light, none);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
+    color: var(--bzs-focus-ring);
+    font-weight: var(--bzs-font-weight-semibold);
 }
 
 .bzs-tabs__tab:not(:disabled):not([aria-selected="true"]):hover {
-    background-color: color-mix(in srgb, var(--bzs-text) 6%, transparent);
+    background-color: var(--bzs-control-fill);
+    background-image: var(--bzs-pointer-light, none);
     color: var(--bzs-text);
 }
 
-.bzs-tabs__tab:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+.bzs-tabs__tab:focus-visible,
+.bzs-tabs__panel:focus-visible {
+    outline: var(--bzs-focus-outline);
     outline-offset: -2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-tabs__tab:disabled {
@@ -109,13 +103,6 @@
     inline-size: 100%;
 }
 
-.bzs-tabs[data-bzs-tabs-orientation="vertical"] > .bzs-tabs__tablist > .bzs-tabs__tab[aria-selected="true"]::after {
-    inset-block: 0.5rem;
-    inset-inline: auto 0.25rem;
-    inline-size: 0.125rem;
-    block-size: auto;
-}
-
 .bzs-tabs[data-bzs-tabs-orientation="vertical"] > .bzs-tabs__panels {
     padding-block-start: 0;
 }
@@ -144,10 +131,6 @@
         background-color: Highlight;
         box-shadow: none;
         color: HighlightText;
-    }
-
-    .bzs-tabs__tab[aria-selected="true"]::after {
-        background-color: HighlightText;
     }
 
     .bzs-tabs__tab[aria-selected="true"]:focus-visible {

@@ -5,6 +5,7 @@
     @foreach (var action in Actions)
     {
         <button @key="action.Id" class="bzs-dock__action" type="button" disabled="@action.Disabled"
+                data-bzs-light="control"
                 aria-keyshortcuts="@action.Shortcut" aria-controls="@action.Controls"
                 @onclick="() => InvokeAsync(action)">
             @if (action.Icon is not null)

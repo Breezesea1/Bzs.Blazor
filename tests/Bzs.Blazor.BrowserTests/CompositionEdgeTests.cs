@@ -9,11 +9,17 @@ public sealed partial class CompositionTests
     public async Task EdgeLightingKeepsValidationFocusAndActionsUsable()
     {
         BeginBrowserGateTest();
+        // The first beam can finish before the driver returns from navigation.
+        await Page.AddInitScriptAsync("""
+            document.addEventListener("animationstart", event => {
+                if (event.target.closest('[aria-label="Lit form"]')) window.litFormStarted = true;
+            });
+            """);
         await OpenAsync("composition-edges");
         var form = Page.GetByRole(AriaRole.Region, new() { Name = "Lit form" });
         var next = Button("Next lighting");
         var label = Page.Locator("output[aria-label='Lighting treatment']");
-        await WaitForMotionAsync(form);
+        await Page.WaitForFunctionAsync("() => window.litFormStarted === true", null, new() { Timeout = 4_000 });
         var first = await form.ScreenshotAsync(new() { Animations = ScreenshotAnimations.Disabled });
         foreach (var treatment in new[] { "Luminous edge", "Gradient stroke", "Pulse", "Spotlight" })
         {
@@ -29,8 +35,7 @@ public sealed partial class CompositionTests
         await Expect(field).ToHaveAttributeAsync("aria-invalid", "true");
         await Expect(field).ToHaveAccessibleDescriptionAsync("Enter a card name.");
         await Button("Check card").PressAsync("Shift+Tab");
-        await Expect(field).ToBeFocusedAsync();
-        Assert.True(await HasVisibleOutlineAsync(field));
+        await ControlContrast.AssertFocusAsync(field);
         await Button("Save draft").ClickAsync();
         await Expect(Page.Locator("output[aria-label='Draft saves']")).ToHaveTextAsync("1");
         await Expect(Page.GetByText("Enter a card name.")).ToBeVisibleAsync();

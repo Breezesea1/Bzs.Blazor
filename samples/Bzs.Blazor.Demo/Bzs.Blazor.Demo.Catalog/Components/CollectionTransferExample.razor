@@ -6,8 +6,8 @@
     <BzsTextInput Id="collection-transfer-filter" Label="@Copy("Filter records", "筛选记录")"
                   @bind-Value="_filter" UpdateMode="BzsInputUpdateMode.Input" />
     <div class="demo-form-actions">
-        <label><input type="checkbox" @bind="_hold" /> @Copy("Keep accepted assignment", "保留已接受的分配")</label>
-        <BzsButton Variant="BzsButtonVariant.Secondary" Click="Refresh">@Copy("Refresh records", "刷新记录")</BzsButton>
+        <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Copy("Keep accepted assignment", "保留已接受的分配")" @bind-Value="_hold" />
+        <BzsButton Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Pill" Click="Refresh">@Copy("Refresh records", "刷新记录")</BzsButton>
     </div>
     <BzsTransfer TItem="Record" TKey="int" Items="_records" ItemKey="record => record.Key"
                  ItemName="NameOf" Filter="Matches" Virtualization="Window"

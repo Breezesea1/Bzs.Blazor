@@ -45,9 +45,10 @@
 }
 
 .demo-reference-page a:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
     border-radius: var(--bzs-radius-control);
+    box-shadow: var(--bzs-focus-light);
 }
 
 .demo-reference-related {

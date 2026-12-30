@@ -10,6 +10,7 @@
           Error="@FieldError"
           Required="@Required">
     <div @ref="_group" @attributes="GroupAttributes" data-bzs-passive="@(!_isInteractive ? "true" : null)"
+         data-bzs-light="@(Disabled || ReadOnly ? null : "control")"
          data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)">
         @if (Variant == BzsRadioGroupVariant.Segmented)
         {

@@ -8,7 +8,7 @@
                      LevelLabels="DeliveryLabels" RootOptions="Regions" OptionsProvider="LoadChoicesAsync"
                      Required="true" @bind-Value="_delivery.Path" />
         <div class="demo-form-actions">
-            <BzsButton Type="BzsButtonType.Submit">@Copy("Check delivery path", "检查交付路径")</BzsButton>
+            <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Check delivery path", "检查交付路径")</BzsButton>
         </div>
         <p role="status" data-testid="collection-delivery-result">@_result</p>
     </EditForm>

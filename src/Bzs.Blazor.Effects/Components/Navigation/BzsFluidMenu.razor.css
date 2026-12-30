@@ -5,12 +5,12 @@
 
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     .bzs-fluid-menu[data-motion=on] ::deep [role=menu] {
-        animation: bzs-unfold var(--bzs-motion-normal, 220ms) var(--bzs-motion-easing);
+        animation: bzs-unfold var(--bzs-motion-dropdown) var(--bzs-motion-easing);
     }
 }
 
 @keyframes bzs-unfold {
-    from { border-radius: 2rem; scale: .96 .87; }
-    65% { scale: 1 1.02; }
+    from { border-radius: var(--bzs-radius-modal); scale: .98 .94; }
+    65% { scale: 1 1.01; }
     to { border-radius: var(--bzs-radius-floating); scale: 1; }
 }

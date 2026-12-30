@@ -9,23 +9,25 @@
 
 .design-tools label {
     display: grid;
+    min-inline-size: min(8rem, 100%);
+    max-inline-size: 100%;
     gap: var(--bzs-space-2);
+    font-weight: var(--bzs-font-weight-semibold);
 }
 
 .design-tools select {
-    padding: var(--bzs-space-3);
-    font: inherit;
-    color: var(--bzs-text);
-    background: var(--bzs-surface);
-    border: 1px solid var(--bzs-field-edge);
-    box-shadow: var(--bzs-shadow-inset);
-    border-radius: var(--bzs-radius-control);
+    font-weight: var(--bzs-font-weight-regular);
+}
+
+.demo-page ::deep .design-scope.bzs-theme-provider {
+    display: contents;
 }
 
 .design-examples {
     background: var(--bzs-canvas);
     color: var(--bzs-text);
-    border-radius: var(--bzs-radius-container);
+    border-radius: var(--bzs-radius-modal);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     padding: clamp(0.75rem, 3vw, 2rem);
     display: grid;
     grid-template-columns: minmax(0, 1fr);

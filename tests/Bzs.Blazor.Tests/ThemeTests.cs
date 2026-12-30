@@ -107,8 +107,8 @@ public sealed class ThemeTests
     [Fact]
     public void PaletteAndGeometryUseTheSharedRoleDefaults()
     {
-        Assert.Equal("#584BE4", BzsThemes.Light.Primary);
-        Assert.Equal("#A9A2FF", BzsThemes.Dark.Primary);
+        Assert.Equal("#1B5C79", BzsThemes.Light.Primary);
+        Assert.Equal("#98CEE4", BzsThemes.Dark.Primary);
         foreach (var colors in new[] { BzsThemes.Light, BzsThemes.Dark })
         {
             Assert.True(GetContrastRatio(colors.Primary, colors.OnPrimary) >= 4.5);

@@ -5,7 +5,7 @@
     <BzsStack>
         <label>
             <span>@Translate("Dispatch notes", "发运备注")</span>
-            <textarea class="structure-commands-notes" @bind="_notes"></textarea>
+            <textarea class="bzs-input bzs-textarea structure-commands-notes" data-bzs-light="field" @bind="_notes"></textarea>
         </label>
         <BzsDock AccessibleName="@Translate("Dispatch dock", "发运快捷栏")" Actions="@Dock" ActionInvoked="UseDock" />
         <p role="status">@_status</p>

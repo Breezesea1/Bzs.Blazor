@@ -1,17 +1,17 @@
 @namespace Bzs.Blazor.Demo.Client.Components
 @using System.Globalization
 
-<DemoShowcaseSection HeadingId="chronos-schedule-title" Heading="@Copy("Scheduling fields", "日程字段")">
+<DemoShowcaseSection Class="demo-form-section" HeadingId="chronos-schedule-title" Heading="@Copy("Scheduling fields", "日程字段")">
     <details>
         <summary>@Copy("Edit a schedule", "编辑日程")</summary>
-        <EditForm Model="_model" OnValidSubmit="Save" OnInvalidSubmit="Reject" FormName="chronos-schedule">
+        <EditForm class="demo-form-example" Model="_model" OnValidSubmit="Save" OnInvalidSubmit="Reject" FormName="chronos-schedule">
             <div class="demo-form-grid">
                 <BzsTimeInput Id="chronos-reminder" Label="@Copy("Reminder time", "提醒时间")" @bind-Value="_model.Reminder" />
                 <BzsDateTimeInput Id="chronos-appointment" Label="@Copy("Appointment", "预约")" @bind-Value="_model.Appointment" />
                 <BzsDateRangeInput Id="chronos-window" Label="@Copy("Availability", "可用时段")"
                                    @bind-Value="_model.Window" />
             </div>
-            <BzsButton Type="BzsButtonType.Submit">@Copy("Save availability", "保存可用时段")</BzsButton>
+            <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Save availability", "保存可用时段")</BzsButton>
             <p role="status" data-testid="chronos-schedule-status">@_status</p>
         </EditForm>
     </details>

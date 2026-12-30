@@ -42,4 +42,13 @@
       <_ScopedCssExtension>.css</_ScopedCssExtension>
     </PropertyGroup>
   </Target>
+
+  <!-- Compression reads OriginalItemSpec. Point it at Razor's scoped output. -->
+  <Target Name="UseScopedEffectStylesForCompression" AfterTargets="ResolveScopedCssAssets">
+    <ItemGroup>
+      <StaticWebAsset Condition="'%(StaticWebAsset.SourceId)' == '$(PackageId)' and '%(StaticWebAsset.AssetTraitValue)' == 'ScopedCssFile'">
+        <OriginalItemSpec>%(StaticWebAsset.Identity)</OriginalItemSpec>
+      </StaticWebAsset>
+    </ItemGroup>
+  </Target>
 </Project>

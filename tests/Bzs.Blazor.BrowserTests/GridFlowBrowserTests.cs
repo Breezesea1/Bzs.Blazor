@@ -101,6 +101,14 @@ public sealed class GridFlowBrowserTests(DemoServerFixture server) : BrowserGate
         await Expect(table.GetByText("No data", new() { Exact = true })).ToBeVisibleAsync();
         await search.FillAsync("");
         await Expect(table.GetByRole(AriaRole.Cell, new() { Name = "Lantern 10003" })).ToBeInViewportAsync();
+
+        await Page.SetViewportSizeAsync(320, 820);
+        Assert.True(await viewport.EvaluateAsync<bool>("""
+            el => {
+                const bounds = el.getBoundingClientRect();
+                return bounds.left >= 0 && bounds.right <= innerWidth && el.scrollWidth > el.clientWidth;
+            }
+            """), "At phone width the rows must scroll inside a viewport that fits the page.");
         AssertNoUnexpectedBrowserErrors("Virtual scroll");
     }
 

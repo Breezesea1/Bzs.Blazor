@@ -8,6 +8,7 @@
                data-bzs-choice-revision="@(_isInteractive ? _changeRevision : (long?)null)"
                @bind:get="Value" @bind:set="RequestChangeAsync" />
         <span class="bzs-checkbox__surface" aria-hidden="true"
+              data-bzs-light="@(Disabled || ReadOnly ? null : "control")"
               data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"
               data-bzs-shape="@(Shape is { } shape ? BzsAppearanceNames.Name(shape) : null)"
               data-bzs-material="@(Material is { } material ? BzsAppearanceNames.Name(material) : null)"></span>

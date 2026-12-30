@@ -82,33 +82,19 @@
 
 .bzs-reference-preview {
     --bzs-app-shell-min-block-size: 17rem;
-    --bzs-reference-violet: color-mix(in srgb, var(--bzs-primary) 22%, var(--bzs-canvas));
-    --bzs-reference-blue: light-dark(#bdcff5, #232d4c);
-    --bzs-reference-light: light-dark(#fff, #303052);
     display: grid;
     min-block-size: clamp(15rem, 29vw, 23rem);
     min-inline-size: 0;
     border-radius: var(--bzs-radius-modal, var(--bzs-radius-container));
     background-color: var(--bzs-canvas);
-    background-image:
-        radial-gradient(ellipse 110% 128% at 22% -48%, transparent 73%,
-            color-mix(in srgb, var(--bzs-reference-light) 66%, transparent) 78%, transparent 86%),
-        radial-gradient(ellipse 72% 95% at 59% -22%,
-            var(--bzs-reference-light) 30%, transparent 68%),
-        radial-gradient(ellipse 90% 139% at 84% 118%,
-            var(--bzs-reference-violet) 38%,
-            color-mix(in srgb, var(--bzs-reference-blue) 72%, transparent) 56%,
-            transparent 73%),
-        radial-gradient(ellipse 67% 124% at 27% 118%,
-            var(--bzs-reference-blue) 28%, transparent 76%),
-        linear-gradient(138deg, transparent 30%, var(--bzs-reference-violet) 60%, var(--bzs-reference-light));
     color: var(--bzs-text);
     box-shadow: var(--bzs-shadow-elevated);
     overflow-wrap: anywhere;
 }
 
+/* Text outside a glass control shares the canvas behind the artwork. */
 .bzs-reference-preview--optical ::deep .bzs-reference-scene {
-    background-color: var(--bzs-surface-overlay);
+    background-color: var(--bzs-canvas);
 }
 
 /* Expose the scene behind the small application shown in the drawer example. */

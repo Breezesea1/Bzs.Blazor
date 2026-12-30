@@ -1,45 +1,102 @@
+.optical-demo {
+    container: optical-example / inline-size;
+    padding-block-start: 0;
+    min-inline-size: 0;
+}
+
+.optical-demo > p {
+    margin: 0;
+    color: var(--bzs-text-muted);
+}
+
+.optical-demo ::deep .bzs-theme-provider.optical-demo-scope {
+    display: contents;
+}
+
+.optical-demo ::deep .optical-demo-scene {
+    min-inline-size: 0;
+    border-radius: var(--bzs-radius-modal);
+    box-shadow: var(--bzs-shadow-elevated);
+}
+
 .optical-demo-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-block-end: 1rem;
+    --bzs-radius-control: var(--bzs-radius-pill);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 10rem)) max-content;
+    align-items: end;
+    gap: var(--bzs-space-5);
 }
 
 .optical-demo-actions {
+    --bzs-radius-control: var(--bzs-radius-pill);
     display: flex;
+    align-items: center;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-.optical-demo-controls label,
-.optical-demo-panels label {
+.optical-demo-controls label {
     display: grid;
-    gap: 0.25rem;
+    min-inline-size: 0;
+    gap: var(--bzs-space-3);
+    align-items: center;
+    font-weight: var(--bzs-font-weight-medium);
 }
 
-.optical-demo-controls select,
-.optical-demo-input,
-.optical-demo-button {
-    color: var(--bzs-text);
-    background: var(--bzs-surface);
-    border: 1px solid var(--bzs-field-edge);
-    box-shadow: var(--bzs-shadow-inset);
-    border-radius: var(--bzs-radius-control);
-    font: inherit;
-    min-block-size: var(--bzs-control-height);
-    padding-inline: 0.5rem;
+.optical-demo-controls select {
+    grid-area: 2 / 1;
+    appearance: none;
+    padding-inline-end: var(--bzs-space-9);
+    font-weight: var(--bzs-font-weight-regular);
+    cursor: pointer;
+}
+
+.optical-demo-controls ::deep .bzs-icon {
+    grid-area: 2 / 1;
+    z-index: 1;
+    justify-self: end;
+    margin-inline-end: var(--bzs-space-4);
+    pointer-events: none;
+}
+
+@container optical-example (width < 32rem) {
+    .optical-demo-controls {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--bzs-space-4);
+    }
+
+    .optical-demo-button {
+        grid-column: 1 / -1;
+    }
+}
+
+.optical-demo-panels label {
+    --bzs-radius-control: calc(var(--bzs-radius-container) - var(--bzs-space-1));
+    display: grid;
+    gap: var(--bzs-space-3);
+    font-weight: var(--bzs-font-weight-semibold);
+}
+
+.optical-demo-panels input {
+    font-weight: var(--bzs-font-weight-regular);
 }
 
 .optical-demo-button {
-    align-self: end;
+    border: 0;
+    transform-origin: var(--bzs-press-origin);
+    background-color: var(--bzs-control-fill);
+    background-image: var(--bzs-pointer-light, none);
+    inline-size: auto;
+    cursor: pointer;
 }
 
 .optical-demo-button:disabled {
-    color: var(--bzs-disabled-text);
+    cursor: not-allowed;
 }
 
-.optical-demo-input {
-    min-inline-size: 0;
+.optical-demo-button:not(:disabled):active {
+    transform: scale(calc(1 - .02 * var(--bzs-motion-enabled)));
 }
 
 .optical-demo-panels {
@@ -50,5 +107,10 @@
 }
 
 .optical-demo-panels ::deep .optical-demo-panel {
-    padding: 2.25rem 1rem 1rem;
+    /* Keep the top of both sheets clear to show the refracted source. */
+    display: grid;
+    align-items: center;
+    min-inline-size: 0;
+    border-radius: var(--bzs-radius-modal);
+    padding: 2.25rem var(--bzs-space-5) var(--bzs-space-5);
 }

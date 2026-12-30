@@ -1,13 +1,15 @@
 @using System.Globalization
 
-<DemoShowcaseSection HeadingId="structured-entry-title" Heading="@Copy("Structured entry", "结构化输入")">
-    <EditForm Model="@_model" FormName="demo-structured-entry" OnValidSubmit="ReportValid" OnInvalidSubmit="ReportInvalid">
-        <BzsMaskedInput Id="structured-batch-code" Label="@Copy("Batch code", "批次编号")" Mask="00-00"
-                        Description="@Copy("Enter four digits. The example reserves 99-99.", "请输入四位数字。此示例保留 99-99。")"
-                        Value="@_model.Batch" ValueChanged="ProposeBatch" ValueExpression="() => _model.Batch" Required="true" />
-        <BzsPinInput Id="structured-confirmation-pin" Label="@Copy("Confirmation PIN", "确认 PIN")" Length="4"
-                     @bind-Value="_model.Pin" Required="true" />
-        <BzsButton Type="BzsButtonType.Submit">@Copy("Check codes", "检查代码")</BzsButton>
+<DemoShowcaseSection Class="demo-form-section" HeadingId="structured-entry-title" Heading="@Copy("Structured entry", "结构化输入")">
+    <EditForm class="demo-form-example" Model="@_model" FormName="demo-structured-entry" OnValidSubmit="ReportValid" OnInvalidSubmit="ReportInvalid">
+        <div class="demo-form-grid">
+            <BzsMaskedInput Id="structured-batch-code" Label="@Copy("Batch code", "批次编号")" Mask="00-00"
+                            Description="@Copy("Enter four digits. The example reserves 99-99.", "请输入四位数字。此示例保留 99-99。")"
+                            Value="@_model.Batch" ValueChanged="ProposeBatch" ValueExpression="() => _model.Batch" Required="true" />
+            <BzsPinInput Id="structured-confirmation-pin" Label="@Copy("Confirmation PIN", "确认 PIN")" Length="4"
+                         @bind-Value="_model.Pin" Required="true" />
+        </div>
+        <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Check codes", "检查代码")</BzsButton>
         <p role="status" data-testid="entry-structured-status">@_status</p>
     </EditForm>
 </DemoShowcaseSection>

@@ -5,19 +5,19 @@
                      Description="@L("使用同一组记录比较本地数据和数据提供程序。保存布局、恢复查询，并选择 CSV 的导出范围。", "Compare local and provider-backed records. Save a layout, resume a query, and choose what goes into a CSV.")">
     <BzsThemeScope Class="grid-flow-theme" Mode="_mode" Density="_density" Material="_material">
         <div class="grid-flow-controls">
-            <label><input type="checkbox" @bind="_remote" /> @L("使用数据提供程序", "Use provider")</label>
-            <label><input type="checkbox" @bind="_decline" /> @L("拒绝更改", "Decline changes")</label>
-            <BzsButton Size="BzsSize.Small" Click="ToggleMode">@L("切换明暗", "Toggle theme")</BzsButton>
-            <BzsButton Size="BzsSize.Small" Click="ToggleDensity">@L("切换密度", "Toggle density")</BzsButton>
-            <BzsButton Size="BzsSize.Small" Click="ToggleMaterial">@L("切换工具栏材质", "Toggle toolbar material")</BzsButton>
+            <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@L("使用数据提供程序", "Use provider")" @bind-Value="_remote" />
+            <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@L("拒绝更改", "Decline changes")" @bind-Value="_decline" />
+            <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary" Click="ToggleMode">@L("切换明暗", "Toggle theme")</BzsButton>
+            <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary" Click="ToggleDensity">@L("切换密度", "Toggle density")</BzsButton>
+            <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary" Click="ToggleMaterial">@L("切换工具栏材质", "Toggle toolbar material")</BzsButton>
             <label>
                 @L("组合筛选最低金额", "Grouped filter minimum amount")
-                <input type="number" @bind="_minimumAmount" min="0" step=".01" />
+                <input class="bzs-input" data-bzs-light="field" type="number" @bind="_minimumAmount" min="0" step=".01" />
             </label>
-            <BzsButton Size="BzsSize.Small" Click="ApplyPreset">@L("应用组合筛选", "Apply grouped filter")</BzsButton>
+            <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Click="ApplyPreset">@L("应用组合筛选", "Apply grouped filter")</BzsButton>
             @if (_remote)
             {
-                <BzsButton Size="BzsSize.Small" Click="FailExport">@L("让下次导出失败", "Fail next export")</BzsButton>
+                <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary" Click="FailExport">@L("让下次导出失败", "Fail next export")</BzsButton>
                 <output>@L("提供程序请求", "Provider requests"): @_provider.Requests</output>
             }
         </div>
@@ -73,15 +73,15 @@
             <div class="grid-flow-views">
                 <div>
                     <label for="grid-flow-layout">@L("布局 JSON", "Layout JSON")</label>
-                    <textarea id="grid-flow-layout" @bind="_layoutJson"></textarea>
-                    <BzsButton Size="BzsSize.Small" Click="SaveLayout">@L("保存布局", "Save layout")</BzsButton>
-                    <BzsButton Size="BzsSize.Small" Disabled="@string.IsNullOrWhiteSpace(_layoutJson)" Click="RestoreLayout">@L("恢复布局", "Restore layout")</BzsButton>
+                    <textarea class="bzs-input bzs-textarea" data-bzs-light="field" id="grid-flow-layout" @bind="_layoutJson"></textarea>
+                    <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Click="SaveLayout">@L("保存布局", "Save layout")</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary" Disabled="@string.IsNullOrWhiteSpace(_layoutJson)" Click="RestoreLayout">@L("恢复布局", "Restore layout")</BzsButton>
                 </div>
                 <div>
                     <label for="grid-flow-query">@L("查询 JSON", "Query JSON")</label>
-                    <textarea id="grid-flow-query" @bind="_queryJson"></textarea>
-                    <BzsButton Size="BzsSize.Small" Click="SaveQuery">@L("保存查询", "Save query")</BzsButton>
-                    <BzsButton Size="BzsSize.Small" Disabled="@string.IsNullOrWhiteSpace(_queryJson)" Click="RestoreQuery">@L("恢复查询", "Restore query")</BzsButton>
+                    <textarea class="bzs-input bzs-textarea" data-bzs-light="field" id="grid-flow-query" @bind="_queryJson"></textarea>
+                    <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Click="SaveQuery">@L("保存查询", "Save query")</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Size="BzsSize.Small" Variant="BzsButtonVariant.Secondary" Disabled="@string.IsNullOrWhiteSpace(_queryJson)" Click="RestoreQuery">@L("恢复查询", "Restore query")</BzsButton>
                 </div>
             </div>
             @if (_restoreError is not null)

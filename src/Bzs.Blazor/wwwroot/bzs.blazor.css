@@ -1,31 +1,31 @@
 :root,
 [data-bzs-theme="light"] {
     color-scheme: light;
-    --bzs-canvas: #F3F5FA;
-    --bzs-surface: #FAFAFD;
+    --bzs-canvas: #EEF1F3;
+    --bzs-surface: #F6F8F9;
     --bzs-surface-raised: #FFFFFF;
-    --bzs-surface-inset: #EAEDF5;
-    --bzs-surface-overlay: #FCFDFF;
-    --bzs-text: #191E31;
-    --bzs-text-muted: #4B546B;
-    --bzs-border: #69738B;
-    --bzs-border-subtle: #B8C0D0;
-    --bzs-focus-ring: #4834CD;
-    --bzs-primary: #584BE4;
+    --bzs-surface-inset: #E3E8EB;
+    --bzs-surface-overlay: #FBFCFD;
+    --bzs-text: #1B242A;
+    --bzs-text-muted: #4E5C65;
+    --bzs-border: #667680;
+    --bzs-border-subtle: #B2BCC2;
+    --bzs-focus-ring: #084762;
+    --bzs-primary: #1B5C79;
     --bzs-on-primary: #FFFFFF;
     --bzs-success: #126649;
     --bzs-warning: #864509;
     --bzs-error: #AE2438;
     --bzs-info: #165895;
-    --bzs-disabled-surface: #E3E7EF;
-    --bzs-disabled-text: #697184;
-    --bzs-scrim: rgb(21 25 50 / 0.38);
-    --bzs-shadow-raised: 0 1px 3px rgb(38 38 69 / 0.07), 0 4px 12px rgb(44 40 85 / 0.06);
-    --bzs-shadow-inset: inset 0 2px 5px rgb(32 36 75 / 0.08), inset 0 -1px 0 rgb(255 255 255 / 0.68);
-    --bzs-shadow-focus: 0 0 0 3px rgb(88 75 228 / 0.24);
-    --bzs-shadow-elevated: 0 8px 28px rgb(44 39 86 / 0.09), 0 2px 5px rgb(21 21 51 / 0.05);
-    --bzs-shadow-floating: 0 2px 6px rgb(22 21 56 / 0.09), 0 16px 42px rgb(33 31 84 / 0.17);
-    --bzs-shadow-modal: 0 28px 80px rgb(15 22 64 / 0.24), 0 4px 18px rgb(25 34 79 / 0.12);
+    --bzs-disabled-surface: #E1E6E9;
+    --bzs-disabled-text: #69767E;
+    --bzs-scrim: rgb(20 27 31 / 0.34);
+    --bzs-shadow-raised: 0 1px 2px rgb(17 30 38 / 0.09), 0 0.5px 1px rgb(17 30 38 / 0.05);
+    --bzs-shadow-inset: inset 0 1px 3px rgb(24 39 47 / 0.12), inset 0 0 0 1px rgb(24 39 47 / 0.07);
+    --bzs-shadow-focus: 0 0 0 3px rgb(27 92 121 / 0.14);
+    --bzs-shadow-elevated: 0 4px 12px rgb(17 30 38 / 0.085), 0 1px 3px rgb(17 30 38 / 0.055);
+    --bzs-shadow-floating: 0 2px 4px rgb(17 30 38 / 0.07), 0 8px 22px rgb(17 30 38 / 0.1);
+    --bzs-shadow-modal: 0 12px 36px rgb(17 30 38 / 0.15), 0 3px 9px rgb(17 30 38 / 0.065);
     --bzs-success-text: #0F5C3F;
     --bzs-success-fill: #E6F7EF;
     --bzs-success-edge: #238364;
@@ -46,31 +46,31 @@
 
 [data-bzs-theme="dark"] {
     color-scheme: dark;
-    --bzs-canvas: #0B0C10;
-    --bzs-surface: #111217;
-    --bzs-surface-raised: #1D1E25;
-    --bzs-surface-inset: #0C0D12;
-    --bzs-surface-overlay: #1D1E26;
-    --bzs-text: #F6F6FA;
-    --bzs-text-muted: #B9BAC7;
-    --bzs-border: #8996B1;
-    --bzs-border-subtle: #464955;
-    --bzs-focus-ring: #C3BFFF;
-    --bzs-primary: #A9A2FF;
+    --bzs-canvas: #181B1E;
+    --bzs-surface: #202428;
+    --bzs-surface-raised: #2C3136;
+    --bzs-surface-inset: #15191C;
+    --bzs-surface-overlay: #282D31;
+    --bzs-text: #F4F7F8;
+    --bzs-text-muted: #BBC5CB;
+    --bzs-border: #96AAB4;
+    --bzs-border-subtle: #4E585F;
+    --bzs-focus-ring: #B5E6FC;
+    --bzs-primary: #98CEE4;
     --bzs-on-primary: #171C22;
     --bzs-success: #72D9B1;
     --bzs-warning: #F6BD70;
     --bzs-error: #FF96A1;
     --bzs-info: #88C6FF;
-    --bzs-disabled-surface: #282932;
-    --bzs-disabled-text: #9396AA;
-    --bzs-scrim: rgb(3 5 15 / 0.64);
-    --bzs-shadow-raised: 0 2px 6px rgb(0 0 8 / 0.24), 0 7px 16px rgb(0 0 4 / 0.14);
-    --bzs-shadow-inset: inset 0 2px 5px rgb(0 0 0 / 0.4), inset 0 -1px 0 rgb(212 223 255 / 0.1);
-    --bzs-shadow-focus: 0 0 0 3px rgb(169 162 255 / 0.28);
-    --bzs-shadow-elevated: 0 6px 28px rgb(0 0 4 / 0.25), 0 2px 6px rgb(0 0 12 / 0.2);
-    --bzs-shadow-floating: 0 3px 8px rgb(0 4 17 / 0.38), 0 16px 36px rgb(0 4 17 / 0.45);
-    --bzs-shadow-modal: 0 30px 90px rgb(0 3 12 / 0.65), 0 2px 10px rgb(0 0 0 / 0.25);
+    --bzs-disabled-surface: #343A3E;
+    --bzs-disabled-text: #929FA6;
+    --bzs-scrim: rgb(5 8 10 / 0.62);
+    --bzs-shadow-raised: 0 1px 2px rgb(0 0 0 / 0.24);
+    --bzs-shadow-inset: inset 0 1px 3px rgb(0 0 0 / 0.34), inset 0 0 0 1px rgb(255 255 255 / 0.05);
+    --bzs-shadow-focus: 0 0 0 3px rgb(152 206 228 / 0.20);
+    --bzs-shadow-elevated: 0 4px 14px rgb(0 0 0 / 0.28), 0 1px 3px rgb(0 0 0 / 0.16);
+    --bzs-shadow-floating: 0 2px 4px rgb(0 0 0 / 0.28), 0 8px 22px rgb(0 0 0 / 0.34);
+    --bzs-shadow-modal: 0 16px 44px rgb(0 0 0 / 0.46), 0 2px 7px rgb(0 0 0 / 0.2);
     --bzs-success-text: #97EFCB;
     --bzs-success-fill: #12352F;
     --bzs-success-edge: #59BD98;
@@ -101,7 +101,7 @@
     --bzs-space-8: 2rem;
     --bzs-space-9: 2.5rem;
     --bzs-space-10: 3rem;
-    --bzs-glass-opacity: 72%;
+    --bzs-glass-opacity: 80%;
     --bzs-glass-blur: 18px;
     --bzs-glass-saturation: 135%;
     --bzs-glass-intensity: 65%;
@@ -170,8 +170,7 @@
     --bzs-heading-4: 1rem;
 }
 
-/* Intent belongs to the individual control. Resolve the current palette here
-   so that nested themes and custom colours are reflected at the point of use. */
+/* Resolve intent inside the control's theme. */
 [data-bzs-color="primary"] {
     --bzs-intent: var(--bzs-primary);
     --bzs-intent-text: var(--bzs-primary);
@@ -233,8 +232,7 @@
 [data-bzs-shape="pill"] { --bzs-shape: var(--bzs-radius-pill); }
 [data-bzs-shape="circle"] { --bzs-shape: 50%; }
 
-/* Resolve material and detail separately. A local glass choice can undo an
-   inherited solid choice without reapplying the entire colour scheme. */
+/* A nested glass scope can override a solid parent. */
 :root, [data-bzs-material="glass"] {
     --bzs-glass-enabled: 1;
     --bzs-solid-filter: initial;
@@ -253,28 +251,75 @@
 
 [data-bzs-quality="basic"] { --bzs-light-enabled: 0; }
 
-/* Directional highlights belong to the material. Structural dividers and
-   focus indicators keep their own contrast in solid and forced colours. */
 :root, [data-bzs-theme], [data-bzs-material], [data-bzs-quality] {
-    --bzs-glass-edge: color-mix(in srgb, var(--bzs-border) var(--bzs-solid-opacity, 12%), transparent);
+    --bzs-polish: calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled));
+    --bzs-glass-edge: color-mix(in srgb, var(--bzs-border) var(--bzs-solid-opacity, 16%), transparent);
     --bzs-hairline: color-mix(in srgb, var(--bzs-text) 10%, transparent);
-    --bzs-field-edge: color-mix(in srgb, var(--bzs-border) var(--bzs-solid-opacity, 17%), transparent);
-    --bzs-control-fill: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-solid-opacity, 76%), transparent);
-    --bzs-field-fill: color-mix(in srgb, var(--bzs-surface-inset) var(--bzs-solid-opacity, 78%), transparent);
+    --bzs-field-edge: color-mix(in srgb, var(--bzs-border) var(--bzs-solid-opacity, 16%), transparent);
+    --bzs-control-tint: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-face-weight), var(--bzs-text));
+    --bzs-control-opacity: 80%;
+    --bzs-field-opacity: 86%;
+    --bzs-control-fill: color-mix(in srgb, var(--bzs-control-tint) var(--bzs-solid-opacity, var(--bzs-control-opacity)), transparent);
+    --bzs-field-fill: color-mix(in srgb, var(--bzs-surface-inset) var(--bzs-solid-opacity, var(--bzs-field-opacity)), transparent);
+    --bzs-editor-fill: color-mix(in srgb, var(--bzs-control-tint) var(--bzs-solid-opacity, var(--bzs-field-opacity)), transparent);
+    --bzs-track-base: color-mix(in srgb, var(--bzs-surface-inset) var(--bzs-solid-opacity, 0%), transparent);
+    --bzs-track-fill: color-mix(in srgb, var(--bzs-border) 15%, var(--bzs-track-base));
+    --bzs-material-rim: inset 1px 1px 0 rgb(255 255 255 / calc(var(--bzs-polish) * var(--bzs-rim-alpha)));
     --bzs-glass-rim: var(--bzs-material-rim);
-    --bzs-material-rim:
-        inset 0 1px 0 rgb(255 255 255 / calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled) * var(--bzs-rim-alpha))),
-        inset 0 -1px 0 rgb(255 255 255 / calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled) * var(--bzs-rim-alpha) * .32));
+
+    --bzs-focus-outline: 2px solid var(--bzs-focus-ring);
+    --bzs-focus-light: var(--bzs-shadow-focus);
+    --bzs-focus-on-accent: var(--bzs-shadow-focus);
 }
 
 :root, [data-bzs-theme="light"] {
-    --bzs-rim-alpha: .76;
-    --bzs-lustre: .38;
+    --bzs-face-weight: 100%;
+    --bzs-rim-alpha: .68;
+    --bzs-depth-cue: inset -3.5px -3.5px 0 -3.5px var(--bzs-border);
+    --bzs-depth-origin: bottom right;
 }
 
 [data-bzs-theme="dark"] {
-    --bzs-rim-alpha: .13;
-    --bzs-lustre: .09;
+    --bzs-face-weight: 90%;
+    --bzs-rim-alpha: .18;
+    --bzs-depth-cue: inset 3.5px 3.5px 0 -3.5px var(--bzs-border);
+    --bzs-depth-origin: top left;
+}
+
+/* A control inside a lit sheet needs its own pointer coordinates. */
+[data-bzs-light] {
+    --bzs-light-x: initial;
+    --bzs-light-y: initial;
+    --bzs-light-power: 0;
+    --bzs-press-origin: clamp(0%, var(--bzs-light-x, 50%), 100%) clamp(0%, var(--bzs-light-y, 50%), 100%);
+    --bzs-reflection: light-dark(color-mix(in srgb, var(--bzs-primary) 56%, white), white);
+    --bzs-reflection-strength: 23%;
+    --bzs-pointer-light: radial-gradient(ellipse var(--bzs-glass-radius) calc(.42 * var(--bzs-glass-radius))
+        at var(--bzs-light-x) var(--bzs-light-y),
+        color-mix(in srgb, var(--bzs-reflection) calc(var(--bzs-reflection-strength) * var(--bzs-light-power) * var(--bzs-polish)), transparent),
+        transparent 100%);
+    --bzs-edge-light: radial-gradient(circle var(--bzs-glass-radius) at var(--bzs-light-x) var(--bzs-light-y),
+        var(--bzs-reflection) 5%, transparent 48%);
+}
+
+:where([data-bzs-light="control"]:not(:disabled, [aria-disabled="true"])) {
+    background-image: var(--bzs-pointer-light, none);
+}
+
+/* Mask the moving reflection to the rim. */
+:where(button[data-bzs-light="action"]:is([data-bzs-variant], .bzs-input):not(:disabled, [aria-disabled="true"], [data-bzs-variant="ghost"]),
+    [data-bzs-glass-layer="navigation"][data-bzs-light],
+    a[data-bzs-light="navigation"]:is([aria-current="page"], :hover))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    opacity: calc(var(--bzs-polish) * var(--bzs-light-power));
+    background-image: var(--bzs-edge-light, none);
+    mask: linear-gradient(to bottom right, white 20%, transparent 55%) intersect,
+          linear-gradient(white 0 0) content-box exclude, linear-gradient(white 0 0);
 }
 
 @media (forced-colors: active) {
@@ -284,7 +329,13 @@
         --bzs-hairline: CanvasText;
         --bzs-control-fill: Canvas;
         --bzs-field-fill: Canvas;
+        --bzs-editor-fill: Canvas;
+        --bzs-track-fill: Canvas;
         --bzs-material-rim: inset 0 0 transparent;
+        --bzs-depth-cue: inset 0 0 transparent;
+        --bzs-focus-outline: 2px solid Highlight;
+        --bzs-focus-light: none;
+        --bzs-focus-on-accent: none;
     }
 }
 
@@ -295,8 +346,7 @@
 }
 
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    /* A free-standing field or action has its own backing. Inside a shared
-       glass sheet the panel already supplies the filtered pixels. */
+    /* Filter a shared backdrop once per sheet. */
     :where(.bzs-input[data-bzs-light="field"]:not(:focus, [readonly]),
         [data-bzs-glass-control], [data-bzs-nav-item="link"] > a[aria-current="page"],
         button[data-bzs-light="action"]:is([data-bzs-variant="primary"], [data-bzs-variant="secondary"], [data-bzs-variant="outline"], [aria-haspopup]:not([data-bzs-variant]))
@@ -306,8 +356,7 @@
         backdrop-filter: var(--bzs-control-filter);
     }
 
-    /* Inheritance follows the nearest backing. A nested scene paints new
-       pixels above its parent and needs its own filter, even without WebGL. */
+    /* Nested scenes supply their own pixels. */
     :is([data-bzs-glass-layer], [data-bzs-glass-control], [data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel],
         :where(button[data-bzs-light="action"]:not([data-bzs-variant="ghost"]))) > * {
         --bzs-shared-filter: none;
@@ -331,14 +380,12 @@
     }
 }
 
-/* A negative-z backing needs a containing block. Leave authored position
-   rules in control, including classes applied after the initial draw. */
+/* Contain the backing without overriding authored positioning. */
 :where([data-bzs-optical-position]) {
     position: relative;
 }
 
-/* A filter would anchor a fixed toast or scrim to the panel. Drop optical
-   isolation immediately too, even before the next scene measurement. */
+/* Fixed overlays must escape the panel before the next optical frame. */
 :is([data-bzs-glass-layer], [data-bzs-glass-control], [data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel]):has(
     [data-bzs-overlay-root]:not([popover]), [data-bzs-overlay-host] [data-bzs-toast-severity]) {
     -webkit-backdrop-filter: none;
@@ -346,22 +393,12 @@
     isolation: auto;
 }
 
-/* A single lower edge locates a detached sheet over an unpredictable
-   scene. Its sides can remain clear for light and refraction. */
-:is([data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel],
-    [data-bzs-glass-layer="floating"], [data-bzs-glass-layer="modal"], [data-bzs-toast-severity]):not([hidden]):not(:disabled) {
-    border-block-end-color: var(--bzs-border);
-}
-
-/* The optical renderer filters the source in the same pass as refraction.
-   Do not soften that image again behind the panel. */
+/* The optical shader already filters its source. */
 [data-bzs-optical-active]:not(:disabled):not([hidden]) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
 }
 
-/* The shader owns the rim. Retain semantic strokes such as a toast's
-   status stripe, an explicit outline and the focus ring. */
 [data-bzs-optical-active] {
     isolation: isolate;
     --bzs-glass-rim: inset 0 0 transparent;
@@ -369,8 +406,21 @@
     background-clip: padding-box;
 }
 
-:where([data-bzs-optical-active]) > * {
+/* Leave the corner cue visible through the optical backing. */
+:is([data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel],
+    [data-bzs-glass-layer="floating"], [data-bzs-glass-layer="modal"], [data-bzs-toast-severity]) {
+    --bzs-glass-rim: var(--bzs-depth-cue), var(--bzs-material-rim);
+    --bzs-optical-corner: radial-gradient(circle at var(--bzs-depth-origin), transparent 13px, black 20px);
+}
+
+[data-bzs-optical-active] > .bzs-optical-surface-image {
+    mask-image: var(--bzs-optical-corner, none);
+}
+
+:where([data-bzs-optical-active], [data-bzs-dialog], [data-bzs-drawer], [data-bzs-anchored-panel],
+    [data-bzs-glass-layer="floating"], [data-bzs-glass-layer="modal"], [data-bzs-toast-severity]) > :not(.bzs-optical-surface-image) {
     --bzs-glass-rim: var(--bzs-material-rim);
+    --bzs-optical-corner: initial;
 }
 
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
@@ -430,13 +480,13 @@
     animation: bzs-dropdown-enter var(--bzs-motion-dropdown) var(--bzs-motion-easing);
 }
 
-/* Preserve the measured, edge-clamped rectangle throughout the transition. */
+/* Move content inside the measured bounds. */
 [data-bzs-anchored-panel] > :where(div, label, ul, button) {
     animation: bzs-dropdown-content var(--bzs-motion-dropdown) var(--bzs-motion-easing);
 }
 
 @keyframes bzs-dropdown-enter {
-    from { opacity: 0; }
+    from { box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised); }
 }
 
 @keyframes bzs-dropdown-content {
@@ -458,97 +508,150 @@
     }
 }
 
+/* Scale the thumb without moving the native endpoints. */
+.bzs-range-input {
+    inline-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    accent-color: var(--bzs-primary);
+}
+
+.bzs-range-input:focus-visible {
+    outline: var(--bzs-focus-outline);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: none) {
+    .bzs-range-input {
+        --bzs-slider-thumb-color: var(--bzs-primary);
+        --bzs-slider-thumb-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+        appearance: none;
+        background-color: transparent;
+        cursor: pointer;
+    }
+
+    .bzs-range-input:focus-visible {
+        outline: none;
+    }
+
+    .bzs-range-input:enabled:is(:focus-visible, :active) {
+        --bzs-slider-thumb-color: var(--bzs-focus-ring);
+        --bzs-slider-thumb-shadow: inset 0 0 0 2px var(--bzs-on-primary), var(--bzs-shadow-focus);
+        --bzs-slider-thumb-scale: 1.25;
+    }
+
+    .bzs-range-input:disabled {
+        --bzs-slider-thumb-color: var(--bzs-disabled-text);
+        --bzs-slider-thumb-shadow: none;
+        cursor: not-allowed;
+    }
+
+    .bzs-range-input::-webkit-slider-runnable-track {
+        block-size: var(--bzs-slider-thumb-size);
+        background: transparent;
+    }
+
+    .bzs-range-input::-moz-range-track,
+    .bzs-range-input::-moz-range-progress {
+        background: transparent;
+    }
+
+    .bzs-range-input::-webkit-slider-thumb {
+        appearance: none;
+        inline-size: var(--bzs-slider-thumb-size);
+        block-size: var(--bzs-slider-thumb-size);
+        border-radius: 50%;
+        background-color: var(--bzs-slider-thumb-color);
+        box-shadow: var(--bzs-slider-thumb-shadow);
+        transform: scale(var(--bzs-slider-thumb-scale, 1));
+    }
+
+    .bzs-range-input::-moz-range-thumb {
+        inline-size: var(--bzs-slider-thumb-size);
+        block-size: var(--bzs-slider-thumb-size);
+        border: 0;
+        border-radius: 50%;
+        background-color: var(--bzs-slider-thumb-color);
+        box-shadow: var(--bzs-slider-thumb-shadow);
+        transform: scale(var(--bzs-slider-thumb-scale, 1));
+    }
+}
+
 .bzs-input {
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
     min-block-size: var(--bzs-size-height, var(--bzs-control-height));
     border: var(--bzs-border-width) solid var(--bzs-field-edge);
-    border-block-end-color: var(--bzs-border);
     border-radius: var(--bzs-shape, var(--bzs-radius-control));
     padding-inline: var(--bzs-control-padding-inline);
-    background: var(--bzs-surface-inset);
+    background-color: var(--bzs-surface);
     background-image: var(--bzs-field-reflections, none);
-    box-shadow: var(--bzs-shadow-inset);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-text);
+    caret-color: var(--bzs-focus-ring);
     font: inherit;
-    transition: var(--bzs-static-transition, box-shadow var(--bzs-motion-fast) var(--bzs-motion-easing),
-        background-color var(--bzs-motion-fast) var(--bzs-motion-easing));
+    transition: var(--bzs-static-transition, box-shadow var(--bzs-motion-fast) var(--bzs-motion-easing));
 }
 
-.bzs-input[data-bzs-light="field"]:not(:disabled):not([readonly]):not(:focus) {
-    --bzs-well-light: calc(var(--bzs-glass-enabled) * var(--bzs-light-enabled));
-    background-color: var(--bzs-field-fill);
-    --bzs-field-reflections:
-        radial-gradient(circle var(--bzs-glass-radius) at var(--bzs-light-x, -100vw) var(--bzs-light-y, -100vh),
-            rgb(255 255 255 / calc(.24 * var(--bzs-light-power, 0) * var(--bzs-well-light))), transparent),
-        linear-gradient(165deg, transparent 20%, rgb(255 255 255 / calc(var(--bzs-lustre) * var(--bzs-well-light) * .55)));
+.bzs-input[data-bzs-light="field"]:not(:disabled, [readonly], :focus) {
+    box-shadow: var(--bzs-depth-cue), var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    --bzs-field-reflections: var(--bzs-pointer-light, none);
+    background-color: var(--bzs-editor-fill);
 }
 
-/* The isolated optical sheet needs a containing block. A zero-specificity
-   default leaves the author's positioning intact when an editor gains focus. */
+/* Keep the same containing block when focus removes the backing. */
 :where([data-bzs-field-frame]:has(> .bzs-optical-field-image)) {
     position: relative;
     isolation: isolate;
 }
 
-/* Let the refracted backing supply the idle field tint. Keep the
-   reflection, validation and focus on the native control. */
+/* The optical backing supplies the idle tint. */
 .bzs-input[data-bzs-light="field"][data-bzs-optical-active]:not(:disabled):not([readonly]):not(:focus) {
     background-color: transparent;
 }
 
-.bzs-input[data-bzs-light="field"]:focus,
-:where([data-bzs-optical-scene]) .bzs-input[data-bzs-light="field"] {
-    transition-property: box-shadow;
+button.bzs-input[aria-haspopup]:where(:not(:disabled)) {
+    --bzs-action-opacity: var(--bzs-field-opacity);
+    background-color: var(--bzs-editor-fill);
+    background-image: var(--bzs-pointer-light, none);
 }
 
-/* A selector already identifies its action with a chevron. Give it
-   a raised fill in place of the typing line used on text fields. */
-button.bzs-input[aria-haspopup]:where(:not(:disabled, :focus-visible)) {
-    background-color: var(--bzs-control-fill);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+:where(button.bzs-input[aria-haspopup]):not(:disabled, :focus-visible) {
+    box-shadow: var(--bzs-depth-cue), var(--bzs-glass-rim), var(--bzs-shadow-raised);
 }
 
 button.bzs-input[aria-haspopup]:where(:not(:disabled, .invalid, [aria-invalid="true"])) {
     border-color: var(--bzs-field-edge);
 }
 
-/* Popup triggers share one moving highlight with ordinary actions. Paint
-   above the optical image without brightening text or drawing a full rim. */
 button.bzs-input[data-bzs-light="action"]:not(:disabled, [aria-disabled="true"]) {
     position: relative;
-    --bzs-reflection: light-dark(var(--bzs-primary), white);
+    transform-origin: var(--bzs-press-origin);
 }
 
-button.bzs-input[data-bzs-light="action"]:not(:disabled, [aria-disabled="true"])::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.5px;
-    pointer-events: none;
-    opacity: calc(.84 * var(--bzs-glass-enabled) * var(--bzs-light-enabled) * var(--bzs-light-power, 0));
-    background: radial-gradient(circle var(--bzs-glass-radius) at var(--bzs-light-x) var(--bzs-light-y),
-        var(--bzs-reflection), transparent 86%);
-    mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
+.bzs-input:where(:not(button)):focus {
+    background-color: var(--bzs-surface-raised);
+    border-color: var(--bzs-field-edge);
 }
 
-.bzs-input:focus {
-    background-color: var(--bzs-surface-inset);
-    border-color: var(--bzs-focus-ring);
+.bzs-input:is(:focus-visible, [data-bzs-light="field"]:focus) {
+    outline: var(--bzs-focus-outline);
+    outline-offset: 0;
+    box-shadow: var(--bzs-focus-light);
 }
 
-.bzs-input:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
-    outline-offset: 2px;
-    box-shadow: var(--bzs-shadow-focus);
+@media (forced-colors: none) {
+    :is(.bzs-input, [data-bzs-anchored-panel] input, [data-bzs-field] input)::selection {
+        background-color: var(--bzs-primary);
+        color: var(--bzs-on-primary);
+    }
 }
 
 .bzs-input.invalid,
 .bzs-input[aria-invalid="true"] { border-color: var(--bzs-error); }
-.bzs-input:disabled { background: var(--bzs-disabled-surface); color: var(--bzs-disabled-text); }
-.bzs-input[readonly] { color: var(--bzs-text-muted); }
+.bzs-input:disabled { background: var(--bzs-disabled-surface); color: var(--bzs-disabled-text); box-shadow: none; }
+.bzs-input[readonly] { background-color: var(--bzs-surface-inset); color: var(--bzs-text-muted); }
 .bzs-textarea { min-block-size: 6rem; padding-block: 0.625rem; resize: vertical; }
 .bzs-checkbox { inline-size: 1.125rem; min-block-size: 1.125rem; accent-color: var(--bzs-primary); box-shadow: none; }
 

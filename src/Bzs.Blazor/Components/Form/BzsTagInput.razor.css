@@ -16,7 +16,7 @@
     padding-inline: var(--bzs-space-2);
     border-radius: var(--bzs-radius-small);
     background-color: var(--bzs-control-fill);
-    box-shadow: var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     overflow-wrap: anywhere;
     min-inline-size: 0;
 }
@@ -35,8 +35,9 @@
 }
 .bzs-tag-input__remove:focus-visible,
 .bzs-tag-input__options button:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: -2px;
+    box-shadow: var(--bzs-focus-light);
 }
 .bzs-tag-input__options {
     box-sizing: border-box;
@@ -47,7 +48,7 @@
     overscroll-behavior: contain;
     color: var(--bzs-text);
     background-color: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-floating);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-floating);
     border: var(--bzs-border-width) solid var(--bzs-glass-edge);
     border-radius: var(--bzs-radius-floating);
     padding: var(--bzs-space-1);

@@ -73,7 +73,7 @@
 }
 
 .demo-landing-sample ::deep .demo-landing-scene > canvas {
-    background: radial-gradient(ellipse closest-side, #7754ed, #32217b 60%, #10113b);
+    background: var(--bzs-surface-inset);
     mask-image: linear-gradient(transparent, rgb(0 0 0 / .36) 14%, black 28% 72%, rgb(0 0 0 / .55) 85%, transparent),
                 linear-gradient(90deg, transparent, rgb(0 0 0 / .7) 8%, black 15% 85%, rgb(0 0 0 / .7) 92%, transparent);
     mask-composite: intersect;
@@ -147,13 +147,13 @@
     inline-size: var(--lens-size);
     aspect-ratio: 1;
     border-radius: 999px;
-    box-shadow: var(--bzs-glass-rim), 0 16px 32px -9px rgb(6 0 41 / .5), 0 4px 10px rgb(4 2 35 / .18);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-elevated);
 }
 
 .demo-landing-track:has(:focus-visible) ::deep .demo-landing-lens {
-    outline: 3px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 3px;
-    box-shadow: 0 0 0 3px var(--bzs-surface);
+    box-shadow: var(--bzs-focus-light);
 }
 
 .demo-landing-handle {
@@ -162,16 +162,15 @@
     padding: .35rem .5rem;
     gap: .375rem;
     border-radius: 100vmax;
-    background: rgb(11 9 51 / .55);
+    background: rgb(9 24 32 / .6);
     color: #fff;
 }
 
 .demo-landing-sample ::deep .demo-landing-labs {
     display: grid;
     padding: .875rem 1rem;
-    --bzs-glass-opacity: 66%;
     border-radius: var(--bzs-radius-modal);
-    box-shadow: var(--bzs-glass-rim), 0 12px 32px -8px rgb(12 2 54 / .48);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-elevated);
 }
 
 .demo-landing-material,
@@ -207,14 +206,11 @@
 
 .demo-landing-intro .demo-landing-cta-row { justify-content: center; }
 
-.demo-landing-intro .demo-landing-cta--primary {
-    color: var(--bzs-canvas);
-    background: var(--bzs-text);
-}
-
-.demo-landing-hero a:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+.demo-landing-hero a:focus-visible,
+.demo-landing-cta:focus-visible {
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--demo-cta-focus, var(--bzs-focus-light));
 }
 
 .demo-landing-cta-row {
@@ -227,31 +223,39 @@
 
 .demo-landing-cta {
     display: inline-flex;
+    transform-origin: var(--bzs-press-origin);
     align-items: center;
     box-sizing: border-box;
     min-block-size: 2.75rem;
-    padding: var(--bzs-space-3) var(--bzs-space-5);
-    border-radius: var(--bzs-radius-control);
-    font-weight: 600;
+    justify-content: center;
+    padding: var(--bzs-space-3) var(--bzs-space-6);
+    border-radius: var(--bzs-radius-pill);
+    background-color: var(--bzs-control-fill);
+    color: var(--demo-text);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    font-weight: var(--bzs-font-weight-semibold);
     text-decoration: none;
     transition: box-shadow var(--bzs-motion-normal) var(--bzs-motion-easing),
         transform var(--bzs-motion-normal) var(--bzs-motion-easing);
 }
 
 .demo-landing-cta--primary {
-    background: var(--bzs-primary);
+    --bzs-reflection: white;
+    --bzs-reflection-strength: 14%;
+    --demo-cta-focus: var(--bzs-focus-on-accent);
+    background-color: var(--bzs-primary);
     color: var(--bzs-on-primary);
-    box-shadow: var(--bzs-shadow-raised);
 }
 
-.demo-landing-cta--secondary {
-    background: var(--demo-panel-raised);
-    color: var(--demo-text);
-    box-shadow: var(--demo-shadow-raised);
+@media (hover: hover) {
+    .demo-landing-cta:hover {
+        transform: translateY(calc(-1px * var(--bzs-motion-enabled)));
+    }
 }
 
-.demo-landing-cta:hover {
-    transform: translateY(-1px);
+.demo-landing-cta:active {
+    transform: scale(calc(1 - .025 * var(--bzs-motion-enabled)));
+    transition-duration: var(--bzs-motion-press);
 }
 
 .demo-landing-github {
@@ -297,7 +301,6 @@
     gap: 1rem;
     align-items: stretch;
     border-radius: var(--demo-radius-overlay);
-    background: var(--demo-reflection);
 }
 
 .demo-landing-strip-panel {
@@ -307,7 +310,7 @@
     padding: 1.25rem;
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     border-radius: var(--demo-radius-overlay);
-    background: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-solid-opacity, 62%), transparent);
+    background: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-solid-opacity, var(--bzs-glass-opacity)), transparent);
 }
 
 .demo-landing-strip-panel h3 {
@@ -522,7 +525,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .demo-landing-cta:hover, .demo-landing-group-card:hover {
+    .demo-landing-cta:is(:hover, :active), .demo-landing-group-card:hover {
         transform: none;
     }
 }

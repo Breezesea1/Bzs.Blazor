@@ -1,6 +1,7 @@
 .bzs-field {
     display: grid;
-    gap: 0.375rem;
+    align-content: start;
+    gap: calc(var(--bzs-space-2) + var(--bzs-space-1));
     min-inline-size: 0;
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
@@ -8,9 +9,24 @@
     line-height: var(--bzs-line-height);
 }
 
-.bzs-field__label { font-weight: var(--bzs-font-weight-medium); }
-.bzs-field__required { color: var(--bzs-error); }
-.bzs-field__description { color: var(--bzs-text-muted); font-size: var(--bzs-font-size-small); }
+.bzs-field__label {
+    font-weight: var(--bzs-font-weight-semibold);
+    overflow-wrap: anywhere;
+}
+
+.bzs-field__required {
+    margin-inline-start: var(--bzs-space-1);
+    color: var(--bzs-error);
+}
+
 .bzs-field__control { min-inline-size: 0; }
-.bzs-field__error { color: var(--bzs-error); font-size: var(--bzs-font-size-small); }
+
+.bzs-field__description,
+.bzs-field__error {
+    font-size: var(--bzs-font-size-small);
+    overflow-wrap: anywhere;
+}
+
+.bzs-field__description { color: var(--bzs-text-muted); }
+.bzs-field__error { color: var(--bzs-error); }
 

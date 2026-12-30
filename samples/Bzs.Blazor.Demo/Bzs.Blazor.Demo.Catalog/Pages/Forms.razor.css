@@ -1,59 +1,156 @@
+.demo-form-page {
+    container: demo-forms / inline-size;
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    gap: var(--bzs-space-7);
+}
+
 .demo-form-settings {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: end;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-space-4) var(--bzs-space-7);
 }
 
 .demo-form-setting {
-    display: grid;
-    gap: 0.5rem;
-    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-space-2) var(--bzs-space-3);
+    min-inline-size: 0;
 }
 
 .demo-form-setting-label {
     margin: 0;
+    font-size: var(--bzs-font-size-small);
+    font-weight: var(--bzs-font-weight-semibold);
+}
+
+.demo-form-page .demo-form-settings .demo-runtime-status {
+    margin: 0;
+    margin-inline-start: auto;
     color: var(--bzs-text-muted);
     font-size: var(--bzs-font-size-small);
-    font-weight: var(--bzs-font-weight-bold);
+    font-weight: var(--bzs-font-weight-regular);
 }
 
-.demo-form-settings .demo-runtime-status {
-    grid-column: 1 / -1;
-    margin: 0;
-}
-
-.demo-form-workbench {
+/* Let a closed disclosure hide its form before the grid takes up space. */
+.demo-form-page ::deep :where(.demo-form-workbench, .demo-form-example) {
     display: grid;
-    min-width: 0;
-    gap: 1.25rem;
+    min-inline-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bzs-space-6);
 }
 
 .demo-form-empty {
-    min-width: 0;
+    min-inline-size: 0;
 }
 
 .demo-form-empty ::deep .bzs-empty-state {
     min-block-size: 14rem;
 }
 
-::deep .demo-form-section {
+.demo-form-page ::deep .demo-form-section {
     display: grid;
-    min-width: 0;
-    gap: 1rem;
+    min-inline-size: 0;
+    gap: var(--bzs-space-5);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
-    border-radius: var(--demo-radius-container);
-    padding: 1rem;
-    background: var(--demo-reflection) var(--demo-panel);
+    border-radius: calc(var(--bzs-radius-modal) + var(--bzs-space-2));
+    padding: clamp(var(--bzs-space-5), 2.5cqi, var(--bzs-space-7));
+    background-color: color-mix(in srgb, var(--bzs-surface) var(--bzs-solid-opacity, var(--bzs-glass-opacity)), transparent);
+}
+
+.demo-form-page ::deep .demo-form-section--profile {
+    --bzs-radius-control: calc(var(--bzs-radius-container) - var(--bzs-space-1));
+    gap: var(--bzs-space-6);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-elevated);
+}
+
+/* These scopes only pass theme tokens to the dialog or nested preview. */
+.demo-form-page ::deep .demo-form-section .demo-form-scope {
+    display: contents;
+}
+
+.demo-form-page ::deep .demo-form-grid .demo-form-preview {
+    background-color: var(--bzs-surface);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+
+.demo-form-page ::deep .demo-form-section .demo-showcase-section-header p {
+    font-size: var(--bzs-font-size-small);
+}
+
+.demo-form-page ::deep :is(.demo-form-section, .demo-form-actions) > .bzs-field:has(.bzs-checkbox) {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-self: start;
+    align-items: center;
+    gap: var(--bzs-space-3);
+}
+
+.demo-form-page ::deep .demo-form-section > .bzs-button,
+.demo-form-page ::deep .demo-form-example > .bzs-button {
+    justify-self: start;
+}
+
+.demo-form-page ::deep .demo-form-section p[role="status"] {
+    margin: 0;
+    font-size: var(--bzs-font-size-small);
+    color: var(--bzs-text-muted);
+}
+
+.demo-form-page ::deep .demo-form-section p[role="status"]:empty {
+    position: absolute;
+}
+
+.demo-form-page ::deep details > .demo-form-example,
+.demo-form-page ::deep .demo-form-example .bzs-field + .bzs-button {
+    margin-block-start: var(--bzs-space-5);
 }
 
 .demo-form-grid,
+.demo-form-page ::deep .demo-form-example .demo-form-grid,
 .demo-form-locale-grid {
     display: grid;
-    min-width: 0;
+    min-inline-size: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    align-items: start;
+    gap: var(--bzs-space-5) clamp(var(--bzs-space-5), 2.5cqi, var(--bzs-space-7));
 }
 
-.demo-form-field-full,
+@container demo-forms (42rem <= width < 54rem) {
+    .demo-form-grid--delivery ::deep [data-bzs-field]:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@container demo-forms (min-width: 54rem) {
+    .demo-form-grid--delivery {
+        /* Reserve the calendar's intrinsic width and room for the click offset. */
+        grid-template-columns: minmax(22rem, 1fr) repeat(2, minmax(0, 1fr));
+    }
+}
+
+.demo-form-grid ::deep .bzs-input {
+    min-block-size: max(2.5rem, var(--bzs-control-height));
+}
+
+.demo-form-grid--delivery {
+    border-block-start: var(--bzs-border-width) solid var(--bzs-hairline);
+    padding-block-start: var(--bzs-space-6);
+}
+
+.demo-form-grid--preferences ::deep .bzs-field {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--bzs-space-3) var(--bzs-space-6);
+}
+
+.demo-form-grid--preferences ::deep .bzs-field__control {
+    max-inline-size: 100%;
+}
+
 .demo-form-locale:last-child {
     grid-column: 1 / -1;
 }
@@ -61,40 +158,58 @@
 .demo-form-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: end;
     align-items: center;
-    gap: 0.75rem;
-    border-top: var(--bzs-border-width) solid var(--bzs-hairline);
-    padding-top: 1rem;
+    gap: var(--bzs-space-4);
 }
 
 .demo-form-actions p {
-    margin: 0;
-    color: var(--demo-muted);
-    font-size: 0.8125rem;
+    order: -1;
 }
 
 .demo-form-locale {
     display: grid;
-    min-width: 0;
-    gap: 0.75rem;
+    min-inline-size: 0;
+    gap: var(--bzs-space-3);
 }
 
 .demo-form-locale h3 {
     margin: 0;
-    color: var(--demo-muted);
-    font-size: 0.8125rem;
-    font-weight: 650;
+    font-size: var(--bzs-font-size-small);
+    font-weight: var(--bzs-font-weight-semibold);
 }
 
-@media (max-width: 46rem) {
-    .demo-form-settings,
+@container demo-forms (width < 42rem) {
     .demo-form-grid,
+    .demo-form-page ::deep .demo-form-example .demo-form-grid,
     .demo-form-locale-grid {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .demo-form-field-full,
-    .demo-form-locale:last-child {
-        grid-column: auto;
+    .demo-form-setting {
+        display: grid;
+    }
+
+    .demo-form-page .demo-form-settings .demo-runtime-status {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+
+    .demo-form-grid--preferences ::deep .bzs-field {
+        justify-content: space-between;
+    }
+
+    .demo-form-actions {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+}
+
+@media (forced-colors: active) {
+    .demo-form-page ::deep .demo-form-section,
+    .demo-form-page ::deep .demo-form-grid .demo-form-preview {
+        background: Canvas;
+        box-shadow: none;
     }
 }

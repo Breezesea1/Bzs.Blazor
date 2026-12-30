@@ -88,8 +88,7 @@ internal static class CommandControlsBrowserChecks
 
         await link.FocusAsync();
         await page.Keyboard.PressAsync("Tab");
-        await Expect(refresh).ToBeFocusedAsync();
-        await Expect(refresh).ToHaveCSSAsync("outline-style", "solid");
+        await ControlContrast.AssertFocusAsync(refresh);
         await page.Keyboard.PressAsync("Enter");
         await Expect(status).ToHaveTextAsync("Report refreshed. · 1");
         await page.Keyboard.PressAsync("Tab");

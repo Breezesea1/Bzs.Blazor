@@ -4,7 +4,7 @@ namespace Bzs.Blazor;
 public sealed record BzsGlassSettings
 {
     /// <summary>Panel tint opacity in percent.</summary>
-    public int Opacity { get; init; } = 72;
+    public int Opacity { get; init; } = 80;
 
     /// <summary>Backdrop blur in CSS pixels.</summary>
     public int Blur { get; init; } = 18;

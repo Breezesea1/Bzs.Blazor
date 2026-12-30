@@ -10,7 +10,7 @@ bzs-page-transition {
     inset: 0;
     border-radius: inherit;
     pointer-events: none;
-    background: var(--bzs-transition-color, var(--bzs-surface-raised, #e4e9f7));
+    background: var(--bzs-transition-color, var(--bzs-surface-raised, #eef1f3));
 }
 
 .bzs-page-transition-decoration[hidden] {
@@ -19,21 +19,21 @@ bzs-page-transition {
 
 .bzs-page-transition-decoration[data-kind="Ripple"] {
     background: radial-gradient(circle at center, transparent 25%,
-        var(--bzs-transition-color, var(--bzs-primary, #584be4)) 65%, transparent 71%);
+        var(--bzs-transition-color, var(--bzs-primary, #1b5c79)) 65%, transparent 71%);
 }
 
 .bzs-page-transition-decoration[data-kind="Distortion"] {
-    background: color-mix(in srgb, var(--bzs-transition-color, var(--bzs-primary, #584be4)) 16%, transparent);
+    background: color-mix(in srgb, var(--bzs-transition-color, var(--bzs-primary, #1b5c79)) 16%, transparent);
 }
 
 .bzs-page-transition-decoration[data-kind="Pixelation"] {
-    --bzs-transition-tile: var(--bzs-transition-color, var(--bzs-primary, #584be4));
+    --bzs-transition-tile: var(--bzs-transition-color, var(--bzs-primary, #1b5c79));
     background-image: conic-gradient(from 90deg, var(--bzs-transition-tile) 25%,
         transparent 25% 50%, var(--bzs-transition-tile) 50% 75%, transparent 75%);
 }
 
 .bzs-page-transition-decoration[data-kind="Shape"] {
-    background: var(--bzs-transition-color, var(--bzs-primary, #584be4));
+    background: var(--bzs-transition-color, var(--bzs-primary, #1b5c79));
 }
 
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {

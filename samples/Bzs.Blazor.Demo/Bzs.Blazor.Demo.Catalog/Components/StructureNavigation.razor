@@ -3,8 +3,8 @@
 <DemoShowcaseSection HeadingId="structure-navigation" Heading="@Text("Review archive", "审核档案")">
     <BzsBreadcrumbs Items="@Trail" />
     <BzsNavMenu AccessibleName="@Text("Archive destinations", "档案位置")">
-        <BzsNavItem Label="@LayoutLabel" Href="@LayoutHref" Match="Microsoft.AspNetCore.Components.Routing.NavLinkMatch.All" />
-        <BzsNavItem Label="@RecordsLabel" Href="@RecordsHref" Match="Microsoft.AspNetCore.Components.Routing.NavLinkMatch.All" />
+        <BzsNavItem Label="@LayoutLabel" Href="@LayoutHref" Active="@OnLayoutPage" />
+        <BzsNavItem Label="@RecordsLabel" Href="@RecordsHref" Active="@(!OnLayoutPage)" />
     </BzsNavMenu>
     @if (!OnLayoutPage)
     {

@@ -7,15 +7,12 @@
                 <div class="choice-selection-demo__controls">
                     <label>
                         @Text("动效", "Selection motion")
-                        <select @bind="_motion">
+                        <select class="bzs-input" data-bzs-light="field" @bind="_motion">
                             <option value="@BzsMotion.Smooth">@Text("平滑", "Smooth")</option>
                             <option value="@BzsMotion.Off">@Text("关闭", "Off")</option>
                         </select>
                     </label>
-                    <label>
-                        <input type="checkbox" @bind="_decline" />
-                        @Text("保留当前选择", "Keep accepted choices")
-                    </label>
+                    <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Text("保留当前选择", "Keep accepted choices")" @bind-Value="_decline" />
                 </div>
                 <BzsCheckbox Id="choice-confirmation" Label="@Text("确认发布", "Confirm publishing")"
                              @bind-Value:get="_model.Confirmed" @bind-Value:set="value => Apply(() => _model.Confirmed = value)" />

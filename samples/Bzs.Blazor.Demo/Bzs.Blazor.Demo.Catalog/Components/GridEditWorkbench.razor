@@ -2,10 +2,10 @@
 
 <DemoShowcaseSection HeadingId="grid-edit-workbench" Heading="@L("数据网格编辑", "Grid editing")"
                      Description="@L("聚焦可编辑单元格后按 F2 或 Enter。批量编辑暂存后可以核对、修改和重试。", "Focus an editable cell and press F2 or Enter. Stage batch edits to review, revise, and retry them.")">
-    <div class="demo-control-row">
+    <div class="grid-flow-controls">
         <label>
             @L("编辑模式", "Editing mode")
-            <select @bind="_mode">
+            <select class="bzs-input" data-bzs-light="field" @bind="_mode">
                 <option value="@BzsDataGridEditMode.Cell">@L("单元格", "Cell")</option>
                 <option value="@BzsDataGridEditMode.Row">@L("行", "Row")</option>
                 <option value="@BzsDataGridEditMode.Batch">@L("批量", "Batch")</option>
@@ -13,10 +13,7 @@
         </label>
         @if (_mode == BzsDataGridEditMode.Row)
         {
-            <label>
-                <input type="checkbox" @bind="_codeFirst" />
-                @L("将代码列移到名称前", "Show code before name")
-            </label>
+            <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@L("将代码列移到名称前", "Show code before name")" @bind-Value="_codeFirst" />
         }
         <output>@L("保存请求", "Save requests"): @_requests</output>
         @if (_mode == BzsDataGridEditMode.Batch && _lastBatch is not null)

@@ -6,7 +6,7 @@
         <div class="status-pack-task__controls">
             <label>
                 @Text("报告名称", "Report name")
-                <input @bind="_reportName" @bind:event="oninput" readonly="@IsPending" />
+                <input class="bzs-input" data-bzs-light="field" @bind="_reportName" @bind:event="oninput" readonly="@IsPending" />
             </label>
             <BzsButton Disabled="@(!Interactive)"
                        aria-disabled="@(IsPending ? "true" : null)"

@@ -23,23 +23,6 @@
     margin: 0;
 }
 
-.bzs-guided-workspace-field select {
-    inline-size: 100%;
-    min-block-size: var(--bzs-control-height);
-    padding: var(--bzs-space-2) var(--bzs-control-padding-inline);
-    border: var(--bzs-border-width) solid var(--bzs-field-edge);
-    box-shadow: var(--bzs-shadow-inset);
-    border-radius: var(--bzs-radius-control);
-    background-color: var(--bzs-surface);
-    color: var(--bzs-text);
-    font: inherit;
-}
-
-.bzs-guided-workspace-field select:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
-    outline-offset: 2px;
-}
-
 .bzs-guided-workspace-settings {
     min-inline-size: 0;
     margin: 0 0 var(--bzs-layout-spacing-large);

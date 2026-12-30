@@ -75,7 +75,7 @@
     <DemoShowcaseSection HeadingId="profile-title" Heading="@Text("保存实验配置", "Save a theme profile")"
                          Description="@Text("编辑版本 1 的 JSON 再导入。导出当前配置会替换编辑区内容。", "Edit and import version 1 JSON. Export replaces the text with the current settings.")">
         <label class="lab-code">@Text("主题 JSON", "Theme JSON")
-            <textarea rows="12" spellcheck="false" maxlength="16384" @bind="_json" @bind:event="oninput"
+            <textarea class="bzs-input bzs-textarea" data-bzs-light="field" rows="12" spellcheck="false" maxlength="16384" @bind="_json" @bind:event="oninput"
                       @bind:after="() => _editingJson = true"></textarea>
         </label>
         <div class="lab-actions">
@@ -116,51 +116,51 @@
 
     private RenderFragment SettingsPanel => @<div class="lab-adjustments">
         <label>@Text("配色模式", "Colour scheme")
-            <select @bind:get="_settings.Mode" @bind:set="(BzsThemeMode value) => Apply(_settings with { Mode = value })">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Mode" @bind:set="(BzsThemeMode value) => Apply(_settings with { Mode = value })">
                 <option value="Light">@Text("浅色", "Light")</option>
                 <option value="Dark">@Text("深色", "Dark")</option>
                 <option value="System">@Text("跟随系统", "System")</option>
             </select>
         </label>
         <label>@Text("面板材质", "Panel material")
-            <select @bind:get="_settings.Material" @bind:set="(BzsMaterial value) => Apply(_settings with { Material = value })">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Material" @bind:set="(BzsMaterial value) => Apply(_settings with { Material = value })">
                 <option value="Glass">@Text("玻璃", "Glass")</option>
                 <option value="Solid">@Text("实色", "Solid")</option>
             </select>
         </label>
         <label>@Text("玻璃质量", "Glass quality")
-            <select @bind:get="_settings.Quality" @bind:set="(BzsGlassQuality value) => Apply(_settings with { Quality = value })">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Quality" @bind:set="(BzsGlassQuality value) => Apply(_settings with { Quality = value })">
                 <option value="Basic">@Text("基础", "Basic")</option>
                 <option value="Advanced">@Text("进阶", "Advanced")</option>
                 <option value="Optical">@Text("光学", "Optical")</option>
             </select>
         </label>
         <label>@Text("背景", "Background")
-            <select @bind:get="Background" @bind:set="ChooseBackground">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="Background" @bind:set="ChooseBackground">
                 <option value="True">@Text("流光", "Silk")</option>
                 <option value="Pattern">@Text("校验条纹", "Calibration stripes")</option>
                 <option value="False">@Text("纯色", "Plain")</option>
             </select>
         </label>
         <label>@Text("密度", "Density")
-            <select @bind:get="_settings.Density" @bind:set="(BzsDensity value) => Apply(_settings with { Density = value })">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Density" @bind:set="(BzsDensity value) => Apply(_settings with { Density = value })">
                 <option value="Auto">@Text("自动", "Auto")</option>
                 <option value="Compact">@Text("紧凑", "Compact")</option>
                 <option value="Comfortable">@Text("宽松", "Comfortable")</option>
             </select>
         </label>
         <label>@Text("动效", "Motion")
-            <select @bind:get="_settings.Motion" @bind:set="(BzsMotion value) => Apply(_settings with { Motion = value })">
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Motion" @bind:set="(BzsMotion value) => Apply(_settings with { Motion = value })">
                 <option value="Smooth">@Text("平滑", "Smooth")</option>
                 <option value="Spring">@Text("弹性", "Spring")</option>
                 <option value="Off">@Text("关闭", "Off")</option>
             </select>
         </label>
         <label>@Text("浅色品牌色", "Light accent")
-            <input type="color" @bind:get="_settings.LightBrand" @bind:set="(string? value) => Apply(_settings with { LightBrand = value ?? _settings.LightBrand })" />
+            <input class="bzs-input" data-bzs-light="field" type="color" @bind:get="_settings.LightBrand" @bind:set="(string? value) => Apply(_settings with { LightBrand = value ?? _settings.LightBrand })" />
         </label>
         <label>@Text("深色品牌色", "Dark accent")
-            <input type="color" @bind:get="_settings.DarkBrand" @bind:set="(string? value) => Apply(_settings with { DarkBrand = value ?? _settings.DarkBrand })" />
+            <input class="bzs-input" data-bzs-light="field" type="color" @bind:get="_settings.DarkBrand" @bind:set="(string? value) => Apply(_settings with { DarkBrand = value ?? _settings.DarkBrand })" />
         </label>
         @Range(Text("玻璃不透明度", "Tint opacity"), 0, 100, _settings.Glass.Opacity,
             v => Apply(_settings with { Glass = _settings.Glass with { Opacity = v } }))
@@ -185,7 +185,7 @@
     private RenderFragment Range(string name, int minimum, int maximum, int value, Action<int> changed) =>
         @<label class="lab-slider">
             <span>@name</span>
-            <input type="range" min="@minimum" max="@maximum" aria-label="@name"
+            <input class="bzs-range-input demo-lab-range" type="range" min="@minimum" max="@maximum" aria-label="@name"
                    @bind:event="oninput" @bind:get="value" @bind:set="changed" />
             <span aria-hidden="true">@value</span>
         </label>;

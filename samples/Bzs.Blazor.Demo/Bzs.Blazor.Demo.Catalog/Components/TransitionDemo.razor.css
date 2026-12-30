@@ -21,26 +21,15 @@
 }
 
 .bzs-transition-demo select {
+    inline-size: auto;
     margin-inline-start: .25rem;
-    padding: .375rem .5rem;
-    border: 1px solid var(--bzs-field-edge);
-    box-shadow: var(--bzs-shadow-inset);
-    border-radius: var(--bzs-radius-control);
-    background: var(--bzs-surface);
-    color: var(--bzs-text);
-    font: inherit;
 }
 
-.bzs-transition-demo :is(a, input, select):focus-visible,
+.bzs-transition-demo a:focus-visible,
 .bzs-transition-demo h3:focus {
-    outline: 2px solid var(--bzs-focus-ring, currentColor);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
-}
-
-.bzs-transition-disable {
-    display: inline-flex;
-    align-items: center;
-    gap: .25rem;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-transition-demo nav {

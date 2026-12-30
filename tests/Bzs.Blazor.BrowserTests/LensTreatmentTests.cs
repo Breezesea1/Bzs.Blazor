@@ -77,11 +77,9 @@ public sealed partial class LensEffectsPackageSmokeTests
 
     private async Task AssertForegroundContrastAsync(ILocator foreground, ILocator draft)
     {
-        await Expect(draft).ToHaveCSSAsync("outline-style", "solid");
+        await ControlContrast.AssertFocusAsync(draft);
         var text = await CreativeSurfaceContrast.MeasureAsync(foreground, "label");
-        var ring = await CreativeSurfaceContrast.MeasureAsync(foreground, "input", "outlineColor");
         Assert.True(text >= 4.5, $"Foreground text contrast was {text:F2}:1.");
-        Assert.True(ring >= 3, $"Focus ring contrast was {ring:F2}:1.");
     }
 
     private static async Task ExpectCanvasChangeAsync(ILocator canvas, string before)

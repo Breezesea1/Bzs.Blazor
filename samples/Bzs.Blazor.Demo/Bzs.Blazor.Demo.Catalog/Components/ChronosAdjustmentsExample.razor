@@ -1,8 +1,8 @@
 @namespace Bzs.Blazor.Demo.Client.Components
 @using System.Globalization
 
-<DemoShowcaseSection HeadingId="chronos-adjustments-title" Heading="@Copy("Sliders and colour", "滑块和颜色")">
-    <EditForm Model="_model" OnValidSubmit="Save" OnInvalidSubmit="Reject" FormName="chronos-adjustments">
+<DemoShowcaseSection Class="demo-form-section" HeadingId="chronos-adjustments-title" Heading="@Copy("Sliders and colour", "滑块和颜色")">
+    <EditForm class="demo-form-example" Model="_model" OnValidSubmit="Save" OnInvalidSubmit="Reject" FormName="chronos-adjustments">
         <div class="demo-form-grid">
             <BzsSlider Id="chronos-volume" @bind-Value="_model.Volume" Label="@Copy("Volume", "音量")"
                        Max="100" Step="5" />
@@ -10,17 +10,17 @@
                        Label="@Copy("Fixed volume", "固定音量")" Disabled="true" />
             <BzsRangeSlider Id="chronos-band" Value="_model.Band" ValueChanged="SetBand" ValueExpression="() => _model.Band"
                             Label="@Copy("Signal band", "信号范围")" Max="100" Step="5" />
-            <BzsThemeScope Material="BzsMaterial.Glass">
-                <BzsThemeScope Mode="@(_dark ? BzsThemeMode.Dark : BzsThemeMode.Light)">
+            <BzsThemeScope Class="demo-form-scope" Material="BzsMaterial.Glass">
+                <BzsThemeScope Class="demo-form-preview" Mode="@(_dark ? BzsThemeMode.Dark : BzsThemeMode.Light)">
                     <BzsColorPicker Id="chronos-brand-colour" Value="@_model.Colour" ValueChanged="SetColour"
                                     ValueExpression="() => _model.Colour" Label="@Copy("Brand colour", "品牌颜色")" />
-                    <BzsButton Type="BzsButtonType.Button" Variant="BzsButtonVariant.Secondary" Click="ToggleMode">
+                    <BzsButton Type="BzsButtonType.Button" Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Pill" Click="ToggleMode">
                         @(_dark ? Copy("Use light picker", "使用浅色选择器") : Copy("Use dark picker", "使用深色选择器"))
                     </BzsButton>
                 </BzsThemeScope>
             </BzsThemeScope>
         </div>
-        <BzsButton Type="BzsButtonType.Submit">@Copy("Save adjustments", "保存调整")</BzsButton>
+        <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Save adjustments", "保存调整")</BzsButton>
         <p data-testid="chronos-adjustments-status" role="status">@_status</p>
         <p data-testid="chronos-color-count" role="status">@Copy("Colour changes", "更改颜色次数") @(_changes)</p>
     </EditForm>

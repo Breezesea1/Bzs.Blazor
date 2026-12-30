@@ -17,13 +17,13 @@
     </nav>
     <div class="design-tools">
         <label>@T("示例配色", "Example theme")
-            <select @bind="_mode" disabled="@(!_ready)">
+            <select class="bzs-input" data-bzs-light="field" @bind="_mode" disabled="@(!_ready)">
                 <option value="Light">@T("浅色", "Light")</option>
                 <option value="Dark">@T("深色", "Dark")</option>
             </select>
         </label>
         <label>@T("示例密度", "Example density")
-            <select @bind="_density" disabled="@(!_ready)">
+            <select class="bzs-input" data-bzs-light="field" @bind="_density" disabled="@(!_ready)">
                 <option value="Compact">@T("紧凑", "Compact")</option>
                 <option value="Comfortable">@T("宽松", "Comfortable")</option>
                 <option value="Auto">@T("跟随主指针", "Primary pointer")</option>
@@ -31,7 +31,7 @@
         </label>
     </div>
 
-    <BzsThemeScope Mode="_mode" Density="_density">
+    <BzsThemeScope Class="design-scope" Mode="_mode" Density="_density">
         <div class="design-examples">
             <DesignScale />
             <DemoShowcaseSection HeadingId="design-controls" Heading="@T("尺寸与密度", "Size and density")"
@@ -39,12 +39,13 @@
                 <div class="design-actions" data-testid="size-preview">
                     @foreach (var size in Sizes)
                     {
-                        <BzsButton Size="@size" aria-pressed="@(size == _size ? "true" : "false")"
+                        <BzsButton Size="@size" Shape="BzsShape.Pill" aria-pressed="@(size == _size ? "true" : "false")"
+                                   Variant="@(size == _size ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)"
                                    Click="() => _size = size">@SizeLabel(size)</BzsButton>
                     }
                 </div>
                 <BzsTextInput Label="@T("项目名称", "Project name")" Size="_size" @bind-Value="_project"
-                              Description="@T("按 Tab 查看焦点环。切换按钮会更改下方输入控件的尺寸。", "Press Tab to inspect the focus ring. Each size button changes this field.")" />
+                              Description="@T("用上方按钮调整输入框大小，按 Tab 查看焦点提示。", "Choose a size above, then press Tab to check the focus indicator.")" />
                 <p>@T("紧凑高度", "Compact heights") · 24 / 30 / 36 / 42 / 48 px</p>
                 <p>@T("宽松高度", "Comfortable heights") · 32 / 38 / 44 / 50 / 56 px</p>
             </DemoShowcaseSection>
@@ -62,7 +63,7 @@
                 <div class="design-actions">
                     <BzsSelect TValue="string" Label="@T("浮动选项", "Floating options")" @bind-Value="_choice"
                                Options="@Choices" SearchEnabled="false" />
-                    <BzsButton Click="() => _open = true">@T("查看模态层", "Inspect modal")</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Click="() => _open = true">@T("查看模态层", "Inspect modal")</BzsButton>
                 </div>
                 <BzsDialog Title="@T("交付检查", "Release check")" @bind-Open="_open">
                     <p>@_project · @T("按 Esc 返回原按钮。", "Press Escape to return to the trigger.")</p>

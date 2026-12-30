@@ -43,7 +43,7 @@ internal static class AppointmentSource
         @code {
             private static readonly BzsColorSwatch[] swatches =
             [
-                new("{{T("紫色", "Violet")}}", "#584BE4"),
+                new("{{T("海蓝色", "Ocean blue")}}", "{{BzsThemes.Light.Primary}}"),
                 new("{{T("深青色", "Teal")}}", "#0F766E"),
                 new("{{T("铜色", "Copper")}}", "#A45131"),
             ];
@@ -76,7 +76,7 @@ internal static class AppointmentSource
             {
                 public DateTime? When { get; set; } = new DateTime(2027, 2, 10, 14, 35, 0);
                 public BzsDateRange? FollowUp { get; set; } = new BzsDateRange(new DateOnly(2027, 2, 12), new DateOnly(2027, 2, 20));
-                public string? Colour { get; set; } = "#584BE4";
+                public string? Colour { get; set; } = "{{BzsThemes.Light.Primary}}";
                 public int? Priority { get; set; } = 3;
                 public string? Code { get; set; }
             }

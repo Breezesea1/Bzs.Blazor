@@ -1,6 +1,6 @@
 .scale {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(clamp(40%, 18rem, 100%), 1fr));
     gap: var(--bzs-space-6);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
@@ -45,8 +45,7 @@
     min-inline-size: 0;
     display: grid;
     align-content: center;
-    background: radial-gradient(ellipse at 86% 18%, #8fdde5, transparent 50%),
-        linear-gradient(120deg, #252455, #a390eb 54%, #693982);
+    background: var(--bzs-surface-inset);
     padding: clamp(.5rem, 3vw, 2rem);
     border-radius: var(--bzs-radius-modal);
 }
@@ -56,7 +55,7 @@
     display: flex;
     align-items: center;
     gap: var(--bzs-space-3);
-    border: 3px solid var(--bzs-intent-edge);
+    border: 2px solid var(--bzs-intent-edge);
     border-radius: var(--bzs-radius-small);
     padding: var(--bzs-space-3);
     color: var(--bzs-intent-text);
@@ -64,4 +63,3 @@
 }
 
 .scale-corners { grid-column: 1 / -1; }
-.scale-corners ::deep [aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--bzs-primary); }

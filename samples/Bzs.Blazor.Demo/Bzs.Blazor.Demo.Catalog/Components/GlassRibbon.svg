@@ -1,39 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="768" viewBox="0 0 1600 640" preserveAspectRatio="none">
   <defs>
-    <linearGradient id="night" x2=".9" y2="1">
-      <stop stop-color="#120e34"/><stop offset=".54" stop-color="#161237"/><stop offset="1" stop-color="#072646"/>
-    </linearGradient>
-    <radialGradient id="haze">
-      <stop stop-color="#7462ff"/><stop offset=".5" stop-color="#4b2bd6" stop-opacity=".64"/><stop offset="1" stop-color="#341487" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="ice">
-      <stop stop-color="#5dfffa"/><stop offset=".4" stop-color="#248af7" stop-opacity=".73"/><stop offset="1" stop-color="#1f4eff" stop-opacity="0"/>
-    </radialGradient>
     <linearGradient id="silk" x1=".04" y1="0" x2=".93" y2=".22">
-      <stop stop-color="#291189"/><stop offset=".16" stop-color="#7260ff"/><stop offset=".28" stop-color="#ecdfff"/>
-      <stop offset=".34" stop-color="#ad83ff"/><stop offset=".49" stop-color="#5746ed"/><stop offset=".68" stop-color="#562cd6"/>
-      <stop offset=".83" stop-color="#4c9cff"/><stop offset="1" stop-color="#88ffff"/>
-    </linearGradient>
-    <linearGradient id="blue" x2=".75" y2="1">
-      <stop stop-color="#7350fa"/><stop offset=".24" stop-color="#4723d9"/><stop offset=".53" stop-color="#200a76"/>
-      <stop offset=".8" stop-color="#0f124e"/><stop offset="1" stop-color="#2825ae"/>
-    </linearGradient>
-    <linearGradient id="fold" x1=".52" y1="0" x2=".44" y2=".96">
-      <stop stop-color="#c3d7fc"/><stop offset=".14" stop-color="#7945fa"/><stop offset=".5" stop-color="#492bcc"/>
-      <stop offset=".83" stop-color="#21105c"/><stop offset="1" stop-color="#19163d"/>
-    </linearGradient>
-    <linearGradient id="shine">
-      <stop stop-color="#d453fa"/><stop offset=".2" stop-color="#d8a8ff"/><stop offset=".33" stop-color="#fff"/>
-      <stop offset=".57" stop-color="#9981ff"/><stop offset=".83" stop-color="#ccffff"/><stop offset="1" stop-color="#55f8ff"/>
-    </linearGradient>
-    <linearGradient id="fan" x2=".94" y2=".2">
-      <stop stop-color="#bd61ff" stop-opacity=".05"/><stop offset=".25" stop-color="#eeccff" stop-opacity=".82"/>
-      <stop offset=".48" stop-color="#c099ff" stop-opacity=".27"/><stop offset=".74" stop-color="#779eff" stop-opacity=".55"/>
-      <stop offset="1" stop-color="#53ffff" stop-opacity=".36"/>
+      <stop stop-color="#365d71"/><stop offset=".28" stop-color="#e4f5fa"/>
+      <stop offset=".54" stop-color="#527d92"/><stop offset="1" stop-color="#a5d9e6"/>
     </linearGradient>
     <path id="crest" d="M-80 551 C221 513 358 69 617 191 S885 571 1215 327 S1501 46 1685 116"/>
     <path id="veil" d="M-80 340 C273 72 305 614 679 457 S1210 237 1690 500"/>
-    <g id="thread" fill="none" stroke="url(#fan)" stroke-width="1.4">
+    <g id="thread" fill="none" stroke="#b6dce8" stroke-width="1.4">
       <use xlink:href="#crest"/>
       <use xlink:href="#crest" transform="matrix(1 0 0 .985 0 9)"/>
       <use xlink:href="#crest" transform="matrix(1 0 0 .97 0 18)"/>
@@ -48,30 +21,28 @@
       <use xlink:href="#thread" transform="matrix(1 0 0 .7 0 180)"/>
     </g>
     <pattern id="stars" width="187" height="149" patternUnits="userSpaceOnUse">
-      <circle cx="11" cy="85" r="1" fill="#d1efff"/><circle cx="139" cy="27" r="1.5" fill="#f4d2ff"/>
+      <circle cx="11" cy="85" r="1" fill="#d1efff"/><circle cx="139" cy="27" r="1.5" fill="#e4f5fa"/>
       <circle cx="94" cy="55" r=".72" fill="white"/><circle cx="65" cy="136" r="1.1" fill="white"/>
     </pattern>
   </defs>
-  <rect width="1600" height="640" fill="url(#night)"/>
-  <ellipse cx="481" cy="317" rx="829" ry="440" fill="url(#haze)"/>
-  <ellipse cx="1410" cy="269" rx="623" ry="401" fill="url(#ice)"/>
+  <rect width="1600" height="640" fill="#223944"/>
   <use xlink:href="#sweep" transform="matrix(1 0 0 -1 -128 638)" opacity=".35"/>
-  <path d="M-80 340 C273 72 305 614 679 457 S1210 237 1690 500 V750 H-80Z" fill="url(#fold)" opacity=".92"/>
-  <use xlink:href="#veil" fill="none" stroke="url(#shine)" stroke-width="4"/>
-  <use xlink:href="#veil" transform="translate(7 -27)" fill="none" stroke="#cebaff" stroke-width="1.4" opacity=".65"/>
+  <path d="M-80 340 C273 72 305 614 679 457 S1210 237 1690 500 V750 H-80Z" fill="#36586b" opacity=".92"/>
+  <use xlink:href="#veil" fill="none" stroke="#d2edf3" stroke-width="4"/>
+  <use xlink:href="#veil" transform="translate(7 -27)" fill="none" stroke="#dff2f7" stroke-width="1.4" opacity=".65"/>
   <path d="M-80 551 C221 513 358 69 617 191 S885 571 1215 327 S1501 46 1685 116
            C1432 203 1327 688 930 492 S541 162 292 459 Q140 585 -80 566Z" fill="url(#silk)"/>
   <path d="M-80 566 Q140 585 292 459 C541 162 533 296 930 492 S1432 203 1685 116
-           C1406 326 1450 673 1108 613 C817 563 473 342 226 558 L-80 746Z" fill="url(#blue)"/>
+           C1406 326 1450 673 1108 613 C817 563 473 342 226 558 L-80 746Z" fill="#5992ab"/>
   <use xlink:href="#sweep" opacity=".72"/>
   <use xlink:href="#sweep" transform="matrix(1 0 0 .62 0 227)" opacity=".43"/>
-  <use xlink:href="#crest" fill="none" stroke="url(#shine)" stroke-width="6"/>
+  <use xlink:href="#crest" fill="none" stroke="#d2edf3" stroke-width="6"/>
   <use xlink:href="#crest" fill="none" stroke="#fff" stroke-width="1.5"/>
-  <use xlink:href="#crest" transform="translate(12 -27)" fill="none" stroke="url(#shine)" stroke-width="1.3"/>
-  <use xlink:href="#crest" transform="translate(18 -49)" fill="none" stroke="url(#shine)" stroke-width="1.1" stroke-dasharray="3 8"/>
+  <use xlink:href="#crest" transform="translate(12 -27)" fill="none" stroke="#d2edf3" stroke-width="1.3"/>
+  <use xlink:href="#crest" transform="translate(18 -49)" fill="none" stroke="#d2edf3" stroke-width="1.1" stroke-dasharray="3 8"/>
   <use xlink:href="#sweep" transform="matrix(1 0 0 -.74 28 725)" opacity=".35"/>
-  <use xlink:href="#veil" transform="translate(-3 140)" fill="none" stroke="url(#shine)" stroke-width="2"/>
-  <g fill="none" stroke="#f1f3ff">
+  <use xlink:href="#veil" transform="translate(-3 140)" fill="none" stroke="#d2edf3" stroke-width="2"/>
+  <g fill="none" stroke="#f2f9fc">
     <path id="filament" d="M-40 415 C258 577 436 127 686 297 S1020 564 1260 288 S1472 168 1670 80" stroke-width="3.5" opacity=".78"/>
     <use xlink:href="#filament" transform="translate(8 -16)" opacity=".44"/>
   </g>

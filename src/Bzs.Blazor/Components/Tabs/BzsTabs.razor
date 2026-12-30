@@ -16,6 +16,7 @@
             var isSelected = IsSelected(item);
             <button @key="item"
                     @ref="item.TabElement"
+                    data-bzs-light="control"
                     @attributes="item.BuildTabAttributes(isSelected, IsFocusable(item))"
                     @onclick="eventArgs => HandleTabClickAsync(item, eventArgs)"
                     @onkeydown="eventArgs => HandleTabKeyDownAsync(item, eventArgs)">

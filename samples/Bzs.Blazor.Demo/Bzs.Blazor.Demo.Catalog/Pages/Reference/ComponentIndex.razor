@@ -18,7 +18,7 @@
                       UpdateMode="BzsInputUpdateMode.Input" @bind-Value="_filter" />
         <div class="bzs-reference-group-filter">
             <label for="component-group">@L("组件分组", "Component group")</label>
-            <select id="component-group" @bind="_group" disabled="@(!RendererInfo.IsInteractive)">
+            <select class="bzs-input" data-bzs-light="field" id="component-group" @bind="_group" disabled="@(!RendererInfo.IsInteractive)">
                 <option value="">@L("所有分组", "All groups")</option>
                 @foreach (var group in _groups)
                 {

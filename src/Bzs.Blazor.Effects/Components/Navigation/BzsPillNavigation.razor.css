@@ -6,7 +6,6 @@
 
 .bzs-pill-navigation ::deep .bzs-pill-navigation__action {
     min-block-size: max(2.5rem, var(--bzs-control-height));
-    padding: .375rem .875rem;
 }
 
 /* Keep a selection cue independent of fill, including forced colours. */

@@ -55,7 +55,7 @@
                      @onkeydown="HandleDialogKeyDownAsync">
                     <header class="bzs-date-picker__header">
                         <button type="button"
-                                class="bzs-date-picker__nav"
+                                class="bzs-date-picker__nav" data-bzs-light="control"
                                 aria-label="@LocalizeDatePicker("DatePickerPreviousMonth")"
                                 title="@LocalizeDatePicker("DatePickerPreviousMonth")"
                                 disabled="@(!CanNavigatePreviousMonth)"
@@ -66,7 +66,7 @@
                         <div class="bzs-date-picker__period">
                             <div class="bzs-date-picker__period-field">
                                 <button type="button"
-                                        class="bzs-date-picker__period-trigger"
+                                        class="bzs-date-picker__period-trigger" data-bzs-light="control"
                                         role="combobox"
                                         aria-label="@LocalizeDatePicker("DatePickerMonth")"
                                         aria-haspopup="listbox"
@@ -113,7 +113,7 @@
                             </div>
                             <div class="bzs-date-picker__period-field">
                                 <button type="button"
-                                        class="bzs-date-picker__period-trigger"
+                                        class="bzs-date-picker__period-trigger" data-bzs-light="control"
                                         role="combobox"
                                         aria-label="@LocalizeDatePicker("DatePickerYear")"
                                         aria-haspopup="listbox"
@@ -161,7 +161,7 @@
                         </div>
 
                         <button type="button"
-                                class="bzs-date-picker__nav"
+                                class="bzs-date-picker__nav" data-bzs-light="control"
                                 aria-label="@LocalizeDatePicker("DatePickerNextMonth")"
                                 title="@LocalizeDatePicker("DatePickerNextMonth")"
                                 disabled="@(!CanNavigateNextMonth)"
@@ -224,14 +224,14 @@
                             @if (Clearable)
                             {
                                 <button type="button"
-                                        class="bzs-date-picker__action"
+                                        class="bzs-date-picker__action" data-bzs-light="control"
                                         disabled="@string.IsNullOrWhiteSpace(DisplayedValue)"
                                         @onclick="ClearAsync">@LocalizeDatePicker("DatePickerClear")</button>
                             }
                             @if (ShowToday)
                             {
                                 <button type="button"
-                                        class="bzs-date-picker__action bzs-date-picker__action--primary"
+                                        class="bzs-date-picker__action bzs-date-picker__action--primary" data-bzs-light="control"
                                         disabled="@(!IsDateAllowed(Today))"
                                         @onclick="SelectTodayAsync">@LocalizeDatePicker("DatePickerToday")</button>
                             }

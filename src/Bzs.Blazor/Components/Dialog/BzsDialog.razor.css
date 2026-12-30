@@ -36,7 +36,7 @@
     border: var(--bzs-border-width) solid var(--bzs-glass-edge);
     border-radius: var(--bzs-radius-modal);
     background-color: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-modal);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-modal);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);
@@ -45,8 +45,9 @@
 }
 
 .bzs-dialog__panel:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light), var(--bzs-shadow-modal);
 }
 
 .bzs-dialog__header,

@@ -2,3 +2,31 @@
     display: grid;
     gap: var(--bzs-space-4);
 }
+
+.collection-examples ::deep .demo-panel,
+.collection-examples ::deep form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--bzs-space-4);
+}
+
+.collection-examples ::deep .demo-panel {
+    padding-block-start: 0;
+}
+
+.collection-examples ::deep .demo-panel + .demo-panel {
+    border-block-start: var(--bzs-border-width) solid var(--bzs-hairline);
+    padding-block-start: var(--bzs-space-6);
+}
+
+.collection-examples ::deep h3 {
+    margin: 0;
+    font-size: var(--bzs-font-size);
+}
+
+.collection-examples ::deep .demo-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-space-4);
+}

@@ -19,7 +19,7 @@
     <BzsCarousel Items="@Items" CurrentId="@CurrentId" CurrentIdChanged="@CurrentIdChanged"
                  AccessibleName="@AccessibleName" EmptyContent="@EmptyContent">
         <ItemContent Context="item">
-            <div class="bzs-gallery__caption">
+            <div class="bzs-gallery__caption" data-bzs-glass-control="">
                 @if (ItemContent is null)
                 {
                     @item.Label

@@ -11,7 +11,7 @@
             <legend>@Text("过渡设置", "Transition settings")</legend>
             <label>
                 @Text("过渡效果", "Transition effect")
-                <select @bind="_kind">
+                <select class="bzs-input" data-bzs-light="field" @bind="_kind">
                     <option value="@BzsPageTransitionKind.Fade">@Text("淡入", "Fade")</option>
                     <option value="@BzsPageTransitionKind.Ripple">@Text("波纹", "Ripple")</option>
                     <option value="@BzsPageTransitionKind.Distortion">@Text("扭曲", "Distortion")</option>
@@ -19,10 +19,7 @@
                     <option value="@BzsPageTransitionKind.Shape">@Text("形状", "Shape")</option>
                 </select>
             </label>
-            <label class="bzs-transition-disable">
-                <input type="checkbox" @bind="_motionOff" />
-                @Text("关闭过渡动画", "Turn off transitions")
-            </label>
+            <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Text("关闭过渡动画", "Turn off transitions")" @bind-Value="_motionOff" />
         </fieldset>
 
         <nav aria-label="@Text("过渡场景", "Transition destinations")">

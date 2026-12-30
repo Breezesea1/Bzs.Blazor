@@ -5,7 +5,7 @@
     padding: var(--bzs-panel-padding);
     border-radius: var(--bzs-card-radius, var(--bzs-panel-inner-radius, var(--bzs-radius-container)));
     background: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-elevated);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-elevated);
     color: var(--bzs-text);
     overflow-wrap: anywhere;
 }

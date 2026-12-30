@@ -49,7 +49,9 @@ public sealed class StructureNavigationTests(DemoServerFixture server) : Browser
 
         var records = navigation.GetByRole(AriaRole.Link, new() { Name = "Approved records for the international operations review" });
         await records.ClickAsync();
+        await Expect(Page.GetByTestId("tabs-runtime-status")).ToHaveTextAsync("Interactive runtime ready");
         await Expect(records).ToHaveAttributeAsync("aria-current", "page");
+        await Expect(navigation.Locator("[aria-current='page']")).ToHaveCountAsync(1);
         var trail = Page.GetByRole(AriaRole.Navigation, new() { Name = "Breadcrumb", Exact = true });
         await trail.EvaluateAsync("element => element.style.zoom = '2'");
         await Expect(trail.Locator("[aria-current='page']")).ToHaveTextAsync("Approved records for the international operations review");

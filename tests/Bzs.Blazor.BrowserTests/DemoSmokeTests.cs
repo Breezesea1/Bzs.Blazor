@@ -549,7 +549,7 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
         await Expect(palette).ToBeVisibleAsync();
         var lightPaletteColors = new[]
         {
-            (Tone: "primary", Color: "rgb(88, 75, 228)"),
+            (Tone: "primary", Color: "rgb(27, 92, 121)"),
             (Tone: "info", Color: "rgb(22, 88, 149)"),
             (Tone: "success", Color: "rgb(18, 102, 73)"),
             (Tone: "warning", Color: "rgb(134, 69, 9)"),
@@ -562,7 +562,7 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
         }
 
         Assert.Equal(
-            "#F3F5FA",
+            "#EEF1F3",
             await layoutPage.EvaluateAsync<string>(
                 "element => getComputedStyle(element).getPropertyValue('--layout-canvas').trim()"));
         Assert.Equal(
@@ -576,7 +576,7 @@ public sealed class DemoSmokeTests(DemoServerFixture server) : BrowserGatePageTe
         await layoutPage.EvaluateAsync("element => element.setAttribute('data-bzs-theme', 'dark')");
         var darkPaletteColors = new[]
         {
-            (Tone: "primary", Color: "rgb(169, 162, 255)"),
+            (Tone: "primary", Color: "rgb(152, 206, 228)"),
             (Tone: "info", Color: "rgb(136, 198, 255)"),
             (Tone: "success", Color: "rgb(114, 217, 177)"),
             (Tone: "warning", Color: "rgb(246, 189, 112)"),

@@ -58,7 +58,7 @@
 .bzs-splitter__handle[aria-orientation="horizontal"] { cursor: row-resize; }
 .bzs-splitter__handle[aria-orientation="horizontal"]::before { inline-size: min(2.5rem, 100%); block-size: 0.1875rem; }
 .bzs-splitter__handle[aria-disabled="true"] { cursor: default; }
-.bzs-splitter__handle:focus-visible { outline: 2px solid var(--bzs-focus-ring); outline-offset: -2px; }
+.bzs-splitter__handle:focus-visible { outline: var(--bzs-focus-outline); outline-offset: -2px; box-shadow: var(--bzs-focus-light); }
 .bzs-splitter__handle:not([aria-disabled="true"]):hover::before,
 .bzs-splitter__panes[data-bzs-splitter-dragging] .bzs-splitter__handle::before { background: var(--bzs-primary); }
 .bzs-splitter__panes[data-bzs-splitter-dragging] { user-select: none; }

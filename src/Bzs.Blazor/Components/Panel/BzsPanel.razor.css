@@ -7,7 +7,7 @@
     padding: var(--bzs-panel-inset);
     border-radius: var(--bzs-panel-radius);
     background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
     color: var(--bzs-text);
     overflow-wrap: anywhere;
 }

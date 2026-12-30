@@ -1,14 +1,6 @@
 .structure-commands-notes {
-    box-sizing: border-box;
     display: block;
     inline-size: min(100%, 36rem);
     min-block-size: 4rem;
     margin-block-start: var(--bzs-space-2);
-    border: 1px solid var(--bzs-field-edge);
-    box-shadow: var(--bzs-shadow-inset);
-    border-radius: var(--bzs-radius-control);
-    background: var(--bzs-surface-inset);
-    color: var(--bzs-text);
-    padding: var(--bzs-layout-spacing-small);
-    font: inherit;
 }

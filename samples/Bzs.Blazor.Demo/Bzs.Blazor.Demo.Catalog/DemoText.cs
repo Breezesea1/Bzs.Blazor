@@ -345,17 +345,11 @@ public static class DemoText
             "试用按钮和表单控件，或打开通知与对话框。",
             "Try the buttons and form controls, show a toast or open a dialog.");
 
-        public static string StripButtonsHeading => Get("按钮变体", "Button variants");
+        public static string StripButtonsHeading => Get("按钮", "Buttons");
 
         public static string ButtonPrimary => Get("主要", "Primary");
 
         public static string ButtonSecondary => Get("次要", "Secondary");
-
-        public static string ButtonOutline => Get("描边", "Outline");
-
-        public static string ButtonGhost => Get("幽灵", "Ghost");
-
-        public static string ButtonDanger => Get("危险", "Danger");
 
         public static string StripFormHeading => Get("紧凑表单", "Compact form");
 
@@ -681,12 +675,6 @@ public static class DemoText
             $"Primary action {count.ToString(CultureInfo.CurrentCulture)}");
 
         public static string Secondary => Get("次要", "Secondary");
-
-        public static string Outline => Get("描边", "Outline");
-
-        public static string Ghost => Get("幽灵", "Ghost");
-
-        public static string Danger => Get("危险", "Danger");
 
         public static string Saving => Get("保存中", "Saving");
 

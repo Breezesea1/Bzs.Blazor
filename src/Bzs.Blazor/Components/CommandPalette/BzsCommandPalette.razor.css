@@ -10,9 +10,10 @@
 }
 
 .bzs-command-palette__filter:focus-within {
-    background-color: var(--bzs-surface-inset);
-    outline: 2px solid var(--bzs-focus-ring);
-    outline-offset: 2px;
+    background-color: var(--bzs-surface-raised);
+    outline: var(--bzs-focus-outline);
+    outline-offset: 0;
+    box-shadow: var(--bzs-focus-light);
 }
 .bzs-command-palette__filter ::deep .bzs-icon { flex: none; }
 .bzs-command-palette__filter input {

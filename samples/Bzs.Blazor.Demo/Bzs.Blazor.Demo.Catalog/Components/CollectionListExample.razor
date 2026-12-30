@@ -6,9 +6,9 @@
     <BzsTextInput Id="collection-list-search" Label="@Copy("Filter files", "筛选文件")"
                   @bind-Value="_filter" UpdateMode="BzsInputUpdateMode.Input" />
     <div class="demo-form-actions">
-        <label><input type="checkbox" @bind="_showAll" /> @Copy("Render all files", "渲染所有文件")</label>
-        <BzsButton Variant="BzsButtonVariant.Secondary" Click="Refresh">@Copy("Refresh files", "刷新文件")</BzsButton>
-        <BzsButton Variant="BzsButtonVariant.Secondary" Disabled="@(_last is null)" Click="Remove">
+        <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Copy("Render all files", "渲染所有文件")" @bind-Value="_showAll" />
+        <BzsButton Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Pill" Click="Refresh">@Copy("Refresh files", "刷新文件")</BzsButton>
+        <BzsButton Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Pill" Disabled="@(_last is null)" Click="Remove">
             @Copy("Remove opened file", "移除已打开文件")
         </BzsButton>
     </div>

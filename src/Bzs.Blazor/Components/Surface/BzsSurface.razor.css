@@ -8,7 +8,7 @@
 
 .bzs-surface--raised {
     background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
 }
 
 .bzs-surface--inset {
@@ -18,7 +18,7 @@
 
 .bzs-surface--elevated {
     background-color: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-elevated);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-elevated);
 }
 
 .bzs-surface--floating,

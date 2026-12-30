@@ -227,6 +227,12 @@
     box-shadow: none;
 }
 
+.demo-app-shell-brand-link:focus-visible,
+.demo-app-shell-user-action:focus-visible {
+    outline: var(--bzs-focus-outline);
+    box-shadow: var(--bzs-focus-light);
+}
+
 .demo-app-shell-brand-link {
     display: flex;
     min-inline-size: 0;
@@ -413,8 +419,9 @@
 }
 
 ::deep .demo-app-shell-nav-link:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 ::deep .demo-app-shell-nav-link--active {

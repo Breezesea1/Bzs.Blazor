@@ -10,7 +10,7 @@
                     type="button"
                     aria-label="@EffectiveFirstPageLabel"
                     disabled="@IsFirstPageUnavailable"
-                    data-bzs-glass-control=""
+                    data-bzs-light="control" data-bzs-glass-control=""
                     data-bzs-pagination-command="first"
                     @onclick="RequestFirstPageAsync">
                 <span class="bzs-pagination__double-icon" aria-hidden="true">
@@ -24,7 +24,7 @@
                     type="button"
                     aria-label="@EffectivePreviousPageLabel"
                     disabled="@IsFirstPageUnavailable"
-                    data-bzs-glass-control=""
+                    data-bzs-light="control" data-bzs-glass-control=""
                     data-bzs-pagination-command="previous"
                     @onclick="RequestPreviousPageAsync">
                 <BzsIcon Icon="BzsIcons.ChevronLeft" />
@@ -50,6 +50,7 @@
                                 aria-current="@(page == Page ? "page" : null)"
                                 aria-label="@GetPageLabel(page)"
                                 disabled="@Disabled"
+                                data-bzs-light="control"
                                 data-bzs-glass-control="@(!Disabled && page == Page ? string.Empty : null)"
                                 data-bzs-pagination-page="@(page)"
                                 @onclick="() => RequestPageAsync(page)">
@@ -71,7 +72,7 @@
                     type="button"
                     aria-label="@EffectiveNextPageLabel"
                     disabled="@IsLastPageUnavailable"
-                    data-bzs-glass-control=""
+                    data-bzs-light="control" data-bzs-glass-control=""
                     data-bzs-pagination-command="next"
                     @onclick="RequestNextPageAsync">
                 <BzsIcon Icon="BzsIcons.ChevronRight" />
@@ -82,7 +83,7 @@
                     type="button"
                     aria-label="@EffectiveLastPageLabel"
                     disabled="@IsLastPageUnavailable"
-                    data-bzs-glass-control=""
+                    data-bzs-light="control" data-bzs-glass-control=""
                     data-bzs-pagination-command="last"
                     @onclick="RequestLastPageAsync">
                 <span class="bzs-pagination__double-icon" aria-hidden="true">

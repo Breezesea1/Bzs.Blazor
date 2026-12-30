@@ -7,10 +7,7 @@
             <DataAnnotationsValidator />
             <BzsRating Id="choice-review-rating" Label="@Text("体验评分", "Experience rating")" Required="true"
                        @bind-Value:get="_review.Rating" @bind-Value:set="ChangeRating" />
-            <label>
-                <input type="checkbox" @bind="_decline" />
-                @Text("保留当前评分", "Keep accepted rating")
-            </label>
+            <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Text("保留当前评分", "Keep accepted rating")" @bind-Value="_decline" />
             <BzsButton Type="BzsButtonType.Submit">@Text("验证评分", "Validate rating")</BzsButton>
             <p data-testid="rating-requests">@Text("评分请求", "Rating requests") · @_requests</p>
         </EditForm>

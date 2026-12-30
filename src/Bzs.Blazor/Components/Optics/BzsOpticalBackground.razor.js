@@ -93,13 +93,12 @@ class OpticalScene {
             }, { signal });
         }
         const onFocus = event => {
-            // A focused editor drops its layer, so focusout must also find
-            // fields that are no longer in the set of active panels.
+            // Focused editors leave the panel set until focusout.
             if (this.panels.has(event.target) || event.target.matches?.(fieldSelector)) this.schedule();
         };
         root.addEventListener('focusin', onFocus, { signal });
         root.addEventListener('focusout', onFocus, { signal });
-        // A stationary control can change its tint on hover without a DOM mutation.
+        // Hover tint changes bypass MutationObserver.
         const onHover = event => {
             if (event.target.closest(controlSelector)) this.schedule();
         };
@@ -155,13 +154,13 @@ class OpticalScene {
                 : 0;
             next = Math.min(next, delay);
         }
-        // Delay holds the initial transform still. Only sample each frame while geometry can move.
+        // Skip stationary frames during the delay.
         if (next <= 0) this.schedule();
         else if (Number.isFinite(next)) this.motionTimer = setTimeout(this.schedule, next);
     }
 
     observeThemeStyles(nodes) {
-        // A theme provider updates its nonce-protected style next to the scene subtree.
+        // Theme styles can be siblings of the scene.
         for (const node of nodes) {
             if (node instanceof HTMLStyleElement) {
                 this.mutations.observe(node, { childList: true, characterData: true, subtree: true });
@@ -172,8 +171,7 @@ class OpticalScene {
     affectsScene(record) {
         if (record.target instanceof Element && record.target.closest('.bzs-optical-surface-image')) return false;
         if (record.type !== 'childList') return true;
-        // A host can replace its children without removing the input. Recover
-        // a detached backing, but ignore layers we removed ourselves.
+        // Recover a lost backing only if its panel is still registered.
         if (record.removedNodes.length && [...this.panels.values()].some(view => !view.layer.isConnected)) return true;
         return [...record.addedNodes, ...record.removedNodes].some(node =>
             !(node instanceof Element && node.matches('.bzs-optical-surface-image')));
@@ -182,7 +180,7 @@ class OpticalScene {
     setSource(revision, kind, value, endColor) {
         if (revision <= this.revision) return;
         this.revision = revision;
-        // A null result has no context to signal restoration. Re-arm once per new source.
+        // Retry missing WebGL contexts once per source.
         if (this.renderer === null) this.renderer = undefined;
         this.cancelImage();
         this.stopProducer();
@@ -241,7 +239,7 @@ class OpticalScene {
             this.producerLost = true;
             this.changeFrame(null);
         };
-        // Clear loss before a producer can publish its only restored frame.
+        // Capture before the producer emits its first restored frame.
         const onRestore = () => { this.producerLost = false; };
         producer.addEventListener('webglcontextlost', onLoss, { signal });
         producer.addEventListener('contextlost', onLoss, { signal });
@@ -257,8 +255,7 @@ class OpticalScene {
             return;
         }
 
-        // Copy while the event is being dispatched. A WebGL producer can have
-        // preserveDrawingBuffer disabled and discard its pixels after compositing.
+        // WebGL may discard the frame after this event.
         this.producerFrame = copyFrame(producer, this.producerFrame);
         this.changeFrame(this.producerFrame);
     };
@@ -328,8 +325,7 @@ class OpticalScene {
     }
 
     findPanels() {
-        // While a modal is in the document (before showPopover), or a toast
-        // is fixed to the viewport, its ancestors must not isolate it.
+        // Keep fixed overlays outside isolated stacking contexts.
         const overlays = [...this.root.querySelectorAll(
             '[data-bzs-overlay-root]:not([popover]), [data-bzs-overlay-host] [data-bzs-toast-severity]')];
         return [...this.root.querySelectorAll(backingSelector + ', ' + fieldSelector)].filter(panel => {
@@ -339,8 +335,7 @@ class OpticalScene {
             if (overlays.some(overlay => overlay !== panel && panel.contains(overlay))) return false;
             const field = panel.matches(fieldSelector);
             if (field && (panel.matches(':focus, [readonly]') || !CSS.supports('selector(:has(*))'))) return false;
-            // In-flow controls share their panel's backing. Detached top-layer
-            // panels still resolve the scene at their own screen coordinates.
+            // In-flow controls share their panel's backing.
             if (field || panel.matches(controlSelector) || panel.hasAttribute('data-bzs-glass-layer')) {
                 const host = panel.parentElement.closest(backingSelector);
                 if (host && host.closest(sceneSelector) === this.root) return false;
@@ -363,12 +358,10 @@ class OpticalScene {
         }
         if (!this.renderer || this.renderer.lost) return false;
         if (this.uploadedFrame !== this.frame) {
-            // Direct SVG uploads can supply premultiplied RGB even when WebGL
-            // requests straight alpha. Use the same 2D input path as producers
-            // once per upload. The shader applies the source opacity itself.
+            // Upload SVG via canvas to avoid applying premultiplied alpha twice.
             const frame = this.source instanceof HTMLImageElement ? copyFrame(this.source) : this.source;
             if (!frame || !this.renderer.upload(frame)) {
-                // A new frame can recover after a producer resets an unreadable canvas.
+                // Retry with a fresh canvas.
                 this.producerFrame = null;
                 return false;
             }
@@ -385,8 +378,7 @@ class OpticalScene {
         if (layer !== canvas) layer.append(canvas);
         layer.className = 'bzs-optical-surface-image';
         layer.setAttribute('aria-hidden', 'true');
-        // A native editor cannot paint children. Keep the existing input,
-        // selection and event handlers in place and draw behind it instead.
+        // Native editors need a sibling backing.
         const field = panel.matches(fieldSelector);
         if (field) {
             layer.classList.add('bzs-optical-field-image');
@@ -406,8 +398,7 @@ class OpticalScene {
         const { layer, field } = presentation;
         const style = getComputedStyle(panel);
         if (field) {
-            // The reveal button, a textarea's resize handle and a custom
-            // input width can all change the fraction of the frame to paint.
+            // Exclude siblings such as the password reveal button.
             const left = panel.offsetLeft, top = panel.offsetTop;
             const width = panel.offsetWidth, height = panel.offsetHeight;
             Object.assign(layer.style, {
@@ -424,12 +415,13 @@ class OpticalScene {
         const size = backingSize(box.width, box.height);
         const control = panel.matches(controlSelector);
         const tint = control ? style.backgroundColor :
-            style.getPropertyValue(field ? '--bzs-surface-inset' : '--bzs-surface-overlay').trim();
-        // The text area of a coloured action needs more tint than the
-        // refracting edge, which follows the surrounding glass settings.
+            style.getPropertyValue(field ? '--bzs-control-tint' : '--bzs-surface-overlay').trim();
+        // Text needs a minimum tint independent of edge refraction.
         const opacity = parseFloat(style.getPropertyValue('--bzs-glass-opacity')) / 100;
-        const glass = Number.isFinite(opacity) ? opacity : 0.72;
-        const floor = field ? 0.78 : control ? parseFloat(style.getPropertyValue('--bzs-action-opacity')) / 100 : 0;
+        const glass = Number.isFinite(opacity) ? opacity : 0.80;
+        const floor = field || control
+            ? parseFloat(style.getPropertyValue(field ? '--bzs-field-opacity' : '--bzs-action-opacity')) / 100
+            : 0;
         const face = Math.max(glass, floor || 0);
         const offset = parseFloat(style.getPropertyValue('--bzs-glass-refraction'));
         const refraction = Number.isFinite(offset) ? Math.min(64, Math.max(0, offset)) : 10;
@@ -450,7 +442,7 @@ class OpticalScene {
     }
 
     readTint(presentation, color, opacity) {
-        if (!this.colorSampler) return [0.5, 0.5, 0.5, 0.72];
+        if (!this.colorSampler) return [0.5, 0.5, 0.5, opacity];
         if (presentation.tintColor !== color) {
             const ctx = this.colorSampler;
             ctx.clearRect(0, 0, 1, 1);
@@ -497,8 +489,7 @@ class OpticalScene {
     }
 }
 
-// The renderer samples an axis-aligned rectangle. A rotated, clipped or
-// independently positioned editor is safer with its native CSS backing.
+// Only axis-aligned editors can share coordinates with a sibling.
 function canBackField(style) {
     if (style.visibility !== 'visible' || style.opacity === '0' || style.clipPath !== 'none' ||
         !['static', 'relative'].includes(style.position) || style.rotate !== 'none' ||
@@ -587,9 +578,7 @@ const fragmentShader = `
         return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
     }
 
-    // Pair each offset with its mirror. Spreading the pairs along a spiral
-    // suppresses the bright secondary bands of a regular sample grid.
-    // Distances are in CSS pixels, independent of the backing resolution.
+    // Mirrored spiral samples avoid grid banding.
     vec4 frost(vec2 uv, vec2 scale, float focus) {
         vec4 sum = 2.0 * texture2D(u_source, uv);
         vec2 ray = vec2(0.93969, 0.34202);
@@ -597,8 +586,7 @@ const fragmentShader = `
         for (int i = 0; i < 12; ++i) {
             float t = (float(i) + 0.5) / 12.0;
             vec2 delta = ray * scale * sqrt(-1.6 * log(1.0 - 0.97 * t));
-            // Keep the outer samples broad. A tighter inner half preserves
-            // displaced detail on narrow controls without a clear strip.
+            // Tighten only the inner half to retain detail through frost.
             if (i < 6) delta *= mix(1.0, 0.12, focus);
             sum += texture2D(u_source, uv + delta) + texture2D(u_source, uv - delta);
             ray = turn * ray;
@@ -614,8 +602,7 @@ const fragmentShader = `
                            roundedDistance(p + dx.yx) - roundedDistance(p - dx.yx));
         normal /= max(length(normal), 0.001);
 
-        // A convex lip compresses the scene, then folds it back into the
-        // flatter centre. Keep the sampled distance within the configured cap.
+        // Fold the scene back towards the centre of the convex lip.
         float width = clamp(min(u_size.x, u_size.y) * 0.25, 1.0, 24.0);
         float t = clamp(depth / width, 0.0, 1.0);
         float shoulder = 1.0 - smoothstep(0.24, 1.0, t);
@@ -623,13 +610,9 @@ const fragmentShader = `
         vec2 px = u_sample.zw / u_size;
         vec2 ray = normal * bend * min(u_refraction, min(u_size.x, u_size.y) * 0.4);
         vec2 uv = u_sample.xy + v_local * u_sample.zw - px * ray;
-        // Keep the curved lip frosted while the displaced texture bends.
-        // Scale the requested blur so an explicit zero still gives clear glass.
         float blur = u_filter.x * (1.0 - 0.30 * shoulder);
-        float focus = shoulder * min(1.0, 12.0 / width);
-        vec4 scene = blur > 0.01 ? frost(uv, px * blur, focus) : texture2D(u_source, uv);
+        vec4 scene = blur > 0.01 ? frost(uv, px * blur, shoulder) : texture2D(u_source, uv);
 
-        // Dispersion only where a curved edge is still in focus.
         if (bend > 0.0 && u_refraction > 0.0) {
             vec2 split = normal * px * min(1.7, length(ray) * 0.085);
             float blend = shoulder * (1.0 - smoothstep(1.0, 6.0, blur));
@@ -637,28 +620,29 @@ const fragmentShader = `
             scene.b = mix(scene.b, texture2D(u_source, uv - split).b, blend);
         }
 
-        float luminance = dot(scene.rgb, vec3(0.2126, 0.7152, 0.0722));
-        vec3 chroma = clamp(mix(vec3(luminance), scene.rgb, u_filter.y), 0.0, 1.0);
-        float rimTint = mix(u_filter.z * u_filter.z, u_filter.z, 0.35);
-        float tint = mix(u_tint.a, rimTint, shoulder);
-        vec3 surface = mix(u_tint.rgb, chroma, scene.a * (1.0 - tint));
+        // Limit clear glass to 6 CSS pixels, with some bend still visible beyond it.
+        float rim = 1.0 - smoothstep(0.0, min(width, 6.0), depth);
+        float rimTint = u_filter.z * u_filter.z * u_filter.z;
+        float tint = mix(u_tint.a, rimTint, mix(rim, shoulder, 0.2));
+        float transmission = clamp(1.0 - tint, 0.0, 1.0);
 
-        // Schlick reflectance on the rolled edge. Two opposed, directional
-        // highlights leave the sides transparent instead of tracing a stroke.
+        // Boost chroma without brightening the area behind text.
+        float luminance = dot(scene.rgb, vec3(0.2126, 0.7152, 0.0722));
+        float chroma = min(1.0, u_filter.y) * transmission
+            + max(0.0, u_filter.y - 1.0) * sqrt(transmission);
+        vec3 surface = mix(u_tint.rgb, vec3(luminance), scene.a * transmission);
+        surface += scene.a * chroma * (scene.rgb - luminance);
+
+        // Upper-left Fresnel reflection stays one CSS pixel wide at any size.
         float cosine = sqrt(max(0.0, 1.0 - pow(1.0 - t, 2.0)));
         float fresnel = 0.04 + 0.96 * pow(1.0 - cosine, 5.0);
         float facing = dot(normal, vec2(-0.54, -0.841665));
         float light = pow(max(0.0, facing), 3.0);
-        float bounce = pow(max(0.0, -facing), 4.0);
-        // Keep the reflection on the outermost CSS pixel. Only the
-        // refraction zone widens with the surface.
         float crest = 1.0 - smoothstep(0.5, 1.5, depth);
         float flank = dot(v_local, vec2(0.64, 0.36));
         float softbox = (1.0 - smoothstep(0.19, 0.42, flank)) * max(0.0, facing);
-        float returnLight = smoothstep(0.56, 0.96, flank) * max(0.0, -facing);
-        float glint = crest * ((0.18 + 0.24 * fresnel) * (light + 0.7 * bounce)
-                              + 0.62 * softbox + 0.24 * returnLight);
-        surface *= 1.0 - 0.08 * shoulder * (1.0 - abs(facing));
+        float glint = crest * ((0.18 + 0.24 * fresnel) * light + 0.62 * softbox);
+        surface *= 1.0 - 0.04 * rim * (1.0 - abs(facing));
         gl_FragColor = vec4(mix(surface, vec3(0.97, 0.985, 1.0), clamp(glint, 0.0, 0.95)), 1.0);
     }`;
 

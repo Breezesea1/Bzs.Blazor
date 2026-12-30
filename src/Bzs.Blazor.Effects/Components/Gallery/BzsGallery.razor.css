@@ -15,20 +15,26 @@
     align-self: end;
     inline-size: 100%;
     aspect-ratio: 16 / 9;
-    border-radius: var(--bzs-radius-container);
     z-index: -1;
+}
+
+.bzs-gallery > bzs-graphics-surface,
+.bzs-gallery > bzs-graphics-surface > canvas {
+    border-radius: var(--bzs-radius-container);
 }
 
 .bzs-gallery__caption {
     align-self: center;
     justify-self: center;
-    padding: var(--bzs-layout-spacing-small);
+    padding: var(--bzs-layout-spacing-small) var(--bzs-control-padding-inline);
     overflow-wrap: anywhere;
     color: var(--bzs-text);
-    background: var(--bzs-surface-raised);
+    background-color: var(--bzs-control-fill);
     border-radius: var(--bzs-radius-control);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
 }
 
 .bzs-gallery > [data-graphics-ready] ~ * .bzs-gallery__caption {
     align-self: end;
+    margin-block-end: var(--bzs-layout-spacing-small);
 }

@@ -18,9 +18,9 @@
 .demo-release-fallback {
     display: inline-grid;
     place-items: center;
-    border-radius: var(--bzs-radius-control);
-    background: var(--bzs-surface-raised);
-    box-shadow: var(--bzs-shadow-raised);
+    border-radius: var(--bzs-radius-pill);
+    background-color: var(--bzs-control-fill);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-text);
     text-decoration: none;
     transition: box-shadow var(--bzs-motion-fast) var(--bzs-motion-easing);

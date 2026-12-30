@@ -11,7 +11,7 @@
     border-radius: var(--bzs-radius-container);
     padding: 0.75rem;
     background-color: color-mix(in srgb, var(--bzs-intent-fill) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
     color: var(--bzs-intent-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);

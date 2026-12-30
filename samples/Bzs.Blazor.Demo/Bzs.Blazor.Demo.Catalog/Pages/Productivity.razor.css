@@ -5,6 +5,34 @@
     margin-block-start: 1.75rem;
 }
 
+::deep .grid-flow-controls,
+::deep .grid-flow-controls > label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--bzs-control-gap);
+}
+
+::deep .grid-flow-controls {
+    margin-block-end: var(--bzs-space-4);
+}
+
+::deep .grid-flow-controls > .bzs-field:has(.bzs-checkbox) {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: var(--bzs-space-3);
+}
+
+::deep .grid-flow-controls > label > .bzs-input {
+    inline-size: auto;
+    max-inline-size: 100%;
+}
+
+::deep .grid-flow-controls > label > input[type="number"] {
+    inline-size: 8rem;
+}
+
 ::deep .demo-data-grid-example {
     min-inline-size: 0;
     border-block-start: var(--bzs-border-width) solid var(--bzs-hairline);

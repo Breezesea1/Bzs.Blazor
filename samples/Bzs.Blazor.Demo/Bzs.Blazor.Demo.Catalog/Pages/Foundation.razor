@@ -24,31 +24,34 @@
         </DemoShowcaseSection>
 
         <DemoShowcaseSection HeadingId="button-title" Heading="@DemoText.Foundation.ButtonsHeading">
-            <div class="demo-control-row">
-                <BzsButton Click="OnAction" StartIcon="BzsIcons.Check">@DemoText.Foundation.PrimaryAction(_actionCount)</BzsButton>
-                <BzsButton Variant="BzsButtonVariant.Secondary">@DemoText.Foundation.Secondary</BzsButton>
-                <BzsButton Variant="BzsButtonVariant.Outline" EndIcon="BzsIcons.ChevronRight">@DemoText.Foundation.Outline</BzsButton>
-                <BzsButton Variant="BzsButtonVariant.Ghost">@DemoText.Foundation.Ghost</BzsButton>
-                <BzsButton Color="BzsColor.Error">@DemoText.Foundation.Danger</BzsButton>
-                <BzsButton Loading="true">@DemoText.Foundation.Saving</BzsButton>
-                <BzsButton Disabled="true">@DemoText.Foundation.Disabled</BzsButton>
-                <BzsButton StartIcon="BzsIcons.Close" AccessibleName="@DemoText.Foundation.CloseExample" Variant="BzsButtonVariant.Ghost" />
+            <div class="foundation-actions">
+                <div class="demo-control-row">
+                    <BzsButton Shape="BzsShape.Pill" Click="OnAction" StartIcon="BzsIcons.Check">@DemoText.Foundation.PrimaryAction(_actionCount)</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary" EndIcon="BzsIcons.ChevronRight">@DemoText.Foundation.Secondary</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Loading="true">@DemoText.Foundation.Saving</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Disabled="true">@DemoText.Foundation.Disabled</BzsButton>
+                    <BzsButton StartIcon="BzsIcons.Close" AccessibleName="@DemoText.Foundation.CloseExample" Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Circle" />
+                </div>
+                <div class="demo-control-row" data-testid="control-sizes">
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary" Size="BzsSize.ExtraSmall">@FoundationCopy.ExtraSmall</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary" Size="BzsSize.Small">@DemoText.Foundation.SizeSmall</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary" Size="BzsSize.Medium">@DemoText.Foundation.SizeMedium</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary" Size="BzsSize.Large">@DemoText.Foundation.SizeLarge</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary" Size="BzsSize.ExtraLarge">@FoundationCopy.ExtraLarge</BzsButton>
+                </div>
+                <ButtonForm />
             </div>
-            <div class="demo-control-row" data-testid="control-sizes">
-                <BzsButton Size="BzsSize.ExtraSmall">@FoundationCopy.ExtraSmall</BzsButton>
-                <BzsButton Size="BzsSize.Small">@DemoText.Foundation.SizeSmall</BzsButton>
-                <BzsButton Size="BzsSize.Medium">@DemoText.Foundation.SizeMedium</BzsButton>
-                <BzsButton Size="BzsSize.Large">@DemoText.Foundation.SizeLarge</BzsButton>
-                <BzsButton Size="BzsSize.ExtraLarge">@FoundationCopy.ExtraLarge</BzsButton>
+            <div class="foundation-settings">
+                <div class="demo-segments">
+                    <BzsButton Variant="BzsButtonVariant.Ghost" aria-pressed="@(_mode == BzsThemeMode.Light ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Light)">@DemoText.Foundation.ModeLight</BzsButton>
+                    <BzsButton Variant="BzsButtonVariant.Ghost" aria-pressed="@(_mode == BzsThemeMode.Dark ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Dark)">@DemoText.Foundation.ModeDark</BzsButton>
+                </div>
+                <div class="demo-segments">
+                    <BzsButton Variant="BzsButtonVariant.Ghost" aria-pressed="@(_density == BzsDensity.Compact ? "true" : "false")" Click="() => SetDensity(BzsDensity.Compact)">@DemoText.Foundation.DensityCompact</BzsButton>
+                    <BzsButton Variant="BzsButtonVariant.Ghost" aria-pressed="@(_density == BzsDensity.Comfortable ? "true" : "false")" Click="() => SetDensity(BzsDensity.Comfortable)">@DemoText.Foundation.DensityComfortable</BzsButton>
+                </div>
             </div>
-            <ButtonForm />
             <p class="demo-page-summary">@FoundationCopy.Density</p>
-            <div class="demo-control-row">
-                <BzsButton Variant="@(_mode == BzsThemeMode.Light ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" aria-pressed="@(_mode == BzsThemeMode.Light ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Light)">@DemoText.Foundation.ModeLight</BzsButton>
-                <BzsButton Variant="@(_mode == BzsThemeMode.Dark ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" aria-pressed="@(_mode == BzsThemeMode.Dark ? "true" : "false")" Click="() => SetMode(BzsThemeMode.Dark)">@DemoText.Foundation.ModeDark</BzsButton>
-                <BzsButton Variant="@(_density == BzsDensity.Compact ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" aria-pressed="@(_density == BzsDensity.Compact ? "true" : "false")" Click="() => SetDensity(BzsDensity.Compact)">@DemoText.Foundation.DensityCompact</BzsButton>
-                <BzsButton Variant="@(_density == BzsDensity.Comfortable ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)" aria-pressed="@(_density == BzsDensity.Comfortable ? "true" : "false")" Click="() => SetDensity(BzsDensity.Comfortable)">@DemoText.Foundation.DensityComfortable</BzsButton>
-            </div>
         </DemoShowcaseSection>
 
         <DesignScale />

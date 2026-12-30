@@ -53,7 +53,7 @@
 
 .bzs-pagination__command:not(:disabled) {
     background-color: var(--bzs-control-fill);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
 }
 
 .bzs-pagination__command:not(:disabled):hover {
@@ -70,9 +70,9 @@
 
 .bzs-pagination__command:focus-visible,
 .bzs-pagination__page:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
-    box-shadow: var(--bzs-shadow-focus);
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-pagination__command:not(:disabled):active,
@@ -82,11 +82,17 @@
 
 .bzs-pagination__page[aria-current="page"] {
     --bzs-action-opacity: 96%;
+    --bzs-reflection: white;
+    --bzs-reflection-strength: 14%;
     border-color: var(--bzs-primary);
     background-color: color-mix(in srgb, var(--bzs-primary) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-on-primary);
     font-weight: var(--bzs-font-weight-bold);
+}
+
+.bzs-pagination__page[aria-current="page"]:focus-visible {
+    box-shadow: var(--bzs-focus-on-accent);
 }
 
 .bzs-pagination__command:disabled,

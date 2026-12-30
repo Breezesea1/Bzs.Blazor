@@ -15,6 +15,12 @@
     border-radius: var(--bzs-radius-control);
 }
 
+.command-overlays__scroller:focus-visible {
+    outline: var(--bzs-focus-outline);
+    outline-offset: -2px;
+    box-shadow: var(--bzs-focus-light);
+}
+
 .command-overlays__edges {
     display: flex;
     flex-direction: column;

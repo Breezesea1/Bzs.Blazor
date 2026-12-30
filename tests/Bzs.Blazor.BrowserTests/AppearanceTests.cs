@@ -51,14 +51,18 @@ public sealed class AppearanceTests(DemoServerFixture server) : BrowserGatePageT
         BeginBrowserGateTest();
         await OpenAsync(Page);
         var layer = Page.GetByTestId("material-layer");
+        var cancel = layer.GetByRole(AriaRole.Button, new() { Name = "Cancel", Exact = true });
         var save = layer.GetByRole(AriaRole.Button, new() { Name = "Save", Exact = true });
         var material = Page.GetByRole(AriaRole.Combobox, new() { Name = "Material", Exact = true });
         await material.SelectOptionAsync("basic");
         await Expect(layer).ToHaveCSSAsync("backdrop-filter", "blur(18px) saturate(1.35)");
         await Expect(save).ToHaveCSSAsync("backdrop-filter", "none");
-        Assert.Contains("0.72", await layer.EvaluateAsync<string>("el => getComputedStyle(el).backgroundColor"));
+        Assert.Equal(80, await ControlContrast.BackgroundOpacityPercentAsync(layer));
+        Assert.Equal(80, await ControlContrast.BackgroundOpacityPercentAsync(cancel));
         await material.SelectOptionAsync("solid");
         await Expect(layer).ToHaveCSSAsync("backdrop-filter", "none");
+        Assert.Equal(100, await ControlContrast.BackgroundOpacityPercentAsync(layer));
+        Assert.Equal(100, await ControlContrast.BackgroundOpacityPercentAsync(cancel));
         await save.FocusAsync();
         await save.PressAsync("Enter");
         await Expect(layer).ToContainTextAsync("Actions · 1");
@@ -153,7 +157,7 @@ public sealed class AppearanceTests(DemoServerFixture server) : BrowserGatePageT
         var destructive = await submit.EvaluateAsync<string>("b => getComputedStyle(b).getPropertyValue('--bzs-error').trim()");
         Assert.Equal("#AE2438", destructive);
         await Expect(submit).ToHaveCSSAsync("background-color", "rgb(174, 36, 56)");
-        await Expect(finish).ToHaveCSSAsync("color", "rgb(153, 28, 49)");
+        await Expect(finish).ToHaveCSSAsync("color", "rgb(27, 36, 42)");
         await submit.FocusAsync();
         await submit.PressAsync("Enter");
         await Expect(submit).ToBeDisabledAsync();

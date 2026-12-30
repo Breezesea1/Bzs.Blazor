@@ -21,8 +21,7 @@
 }
 
 .scoped-overlay-card--local {
-    background: radial-gradient(ellipse at top right,
-        color-mix(in srgb, var(--bzs-primary) 20%, transparent), transparent 68%), var(--bzs-surface);
+    background: var(--bzs-surface-inset);
 }
 
 .scoped-overlay-fields {

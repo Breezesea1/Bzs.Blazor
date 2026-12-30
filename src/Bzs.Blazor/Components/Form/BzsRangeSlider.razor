@@ -14,6 +14,7 @@
             <input @attributes="EndpointAttributes(false)" min="@BzsSliderScale.Native(Min)" max="@BzsSliderScale.Native(Max)"
                    step="@BzsSliderScale.Native(Step)" @bind:get="BzsSliderScale.Native(Displayed.Lower)" @bind:set="ChangeLowerAsync" />
             <span class="bzs-range-slider__track" aria-hidden="true"
+                  data-bzs-light="@(Disabled || ReadOnly ? null : "control")"
                   data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"></span>
         </span>
         <output for="@InputId" aria-hidden="true">@BzsSliderScale.Display(Displayed.Lower)</output>
@@ -24,6 +25,7 @@
             <input @attributes="EndpointAttributes(true)" min="@BzsSliderScale.Native(Min)" max="@BzsSliderScale.Native(Max)"
                    step="@BzsSliderScale.Native(Step)" @bind:get="BzsSliderScale.Native(Displayed.Upper)" @bind:set="ChangeUpperAsync" />
             <span class="bzs-range-slider__track" aria-hidden="true"
+                  data-bzs-light="@(Disabled || ReadOnly ? null : "control")"
                   data-bzs-glass-control="@(Disabled || ReadOnly ? null : string.Empty)"></span>
         </span>
         <output for="@UpperId" aria-hidden="true">@BzsSliderScale.Display(Displayed.Upper)</output>

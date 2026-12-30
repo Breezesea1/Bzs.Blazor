@@ -34,7 +34,7 @@
                         <BzsIcon Icon="@status.Icon" Size="BzsSize.Small" />@Text(status.Chinese, status.English)
                     </div>
                 }
-                <BzsButton Click="() => _showDetails = !_showDetails" aria-expanded="@(_showDetails ? "true" : "false")">
+                <BzsButton Shape="BzsShape.Pill" Click="() => _showDetails = !_showDetails" aria-expanded="@(_showDetails ? "true" : "false")">
                     @(_showDetails ? Text("收起详情", "Hide details") : Text("查看详情", "Show details"))
                 </BzsButton>
                 @if (_showDetails)
@@ -46,10 +46,12 @@
         <div class="scale-line scale-corners" data-testid="corner-scale" role="group" aria-label="@Text("圆角", "Corner shapes")">
             @foreach (var shape in Shapes)
             {
-                <BzsButton Variant="BzsButtonVariant.Secondary" Shape="@shape.Shape" aria-pressed="@(_selected == shape.Shape ? "true" : "false")"
+                <BzsButton Variant="@(_selected == shape.Shape ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)"
+                           Shape="@shape.Shape" aria-pressed="@(_selected == shape.Shape ? "true" : "false")"
                            Click="() => _selected = shape.Shape">@shape.Caption</BzsButton>
             }
-            <BzsButton Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Circle" StartIcon="@BzsIcons.Check"
+            <BzsButton Variant="@(_selected == BzsShape.Circle ? BzsButtonVariant.Primary : BzsButtonVariant.Secondary)"
+                       Shape="BzsShape.Circle" StartIcon="@BzsIcons.Check"
                        aria-pressed="@(_selected == BzsShape.Circle ? "true" : "false")"
                        Click="() => _selected = BzsShape.Circle" AccessibleName="@Text("圆形", "Circle")" />
             <span>@Text("已选", "Selected") · @_selected</span>

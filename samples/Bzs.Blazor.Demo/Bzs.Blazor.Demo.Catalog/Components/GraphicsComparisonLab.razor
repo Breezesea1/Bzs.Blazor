@@ -25,7 +25,7 @@
             <legend>@Text("对比设置", "Comparison settings")</legend>
             <label>
                 @Text("图形场景", "Graphics scene")
-                <select @bind="_scene" @bind:after="RestartSample">
+                <select class="bzs-input" data-bzs-light="field" @bind="_scene" @bind:after="RestartSample">
                     @foreach (var scene in Enum.GetValues<Scene>())
                     {
                         <option value="@scene">@SceneName(scene)</option>
@@ -34,7 +34,7 @@
             </label>
             <label>
                 @Text("对比画质", "Comparison quality")
-                <select @bind="_quality" @bind:after="RestartSample">
+                <select class="bzs-input" data-bzs-light="field" @bind="_quality" @bind:after="RestartSample">
                     @foreach (var quality in Enum.GetValues<BzsEffectQuality>())
                     {
                         <option value="@quality">@QualityName(quality)</option>
@@ -43,17 +43,15 @@
             </label>
             <label>
                 @Text("对比主题", "Comparison theme")
-                <select @bind="_theme" @bind:after="RestartSample">
+                <select class="bzs-input" data-bzs-light="field" @bind="_theme" @bind:after="RestartSample">
                     <option value="@BzsThemeMode.Light">@Text("浅色", "Light")</option>
                     <option value="@BzsThemeMode.Dark">@Text("深色", "Dark")</option>
                 </select>
             </label>
             @if (_scene == Scene.Optical)
             {
-                <label class="bzs-graphics-comparison__toggle">
-                    <input type="checkbox" @bind="_sourceAvailable" @bind:after="RestartSample" />
-                    @Text("提供共享画布", "Supply shared canvas")
-                </label>
+                <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Text("提供共享画布", "Supply shared canvas")"
+                             @bind-Value="_sourceAvailable" @bind-Value:after="RestartSample" />
             }
             <div class="bzs-graphics-comparison__actions">
                 <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleRunning">

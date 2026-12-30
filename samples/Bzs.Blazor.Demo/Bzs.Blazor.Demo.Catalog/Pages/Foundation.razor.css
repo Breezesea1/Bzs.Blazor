@@ -1,0 +1,31 @@
+.foundation-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-inline-size: 0;
+    gap: var(--bzs-space-6) var(--bzs-space-8);
+    padding: clamp(var(--bzs-space-4), 2vw, var(--bzs-space-7));
+    border-radius: var(--bzs-radius-modal);
+    background-color: color-mix(in srgb, var(--bzs-surface) var(--bzs-solid-opacity, var(--bzs-glass-opacity)), transparent);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+
+.foundation-actions ::deep form {
+    flex-basis: 100%;
+    min-inline-size: 0;
+    padding-block-start: var(--bzs-space-6);
+    border-block-start: var(--bzs-border-width) solid var(--bzs-hairline);
+}
+
+.foundation-actions ::deep [aria-live] {
+    margin-inline-start: auto;
+    font-size: var(--bzs-font-size-small);
+    color: var(--bzs-text-muted);
+}
+
+.foundation-settings {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--bzs-control-gap) var(--bzs-space-6);
+}

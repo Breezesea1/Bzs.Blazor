@@ -10,6 +10,7 @@
             <summary @ref="_summaryElement"
                      @attributes="SummaryAttributes"
                      data-bzs-glass-control="@(!Disabled ? string.Empty : null)"
+                     data-bzs-light="@(!Disabled ? "action" : null)"
                      @onclick="RequestToggleAsync"
                      @onclick:preventDefault="true">
                 @ItemContent

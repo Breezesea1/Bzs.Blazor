@@ -2,6 +2,7 @@
     <BzsAppShell Id="demo-app-shell"
                  Class="demo-shell"
                  data-demo-shell-interactive="@(_interactiveControllerReady ? "true" : "false")">
+        <img class="demo-ambient" alt="" src="@GlassRibbon.Url" />
         <BzsNavigationDrawer Id="demo-navigation-drawer"
                              Class="demo-sidebar"
                              Open="@_navigationOpen"
@@ -22,6 +23,7 @@
                        Class="demo-navigation-toggle demo-navigation-toggle--open"
                        Variant="BzsButtonVariant.Secondary"
                        Size="BzsSize.Small"
+                       Shape="BzsShape.Circle"
                        StartIcon="@BzsIcons.Menu"
                        AccessibleName="@DemoText.Chrome.OpenNavigation"
                        data-demo-navigation-toggle="true"

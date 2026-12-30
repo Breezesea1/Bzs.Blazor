@@ -1,4 +1,5 @@
 .bzs-navigation-drawer {
+    --bzs-navigation-drawer-resize-width: 0.75rem;
     box-sizing: border-box;
     position: relative;
     z-index: 40;
@@ -32,6 +33,7 @@
     overflow: hidden;
     border: 0;
     background: var(--bzs-navigation-drawer-background, var(--bzs-surface-raised));
+    box-shadow: var(--bzs-drawer-panel-shadow);
     color: var(--bzs-text);
     opacity: 0;
     pointer-events: none;
@@ -41,28 +43,49 @@
         visibility var(--bzs-motion-normal) step-end;
 }
 
-/* Preserve consumer-supplied drawer backgrounds, including images. */
+/* Preserve custom backgrounds and use the existing glass layer for the blur. */
 @media (forced-colors: none) {
     .bzs-navigation-drawer__panel[data-bzs-glass-layer]:not([hidden]) {
         background: var(--bzs-navigation-drawer-background, color-mix(in srgb,
-            var(--bzs-surface-raised) var(--bzs-solid-opacity, 88%), transparent));
+            var(--bzs-surface) var(--bzs-solid-opacity, var(--bzs-glass-opacity)), transparent));
+        box-shadow: var(--bzs-glass-rim), var(--bzs-drawer-panel-shadow);
+    }
+
+    .bzs-navigation-drawer__panel[data-bzs-light]::after {
+        --bzs-sheet-power: calc(.16 * var(--bzs-light-power) * var(--bzs-polish));
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: var(--bzs-sheet-power);
+        background: radial-gradient(circle calc(1.5 * var(--bzs-glass-radius)) at var(--bzs-light-x) var(--bzs-light-y),
+            var(--bzs-reflection), transparent 76%);
     }
 }
 
 .bzs-navigation-drawer__content {
+    --bzs-drawer-scroll-thumb: color-mix(in srgb, var(--bzs-text-muted) 38%, transparent);
     min-inline-size: 0;
     min-block-size: 0;
     overflow: auto;
-    scrollbar-color:
-        color-mix(in srgb, var(--bzs-text-muted) 52%, var(--bzs-surface-raised) 48%)
-        transparent;
+    overscroll-behavior-block: contain;
+    scrollbar-color: var(--bzs-drawer-scroll-thumb) transparent;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
 }
 
+.bzs-navigation-drawer--start[data-bzs-navigation-drawer-resizable="true"] .bzs-navigation-drawer__content {
+    margin-inline-end: var(--bzs-navigation-drawer-resize-width);
+}
+
+.bzs-navigation-drawer--end[data-bzs-navigation-drawer-resizable="true"] .bzs-navigation-drawer__content {
+    margin-inline-start: var(--bzs-navigation-drawer-resize-width);
+}
+
 .bzs-navigation-drawer__content::-webkit-scrollbar {
-    inline-size: 0.625rem;
-    block-size: 0.625rem;
+    width: 0.5rem;
+    height: 0.5rem;
 }
 
 .bzs-navigation-drawer__content::-webkit-scrollbar-track {
@@ -70,10 +93,9 @@
 }
 
 .bzs-navigation-drawer__content::-webkit-scrollbar-thumb {
-    border: 0;
-    border-radius: var(--bzs-radius-control);
-    background: color-mix(in srgb, var(--bzs-text-muted) 32%, var(--bzs-surface-raised) 68%);
-    box-shadow: var(--bzs-shadow-raised);
+    border: 1px solid transparent;
+    border-radius: var(--bzs-radius-pill);
+    background: var(--bzs-drawer-scroll-thumb) padding-box;
 }
 
 .bzs-navigation-drawer__content::-webkit-scrollbar-thumb:hover {
@@ -84,7 +106,7 @@
     position: absolute;
     z-index: 2;
     inset-block: 0;
-    inline-size: 0.75rem;
+    inline-size: var(--bzs-navigation-drawer-resize-width);
     border: 0;
     outline: none;
     background: transparent;
@@ -121,30 +143,35 @@
 .bzs-navigation-drawer__resize-handle:focus-visible::before,
 .bzs-navigation-drawer[data-bzs-resizing="true"] .bzs-navigation-drawer__resize-handle::before {
     background: color-mix(in srgb, var(--bzs-primary) 44%, var(--bzs-surface-raised) 56%);
-    box-shadow: var(--bzs-shadow-raised), var(--bzs-shadow-focus);
 }
 
 .bzs-navigation-drawer__resize-handle:focus-visible::before {
-    outline: 0.125rem solid var(--bzs-focus-ring);
-    outline-offset: 1px;
+    outline: var(--bzs-focus-outline);
+    outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
+}
+
+.bzs-navigation-drawer--start .bzs-navigation-drawer__panel,
+.bzs-navigation-drawer--end:dir(rtl) .bzs-navigation-drawer__panel {
+    --bzs-drawer-panel-shadow: var(--bzs-navigation-drawer-shadow-positive, var(--bzs-shadow-modal));
+}
+
+.bzs-navigation-drawer--end .bzs-navigation-drawer__panel,
+.bzs-navigation-drawer--start:dir(rtl) .bzs-navigation-drawer__panel {
+    --bzs-drawer-panel-shadow: var(--bzs-navigation-drawer-shadow-negative, var(--bzs-shadow-modal));
+}
+
+.bzs-navigation-drawer__panel[data-bzs-glass-layer]:focus-visible {
+    outline: var(--bzs-focus-outline);
+    box-shadow: var(--bzs-focus-light), var(--bzs-drawer-panel-shadow);
 }
 
 .bzs-navigation-drawer--start .bzs-navigation-drawer__panel {
     inset-inline-start: 0;
-    box-shadow: var(--bzs-navigation-drawer-shadow-positive, var(--bzs-shadow-modal));
 }
 
 .bzs-navigation-drawer--end .bzs-navigation-drawer__panel {
     inset-inline-end: 0;
-    box-shadow: var(--bzs-navigation-drawer-shadow-negative, var(--bzs-shadow-modal));
-}
-
-.bzs-navigation-drawer--start:dir(rtl) .bzs-navigation-drawer__panel {
-    box-shadow: var(--bzs-navigation-drawer-shadow-negative, var(--bzs-shadow-modal));
-}
-
-.bzs-navigation-drawer--end:dir(rtl) .bzs-navigation-drawer__panel {
-    box-shadow: var(--bzs-navigation-drawer-shadow-positive, var(--bzs-shadow-modal));
 }
 
 .bzs-navigation-drawer--temporary.bzs-navigation-drawer--start .bzs-navigation-drawer__panel {
@@ -214,6 +241,13 @@
         color: CanvasText;
     }
 
+    .bzs-navigation-drawer__panel[data-bzs-glass-layer]:focus-visible,
+    .bzs-navigation-drawer__resize-handle:focus-visible::before {
+        outline: 2px solid Highlight;
+        outline-offset: -1px;
+        box-shadow: none;
+    }
+
     .bzs-navigation-drawer__content {
         scrollbar-color: CanvasText Canvas;
     }
@@ -230,7 +264,8 @@
 
     .bzs-navigation-drawer__resize-handle::before,
     .bzs-navigation-drawer__resize-handle:hover::before,
-    .bzs-navigation-drawer__resize-handle:focus-visible::before {
+    .bzs-navigation-drawer__resize-handle:focus-visible::before,
+    .bzs-navigation-drawer[data-bzs-resizing="true"] .bzs-navigation-drawer__resize-handle::before {
         background: CanvasText;
         box-shadow: none;
     }

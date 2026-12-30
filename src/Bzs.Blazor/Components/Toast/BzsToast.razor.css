@@ -11,7 +11,7 @@
     border-radius: var(--bzs-radius-floating);
     padding: var(--bzs-panel-padding);
     background-color: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-floating);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-floating);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);

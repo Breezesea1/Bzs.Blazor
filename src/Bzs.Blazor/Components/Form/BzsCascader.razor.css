@@ -25,7 +25,7 @@
 }
 
 /* Draw the chevron inside the native target, even for a custom width.
-   The last two layers keep the shared field lighting at full size. */
+   The last layer keeps the shared field light at full size. */
 select.bzs-cascader__select {
     --bzs-cascader-end: calc(var(--bzs-control-padding-inline) + .25rem);
     appearance: none;
@@ -36,15 +36,15 @@ select.bzs-cascader__select {
         var(--bzs-field-reflections, none);
     background-position:
         right calc(var(--bzs-cascader-end) + .375rem) center,
-        right var(--bzs-cascader-end) center, center, center;
+        right var(--bzs-cascader-end) center, center;
     background-repeat: no-repeat;
-    background-size: .375rem .375rem, .375rem .375rem, 100% 100%, 100% 100%;
+    background-size: .375rem .375rem, .375rem .375rem, 100% 100%;
 }
 
 select.bzs-cascader__select:dir(rtl) {
     background-position:
         left var(--bzs-cascader-end) center,
-        left calc(var(--bzs-cascader-end) + .375rem) center, center, center;
+        left calc(var(--bzs-cascader-end) + .375rem) center, center;
 }
 
 @media (forced-colors: active) {

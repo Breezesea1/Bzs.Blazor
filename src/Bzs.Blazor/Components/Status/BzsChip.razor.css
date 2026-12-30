@@ -1,5 +1,5 @@
 .bzs-chip {
-    --bzs-action-opacity: 78%;
+    --bzs-action-opacity: var(--bzs-control-opacity);
     display: inline-flex;
     box-sizing: border-box;
     align-items: stretch;
@@ -9,7 +9,7 @@
     border: 0;
     border-radius: var(--bzs-radius-control);
     background-color: color-mix(in srgb, var(--bzs-surface-raised) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size-small);
@@ -22,7 +22,11 @@
 
 .bzs-chip[data-bzs-chip-selected="true"] {
     --bzs-action-opacity: 94%;
+    --bzs-reflection: white;
+    --bzs-reflection-strength: 14%;
+    --bzs-chip-focus: var(--bzs-focus-on-accent);
     background-color: color-mix(in srgb, var(--bzs-primary) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-on-primary);
 }
 
@@ -81,9 +85,9 @@
 
 .bzs-chip__select:focus-visible,
 .bzs-chip__remove:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: -2px;
-    box-shadow: var(--bzs-shadow-focus);
+    box-shadow: var(--bzs-chip-focus, var(--bzs-focus-light));
 }
 
 .bzs-chip__content {

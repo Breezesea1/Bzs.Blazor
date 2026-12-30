@@ -4,14 +4,14 @@
                      Description="@Text("在两个按钮之间移动指针，试试不同的材质与动效。", "Move between the actions, then compare materials and motion.")">
     <div class="material-controls">
         <label>@Text("材质", "Material")
-            <select @bind="_treatment">
+            <select class="bzs-input" data-bzs-light="field" @bind="_treatment">
                 <option value="advanced">@Text("高级玻璃", "Advanced")</option>
                 <option value="basic">@Text("基础玻璃", "Basic")</option>
                 <option value="solid">@Text("纯色", "Solid")</option>
             </select>
         </label>
         <label>@Text("动效", "Motion")
-            <select @bind="_motion">
+            <select class="bzs-input" data-bzs-light="field" @bind="_motion">
                 <option value="Smooth">@Text("平滑", "Smooth")</option>
                 <option value="Spring">@Text("弹性", "Spring")</option>
                 <option value="Off">@Text("关闭", "Off")</option>

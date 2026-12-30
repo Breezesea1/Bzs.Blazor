@@ -22,11 +22,11 @@
             <h1 id="landing-title">@DemoText.Landing.HeroTitle</h1>
             <p class="demo-landing-hero-summary">@DemoText.Landing.HeroSummary</p>
             <div class="demo-landing-cta-row">
-                <a class="demo-landing-cta demo-landing-cta--primary"
+                <a class="demo-landing-cta demo-landing-cta--primary" data-bzs-light="control" data-bzs-glass-control
                    href="@FragmentLink("landing-install")"
                    data-enhance-nav="false"
                    data-testid="landing-cta-install">@DemoText.Landing.InstallCta</a>
-                <a class="demo-landing-cta demo-landing-cta--secondary"
+                <a class="demo-landing-cta" data-bzs-light="control" data-bzs-glass-control
                    href="@FragmentLink("landing-component-groups")"
                    data-enhance-nav="false"
                    data-testid="landing-cta-groups">@DemoText.Landing.GroupsCta</a>
@@ -89,11 +89,8 @@
             <section class="demo-landing-strip-panel" aria-label="@DemoText.Landing.StripButtonsHeading">
                 <h3>@DemoText.Landing.StripButtonsHeading</h3>
                 <div class="demo-control-row">
-                    <BzsButton Variant="BzsButtonVariant.Primary">@DemoText.Landing.ButtonPrimary</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Secondary">@DemoText.Landing.ButtonSecondary</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Outline">@DemoText.Landing.ButtonOutline</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Ghost">@DemoText.Landing.ButtonGhost</BzsButton>
-                    <BzsButton Color="BzsColor.Error">@DemoText.Landing.ButtonDanger</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Primary">@DemoText.Landing.ButtonPrimary</BzsButton>
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary">@DemoText.Landing.ButtonSecondary</BzsButton>
                 </div>
             </section>
             <section class="demo-landing-strip-panel" aria-label="@DemoText.Landing.StripFormHeading">
@@ -115,11 +112,11 @@
             <section class="demo-landing-strip-panel" aria-label="@DemoText.Landing.StripOverlaysHeading">
                 <h3>@DemoText.Landing.StripOverlaysHeading</h3>
                 <div class="demo-control-row">
-                    <BzsButton Variant="BzsButtonVariant.Primary"
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Primary"
                                Disabled="@(!_isInteractive)"
                                Click="ShowToast"
                                data-testid="landing-show-toast">@DemoText.Landing.ShowToast</BzsButton>
-                    <BzsButton Variant="BzsButtonVariant.Secondary"
+                    <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary"
                                Disabled="@(!_isInteractive)"
                                Click="OpenDialog"
                                data-testid="landing-open-dialog">@DemoText.Landing.OpenDialog</BzsButton>
@@ -136,14 +133,14 @@
             <div class="demo-landing-cta-row" data-testid="landing-guides">
                 @foreach (var guide in DemoCatalogDestinations.Guides)
                 {
-                    <a class="demo-landing-cta demo-landing-cta--secondary" href="@Links.To(guide)">@DemoCatalogChrome.GetName(guide)</a>
+                    <a class="demo-landing-cta" data-bzs-light="control" data-bzs-glass-control href="@Links.To(guide)">@DemoCatalogChrome.GetName(guide)</a>
                 }
             </div>
         </header>
         <div class="demo-landing-install-card">
             <pre class="demo-landing-snippet" tabindex="0" data-testid="landing-install-snippet"><code>@InstallSnippet</code></pre>
             <div class="demo-landing-install-actions">
-                <BzsButton Variant="BzsButtonVariant.Secondary"
+                <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Secondary"
                            Size="BzsSize.Small"
                            Disabled="@(!_isInteractive)"
                            Click="CopyInstallAsync"
@@ -259,7 +256,7 @@
         <p>@DemoText.Landing.DialogBody</p>
     </ChildContent>
     <FooterContent>
-        <BzsButton Variant="BzsButtonVariant.Primary"
+        <BzsButton Shape="BzsShape.Pill" Variant="BzsButtonVariant.Primary"
                    Size="BzsSize.Small"
                    Click="CloseDialog"
                    data-testid="landing-dialog-close">@DemoText.Landing.DialogClose</BzsButton>

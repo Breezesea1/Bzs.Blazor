@@ -17,29 +17,6 @@
     min-inline-size: 0;
 }
 
-.bzs-interactive-controls select {
-    min-inline-size: 0;
-    min-block-size: var(--bzs-control-height);
-    padding-inline: .5rem;
-    border: 1px solid var(--bzs-field-edge);
-    box-shadow: var(--bzs-shadow-inset);
-    border-radius: var(--bzs-radius-control);
-    background: var(--bzs-surface-raised);
-    color: var(--bzs-text);
-    font: inherit;
-}
-
-.bzs-interactive-controls input {
-    max-inline-size: 100%;
-    accent-color: var(--bzs-primary);
-}
-
-.bzs-interactive-controls .bzs-interactive-toggle {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-}
-
 .bzs-interactive-stage {
     display: grid;
     gap: 1rem;
@@ -65,8 +42,8 @@
     cursor: pointer;
 }
 
-.bzs-interactive-controls :is(select, input):focus-visible,
 .bzs-interactive-source :is(a, summary):focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
 }

@@ -53,11 +53,9 @@ internal sealed class DemoReleaseAnnouncementInterop(IJSRuntime js) : IAsyncDisp
             var module = await _moduleTask;
             await module.DisposeAsync();
         }
-        catch (JSException)
+        catch (Exception error) when (error is JSDisconnectedException or JSException or InvalidOperationException)
         {
-        }
-        catch (InvalidOperationException)
-        {
+            // The browser can leave the page before the announcement module is released.
         }
     }
 }

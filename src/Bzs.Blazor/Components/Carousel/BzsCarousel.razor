@@ -5,12 +5,12 @@
 <section @ref="_root" @attributes="RootAttributes">
     <div class="bzs-carousel__controls" data-bzs-carousel-controls>
         <button type="button" class="bzs-carousel__control" aria-label="@PreviousLabel" aria-disabled="@Aria(!CanBrowse)"
-                data-bzs-glass-control="" data-bzs-carousel-go="previous" @onclick="() => MoveAsync(-1)">
+                data-bzs-light="control" data-bzs-glass-control="" data-bzs-carousel-go="previous" @onclick="() => MoveAsync(-1)">
             <BzsIcon Icon="BzsIcons.ChevronLeft" />
         </button>
         <p class="bzs-carousel__position" role="status" aria-atomic="true">@PositionLabel</p>
         <button type="button" class="bzs-carousel__control" aria-label="@NextLabel" aria-disabled="@Aria(!CanBrowse)"
-                data-bzs-glass-control="" data-bzs-carousel-go="next" @onclick="() => MoveAsync(1)">
+                data-bzs-light="control" data-bzs-glass-control="" data-bzs-carousel-go="next" @onclick="() => MoveAsync(1)">
             <BzsIcon Icon="BzsIcons.ChevronRight" />
         </button>
         <button type="button" hidden data-bzs-carousel-go="first" @onclick="() => SelectAsync(0)"></button>

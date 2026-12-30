@@ -12,8 +12,8 @@
         content: "";
         position: absolute;
         inset: 2px;
-        border: 2px solid var(--bzs-primary);
         border-radius: inherit;
+        box-shadow: inset 1px 1px 0 color-mix(in srgb, var(--bzs-primary) 40%, transparent);
         transform: translate(var(--bzs-dock-attract-x, 0px), var(--bzs-dock-attract-y, 0px));
         pointer-events: none;
     }

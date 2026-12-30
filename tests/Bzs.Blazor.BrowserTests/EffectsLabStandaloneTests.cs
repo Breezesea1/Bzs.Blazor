@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 
@@ -6,6 +7,30 @@ namespace Bzs.Blazor.BrowserTests;
 [Collection(StandaloneWebAssemblyCollection.Name)]
 public sealed class EffectsLabStandaloneTests(StandaloneWebAssemblyFixture server) : BrowserGatePageTest
 {
+    [Theory]
+    [InlineData("Gallery/BzsGallery")]
+    [InlineData("Navigation/BzsEffectDock")]
+    [InlineData("Navigation/BzsFluidMenu")]
+    [InlineData("Navigation/BzsPillNavigation")]
+    [InlineData("Transitions/BzsPageTransition")]
+    public async Task PrecompressedStylesMatchThePublishedStylesheet(string component)
+    {
+        using var client = new HttpClient { BaseAddress = new Uri(server.Urls.Root()) };
+        var path = $"_content/Bzs.Blazor.Effects/Components/{component}.razor.css";
+        var stylesheet = await client.GetByteArrayAsync(path);
+
+        foreach (var extension in new[] { ".gz", ".br" })
+        {
+            await using var encoded = await client.GetStreamAsync(path + extension);
+            await using Stream decoded = extension == ".gz"
+                ? new GZipStream(encoded, CompressionMode.Decompress)
+                : new BrotliStream(encoded, CompressionMode.Decompress);
+            using var content = new MemoryStream();
+            await decoded.CopyToAsync(content);
+            Assert.Equal(stylesheet, content.ToArray());
+        }
+    }
+
     [Fact]
     public async Task TheStandaloneHostKeepsItsBasePathAndChineseCopyThroughClientNavigation()
     {

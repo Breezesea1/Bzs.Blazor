@@ -12,7 +12,7 @@ internal static partial class ReferenceDirectory
             new("使用舒适密度", "Use comfortable density"),
             new("在应用根部统一主题。应用决定如何保存用户的偏好。", "Set an application theme at the root. The app decides how to persist preferences."),
             new("Density 控制间距和命中区域，Mode 选择配色。内置主题只需本地样式；运行时自定义主题须传入 CspNonce。", "Density controls spacing and target sizes. Mode selects the scheme. Built-in themes use local CSS. Supply CspNonce for a custom runtime theme."),
-            new("使用键盘试按预览中的按钮。切换密度时检查焦点环和可读性。", "Try the preview button from the keyboard. Check the focus ring and legibility at each density.")),
+            new("用键盘操作预览按钮，检查不同密度下的焦点提示和文字可读性。", "Try the preview button with the keyboard. Check the focus indicator and text legibility at each density.")),
         Entry<ThemeScopeExample>(typeof(BzsThemeScope), "theme-scope", "Theme", DemoCatalogDestinations.ThemeFoundation, "theme-provider",
             new("主题作用域", "Theme scope"),
             new("局部使用纯色", "Use a solid inner scope"),

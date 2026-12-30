@@ -2,7 +2,7 @@ bzs-halo {
     display: block;
     position: relative;
     border-radius: var(--bzs-halo-radius, var(--bzs-radius-container, 14px));
-    box-shadow: 0 0 14px color-mix(in srgb, var(--bzs-halo-color, var(--bzs-primary, #584be4)) 24%, transparent);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--bzs-halo-color, var(--bzs-primary, #1b5c79)) 24%, transparent);
 }
 
 @supports (mask-composite: exclude) {
@@ -15,7 +15,7 @@ bzs-halo {
         pointer-events: none;
         background: radial-gradient(
             9rem circle at var(--bzs-halo-x, 50%) var(--bzs-halo-y, 0%),
-            var(--bzs-halo-color, var(--bzs-primary, #584be4)), transparent);
+            var(--bzs-halo-color, var(--bzs-primary, #1b5c79)), transparent);
         mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         mask-composite: exclude;
     }
@@ -53,12 +53,12 @@ bzs-halo {
 
 .bzs-effect-decoration > [data-kind="Halo"] {
     box-shadow:
-        inset 0 0 12px color-mix(in srgb, var(--bzs-effect-color, var(--bzs-primary, #584be4)) 42%, transparent),
-        0 0 16px color-mix(in srgb, var(--bzs-effect-color, var(--bzs-primary, #584be4)) 34%, transparent);
+        inset 0 0 12px color-mix(in srgb, var(--bzs-effect-color, var(--bzs-primary, #1b5c79)) 42%, transparent),
+        0 0 16px color-mix(in srgb, var(--bzs-effect-color, var(--bzs-primary, #1b5c79)) 34%, transparent);
 }
 
 .bzs-effect-decoration > [data-kind="Morph"] {
-    border: 2px solid var(--bzs-effect-color, var(--bzs-primary, #584be4));
+    border: 2px solid var(--bzs-effect-color, var(--bzs-primary, #1b5c79));
 }
 
 @property --bzs-edge-angle {
@@ -68,7 +68,7 @@ bzs-halo {
 }
 
 .bzs-effect-decoration {
-    --bzs-edge-color: var(--bzs-effect-color, var(--bzs-primary, #584be4));
+    --bzs-edge-color: var(--bzs-effect-color, var(--bzs-primary, #1b5c79));
     --bzs-edge-accent: var(--bzs-effect-accent, #21a9cb);
     --bzs-edge-thickness: var(--bzs-effect-stroke-width, 2px);
 }
@@ -222,9 +222,9 @@ bzs-effect-text[data-treatment="Roll"] .bzs-effect-text-visual {
         color: transparent;
         background-image: linear-gradient(
             110deg,
-            var(--bzs-text, #1e2340) 10%,
-            var(--bzs-effect-text-accent, var(--bzs-primary, #584be4)) 50%,
-            var(--bzs-text, #1e2340) 90%);
+            var(--bzs-text, #1B242A) 10%,
+            var(--bzs-effect-text-accent, var(--bzs-primary, #1b5c79)) 50%,
+            var(--bzs-text, #1B242A) 90%);
         background-size: 240% 100%;
         background-clip: text;
     }

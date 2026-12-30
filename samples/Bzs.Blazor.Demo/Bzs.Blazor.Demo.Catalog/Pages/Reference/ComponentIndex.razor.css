@@ -24,9 +24,7 @@
     gap: .75rem 1rem;
     padding: clamp(.875rem, 2.5vw, 1.5rem);
     border-radius: var(--bzs-radius-container);
-    background:
-        radial-gradient(ellipse at 8% 100%, color-mix(in srgb, var(--bzs-primary) 12%, transparent), transparent 72%),
-        var(--bzs-surface-raised);
+    background: var(--bzs-control-fill);
     box-shadow: var(--bzs-shadow-elevated);
 }
 
@@ -45,18 +43,6 @@
     gap: .375rem;
     min-inline-size: 0;
     font-size: .875rem;
-}
-
-.bzs-reference-group-filter select {
-    inline-size: 100%;
-    min-block-size: var(--bzs-control-height, 2.25rem);
-    padding-block: .375rem;
-    padding-inline: .625rem;
-    border: 1px solid var(--bzs-field-edge);
-    border-radius: var(--bzs-radius-control);
-    font: inherit;
-    color: var(--bzs-text);
-    background: var(--bzs-field-fill);
 }
 
 .bzs-reference-find output {
@@ -117,10 +103,10 @@
     text-underline-offset: .2em;
 }
 
-.bzs-reference-list a:focus-visible,
-.bzs-reference-group-filter select:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+.bzs-reference-list a:focus-visible {
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-reference-list strong {
@@ -162,10 +148,6 @@
 }
 
 @media (forced-colors: active) {
-    .bzs-reference-group-filter select {
-        border-color: CanvasText;
-    }
-
     .bzs-reference-list a,
     .bzs-reference-list code {
         color: LinkText;

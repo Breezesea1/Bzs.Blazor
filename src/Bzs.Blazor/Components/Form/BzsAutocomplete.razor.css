@@ -36,8 +36,9 @@
 }
 
 .bzs-autocomplete__clear:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 1px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-autocomplete__clear ::deep .bzs-autocomplete__clear-icon {
@@ -56,10 +57,10 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     border: var(--bzs-border-width) solid var(--bzs-glass-edge);
-    border-radius: var(--bzs-radius-floating);
+    border-radius: calc(var(--bzs-radius-control) + .375rem);
     padding: 0.375rem;
     background-color: var(--bzs-surface-overlay);
-    box-shadow: var(--bzs-shadow-floating);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-floating);
     color: var(--bzs-text);
     font-family: var(--bzs-font-family);
     font-size: var(--bzs-font-size);
@@ -84,20 +85,28 @@
     cursor: pointer;
 }
 
-.bzs-autocomplete__option:hover,
-.bzs-autocomplete__option--active {
+.bzs-autocomplete__option:hover {
     background: var(--bzs-surface-inset);
 }
 
 .bzs-autocomplete__option--selected {
-    background: var(--bzs-primary);
-    color: var(--bzs-on-primary);
+    background: var(--bzs-control-fill);
+    color: var(--bzs-focus-ring);
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     font-weight: var(--bzs-font-weight-medium);
 }
 
-.bzs-autocomplete__option:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+.bzs-autocomplete__option--active {
+    outline: var(--bzs-focus-outline);
     outline-offset: -2px;
+    background: color-mix(in srgb, var(--bzs-primary) 12%, var(--bzs-surface));
+    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+}
+
+.bzs-autocomplete__option:focus-visible {
+    outline: var(--bzs-focus-outline);
+    outline-offset: -2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-autocomplete__option:disabled {
@@ -164,8 +173,9 @@
 }
 
 .bzs-autocomplete__retry:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 @media (forced-colors: active) {
@@ -180,11 +190,6 @@
     .bzs-autocomplete__option--selected {
         outline: 1px solid Highlight;
     }
-}
-
-.bzs-autocomplete__option--active {
-    outline: 2px solid var(--bzs-focus-ring);
-    outline-offset: -2px;
 }
 
 .bzs-autocomplete__option--selected .bzs-autocomplete__option-description { color: inherit; }

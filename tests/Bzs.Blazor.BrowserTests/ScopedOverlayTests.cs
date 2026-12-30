@@ -158,20 +158,15 @@ public sealed class ScopedOverlayTests(DemoServerFixture server) : BrowserGatePa
         var activeMonth = await month.GetAttributeAsync("aria-activedescendant");
         Assert.False(string.IsNullOrWhiteSpace(activeMonth));
 
-        var before = await ReadAppearanceAsync(periods);
+        var before = await AssertCalendarPlacementAsync();
         Assert.Equal("dark", before.Scheme);
-        Assert.Equal(await ReadAppearanceAsync(date), before);
-        Assert.Equal(await ReadAppearanceAsync(calendar), before);
-        await AssertCalendarPlacementAsync();
 
         await Expect(periods).ToHaveCSSAsync("color-scheme", "light");
         await Expect(calendar).ToHaveCSSAsync("backdrop-filter", new Regex(@"blur\("));
-        var after = await ReadAppearanceAsync(periods);
-        Assert.Equal(await ReadAppearanceAsync(date), after);
-        Assert.Equal(await ReadAppearanceAsync(calendar), after);
+        var after = await AssertCalendarPlacementAsync();
+        Assert.Equal("light", after.Scheme);
         Assert.NotEqual(before.Surface, after.Surface);
         Assert.NotEqual(before.ControlHeight, after.ControlHeight);
-        await AssertCalendarPlacementAsync();
         await Expect(month).ToHaveAttributeAsync("aria-activedescendant", activeMonth!);
         await Expect(month).ToBeFocusedAsync();
 
@@ -185,13 +180,17 @@ public sealed class ScopedOverlayTests(DemoServerFixture server) : BrowserGatePa
         Assert.Equal("0", before.Glass);
         Assert.Equal("1", after.Glass);
 
-        async Task AssertCalendarPlacementAsync()
+        async Task<Appearance> AssertCalendarPlacementAsync()
         {
             await Page.EvaluateAsync("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))");
-            var triggerBox = await date.BoundingBoxAsync();
-            var calendarBox = await calendar.BoundingBoxAsync();
-            Assert.NotNull(triggerBox);
-            Assert.NotNull(calendarBox);
+            // The scheduled density change can fall between two Playwright calls.
+            // Read all three appearances and both rectangles in the same frame.
+            var states = await ReadStatesAsync(date.Or(calendar).Or(periods));
+            var triggerBox = Assert.Single(states, state => state.Role == "combobox");
+            var calendarBox = Assert.Single(states, state => state.Role == "dialog");
+            var menu = Assert.Single(states, state => state.Role == "listbox");
+            Assert.Equal(menu.Appearance, triggerBox.Appearance);
+            Assert.Equal(menu.Appearance, calendarBox.Appearance);
             Assert.True(calendarBox.Width > triggerBox.Width, "The calendar must distinguish inline-start from inline-end.");
             Assert.InRange(triggerBox.Y - calendarBox.Y - calendarBox.Height, 2, 6);
             Assert.InRange(calendarBox.X, 0, viewportWidth - calendarBox.Width);
@@ -199,6 +198,7 @@ public sealed class ScopedOverlayTests(DemoServerFixture server) : BrowserGatePa
             var triggerStart = direction == "rtl" ? triggerBox.X + triggerBox.Width : triggerBox.X;
             var calendarStart = direction == "rtl" ? calendarBox.X + calendarBox.Width : calendarBox.X;
             Assert.InRange(Math.Abs(triggerStart - calendarStart), 0, 2);
+            return menu.Appearance;
         }
     }
 
@@ -226,22 +226,43 @@ public sealed class ScopedOverlayTests(DemoServerFixture server) : BrowserGatePa
         return example;
     }
 
-    private static async Task<Appearance> ReadAppearanceAsync(ILocator locator)
-    {
-        var values = await locator.EvaluateAsync<string[]>(
+    private static async Task<Appearance> ReadAppearanceAsync(ILocator locator) =>
+        Assert.Single(await ReadStatesAsync(locator)).Appearance;
+
+    private static Task<OverlayState[]> ReadStatesAsync(ILocator locator) =>
+        locator.EvaluateAllAsync<OverlayState[]>(
             """
-            element => {
+            elements => elements.map(element => {
                 const style = getComputedStyle(element);
-                return [
-                    style.colorScheme,
-                    style.getPropertyValue('--bzs-surface-overlay').trim(),
-                    style.getPropertyValue('--bzs-control-height').trim(),
-                    style.getPropertyValue('--bzs-glass-enabled').trim()
-                ];
-            }
+                const rect = element.getBoundingClientRect();
+                return {
+                    Role: element.getAttribute('role'),
+                    Appearance: {
+                        Scheme: style.colorScheme,
+                        Surface: style.getPropertyValue('--bzs-surface-overlay').trim(),
+                        ControlHeight: style.getPropertyValue('--bzs-control-height').trim(),
+                        Glass: style.getPropertyValue('--bzs-glass-enabled').trim()
+                    },
+                    X: rect.x, Y: rect.y, Width: rect.width, Height: rect.height
+                };
+            })
             """);
-        return new(values[0], values[1], values[2], values[3]);
+
+    private sealed class OverlayState
+    {
+        public string? Role { get; init; }
+        public required Appearance Appearance { get; init; }
+        public double X { get; init; }
+        public double Y { get; init; }
+        public double Width { get; init; }
+        public double Height { get; init; }
     }
 
-    private sealed record Appearance(string Scheme, string Surface, string ControlHeight, string Glass);
+    private sealed record Appearance
+    {
+        public required string Scheme { get; init; }
+        public required string Surface { get; init; }
+        public required string ControlHeight { get; init; }
+        public required string Glass { get; init; }
+    }
 }

@@ -56,8 +56,9 @@
 }
 
 .bzs-file-upload ::deep .bzs-file-upload__input:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-file-upload ::deep .bzs-file-upload__input:hover:not(:disabled)::file-selector-button {
@@ -139,8 +140,9 @@
 
 .bzs-file-upload__remove:focus-visible,
 .bzs-file-upload__clear:focus-visible {
-    outline: 2px solid var(--bzs-focus-ring);
+    outline: var(--bzs-focus-outline);
     outline-offset: 2px;
+    box-shadow: var(--bzs-focus-light);
 }
 
 .bzs-file-upload__remove ::deep .bzs-icon {

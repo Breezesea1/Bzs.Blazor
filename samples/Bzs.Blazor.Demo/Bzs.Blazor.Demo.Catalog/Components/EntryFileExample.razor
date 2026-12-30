@@ -1,20 +1,20 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Components.Forms
 
-<DemoShowcaseSection HeadingId="file-entry-title"
+<DemoShowcaseSection Class="demo-form-section" HeadingId="file-entry-title"
                      Heading="@Copy("File selection", "文件选择")"
                      Description="@Copy("Select up to two text files, each no larger than 1 KB, and check that the accepted files can be read.", "最多选择两个文本文件，每个文件不超过 1 KB，然后检查能否读取所选文件。")">
-    <BzsCheckbox Label="@Copy("Disable attachment picker", "禁用附件选择器")" @bind-Value="_disabled" />
-    <EditForm Model="@_model" FormName="demo-attachments" OnValidSubmit="ReadFilesAsync" OnInvalidSubmit="ReportInvalid">
+    <BzsCheckbox Size="BzsSize.Small" Label="@Copy("Disable attachment picker", "禁用附件选择器")" @bind-Value="_disabled" />
+    <EditForm class="demo-form-example" Model="@_model" FormName="demo-attachments" OnValidSubmit="ReadFilesAsync" OnInvalidSubmit="ReportInvalid">
         <BzsDropZone>
-            <BzsFileUpload Id="entry-attachments"
+            <BzsFileUpload Shape="BzsShape.Pill" Id="entry-attachments"
                            Label="@Copy("Attachments", "附件")"
                            Description="@Copy("Plain text files (.txt)", "纯文本文件（.txt）")"
                            @bind-Value="_model.Files" Multiple="true" Required="true"
                            Accept=".txt" MaximumFileCount="2" MaximumFileSize="1024" Disabled="@_disabled"
                            SelectionChanged="ReportSelection" FileRemoved="ReportRemoval" Cleared="ReportClear" />
         </BzsDropZone>
-        <BzsButton Type="BzsButtonType.Submit">@Copy("Check attachments", "检查附件")</BzsButton>
+        <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Check attachments", "检查附件")</BzsButton>
         <p role="status" data-testid="entry-file-status">@_status</p>
     </EditForm>
 </DemoShowcaseSection>

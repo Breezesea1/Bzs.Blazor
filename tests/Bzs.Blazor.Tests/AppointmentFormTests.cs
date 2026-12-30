@@ -42,7 +42,7 @@ public sealed class AppointmentFormTests
             Assert.Contains(scheduled.ToString("g", CultureInfo.CurrentCulture), result);
             Assert.Contains("3/12/2027", result);
             Assert.Contains("3/20/2027", result);
-            Assert.Contains("#584BE4", result);
+            Assert.Contains("#1B5C79", result);
             Assert.Contains("3 of 5", result);
             Assert.Contains("ME-42", result);
 

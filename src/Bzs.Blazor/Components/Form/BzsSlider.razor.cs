@@ -23,7 +23,7 @@ public sealed partial class BzsSlider : BzsInputBase<decimal>
     {
         get
         {
-            var attributes = new Dictionary<string, object>(BuildInputAttributes("bzs-slider__input", "range", supportsReadOnly: false),
+            var attributes = new Dictionary<string, object>(BuildInputAttributes("bzs-range-input bzs-slider__input", "range", supportsReadOnly: false),
                 StringComparer.OrdinalIgnoreCase);
             attributes.Remove("required");
             attributes.Remove("aria-required");

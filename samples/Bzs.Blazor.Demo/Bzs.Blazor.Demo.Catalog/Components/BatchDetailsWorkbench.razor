@@ -59,7 +59,7 @@
             <BzsDataGridColumn TItem="Stock" Key="name" Title="@T("库位", "Location")" ValueSelector="static row => row.Name" />
             <BzsDataGridColumn TItem="Stock" Key="units" Title="@T("数量", "Units")" ValueSelector="static row => row.Units">
                 <EditorTemplate Context="editor">
-                    <input id="@editor.InputId" class="bzs-batch-details-editor"
+                    <input id="@editor.InputId" class="bzs-input" data-bzs-light="field"
                            type="text" inputmode="numeric" disabled="@editor.Busy"
                            @bind:get="@(Convert.ToString(editor.Value, CultureInfo.CurrentCulture))"
                            @bind:set="value => UpdateUnitsAsync(editor, value)" @bind:event="oninput"

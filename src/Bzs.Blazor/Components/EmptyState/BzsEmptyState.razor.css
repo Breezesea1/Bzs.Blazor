@@ -5,7 +5,7 @@
     gap: 0.75rem;
     inline-size: 100%;
     min-inline-size: 0;
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
     border-radius: var(--bzs-radius-container);
     padding: clamp(1.25rem, 5%, 2.5rem);
     background-color: var(--bzs-surface);
@@ -22,7 +22,7 @@
     block-size: 2.5rem;
     border-radius: var(--bzs-radius-control);
     background: var(--bzs-control-fill);
-    box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
+    box-shadow: var(--bzs-glass-rim), inset 0 0 0 var(--bzs-border-width) var(--bzs-glass-edge), var(--bzs-shadow-raised);
     color: var(--bzs-primary);
 }
 

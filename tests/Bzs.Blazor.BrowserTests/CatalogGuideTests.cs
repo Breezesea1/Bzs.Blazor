@@ -102,7 +102,7 @@ public abstract class GuideJourneys : BrowserGatePageTest
         await Expect(sample).ToHaveCountAsync(5);
         await Expect(sample.Nth(2)).ToHaveCSSAsync("min-height", "36px");
         await theme.SelectOptionAsync("Dark");
-        await Expect(sample.Nth(2)).ToHaveCSSAsync("background-color", "rgb(169, 162, 255)");
+        await Expect(sample.Nth(2)).ToHaveCSSAsync("background-color", "rgb(152, 206, 228)");
         var density = Page.GetByRole(AriaRole.Combobox, new() { Name = zh ? "示例密度" : "Example density" });
         await density.SelectOptionAsync("Comfortable");
         await Expect(sample.Nth(2)).ToHaveCSSAsync("min-height", "44px");

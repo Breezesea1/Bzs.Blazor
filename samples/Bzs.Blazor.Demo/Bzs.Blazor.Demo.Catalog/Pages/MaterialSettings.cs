@@ -15,8 +15,8 @@ internal sealed record MaterialSettings
     public bool Detailed { get; init; } = true;
     // Existing v1 documents without this property keep their calibration pattern.
     public bool Ribbon { get; init; }
-    public string LightBrand { get; init; } = "#584BE4";
-    public string DarkBrand { get; init; } = "#A9A2FF";
+    public string LightBrand { get; init; } = BzsThemes.Light.Primary;
+    public string DarkBrand { get; init; } = BzsThemes.Dark.Primary;
     public int CornerRadius { get; init; } = 10;
     public int BodySize { get; init; } = 14;
     public int Spacing { get; init; } = 4;

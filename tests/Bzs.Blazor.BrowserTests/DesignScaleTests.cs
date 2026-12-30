@@ -66,7 +66,7 @@ public sealed class DesignScaleTests(DemoServerFixture server, ITestOutputHelper
         await CheckContrastAsync(panel.GetByTestId("glass-label"));
         var action = panel.GetByRole(AriaRole.Button);
         await action.HoverAsync();
-        await Expect(action).ToHaveCSSAsync("background-color", dark ? "rgb(169, 162, 255)" : "rgb(88, 75, 228)");
+        await Expect(action).ToHaveCSSAsync("background-color", dark ? "rgb(152, 206, 228)" : "rgb(27, 92, 121)");
         await CheckContrastAsync(action);
     }
 
@@ -203,8 +203,7 @@ public sealed class DesignScaleTests(DemoServerFixture server, ITestOutputHelper
         await CheckEdgeAsync(action);
         await text.FillAsync("Unsaved text");
         await text.PressAsync("Tab");
-        await Expect(action).ToBeFocusedAsync();
-        await Expect(action).ToHaveCSSAsync("outline-style", "solid");
+        await ControlContrast.AssertFocusAsync(action);
         await action.PressAsync("Enter");
         await Expect(text).ToHaveValueAsync("Orion");
         await withdraw.ClickAsync();
@@ -232,7 +231,7 @@ public sealed class DesignScaleTests(DemoServerFixture server, ITestOutputHelper
         await name.FillAsync("Ada");
         await name.PressAsync("Tab");
         await Expect(name).Not.ToBeFocusedAsync();
-        await CheckEdgeAsync(name);
+        await ControlContrast.AssertCornerAsync(name, topLeft: dark);
     }
 
     [Theory]
@@ -256,7 +255,7 @@ public sealed class DesignScaleTests(DemoServerFixture server, ITestOutputHelper
         var modal = Page.GetByRole(AriaRole.Dialog, new() { Name = "Draft content" });
         await Expect(modal).ToBeVisibleAsync();
         await Expect(modal).ToHaveCSSAsync("backdrop-filter", "none");
-        await CheckEdgeAsync(modal);
+        await ControlContrast.AssertCornerAsync(modal, topLeft: dark);
         await modal.PressAsync("Escape");
         await Expect(modal).ToHaveCountAsync(0);
     }
