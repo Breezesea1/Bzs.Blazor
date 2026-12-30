@@ -6,34 +6,24 @@ the controls, form integration, DataGrid, theme scopes and glass surfaces.
 Bzs.Blazor.Effects adds optional animation and graphics. Neither package
 references the demo applications or requires a client-side Node build.
 
-**Preview 0.10.0-preview.1** introduces breaking changes since 0.7.0.
+**0.10.0** introduces breaking changes since 0.7.0.
 Start with the [bilingual upgrade guide](docs/migration/upgrade.md) for
 appearance, persisted settings and the independent grid query, selection and
-layout. The [preview notes](docs/releases/0.10.0-preview.1.md) describe the
+layout. The [release notes](docs/releases/0.10.0.md) describe the
 release and verification scope.
 
 ## Install and register
 
-Install the core preview from NuGet.org in each consuming host or client.
+Install the core package from NuGet.org in each consuming host or client.
 
 ```sh
-dotnet add package Bzs.Blazor --version 0.10.0-preview.1
+dotnet add package Bzs.Blazor --version 0.10.0
 ```
 
-For optional creative effects, build the matching Effects package from this
-checkout and add the local feed to your consuming project.
+For optional creative effects, install the matching `Bzs.Blazor.Effects` package.
 
-```powershell
-$feed = Join-Path (Get-Location) "artifacts/local-feed"
-dotnet pack src/Bzs.Blazor.Effects -c Release -o $feed
-```
-
-In the consuming project's directory, use the absolute feed path from the
-previous step.
-
-```powershell
-dotnet add package Bzs.Blazor.Effects --version 0.10.0-preview.1 --no-restore
-dotnet restore "-p:RestoreAdditionalProjectSources=$feed"
+```sh
+dotnet add package Bzs.Blazor.Effects --version 0.10.0
 ```
 
 Use `@using Bzs.Blazor` for core controls and `@using Bzs.Blazor.Effects`
@@ -114,10 +104,9 @@ in `0.x` development, where documented breaking changes remain possible.
 
 ## Publishing
 
-The existing GitHub Actions publication workflow handles the core package and
-symbols through the protected `nuget-production` environment. The local gate
-verifies both packages. A coordinated publication of the optional package
-requires a separate release decision and a corresponding workflow update.
+The GitHub Actions publication workflow (`publish-nuget.yml`) publishes both
+`Bzs.Blazor` and `Bzs.Blazor.Effects` packages and symbols through the
+protected `nuget-production` environment after the release gate passes.
 
 Publication uses NuGet.org Trusted Publishing. Configure a GitHub policy for
 `Breezesea1/Bzs.Blazor`, workflow `publish-nuget.yml`, and environment

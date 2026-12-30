@@ -25,6 +25,47 @@ internal static class DemoReleaseCatalog
     public static IReadOnlyList<DemoReleaseEntry> All { get; } =
     [
         new(
+            "v0.10.0",
+            "0.10.0",
+            new DateTimeOffset(2026, 12, 30, 0, 0, 0, TimeSpan.Zero),
+            new DemoLocalizedText("Stable release", "正式版"),
+            new DemoLocalizedText(
+                "Layered glass, unified Mica surfaces, and Effects",
+                "分层玻璃、统一 Mica 表面与可选特效包"),
+            new DemoLocalizedText(
+                "Install Bzs.Blazor 0.10.0 and optional Bzs.Blazor.Effects 0.10.0 from NuGet.org with unified Mica glass surfaces, interaction light, 2px focus rings, scoped appearance, and independent DataGrid controls.",
+                "从 NuGet.org 安装 Bzs.Blazor 0.10.0 及可选的 Bzs.Blazor.Effects 0.10.0，带来统一 Mica 玻璃表面、共享交互光、2px 焦点环、分区外观与独立的 DataGrid 状态控制。"),
+            [
+                new DemoLocalizedText(
+                    "Standardize 1px glass edges, recessed field focus states, interaction light, and 2px focus rings across components.",
+                    "全组件统一 1px 玻璃细边、内嵌输入框聚焦态、共享交互光与 2px 焦点环。"),
+                new DemoLocalizedText(
+                    "Compose appearance by region with BzsThemeScope while inheriting surrounding brand colours.",
+                    "通过 BzsThemeScope 按区域组合外观，保留从应用继承的品牌色。"),
+                new DemoLocalizedText(
+                    "Control DataGrid query, selection, and column layout independently with refreshed CI Linux visual baselines.",
+                    "独立控制表格查询、选择与列布局，并完成固定 CI Linux 视觉基线刷新。"),
+            ],
+            [
+                new DemoReleaseSection(
+                    new DemoLocalizedText("Packages", "包"),
+                    [
+                        new DemoLocalizedText(
+                            "Both Bzs.Blazor 0.10.0 and the optional Bzs.Blazor.Effects 0.10.0 package are published together with symbols on NuGet.org.",
+                            "核心包 Bzs.Blazor 0.10.0 与可选特效包 Bzs.Blazor.Effects 0.10.0 及其符号包均通过 NuGet.org 同步发布。"),
+                    ]),
+                new DemoReleaseSection(
+                    new DemoLocalizedText("Visual system & DataGrid", "视觉系统与数据表格"),
+                    [
+                        new DemoLocalizedText(
+                            "Fixes focus restoration and popover dismissal timing races verified across Chromium, Firefox, WebKit, Chrome, and Edge, and preserves drafts across equivalent comparers.",
+                            "修复 Chromium、Firefox、WebKit、Chrome 与 Edge 验证中的焦点恢复与弹窗关闭竞态，并在等价 comparer 下保留表格草稿。"),
+                    ]),
+            ],
+            new DemoLocalizedText(
+                "Contains breaking changes from 0.7.0 and 0.9.x. Review the migration guide and back up saved views before switching bindings.",
+                "相比 0.7.0 与 0.9.x 包含破坏性变更。切换绑定前请参阅迁移指南并备份已保存的视图。")),
+        new(
             "v0.10.0-preview.1",
             "0.10.0-preview.1",
             new DateTimeOffset(2026, 12, 29, 0, 0, 0, TimeSpan.Zero),

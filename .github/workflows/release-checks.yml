@@ -192,7 +192,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: artifacts/ci-release/
-      - name: Upload verified release package and symbols
+      - name: Upload verified release packages and symbols
         if: ${{ inputs.version != '' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -203,4 +203,6 @@ jobs:
           path: |
             artifacts/ci-release/packages/Bzs.Blazor.${{ inputs.version }}.nupkg
             artifacts/ci-release/packages/Bzs.Blazor.${{ inputs.version }}.snupkg
+            artifacts/ci-release/packages/Bzs.Blazor.Effects.${{ inputs.version }}.nupkg
+            artifacts/ci-release/packages/Bzs.Blazor.Effects.${{ inputs.version }}.snupkg
             artifacts/ci-release/verification-summary.md

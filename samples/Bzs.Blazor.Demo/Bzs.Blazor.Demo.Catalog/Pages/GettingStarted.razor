@@ -16,12 +16,12 @@
     {
         <DemoShowcaseSection Class="demo-panel" HeadingId="install-core" Heading="@T("安装核心包", "Install core")">
             <p><strong>@DemoReleaseCatalog.Latest.Version · @DemoReleaseCatalog.Latest.Status.Resolve(IsChinese)</strong></p>
-            <p>@T("在 .NET 10 Blazor 项目目录中，从 NuGet.org 安装核心预览版。", "From your .NET 10 Blazor project directory, install the core preview from NuGet.org.")</p>
+            <p>@T("在 .NET 10 Blazor 项目目录中，从 NuGet.org 安装核心包。", "From your .NET 10 Blazor project directory, install the core package from NuGet.org.")</p>
             <p>@T("普通控件、玻璃和光学背景都包含在核心包中。对于 Auto 或 WebAssembly 页面，请在需要引用组件的宿主项目和客户端项目中分别添加包。", "Core includes controls, glass and optical backgrounds. For Auto or WebAssembly pages, add the package in each host or client project that references the components.")</p>
             <DemoRazorSnippet Code="@GuideExamples.InstallCore" Language="CLI" />
         </DemoShowcaseSection>
         <DemoShowcaseSection Class="demo-panel" HeadingId="install-effects" Heading="@T("可选特效包", "Optional Effects package")">
-            <p>@T("安装核心包后，在本地构建同版本的特效包，将生成的 .nupkg 放入项目下的 packages 目录。特效组件按需加载本地资源。", "Build the matching Effects package locally and copy its .nupkg into the project's packages directory. Effect components load local resources on demand.")</p>
+            <p>@T("安装核心包后，可按需从 NuGet.org 安装同版本的特效包。特效组件按需加载本地资源。", "Install the matching optional Effects package from NuGet.org when needed. Effect components load local resources on demand.")</p>
             <DemoRazorSnippet Code="@GuideExamples.InstallEffects" Language="CLI" />
             <DemoRazorSnippet Code="@GuideExamples.Halo" />
             <a href="@Links.To(DemoCatalogDestinations.EffectsLab)">@DemoText.Chrome.EffectsLab</a>

@@ -58,6 +58,17 @@ jobs:
               throw "Tag version '$version' does not match Bzs.Blazor.csproj version '$projectVersion'."
           }
 
+          [xml]$effectsProject = Get-Content -Raw -LiteralPath src/Bzs.Blazor.Effects/Bzs.Blazor.Effects.csproj
+          $effectsVersionNodes = @($effectsProject.SelectNodes('/Project/PropertyGroup/Version'))
+          if ($effectsVersionNodes.Count -ne 1) {
+              throw "Bzs.Blazor.Effects.csproj must define exactly one Version property."
+          }
+
+          $effectsProjectVersion = $effectsVersionNodes[0].InnerText.Trim()
+          if ($effectsProjectVersion -cne $version) {
+              throw "Tag version '$version' does not match Bzs.Blazor.Effects.csproj version '$effectsProjectVersion'."
+          }
+
           $tagCommit = (git rev-list -n 1 "refs/tags/$($env:TAG_NAME)").Trim()
           if ([string]::IsNullOrWhiteSpace($tagCommit)) {
               throw "Tag '$env:TAG_NAME' does not resolve to a commit."
@@ -218,7 +229,7 @@ jobs:
         with:
           user: ${{ vars.NUGET_USERNAME }}
 
-      - name: Publish package and symbols
+      - name: Publish packages and symbols
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
@@ -226,15 +237,22 @@ jobs:
         run: |
           $package = "release-artifacts/packages/Bzs.Blazor.$($env:PACKAGE_VERSION).nupkg"
           $symbols = "release-artifacts/packages/Bzs.Blazor.$($env:PACKAGE_VERSION).snupkg"
-          if (-not (Test-Path -LiteralPath $package -PathType Leaf)) {
-              throw "Verified package was not downloaded at '$package'."
-          }
-          if (-not (Test-Path -LiteralPath $symbols -PathType Leaf)) {
-              throw "Verified symbols package was not downloaded at '$symbols'."
+          $effectsPackage = "release-artifacts/packages/Bzs.Blazor.Effects.$($env:PACKAGE_VERSION).nupkg"
+          $effectsSymbols = "release-artifacts/packages/Bzs.Blazor.Effects.$($env:PACKAGE_VERSION).snupkg"
+          foreach ($artifact in @($package, $symbols, $effectsPackage, $effectsSymbols)) {
+              if (-not (Test-Path -LiteralPath $artifact -PathType Leaf)) {
+                  throw "Verified artifact was not downloaded at '$artifact'."
+              }
           }
 
-          dotnet nuget push $package --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --no-symbols
-          if ($LASTEXITCODE -ne 0) { throw "NuGet package publication failed." }
+          dotnet nuget push $package --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --no-symbols --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { throw "NuGet core package publication failed." }
 
-          dotnet nuget push $symbols --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json
-          if ($LASTEXITCODE -ne 0) { throw "NuGet symbols publication failed." }
+          dotnet nuget push $symbols --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { throw "NuGet core symbols publication failed." }
+
+          dotnet nuget push $effectsPackage --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --no-symbols --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { throw "NuGet Effects package publication failed." }
+
+          dotnet nuget push $effectsSymbols --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+          if ($LASTEXITCODE -ne 0) { throw "NuGet Effects symbols publication failed." }

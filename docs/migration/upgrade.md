@@ -1,8 +1,8 @@
 # 从 0.7.0 升级 / Upgrade from 0.7.0
 
-本指南覆盖 0.7.0 到 0.10.0-preview.1 的迁移。先备份包引用、代码和应用自己的主题、查询、选中项及列配置。选择包后迁移外观和表格绑定，再将转换后的配置写入独立版本。确认视图可恢复后切换，回退时一起恢复旧包、调用代码和旧配置。 [本地演练](../../scripts/upgrade-consumer/README.md)
+本指南覆盖 0.7.0 到 0.10.0 的迁移。先备份包引用、代码和应用自己的主题、查询、选中项及列配置。选择包后迁移外观和表格绑定，再将转换后的配置写入独立版本。确认视图可恢复后切换，回退时一起恢复旧包、调用代码和旧配置。 [本地演练](../../scripts/upgrade-consumer/README.md)
 
-This guide covers the move from 0.7.0 to 0.10.0-preview.1. Back up your package references, code, and application-owned theme, query, selection and column settings. Choose your packages, migrate appearance and grid bindings, and write the converted settings under a new version. Switch after checking that the view restores. For rollback, restore the old packages, callers and saved settings together. [Local rehearsal](../../scripts/upgrade-consumer/README.md)
+This guide covers the move from 0.7.0 to 0.10.0. Back up your package references, code, and application-owned theme, query, selection and column settings. Choose your packages, migrate appearance and grid bindings, and write the converted settings under a new version. Switch after checking that the view restores. For rollback, restore the old packages, callers and saved settings together. [Local rehearsal](../../scripts/upgrade-consumer/README.md)
 
 ## 包和外观 / Packages and appearance
 
@@ -12,9 +12,9 @@ This guide covers the move from 0.7.0 to 0.10.0-preview.1. Back up your package 
 | 创意特效 / Creative Effects | 添加同版本 `Bzs.Blazor.Effects` 并导入 `Bzs.Blazor.Effects`。效果资源随包提供并按需加载。 | Add the matching `Bzs.Blazor.Effects` package and import `Bzs.Blazor.Effects`. Its effect assets ship locally and load on demand. |
 | 外观类型和旧主题 / Appearance types and the old theme | 按映射表转换尺寸、严重度、密度、危险操作、表面层级，以及颜色、形状、深度、字体记录和 CSS 覆盖。 | Translate sizes, severity, density, destructive actions, surface depth, theme colour, shape, depth and typography records, and CSS overrides using the appearance mappings. |
 
-每个渲染组件的 .NET 10 项目都要引用相应的包，包括使用 Interactive WebAssembly 或 Interactive Auto 的客户端项目。保留各交互宿主中的 `AddBzsBlazor()` 和核心本地样式 `/_content/Bzs.Blazor/bzs.blazor.css`，重新编译所有调用项目。使用本地演练来构建并安装此次预览包。 [安装](installation.md) · [外观变更与旧值映射](appearance.md) · [包拆分 ADR](../adr/0043-ship-creative-effects-as-an-optional-package.md)
+每个渲染组件的 .NET 10 项目都要引用相应的包，包括使用 Interactive WebAssembly 或 Interactive Auto 的客户端项目。保留各交互宿主中的 `AddBzsBlazor()` 和核心本地样式 `/_content/Bzs.Blazor/bzs.blazor.css`，重新编译所有调用项目。使用本地演练来构建并安装新版包。 [安装](installation.md) · [外观变更与旧值映射](appearance.md) · [包拆分 ADR](../adr/0043-ship-creative-effects-as-an-optional-package.md)
 
-Reference the appropriate packages in every .NET 10 project that renders the components, including a client project for Interactive WebAssembly or Interactive Auto. Keep `AddBzsBlazor()` in each interactive host and the core stylesheet at `/_content/Bzs.Blazor/bzs.blazor.css`, then rebuild each caller. Use the local rehearsal to build and install this preview. [Installation](installation.md) · [Appearance and saved values](appearance.md) · [Package split ADR](../adr/0043-ship-creative-effects-as-an-optional-package.md)
+Reference the appropriate packages in every .NET 10 project that renders the components, including a client project for Interactive WebAssembly or Interactive Auto. Keep `AddBzsBlazor()` in each interactive host and the core stylesheet at `/_content/Bzs.Blazor/bzs.blazor.css`, then rebuild each caller. Use the local rehearsal to build and install this release. [Installation](installation.md) · [Appearance and saved values](appearance.md) · [Package split ADR](../adr/0043-ship-creative-effects-as-an-optional-package.md)
 
 ## 表格绑定 / Grid bindings
 

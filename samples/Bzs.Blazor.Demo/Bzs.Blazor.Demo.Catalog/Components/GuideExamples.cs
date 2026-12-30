@@ -5,8 +5,7 @@ internal static class GuideExamples
     internal static string InstallCore =>
         $"dotnet add package Bzs.Blazor --version {DemoReleaseCatalog.Latest.Version}";
     internal static string InstallEffects =>
-        $"dotnet add package Bzs.Blazor.Effects --version {DemoReleaseCatalog.Latest.Version} --source ./packages --no-restore\n" +
-        "dotnet restore -p:RestoreAdditionalProjectSources=./packages";
+        $"dotnet add package Bzs.Blazor.Effects --version {DemoReleaseCatalog.Latest.Version}";
 
     internal const string Registration = "using Bzs.Blazor;\n\nbuilder.Services.AddBzsBlazor();";
     internal const string Styles = """

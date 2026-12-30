@@ -105,7 +105,7 @@ branded-browser and pinned visual jobs run alongside these Linux checks.
 - `-Stage Collect` checks the candidate identity, version, package hashes, test reports and
   framework measurements. It compares the full test list with all shard results, including
   skipped cases. Missing or repeated results fail the gate. The tag workflow uploads the
-  verified core package and symbols for publication only after collection succeeds.
+  verified core and Effects packages and symbols for publication only after collection succeeds.
 
 The `check-*` artifacts hold the per-job reports. The completed gate contains the packages
 and verification summary. When retrying after a new pack, rerun both consumers against

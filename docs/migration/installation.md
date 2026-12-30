@@ -4,19 +4,17 @@ Install `Bzs.Blazor` in each .NET 10 project that renders the core controls.
 For a Blazor Web App that supports Interactive WebAssembly or Interactive Auto,
 include the package in both the server host and the WebAssembly client.
 
-In each project directory, install the core preview from NuGet.org.
+In each project directory, install the core package from NuGet.org.
 
 ```sh
-dotnet add package Bzs.Blazor --version 0.10.0-preview.1
+dotnet add package Bzs.Blazor --version 0.10.0
 ```
 
-For optional Creative Effects, [build the matching package locally](../../README.md#install-and-register).
-Copy the Effects `.nupkg` to a `packages` directory under each project that
-uses effects, then run both commands in that project.
+For optional Creative Effects, install the matching `Bzs.Blazor.Effects`
+package from NuGet.org in each project that uses effects.
 
 ```sh
-dotnet add package Bzs.Blazor.Effects --version 0.10.0-preview.1 --source ./packages --no-restore
-dotnet restore -p:RestoreAdditionalProjectSources=./packages
+dotnet add package Bzs.Blazor.Effects --version 0.10.0
 ```
 
 Keep the `Bzs.Blazor` namespace in your Razor imports and call the existing
