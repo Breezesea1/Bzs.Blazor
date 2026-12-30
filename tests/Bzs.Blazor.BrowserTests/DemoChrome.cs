@@ -1,5 +1,5 @@
 using System.Globalization;
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 
 namespace Bzs.Blazor.BrowserTests;
 
@@ -21,9 +21,9 @@ internal static class DemoChrome
             BrandTagline = DemoText.Chrome.BrandTagline,
             CloseNavigation = DemoText.Chrome.CloseNavigation,
             OpenNavigation = DemoText.Chrome.OpenNavigation,
-            DemoUser = DemoText.Chrome.DemoUser,
-            DemoUserAvatarInitial = DemoText.Chrome.DemoUserAvatarInitial,
-            SignOutAccessibleName = DemoText.Chrome.SignOutAccessibleName,
+            CurrentReleaseAccessibleName = DemoText.Chrome.CurrentReleaseAccessibleName,
+            ProjectRepository = DemoText.Chrome.ProjectRepository,
+            LatestVersion = DemoReleaseCatalog.Latest.Version,
             ResizeNavigationDrawer = DemoText.Chrome.ResizeNavigationDrawer,
             ComponentWorkbench = DemoText.Chrome.ComponentWorkbench,
             AspireDemoHost = DemoText.Chrome.AspireDemoHost,
@@ -94,11 +94,11 @@ internal sealed class DemoChromeCopy
 
     public required string OpenNavigation { get; init; }
 
-    public required string DemoUser { get; init; }
+    public required string CurrentReleaseAccessibleName { get; init; }
 
-    public required string DemoUserAvatarInitial { get; init; }
+    public required string ProjectRepository { get; init; }
 
-    public required string SignOutAccessibleName { get; init; }
+    public required string LatestVersion { get; init; }
 
     public required string ResizeNavigationDrawer { get; init; }
 

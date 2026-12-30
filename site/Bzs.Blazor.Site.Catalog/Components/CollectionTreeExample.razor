@@ -1,0 +1,59 @@
+@using static Bzs.Blazor.Site.Client.CollectionDemoCopy
+
+<DemoShowcaseSection HeadingId="collection-tree-title" HeadingLevel="3"
+                     Heading="@Copy("Project destination", "项目目标")"
+                     Description="@Copy("Expand folders with Arrow Right, choose a file with Enter or cancel with Escape. Reopen the tree to return to the accepted file.", "按右方向键展开文件夹，按 Enter 选择文件，按 Escape 取消。重新打开树可返回已接受的文件。")">
+    <BzsThemeScope Mode="BzsThemeMode.Dark">
+        <BzsThemeScope Class="demo-form-scope" Density="BzsDensity.Compact" Material="BzsMaterial.Solid">
+            <EditForm Model="_project" FormName="collection-tree" OnValidSubmit="Submit" OnInvalidSubmit="Reject">
+                <BzsTreeSelect Id="collection-tree-field" Label="@Copy("Destination file", "目标文件")" Nodes="Files"
+                               Required="true" Value="@_project.FileId" ValueChanged="Propose"
+                               ValueExpression="() => _project.FileId" />
+                <div class="demo-form-actions">
+                    <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Copy("Keep accepted file", "保留已接受的文件")" @bind-Value="_hold" />
+                    <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Check file choice", "检查文件选择")</BzsButton>
+                </div>
+                <p role="status" data-testid="collection-tree-result">@_result</p>
+            </EditForm>
+        </BzsThemeScope>
+    </BzsThemeScope>
+</DemoShowcaseSection>
+
+@code {
+    private readonly Project _project = new();
+    private string? _result;
+    private bool _hold;
+
+    private static IReadOnlyList<BzsTreeNode> Files =>
+    [
+        new("studio", Copy("Studio", "工作室"),
+        [
+            new("review", Copy("Review", "审核"),
+            [
+                new("locked", Copy("Locked draft", "已锁定草稿"), Disabled: true),
+                new("notes", Copy("Notes", "笔记")),
+                new("brief", Copy("Brief", "简报")),
+            ]),
+        ]),
+        new("archive", Copy("Archive", "归档")),
+    ];
+
+    private void Propose(string? requested)
+    {
+        if (_hold)
+        {
+            _result = Copy("File change declined.", "文件变更未获接受。");
+            return;
+        }
+        _project.FileId = requested;
+        _result = null;
+    }
+
+    private void Submit() => _result = Copy($"Accepted file id · {_project.FileId}", $"已接受文件标识 · {_project.FileId}");
+    private void Reject() => _result = null;
+
+    private sealed class Project
+    {
+        public string? FileId { get; set; }
+    }
+}

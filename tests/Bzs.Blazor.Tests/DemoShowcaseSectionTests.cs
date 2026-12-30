@@ -1,7 +1,7 @@
 using System.Globalization;
 using Bunit;
-using Bzs.Blazor.Demo.Client;
-using Bzs.Blazor.Demo.Client.Components;
+using Bzs.Blazor.Site.Client;
+using Bzs.Blazor.Site.Client.Components;
 using Microsoft.AspNetCore.Components;
 
 namespace Bzs.Blazor.Tests;

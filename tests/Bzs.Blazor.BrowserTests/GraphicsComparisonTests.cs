@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client.Components;
+using Bzs.Blazor.Site.Client.Components;
 using Microsoft.Playwright;
 using Xunit.Abstractions;
 

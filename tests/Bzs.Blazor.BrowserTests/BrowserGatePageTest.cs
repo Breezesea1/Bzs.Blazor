@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit;
 
@@ -117,11 +117,11 @@ public abstract class BrowserGatePageTest : PageTest
             await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = link, Exact = true })).ToBeVisibleAsync();
         }
 
-        await Expect(navigation.GetByText(chrome.DemoUserAvatarInitial, new() { Exact = true })).ToBeVisibleAsync();
-        await Expect(navigation.GetByText(chrome.DemoUser, new() { Exact = true })).ToBeVisibleAsync();
+        await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = chrome.CurrentReleaseAccessibleName, Exact = true }))
+            .ToContainTextAsync($"v{chrome.LatestVersion}");
         await Expect(navigation.GetByRole(AriaRole.Separator, new() { Name = chrome.ResizeNavigationDrawer, Exact = true }))
             .ToBeVisibleAsync();
-        await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = chrome.SignOutAccessibleName, Exact = true }))
+        await Expect(navigation.GetByRole(AriaRole.Link, new() { Name = chrome.ProjectRepository, Exact = true }))
             .ToBeVisibleAsync();
         await Expect(Page.GetByText(chrome.ComponentWorkbench, new() { Exact = true })).ToBeVisibleAsync();
         await Expect(Page.GetByText(hostStatus, new() { Exact = true })).ToBeVisibleAsync();

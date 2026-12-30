@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.Playwright;
 
 namespace Bzs.Blazor.BrowserTests;

@@ -1,5 +1,5 @@
 {
   "appHost": {
-    "path": "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.AppHost/Bzs.Blazor.Demo.AppHost.csproj"
+    "path": "site/Bzs.Blazor.Site.AppHost/Bzs.Blazor.Site.AppHost.csproj"
   }
 }

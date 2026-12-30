@@ -1,8 +1,8 @@
 using System.Globalization;
 using Bzs.Blazor;
-using Bzs.Blazor.Demo.Client;
-using Bzs.Blazor.Demo.Client.Pages;
-using Bzs.Blazor.Demo.Client.Components;
+using Bzs.Blazor.Site.Client;
+using Bzs.Blazor.Site.Client.Pages;
+using Bzs.Blazor.Site.Client.Components;
 
 if (args.Length is < 1 or > 2 || (args.Length == 2 && args[1] != "--effects"))
 {

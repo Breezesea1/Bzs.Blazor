@@ -1,11 +1,10 @@
 <Solution>
-  <Folder Name="/samples/" />
-  <Folder Name="/samples/Bzs.Blazor.Demo/">
-    <Project Path="samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.AppHost/Bzs.Blazor.Demo.AppHost.csproj" />
-    <Project Path="samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Bzs.Blazor.Demo.Catalog.csproj" />
-    <Project Path="samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Client/Bzs.Blazor.Demo.Client.csproj" />
-    <Project Path="samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.WebAssembly/Bzs.Blazor.Demo.WebAssembly.csproj" />
-    <Project Path="samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo/Bzs.Blazor.Demo.csproj" />
+  <Folder Name="/site/">
+    <Project Path="site/Bzs.Blazor.Site.AppHost/Bzs.Blazor.Site.AppHost.csproj" />
+    <Project Path="site/Bzs.Blazor.Site.Catalog/Bzs.Blazor.Site.Catalog.csproj" />
+    <Project Path="site/Bzs.Blazor.Site.Client/Bzs.Blazor.Site.Client.csproj" />
+    <Project Path="site/Bzs.Blazor.Site.WebAssembly/Bzs.Blazor.Site.WebAssembly.csproj" />
+    <Project Path="site/Bzs.Blazor.Site/Bzs.Blazor.Site.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Bzs.Blazor.Effects/Bzs.Blazor.Effects.csproj" />

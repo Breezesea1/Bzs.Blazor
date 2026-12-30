@@ -1,0 +1,94 @@
+@namespace Bzs.Blazor.Site.Client.Components
+@using System.Globalization
+
+<DemoShowcaseSection HeadingId="record-display-title" Heading="@T("货运记录", "Shipment record")"
+                     Description="@T("查看同一货物的属性、重量和事件。", "Inspect the properties, weight and events of a shipment.")">
+    <div class="record-example">
+        <BzsDescriptions>
+            <BzsDescriptionItem Label="@T("货运编号", "Shipment ID")" Value="@_record.Id" />
+            <BzsDescriptionItem Label="@T("跟踪码", "Tracking code")" Value="@_record.TrackingCode" />
+            <BzsDescriptionItem Label="@T("目的地", "Destination")" Value="@_record.Destination" />
+        </BzsDescriptions>
+
+        <BzsStatistic Label="@T("货物重量", "Shipment weight")" Value="@_record.Weight"
+                      Format="N2" Unit="@T("千克", "kg")" />
+
+        <div>
+            <h3>@T("货运事件（从早到晚）", "Shipment events (oldest first)")</h3>
+            <BzsTimeline Items="@_record.Events.Select(CreateEntry).ToArray()" />
+        </div>
+
+        <div class="record-actions">
+            <BzsButton Disabled="@(!_interactive || _record != InTransit)" Click="() => _record = Weighed">
+                @T("应用称重更新", "Apply weighing update")
+            </BzsButton>
+            <BzsButton Disabled="@(!_interactive)" Variant="BzsButtonVariant.Secondary" Click="SwitchShipment">
+                @(_record == Pending ? T("查看运输中货物", "Show in-transit shipment") : T("查看待处理货物", "Show pending shipment"))
+            </BzsButton>
+        </div>
+
+        <details>
+            <summary>@T("查看 Razor 示例", "View Razor example")</summary>
+            <DemoRazorSnippet Code="@ExampleCode" />
+        </details>
+    </div>
+</DemoShowcaseSection>
+
+@code {
+    private static readonly DateTimeOffset OpenedAt = new(2026, 3, 7, 9, 0, 0, TimeSpan.Zero);
+    private static readonly Shipment InTransit = new(
+        "RX-204", "HUB-938601775122334455667788990011223344556677889900", "HUB-03", 1234.50m,
+        [new(OpenedAt.AddHours(1), "已装箱", "Packed"), new(OpenedAt, "货运记录已建立", "Shipment created")]);
+    private static readonly Shipment Weighed = InTransit with
+    {
+        Weight = 1250.75m,
+        Events = [new(OpenedAt.AddHours(2), "重量已确认", "Weight confirmed"), .. InTransit.Events],
+    };
+    private static readonly Shipment Pending = new("RX-205", null, null, null, []);
+
+    private Shipment _record = InTransit;
+    private bool _interactive;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (!firstRender) return;
+        _interactive = true;
+        StateHasChanged();
+    }
+
+    private static string T(string zh, string en) => DemoCulture.IsChinese(CultureInfo.CurrentUICulture.Name) ? zh : en;
+
+    private void SwitchShipment() => _record = _record == Pending ? InTransit : Pending;
+
+    private static BzsTimelineEntry CreateEntry(ShipmentEvent entry) => new(entry.When, T(entry.Chinese, entry.English));
+
+    private static string ExampleCode => $$"""
+        @using System
+        @using Bzs.Blazor
+
+        <BzsDescriptions>
+            <BzsDescriptionItem Label="{{T("货运编号", "Shipment ID")}}" Value="RX-204" />
+            <BzsDescriptionItem Label="{{T("目的地", "Destination")}}" />
+        </BzsDescriptions>
+        <BzsStatistic Label="{{T("货物重量", "Shipment weight")}}" Value="@weight" Format="N2" Unit="{{T("千克", "kg")}}" />
+        <BzsTimeline Items="@events" />
+        <BzsButton Click="Update">{{T("应用称重更新", "Apply weighing update")}}</BzsButton>
+
+        @code {
+            private static readonly DateTimeOffset CreatedAt = new(2026, 3, 7, 9, 0, 0, TimeSpan.Zero);
+            private static readonly BzsTimelineEntry Created = new(CreatedAt, "{{T("货运记录已建立", "Shipment created")}}");
+            private decimal weight = 1234.50m;
+            private BzsTimelineEntry[] events = [Created];
+
+            private void Update()
+            {
+                weight = 1250.75m;
+                events = [Created, new(CreatedAt.AddHours(2), "{{T("重量已确认", "Weight confirmed")}}")];
+            }
+        }
+        """;
+
+    private sealed record Shipment(string Id, string? TrackingCode, string? Destination, decimal? Weight, ShipmentEvent[] Events);
+
+    private sealed record ShipmentEvent(DateTimeOffset When, string Chinese, string English);
+}

@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using System.Diagnostics;
 using System.Net;
 
@@ -25,10 +25,9 @@ public sealed class DemoServerFixture : IAsyncLifetime
         var repositoryRoot = RepositoryLayout.Root;
         var projectPath = Path.Combine(
             repositoryRoot,
-            "samples",
-            "Bzs.Blazor.Demo",
-            "Bzs.Blazor.Demo",
-            "Bzs.Blazor.Demo.csproj");
+            "site",
+            "Bzs.Blazor.Site",
+            "Bzs.Blazor.Site.csproj");
         var listeningUrl = new TaskCompletionSource<string>(
             TaskCreationOptions.RunContinuationsAsynchronously);
 

@@ -1,7 +1,7 @@
 using System.Globalization;
 using Bunit;
-using Bzs.Blazor.Demo.Client;
-using Bzs.Blazor.Demo.Client.Pages;
+using Bzs.Blazor.Site.Client;
+using Bzs.Blazor.Site.Client.Pages;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bzs.Blazor.Tests;
@@ -87,7 +87,7 @@ public sealed class DemoShowcaseIconTests
         context.Services.AddBzsBlazor();
         context.Services.AddDemoCatalog();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
-        context.JSInterop.SetupModule("./_content/Bzs.Blazor.Demo.Catalog/Components/DemoRazorSnippet.razor.js");
+        context.JSInterop.SetupModule("./_content/Bzs.Blazor.Site.Catalog/Components/DemoRazorSnippet.razor.js");
         return context;
     }
 

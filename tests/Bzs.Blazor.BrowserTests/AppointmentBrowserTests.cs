@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
 

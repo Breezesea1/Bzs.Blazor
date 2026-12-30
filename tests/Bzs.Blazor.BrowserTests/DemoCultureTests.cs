@@ -1,5 +1,5 @@
 using System.Globalization;
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 
 namespace Bzs.Blazor.BrowserTests;
 

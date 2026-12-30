@@ -1,0 +1,150 @@
+@using static Bzs.Blazor.Site.Client.Components.StructureText
+@implements IDisposable
+
+<DemoShowcaseSection Class="demo-panel" HeadingId="structure-workflow" Heading="@Translate("Transfer approval", "转运审批")">
+    <EditForm EditContext="_editContext" OnSubmit="Submit">
+        <BzsStack>
+            <BzsStepper Steps="@Steps" CurrentId="@_step" CurrentIdChanged="ChooseStep"
+                        CompletedIds="@Completed" AccessibleName="@Translate("Transfer approval steps", "转运审批步骤")">
+                <StepContent Context="step">
+                    @if (step.Id == "draft")
+                    {
+                        <BzsAccordion Items="@DraftSections" ExpandedIds="@_draftExpanded" ExpandedIdsChanged="ExpandDraft">
+                            <SectionContent Context="section">
+                                @if (section.Id == "notes")
+                                {
+                                    <label for="transfer-note">@Translate("Transfer note", "转运备注")</label>
+                                    <InputTextArea id="transfer-note" class="bzs-input structure-workflow-field" data-bzs-light="field" @bind-Value="_draft.Note" />
+                                }
+                                else
+                                {
+                                    <p>@Translate("The east hub receives the transfer after the second departure window.", "东部枢纽在第二次发车时段后接收转运。")</p>
+                                }
+                            </SectionContent>
+                        </BzsAccordion>
+                    }
+                    else if (step.Id == "delivery")
+                    {
+                        <BzsAccordion Items="@DeliverySections" ExpandedIds="@_deliveryExpanded" ExpandedIdsChanged="ExpandDelivery">
+                            <SectionContent Context="section">
+                                @if (section.Id == "recipient")
+                                {
+                                    <label for="transfer-recipient">@Translate("Recipient name", "收货人姓名")</label>
+                                    <InputText id="transfer-recipient" class="bzs-input structure-workflow-field" data-bzs-light="field" @ref="_recipientInput"
+                                               @bind-Value="_draft.Recipient" aria-describedby="transfer-recipient-error" aria-required="true"
+                                               aria-invalid="@(_invalid ? "true" : null)" />
+                                    <div id="transfer-recipient-error"><ValidationMessage For="@(() => _draft.Recipient)" /></div>
+                                }
+                                else
+                                {
+                                    <p>@Translate("Use the north entrance for the signed delivery handover.", "请通过北入口完成签收交接。")</p>
+                                }
+                            </SectionContent>
+                        </BzsAccordion>
+                    }
+                </StepContent>
+            </BzsStepper>
+            <BzsStack Row="true" Wrap="BzsStackWrap.Wrap">
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="Continue">@Translate("Continue to delivery", "继续填写交付信息")</BzsButton>
+                <BzsButton Type="BzsButtonType.Submit">@Translate("Approve transfer", "批准转运")</BzsButton>
+            </BzsStack>
+            @if (_accepted)
+            {
+                <p role="status">@Translate("Transfer approved", "转运已批准")</p>
+            }
+        </BzsStack>
+    </EditForm>
+</DemoShowcaseSection>
+
+@code {
+    private readonly TransferDraft _draft = new();
+    private EditContext _editContext = default!;
+    private ValidationMessageStore _errors = default!;
+    private InputText? _recipientInput;
+    private string _step = "draft";
+    private IReadOnlyCollection<string> _draftExpanded = ["notes"];
+    private IReadOnlyCollection<string> _deliveryExpanded = [];
+    private bool _draftReviewed;
+    private bool _accepted;
+    private bool _invalid;
+    private bool _focusRecipient;
+
+    private IReadOnlyList<BzsStep> Steps =>
+    [
+        new("draft", Translate("Draft", "草稿")),
+        new("delivery", Translate("Delivery", "交付")),
+    ];
+    private IReadOnlyCollection<string> Completed => _accepted ? ["draft", "delivery"] : _draftReviewed ? ["draft"] : [];
+    private IReadOnlyList<BzsAccordionSection> DraftSections =>
+    [
+        new("notes", Translate("Draft notes", "草稿备注")),
+        new("schedule", Translate("Schedule", "时间安排")),
+    ];
+    private IReadOnlyList<BzsAccordionSection> DeliverySections =>
+    [
+        new("route", Translate("Receiving route", "收货路线")),
+        new("recipient", Translate("Recipient details", "收货人信息")),
+    ];
+
+    protected override void OnInitialized()
+    {
+        _editContext = new EditContext(_draft);
+        _errors = new ValidationMessageStore(_editContext);
+        _editContext.OnFieldChanged += DraftChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusRecipient && _recipientInput?.Element is { } input)
+        {
+            _focusRecipient = false;
+            await input.FocusAsync();
+        }
+    }
+
+    private void ChooseStep(string step) => _step = step;
+    private void ExpandDraft(IReadOnlyCollection<string> ids) => _draftExpanded = ids;
+    private void ExpandDelivery(IReadOnlyCollection<string> ids) => _deliveryExpanded = ids;
+
+    private void Continue()
+    {
+        _draftReviewed = true;
+        _step = "delivery";
+    }
+
+    private void Submit()
+    {
+        _errors.Clear();
+        _invalid = string.IsNullOrWhiteSpace(_draft.Recipient);
+        if (_invalid)
+        {
+            _errors.Add(_editContext.Field(nameof(TransferDraft.Recipient)), Translate("Enter the recipient name.", "请输入收货人姓名。"));
+            _step = "delivery";
+            _deliveryExpanded = ["recipient"];
+            _focusRecipient = true;
+        }
+
+        _accepted = !_invalid;
+        _editContext.NotifyValidationStateChanged();
+    }
+
+    private void DraftChanged(object? sender, FieldChangedEventArgs args)
+    {
+        _accepted = false;
+        if (_invalid && args.FieldIdentifier.FieldName == nameof(TransferDraft.Recipient))
+        {
+            _invalid = false;
+            _errors.Clear(args.FieldIdentifier);
+            _editContext.NotifyValidationStateChanged();
+        }
+        StateHasChanged();
+    }
+
+    public void Dispose() => _editContext.OnFieldChanged -= DraftChanged;
+
+    private sealed class TransferDraft
+    {
+        public string? Note { get; set; }
+        public string? Recipient { get; set; }
+    }
+}

@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.Playwright;
 using System.Text.RegularExpressions;
 

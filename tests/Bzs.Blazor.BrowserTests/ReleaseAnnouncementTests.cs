@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.Net.Http.Headers;
 using Microsoft.Playwright;
 using Microsoft.Playwright.Xunit;

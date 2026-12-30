@@ -1,0 +1,38 @@
+@namespace Bzs.Blazor.Site.Client.Components
+@using System.Globalization
+
+<DemoShowcaseSection Class="demo-form-section" HeadingId="chronos-schedule-title" Heading="@Copy("Scheduling fields", "日程字段")">
+    <details>
+        <summary>@Copy("Edit a schedule", "编辑日程")</summary>
+        <EditForm class="demo-form-example" Model="_model" OnValidSubmit="Save" OnInvalidSubmit="Reject" FormName="chronos-schedule">
+            <div class="demo-form-grid">
+                <BzsTimeInput Id="chronos-reminder" Label="@Copy("Reminder time", "提醒时间")" @bind-Value="_model.Reminder" />
+                <BzsDateTimeInput Id="chronos-appointment" Label="@Copy("Appointment", "预约")" @bind-Value="_model.Appointment" />
+                <BzsDateRangeInput Id="chronos-window" Label="@Copy("Availability", "可用时段")"
+                                   @bind-Value="_model.Window" />
+            </div>
+            <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Save availability", "保存可用时段")</BzsButton>
+            <p role="status" data-testid="chronos-schedule-status">@_status</p>
+        </EditForm>
+    </details>
+</DemoShowcaseSection>
+
+@code {
+    private readonly ScheduleModel _model = new();
+    private string? _status;
+
+    private void Save() => _status = FormattableString.Invariant(
+        $"{_model.Reminder:HH:mm} · {_model.Appointment:yyyy-MM-dd HH:mm} · {_model.Window?.Start:yyyy-MM-dd} – {_model.Window?.End:yyyy-MM-dd}");
+
+    private void Reject() => _status = Copy("Correct the scheduling fields.", "请修改日程字段。");
+
+    private static string Copy(string english, string chinese) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+
+    private sealed class ScheduleModel
+    {
+        public TimeOnly? Reminder { get; set; } = new TimeOnly(9, 15);
+        public DateTime? Appointment { get; set; } = new DateTime(2024, 2, 10, 14, 35, 0, DateTimeKind.Unspecified);
+        public BzsDateRange? Window { get; set; } = new BzsDateRange(new DateOnly(2024, 2, 12), new DateOnly(2024, 2, 20));
+    }
+}

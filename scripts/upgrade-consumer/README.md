@@ -55,7 +55,7 @@ Get-ChildItem -LiteralPath $template -File -Recurse | ForEach-Object {
 }
 
 # Both the package template and release verification use these shared Razor sources.
-$opticalSource = Join-Path $repo 'samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Components/OpticalEdit'
+$opticalSource = Join-Path $repo 'site/Bzs.Blazor.Site.Catalog/Components/OpticalEdit'
 $opticalTarget = Join-Path $preview 'Bzs.Blazor.Consumer/Components/OpticalEdit'
 New-Item -ItemType Directory -Path $opticalTarget | Out-Null
 Get-ChildItem -LiteralPath $opticalSource -File | Copy-Item -Destination $opticalTarget

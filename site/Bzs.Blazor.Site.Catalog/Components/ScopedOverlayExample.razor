@@ -1,0 +1,57 @@
+@namespace Bzs.Blazor.Site.Client.Components
+@implements IDisposable
+
+<DemoShowcaseSection HeadingId="scoped-overlays-title"
+                     Heading="@ScopedOverlayCopy.Heading"
+                     Description="@ScopedOverlayCopy.Description">
+    <div class="scoped-overlay-example">
+        <BzsThemeScope Class="scoped-overlay-scope" Mode="BzsThemeMode.Light"
+                       Density="BzsDensity.Comfortable" Material="BzsMaterial.Glass">
+            <div class="scoped-overlay-actions">
+                <BzsButton Click="SwitchAppearanceAsync"
+                           Disabled="@(!IsInteractive)"
+                           aria-disabled="@(_switchPending ? "true" : null)">
+                    @ScopedOverlayCopy.SwitchAppearance(SwitchDelaySeconds)
+                </BzsButton>
+                <p>@ScopedOverlayCopy.SwitchHint</p>
+            </div>
+
+            <div class="scoped-overlay-comparison">
+                <div class="scoped-overlay-card">
+                    <h3>@ScopedOverlayCopy.PageTheme</h3>
+                    <p class="scoped-overlay-profile">@ScopedOverlayCopy.LightAppearance</p>
+                    <BzsSelect TValue="string"
+                               Id="scoped-overlay-page-workspace"
+                               Label="@ScopedOverlayCopy.PageWorkspace"
+                               SearchEnabled="false"
+                               Options="@WorkspaceOptions"
+                               @bind-Value="_pageWorkspace" />
+                </div>
+
+                <BzsThemeScope Class="scoped-overlay-scope" Mode="@(_useLightAppearance ? BzsThemeMode.Light : BzsThemeMode.Dark)">
+                    <BzsThemeScope Class="scoped-overlay-scope"
+                                   Density="@(_useLightAppearance ? BzsDensity.Comfortable : BzsDensity.Compact)"
+                                   Material="@(_useLightAppearance ? BzsMaterial.Glass : BzsMaterial.Solid)">
+                        <div class="scoped-overlay-card scoped-overlay-card--local">
+                            <h3>@ScopedOverlayCopy.LocalTheme</h3>
+                            <p class="scoped-overlay-profile" role="status">@AppearanceStatus</p>
+                            <div class="scoped-overlay-fields">
+                                <BzsSelect TValue="string"
+                                           Id="scoped-overlay-local-workspace"
+                                           Label="@ScopedOverlayCopy.LocalWorkspace"
+                                           Options="@WorkspaceOptions"
+                                           SearchEnabled="true"
+                                           SearchPlaceholder="@ScopedOverlayCopy.FindWorkspace"
+                                           @bind-Value="_localWorkspace" />
+                                <BzsDateInput TValue="DateOnly?"
+                                              Id="scoped-overlay-review-date"
+                                              Label="@ScopedOverlayCopy.ReviewDate"
+                                              @bind-Value="_reviewDate" />
+                            </div>
+                        </div>
+                    </BzsThemeScope>
+                </BzsThemeScope>
+            </div>
+        </BzsThemeScope>
+    </div>
+</DemoShowcaseSection>

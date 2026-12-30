@@ -17,4 +17,4 @@ Open **Optical grid edit** at `/scenarios/optical-edit` in either Demo Catalog h
 
 The journey removes the application's source, which works across browser engines and exercises the core fallback. With WebGL available, the dialog starts in Optical quality and falls back to the supported backdrop treatment. An engine without WebGL starts with its supported treatment. Forced-colour or reduced-transparency settings may use solid surfaces. Native GPU context loss and restoration depend on browser and device support, including availability of the `WEBGL_lose_context` extension for simulation.
 
-See the [shared workbench source](../../samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Components/OpticalEdit), [optical background guide](optics.md) and [DataGrid workflows](grid-workflows.md).
+See the [shared workbench source](../../site/Bzs.Blazor.Site.Catalog/Components/OpticalEdit), [optical background guide](optics.md) and [DataGrid workflows](grid-workflows.md).

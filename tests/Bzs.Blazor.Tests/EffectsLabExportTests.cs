@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client.Pages;
+using Bzs.Blazor.Site.Client.Pages;
 using Bzs.Blazor.Effects;
 
 namespace Bzs.Blazor.Tests;

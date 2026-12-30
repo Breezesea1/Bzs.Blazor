@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client.Pages;
+using Bzs.Blazor.Site.Client.Pages;
 
 namespace Bzs.Blazor.Tests;
 
@@ -41,9 +41,9 @@ public sealed class MaterialExportTests
         var ribbon = MaterialExport.Import(MaterialExport.Json(settings with { Ribbon = true }));
         var ribbonExample = MaterialExport.Razor(ribbon, external);
         Assert.Contains("data:image/svg+xml;base64,", ribbonExample);
-        Assert.DoesNotContain("Bzs.Blazor.Demo", ribbonExample);
+        Assert.DoesNotContain("Bzs.Blazor.Site", ribbonExample);
         Assert.DoesNotContain("BzsOpticalSource.Image(", MaterialExport.Razor(ribbon with { Detailed = false }, external));
-        Assert.DoesNotContain("Bzs.Blazor.Demo", example);
+        Assert.DoesNotContain("Bzs.Blazor.Site", example);
         Assert.DoesNotContain("BzsOpticalSource.Image(", MaterialExport.Razor(settings with { Detailed = false }, external));
     }
 

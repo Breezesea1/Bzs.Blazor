@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Reflection;
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 
 namespace Bzs.Blazor.BrowserTests;
 

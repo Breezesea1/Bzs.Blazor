@@ -117,4 +117,4 @@ Run the two consumers from the rehearsal. Check the legacy toast, row selection 
 
 Demo Catalog 在 Getting Started 下提供 `/getting-started/upgrade`，可用语言切换查看中文和英文。
 
-The Demo Catalog serves `/getting-started/upgrade` under Getting Started. Use the language switcher to read either Chinese or English. [Catalog route](../../samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Routes/UpgradeGuideRoute.razor)
+The Demo Catalog serves `/getting-started/upgrade` under Getting Started. Use the language switcher to read either Chinese or English. [Catalog route](../../site/Bzs.Blazor.Site.Catalog/Routes/UpgradeGuideRoute.razor)

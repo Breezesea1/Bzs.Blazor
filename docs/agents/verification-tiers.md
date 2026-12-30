@@ -174,7 +174,7 @@ Sequence for an intended pixel change:
 The browser matrix starts the Demo itself with a Release build it does not perform:
 
 ```text
-dotnet run --project samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo/Bzs.Blazor.Demo.csproj --configuration Release --no-build --no-launch-profile
+dotnet run --project site/Bzs.Blazor.Site/Bzs.Blazor.Site.csproj --configuration Release --no-build --no-launch-profile
 ```
 
 It sets `ASPNETCORE_ENVIRONMENT=Development` and `DetailedErrors=true`, waits for the
@@ -185,13 +185,13 @@ prerequisites follow from that:
   the Fast tier before browser work: it builds `Bzs.Blazor.slnx`, which includes the Demo
   projects.
 - **Stop a process that holds the build outputs.** A Demo that is already running (started by
-  hand, by the Aspire AppHost at `samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.AppHost`, or left
+  hand, by the Aspire AppHost at `site/Bzs.Blazor.Site.AppHost`, or left
   over from an interrupted matrix run) holds the Demo binaries and makes the next build fail
   with a file-in-use error. Stop that process, then rebuild.
 - **Run in Development mode before real-browser inspection.** The matrix sets this for you;
   when driving the Demo by hand, keep the Development environment and detailed errors so a
   failure surfaces as an error page instead of a blank page. `dotnet run` on
-  `samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo/Bzs.Blazor.Demo.csproj` uses the Development
+  `site/Bzs.Blazor.Site/Bzs.Blazor.Site.csproj` uses the Development
   launch profile by default.
 
 To inspect a Demo you already have running, pass its address to the matrix as

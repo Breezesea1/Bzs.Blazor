@@ -78,7 +78,7 @@ public sealed class PackageConsumerSmokeTests
             }
 
             Assert.DoesNotContain("Bzs.Blazor.Effects", path, StringComparison.OrdinalIgnoreCase);
-            Assert.DoesNotContain("Bzs.Blazor.Demo", path, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("Bzs.Blazor.Site", path, StringComparison.OrdinalIgnoreCase);
         }
     }
 

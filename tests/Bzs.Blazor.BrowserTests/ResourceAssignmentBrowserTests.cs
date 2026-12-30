@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.Playwright;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
@@ -202,8 +202,8 @@ public abstract class ResourceAssignmentBrowserCases : BrowserGatePageTest
 
         var usage = Named(Page, AriaRole.Region, "Razor usage", "Razor 用法", true);
         var source = await usage.GetByLabel("Razor", new() { Exact = true }).TextContentAsync();
-        var original = await File.ReadAllTextAsync(Path.Combine(RepositoryLayout.Root, "samples", "Bzs.Blazor.Demo",
-            "Bzs.Blazor.Demo.Catalog", "Components", "ResourceAssignmentForm.razor"));
+        var original = await File.ReadAllTextAsync(Path.Combine(RepositoryLayout.Root, "site",
+            "Bzs.Blazor.Site.Catalog", "Components", "ResourceAssignmentForm.razor"));
         Assert.Equal(original.ReplaceLineEndings("\n"), source!.ReplaceLineEndings("\n"));
 
         var chromium = Page.Context.Browser?.BrowserType.Name == "chromium";

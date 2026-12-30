@@ -1,0 +1,197 @@
+@namespace Bzs.Blazor.Site.Client.Pages
+@using Bzs.Blazor.Effects
+
+<PageTitle>@Text("特效实验室", "Effects Lab") · Bzs.Blazor</PageTitle>
+
+<section class="demo-page bzs-effects-lab" aria-labelledby="effects-lab-title">
+    <header class="demo-page-header">
+        <h1 id="effects-lab-title">@Text("特效实验室", "Effects Lab")</h1>
+        <p class="demo-page-summary">@Text("在着色器背景中组合特效，比较渲染表现，并导出可运行的示例。",
+            "Compose effects over a shader background, compare how they render, and export a runnable example.")</p>
+    </header>
+    <div class="bzs-effects-workspace">
+        <div class="bzs-effects-inspection">
+            <DemoShowcaseSection id="effects-preview" HeadingId="effects-preview-title" Heading="@Text("实时预览", "Live preview")">
+                <EffectsLabPreview Preset="@_settings.Preset" Background="@_settings.Background" Quality="@_settings.Quality"
+                                   Intensity="@_settings.Intensity" Mode="@_settings.Mode" Motion="@PreviewMotion"
+                                   Treatment="@_settings.Text" Status="@_settings.Status" Sequence="@_sequence" />
+            </DemoShowcaseSection>
+            <EffectsProfile Scene="@($"{Label(_settings.Background)} · {Label(_settings.Quality)}")"
+                            Revision="@_profileRevision" Running="@_settings.Running"
+                            MotionOff="@(_settings.Motion == BzsMotion.Off)" MeasureAgain="RestartMeasurement" />
+        </div>
+        <fieldset class="demo-panel bzs-effects-settings" disabled="@(!_interactive)">
+            <legend>@Text("场景设置", "Scene settings")</legend>
+            <div class="bzs-effects-controls">
+                <label>
+                    @Text("背景", "Background")
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Background" @onchange="eventArgs => ChangeChoice<BzsShaderBackground>(eventArgs, value => _settings with { Background = value })">
+                        @foreach (var background in Backgrounds)
+                        {
+                            <option value="@background">@Label(background)</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    @Text("主题", "Theme")
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Mode" @onchange="eventArgs => ChangeChoice<BzsThemeMode>(eventArgs, value => _settings with { Mode = value })">
+                        @foreach (var mode in Enum.GetValues<BzsThemeMode>())
+                        {
+                            <option value="@mode">@Label(mode)</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    @Text("渲染画质", "Render quality")
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Quality" @onchange="eventArgs => ChangeChoice<BzsEffectQuality>(eventArgs, value => _settings with { Quality = value })">
+                        @foreach (var quality in Enum.GetValues<BzsEffectQuality>())
+                        {
+                            <option value="@quality">@Label(quality)</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    @Text("动画", "Motion")
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Motion" @onchange="eventArgs => ChangeChoice<BzsMotion>(eventArgs, value => _settings with { Motion = value })">
+                        <option value="@BzsMotion.Smooth">@Text("遵循设备偏好", "Follow device preference")</option>
+                        <option value="@BzsMotion.Off">@Text("关闭", "Off")</option>
+                    </select>
+                </label>
+                <label>
+                    @Text("背景强度", "Background intensity")
+                    <input class="bzs-range-input demo-lab-range" type="range" min="0" max="1" step="@RangeStep(_settings.Intensity)" value="@Number(_settings.Intensity)"
+                           @onchange="eventArgs => ChangeStrength(eventArgs, value => _settings with { Intensity = value })" />
+                    <span aria-hidden="true">@Percent(_settings.Intensity)</span>
+                </label>
+                <label>
+                    @Text("文字效果", "Text treatment")
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Text" @onchange="eventArgs => ChangeChoice<BzsEffectTextTreatment>(eventArgs, value => _settings with { Text = value })">
+                        @foreach (var treatment in Enum.GetValues<BzsEffectTextTreatment>())
+                        {
+                            <option value="@treatment">@Label(treatment)</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    @Text("状态效果", "Status effect")
+                    <select class="bzs-input" data-bzs-light="field" value="@_settings.Status" @onchange="eventArgs => ChangeChoice<BzsEffectStatusKind>(eventArgs, value => _settings with { Status = value })">
+                        @foreach (var state in Statuses)
+                        {
+                            <option value="@state">@Label(state)</option>
+                        }
+                    </select>
+                </label>
+            </div>
+            <div class="bzs-effects-actions">
+                <BzsButton Click="ToggleRunning" Variant="BzsButtonVariant.Secondary">
+                    @(_settings.Running ? Text("停止预览", "Stop preview") : Text("开始预览", "Start preview"))
+                </BzsButton>
+                <BzsButton Click="Replay" Variant="BzsButtonVariant.Secondary" Disabled="@(!_settings.Running || _settings.Motion == BzsMotion.Off)">
+                    @Text("重播入场效果", "Replay entrance")
+                </BzsButton>
+            </div>
+        </fieldset>
+    </div>
+    <DemoShowcaseSection id="effects-composition" HeadingId="effects-composition-title" Heading="@Text("组合", "Composition")">
+        <fieldset class="bzs-effects-layer-editor" disabled="@(!_interactive)">
+            <legend class="bzs-effects-sr-only">@Text("编辑图层", "Edit layers")</legend>
+            <div class="bzs-effects-actions">
+                <label>
+                    @Text("预设", "Preset")
+                    <select class="bzs-input" data-bzs-light="field" value="@PresetName" @onchange="ChangePreset">
+                        <option value="Custom" disabled>@Text("自定义", "Custom")</option>
+                        <option value="Halo">@Text("光晕", "Halo")</option>
+                        <option value="HaloFade">@Text("光晕与渐入", "Halo and fade")</option>
+                    </select>
+                </label>
+                <label>
+                    @Text("新图层", "New layer")
+                    <select class="bzs-input" data-bzs-light="field" @ref="_newLayerSelector" value="@NextLayer" @onchange="SelectLayer">
+                        @foreach (var kind in AvailableLayers)
+                        {
+                            <option value="@kind">@Label(kind)</option>
+                        }
+                    </select>
+                </label>
+                <BzsButton Variant="BzsButtonVariant.Secondary" Disabled="@(NextLayer is null)" Click="AddLayer">
+                    @Text("添加图层", "Add layer")
+                </BzsButton>
+            </div>
+            @if (_settings.Preset.Layers.Count == 0)
+            {
+                <p>@Text("当前没有图层。", "The composition has no layers.")</p>
+            }
+            else
+            {
+                <ul class="bzs-effects-layers">
+                    @foreach (var layer in _settings.Preset.Layers)
+                    {
+                        var name = Label(layer.Kind);
+                        <li @key="layer.Kind">
+                            <div class="bzs-effects-layer-controls">
+                                <label>
+                                    @Text($"{name}强度", $"{name} strength")
+                                    <input class="bzs-range-input demo-lab-range" type="range" min="0" max="1" step="@RangeStep(layer.Strength)"
+                                           value="@Number(layer.Strength)" disabled="@(!layer.Enabled)"
+                                           @onchange="eventArgs => ChangeStrength(eventArgs, strength => WithLayer(layer with { Strength = strength }))" />
+                                    <span aria-hidden="true">@Percent(layer.Strength)</span>
+                                </label>
+                                @if (!layer.Enabled)
+                                {
+                                    <BzsButton Variant="BzsButtonVariant.Secondary" Size="BzsSize.Small"
+                                               Click="@(() => Accept(WithLayer(layer with { Enabled = true })))">
+                                        @Text($"启用{name}", $"Enable {name}")
+                                    </BzsButton>
+                                }
+                            </div>
+                            <BzsButton Variant="BzsButtonVariant.Secondary" Size="BzsSize.Small"
+                                       Click="@(() => RemoveLayer(layer.Kind))"
+                                       AccessibleName="@Text($"移除{name}", $"Remove {name}")">@Text("移除", "Remove")</BzsButton>
+                        </li>
+                    }
+                </ul>
+            }
+        </fieldset>
+    </DemoShowcaseSection>
+
+    <TransitionDemo />
+
+    @* Add independent effects demonstrations here before the source section. *@
+
+    <DemoShowcaseSection id="effects-source" HeadingId="effects-source-title" Heading="@Text("源代码与导出", "Source and export")">
+        <p>@Text("将 Razor 粘贴到引用 Bzs.Blazor.Effects 的交互式组件。JSON 可在实验室重新导入。",
+            "Paste the Razor into an interactive component that references Bzs.Blazor.Effects. You can reimport the JSON in the lab.")</p>
+        <ul class="bzs-effects-source-links">
+            <li><a href="_content/Bzs.Blazor.Effects/Components/Graphics/BzsShaderSurface.razor.js" download>
+                @Text("着色器背景源码", "Shader background source")</a></li>
+            <li><a href="_content/Bzs.Blazor.Effects/Components/Composition/BzsEffect.razor.js" download>
+                @Text("图层组合源码", "Composition source")</a></li>
+        </ul>
+        <DemoRazorSnippet Code="@_razor" />
+        <DemoRazorSnippet Code="@_configuration" Language="JSON" />
+        <fieldset class="bzs-effects-layer-editor bzs-effects-import" disabled="@(!_interactive)">
+            <legend class="bzs-effects-sr-only">@Text("导入配置", "Import configuration")</legend>
+            <label>
+                @Text("场景 JSON", "Scene JSON")
+                <textarea class="bzs-input bzs-textarea" data-bzs-light="field" rows="6" spellcheck="false" @bind="ImportDraft"
+                          aria-invalid="@(_importError is not null ? "true" : null)"
+                          aria-describedby="@(_importError is not null ? "effects-import-error" : null)"></textarea>
+            </label>
+            @if (_importError is not null)
+            {
+                <BzsMessage Id="effects-import-error" Severity="BzsSeverity.Error">@_importError</BzsMessage>
+            }
+            <div class="bzs-effects-actions">
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="Import">@Text("导入 JSON", "Import JSON")</BzsButton>
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="ResetImportDraft">@Text("使用当前配置", "Use current settings")</BzsButton>
+            </div>
+            @if (_importMessage is not null)
+            {
+                <p role="status">@_importMessage</p>
+            }
+        </fieldset>
+    </DemoShowcaseSection>
+
+    <GraphicsComparisonLab />
+    <InteractiveEffectsLab />
+</section>

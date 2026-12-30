@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.Playwright;
 
 namespace Bzs.Blazor.BrowserTests;

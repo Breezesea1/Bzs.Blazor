@@ -1,0 +1,56 @@
+@using static Bzs.Blazor.Site.Client.Components.StructureText
+
+<DemoShowcaseSection Class="demo-panel" HeadingId="structure-splitter" Heading="@Translate("Dispatch workbench", "发运工作台")"
+                     Description="@Translate("Drag the divider, use the arrow keys, or press Home or End to reach a limit.", "拖动分隔线，使用方向键，或按 Home 或 End 到达尺寸边界。")">
+    <BzsSplitter FirstPaneSize="@_size" FirstPaneSizeChanged="Resize" MinimumFirstPaneSize="25" MaximumFirstPaneSize="75"
+                 dir="@(_rtl ? "rtl" : "ltr")" AccessibleName="@Translate("Resize dispatch panes", "调整发运窗格")">
+        <Toolbar>
+            <BzsStack Row="true" Wrap="BzsStackWrap.Wrap" AlignItems="BzsAlignItems.Center">
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleDirection" aria-pressed="@(_rtl ? "true" : "false")">
+                    @Translate("Right-to-left panes", "从右到左排列窗格")
+                </BzsButton>
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="ToggleLocked" aria-pressed="@(_locked ? "true" : "false")">
+                    @Translate("Keep accepted width", "保持已接受宽度")
+                </BzsButton>
+                <BzsSpacer />
+                <BzsButton Click="Review">@Translate("Review manifest", "审核清单")</BzsButton>
+            </BzsStack>
+        </Toolbar>
+        <FirstPane>
+            <h3>@Translate("Pickups", "取件")</h3>
+            <p>@Translate("North depot has two consignments waiting at gate 4.", "北部仓库有两批货物在 4 号门等候。")</p>
+        </FirstPane>
+        <SecondPane>
+            <h3>@Translate("Deliveries", "送达")</h3>
+            <p>@Translate("East hub will receive the handover before the afternoon shift.", "东部枢纽将在下午班前接收交接。")</p>
+        </SecondPane>
+    </BzsSplitter>
+    <p role="status" hidden="@(_feedback is null)">@_feedback</p>
+</DemoShowcaseSection>
+
+@code {
+    private double _size = 50;
+    private bool _rtl;
+    private bool _locked;
+    private string? _feedback;
+
+    private void ToggleDirection() => _rtl = !_rtl;
+    private void ToggleLocked()
+    {
+        _locked = !_locked;
+        _feedback = null;
+    }
+
+    private void Review() => _feedback = Translate("Manifest reviewed", "清单已审核");
+
+    private void Resize(double requested)
+    {
+        if (!_locked)
+        {
+            _size = requested;
+            return;
+        }
+
+        _feedback = Translate("Unlock pane sizing to apply a new width", "解锁窗格尺寸后即可应用新宽度");
+    }
+}

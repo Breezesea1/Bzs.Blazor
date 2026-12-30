@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Bzs.Blazor.Site.Catalog</RootNamespace>
+    <AssemblyName>Bzs.Blazor.Site.Catalog</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <EmbeddedResource Include="Components/GlassRibbon.svg" LogicalName="Optics.GlassRibbon.svg" />
+    <EmbeddedResource Include="Components/BatchDetailsWorkbench.razor"
+                      LogicalName="Bzs.Blazor.Site.Catalog.BatchDetailsWorkbench.razor" />
+    <EmbeddedResource Include="Components/ResourceAssignmentForm.razor"
+                      LogicalName="Scenario.ResourceAssignmentForm.razor" />
+    <EmbeddedResource Include="Pages/Reference/Examples/*Example.razor"
+                      LogicalName="Reference.%(Filename).razor" />
+    <InternalsVisibleTo Include="Bzs.Blazor.BrowserTests" />
+    <InternalsVisibleTo Include="Bzs.Blazor.Tests" />
+    <InternalsVisibleTo Include="Bzs.Blazor.ExportSamples" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bzs.Blazor\Bzs.Blazor.csproj" />
+    <ProjectReference Include="..\..\src\Bzs.Blazor.Effects\Bzs.Blazor.Effects.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,144 @@
+@namespace Bzs.Blazor.Site.Client.Components
+@using Bzs.Blazor.Effects
+
+<DemoShowcaseSection id="interactive-effects" HeadingId="interactive-effects-title"
+                     Heading="@Text("交互特效", "Interactive effects")"
+                     Description="@Text("在信号台上组合文字、入场动画、边界光和指针反馈。使用胶囊导航或菜单切换场景，再用操作栏发送信号。",
+                                        "Combine text, entrance motion, edge lighting and pointer feedback on a signal console. Switch stations with the pills or menu and send a signal from the dock.")">
+    <fieldset class="bzs-interactive-controls" disabled="@(!_interactive)">
+        <legend>@Text("交互预览设置", "Interactive preview settings")</legend>
+        <label>
+            @Text("动画", "Preview motion")
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Motion" @bind:set="value => _settings = _settings with { Motion = value }">
+                <option value="@BzsMotion.Smooth">@Name(BzsMotion.Smooth)</option>
+                <option value="@BzsMotion.Off">@Name(BzsMotion.Off)</option>
+            </select>
+        </label>
+        <label>
+            @Text("文字效果", "Text treatment")
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Text" @bind:set="value => _settings = _settings with { Text = value }">
+                @foreach (var value in Enum.GetValues<BzsEffectTextTreatment>())
+                {
+                    <option value="@value">@Name(value)</option>
+                }
+            </select>
+        </label>
+        <label>
+            @Text("入场动画", "Entrance motion")
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Entrance" @bind:set="value => _settings = _settings with { Entrance = value }">
+                @foreach (var value in Entrances)
+                {
+                    <option value="@value">@Name(value)</option>
+                }
+            </select>
+        </label>
+        <label>
+            @Text("边界光", "Edge lighting")
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Edge" @bind:set="value => _settings = _settings with { Edge = value }">
+                @foreach (var value in Edges)
+                {
+                    <option value="@value">@Name(value)</option>
+                }
+            </select>
+        </label>
+        <label>
+            @Text("指针反馈", "Pointer response")
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Pointer" @bind:set="value => _settings = _settings with { Pointer = value }">
+                @foreach (var value in Pointers)
+                {
+                    <option value="@value">@Name(value)</option>
+                }
+            </select>
+        </label>
+        <label>
+            @Text("场景过渡", "Station transition")
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Transition" @bind:set="value => _settings = _settings with { Transition = value }">
+                @foreach (var value in Enum.GetValues<BzsPageTransitionKind>())
+                {
+                    <option value="@value">@Name(value)</option>
+                }
+            </select>
+        </label>
+        <label>
+            @Text("当前活动", "Activity state")
+            <select class="bzs-input" data-bzs-light="field" @bind:get="_settings.Activity" @bind:set="value => _settings = _settings with { Activity = value }">
+                @foreach (var value in Enum.GetValues<BzsEffectStatusKind>())
+                {
+                    <option value="@value">@Name(value)</option>
+                }
+            </select>
+        </label>
+        <label>
+            @Text("时长（毫秒）", "Duration (ms)")
+            <input class="bzs-range-input demo-lab-range" type="range" min="100" max="1200" step="20" @bind:get="_settings.Duration"
+                   @bind:set="value => _settings = _settings with { Duration = value }" />
+            <output>@_settings.Duration</output>
+        </label>
+        @if (_settings.Activity == BzsEffectStatusKind.VoiceActivity)
+        {
+            <label>
+                @Text("语音电平", "Voice level")
+                <input class="bzs-range-input demo-lab-range" type="range" min="0" max="100" step="5" @bind:get="_settings.VoiceLevel"
+                       @bind:set="value => _settings = _settings with { VoiceLevel = value }" />
+                <output>@_settings.VoiceLevel%</output>
+            </label>
+        }
+        <BzsCheckbox Size="BzsSize.ExtraSmall" Label="@Text("卡片和操作栏吸引效果", "Card and dock attraction")"
+                     @bind-Value:get="_settings.Attraction"
+                     @bind-Value:set="value => _settings = _settings with { Attraction = value }" />
+    </fieldset>
+
+    <BzsThemeScope Motion="@_settings.Motion">
+        <div class="bzs-interactive-stage">
+            <div class="bzs-interactive-navigation">
+                <BzsPillNavigation AccessibleName="@Text("信号场景", "Signal stations")" Destinations="@StationDestinations"
+                                   Current="@_settings.Destination" CurrentChanged="SelectDestination" />
+                <BzsFluidMenu Label="@Text("切换场景", "Switch station")" Destinations="@StationDestinations"
+                              Current="@_settings.Destination" CurrentChanged="SelectDestination" />
+            </div>
+            <BzsPageTransition Destination="@_settings.Destination" Kind="@_settings.Transition" DurationMs="@_settings.Duration">
+                <BzsEffect Preset="@Preset" Sequence="@_sequence">
+                    <BzsEffectCard Title="@DestinationName(_settings.Destination, Chinese)" Attraction="@_settings.Attraction">
+                        <ChildContent>
+                            <p data-bzs-effect-item>
+                                @if (_settings.Text == BzsEffectTextTreatment.Roll)
+                                {
+                                    <span>@Text("信号读数", "Signal readings") </span>
+                                    <BzsEffectText Treatment="@_settings.Text" Value="@_readings" DurationMs="@_settings.Duration" />
+                                }
+                                else
+                                {
+                                    <BzsEffectText @key="_sequence" Treatment="@_settings.Text" DurationMs="@_settings.Duration"
+                                                   Text="@Text("信号台已就绪。", "The signal console is ready.")" />
+                                }
+                            </p>
+                            <div data-bzs-effect-item>
+                                <BzsEffectStatus State="@_settings.Activity" Samples="@Samples" Text="@ActivityText(_settings.Activity, Chinese)" />
+                            </div>
+                        </ChildContent>
+                    </BzsEffectCard>
+                </BzsEffect>
+            </BzsPageTransition>
+            <div>
+                <BzsButton Variant="BzsButtonVariant.Secondary" Click="Replay">@Text("重播预览", "Replay preview")</BzsButton>
+            </div>
+            <BzsEffectDock AccessibleName="@Text("信号命令", "Signal commands")" Actions="@StationCommands"
+                           ActionInvoked="InvokeCommand" Attraction="@_settings.Attraction" AttractedActionIds="@AttractedCommands" />
+        </div>
+    </BzsThemeScope>
+
+    <details class="bzs-interactive-source">
+        <summary>@Text("交互特效源码与导出", "Interactive effect source and export")</summary>
+        <p>@Text("将 Razor 粘贴到引用 Bzs.Blazor.Effects 的交互式组件中。JSON 记录当前选项、场景和活动状态。",
+                 "Paste the Razor into an interactive component that references Bzs.Blazor.Effects. JSON records the current choices, station and activity.")</p>
+        <ul>
+            <li><a target="_blank" rel="noopener" href="_content/Bzs.Blazor.Effects/Components/Composition/BzsEffectText.razor.js">@Text("文字源码", "Text source")</a></li>
+            <li><a target="_blank" rel="noopener" href="_content/Bzs.Blazor.Effects/Components/Composition/BzsEffect.razor.js">@Text("入场、边界和指针源码", "Entrance, edge and pointer source")</a></li>
+            <li><a target="_blank" rel="noopener" href="_content/Bzs.Blazor.Effects/Components/Navigation/BzsEffectDock.razor.js">@Text("导航和操作栏吸引源码", "Navigation and dock attraction source")</a></li>
+            <li><a target="_blank" rel="noopener" href="_content/Bzs.Blazor.Effects/Components/Transitions/BzsPageTransition.razor.js">@Text("场景过渡源码", "Transition source")</a></li>
+            <li><a target="_blank" rel="noopener" href="_content/Bzs.Blazor.Effects/halo.css">@Text("活动和边界样式源码", "Activity and edge style source")</a></li>
+        </ul>
+        <DemoRazorSnippet Code="@InteractiveEffectsExport.Razor(_settings, Chinese, _readings)" />
+        <DemoRazorSnippet Code="@InteractiveEffectsExport.Json(_settings, _readings, Chinese)" Language="JSON" />
+    </details>
+</DemoShowcaseSection>

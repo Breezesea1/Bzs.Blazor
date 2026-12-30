@@ -57,29 +57,28 @@ feedback and overlay components, tabs, and the following productivity modules:
 
 The bilingual catalog includes a searchable component index, interactive
 examples, copyable Razor, Material Lab, Effects Lab and end-to-end scenarios.
-The [reference authoring guide](samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Pages/Reference/README.md)
+The [reference authoring guide](site/Bzs.Blazor.Site.Catalog/Pages/Reference/README.md)
 describes how to add a destination.
 
-## Run the Demo with Aspire
+## Run the Project Site with Aspire
 
-The Aspire AppHost orchestrates the Demo without adding Aspire dependencies to
+The Aspire AppHost orchestrates the project site without adding Aspire dependencies to
 the `Bzs.Blazor` runtime package. Start it from the repository root:
 
 ```powershell
 aspire run
 ```
 
-The repository-level `aspire.config.json` selects the Demo AppHost. Open the
-`bzs-demo` endpoint from the Aspire dashboard. For a parallel local instance
+The repository-level `aspire.config.json` selects the site AppHost. Open the
+`bzs-site` endpoint from the Aspire dashboard. For a parallel local instance
 with randomized ports and isolated user secrets, run `aspire run --isolated`.
 
-## GitHub Pages Demo
+## Project Website (GitHub Pages)
 
-After GitHub Pages is enabled, the workflow publishes the static demo to
+The workflow publishes the static site to
 [`https://breezesea1.github.io/Bzs.Blazor/`](https://breezesea1.github.io/Bzs.Blazor/).
-The site runs entirely as Interactive WebAssembly and therefore demonstrates
-only browser-hosted routes; the Static SSR, Interactive Server, and Interactive
-Auto routes remain available through the Aspire-hosted demo above.
+It runs as Interactive WebAssembly for browser-hosted routes; Static SSR,
+Interactive Server, and Interactive Auto remain available via Aspire above.
 
 The Pages workflow deploys automatically from `main` only while the repository
 is public. While the repository is private, push-triggered runs are skipped

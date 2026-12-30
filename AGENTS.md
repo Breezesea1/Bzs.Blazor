@@ -4,7 +4,7 @@
 | --- | --- |
 | Target framework | .NET 10 |
 | Library | Razor Class Library |
-| Demo interactivity | Auto, per page |
+| Site interactivity | Auto, per page |
 | Public namespaces | `Bzs.Blazor` and `Bzs.Blazor.Effects` |
 
 ## Architecture

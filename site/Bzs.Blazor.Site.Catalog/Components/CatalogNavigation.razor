@@ -1,0 +1,59 @@
+<div class="demo-nav">
+    <div class="demo-brand">
+        <a class="demo-brand-link" href="@Links.To(DemoCatalogDestinations.Overview)" data-bzs-light="action">
+            <img class="demo-brand-mark" src="_content/Bzs.Blazor.Site.Catalog/demo-logo.svg" alt="" width="36" height="36" />
+            <span class="demo-brand-copy">
+                <strong>Bzs.Blazor</strong>
+                <small>@DemoText.Chrome.BrandTagline</small>
+            </span>
+        </a>
+        <BzsButton Class="demo-navigation-toggle demo-navigation-toggle--close"
+                   Variant="BzsButtonVariant.Secondary"
+                   Size="BzsSize.Small"
+                   Shape="BzsShape.Circle"
+                   StartIcon="@BzsIcons.ChevronLeft"
+                   AccessibleName="@DemoText.Chrome.CloseNavigation"
+                   data-demo-navigation-toggle="true"
+                   data-demo-navigation-toggle-mode="close"
+                   aria-controls="demo-navigation-drawer"
+                   aria-expanded="true" />
+    </div>
+
+    @foreach (var section in NavigationSections)
+    {
+        <div class="demo-nav-section" @key="section.Name">
+            <p class="demo-nav-heading">@section.Name</p>
+            @foreach (var entry in section.Destinations)
+            {
+                <NavLink class="demo-nav-link"
+                         href="@Links.To(entry.Destination)"
+                         data-bzs-light="navigation"
+                         data-enhance-nav="@(entry.Destination == DemoCatalogDestinations.MaterialLab ? "false" : null)"
+                         Match="@(ReferenceEquals(entry.Destination, DemoCatalogDestinations.Overview) ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+                         @key="entry.Destination.Id">
+                    <BzsIcon Icon="entry.Destination.Icon" />
+                    <span class="demo-nav-link-label">@entry.Name</span>
+                </NavLink>
+            }
+        </div>
+    }
+
+    <div class="site-nav-footer">
+        <a class="site-nav-footer-link"
+           href="@Links.To(DemoCatalogDestinations.Releases)"
+           aria-label="@DemoText.Chrome.CurrentReleaseAccessibleName"
+           data-bzs-light="action">
+            <span class="site-nav-footer-version">v@(DemoReleaseCatalog.Latest.Version)</span>
+            <BzsIcon Icon="BzsIcons.ChevronRight" />
+        </a>
+        <a class="site-nav-footer-link site-nav-footer-link--quiet"
+           href="https://github.com/Breezesea1/Bzs.Blazor"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="@DemoText.Chrome.ProjectRepository"
+           data-bzs-light="action">
+            <span>GitHub</span>
+            <BzsIcon Icon="BzsIcons.ChevronRight" />
+        </a>
+    </div>
+</div>

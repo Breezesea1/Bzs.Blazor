@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 using Microsoft.AspNetCore.Builder;
@@ -34,10 +34,9 @@ public sealed class StandaloneWebAssemblyFixture : IAsyncLifetime
             var repositoryRoot = RepositoryLayout.Root;
             var projectPath = Path.Combine(
                 repositoryRoot,
-                "samples",
-                "Bzs.Blazor.Demo",
-                "Bzs.Blazor.Demo.WebAssembly",
-                "Bzs.Blazor.Demo.WebAssembly.csproj");
+                "site",
+                "Bzs.Blazor.Site.WebAssembly",
+                "Bzs.Blazor.Site.WebAssembly.csproj");
 
             await PublishAsync(repositoryRoot, projectPath, publishDirectory);
 

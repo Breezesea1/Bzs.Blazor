@@ -12,13 +12,13 @@ namespace Bzs.Blazor.Tests;
 /// </summary>
 public sealed class DemoRouteOwnershipTests
 {
-    private const string CatalogRoutesFolder = "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Routes";
-    private const string CatalogPagesFolder = "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Pages";
-    private const string ClientRoutesFolder = "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Client/Routes";
-    private const string ClientPagesFolder = "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Client/Pages";
-    private const string ServerComponentsFolder = "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo/Components";
-    private const string WebAssemblyRoutesFolder = "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.WebAssembly/Routes";
-    private const string WebAssemblyPagesFolder = "samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.WebAssembly/Pages";
+    private const string CatalogRoutesFolder = "site/Bzs.Blazor.Site.Catalog/Routes";
+    private const string CatalogPagesFolder = "site/Bzs.Blazor.Site.Catalog/Pages";
+    private const string ClientRoutesFolder = "site/Bzs.Blazor.Site.Client/Routes";
+    private const string ClientPagesFolder = "site/Bzs.Blazor.Site.Client/Pages";
+    private const string ServerComponentsFolder = "site/Bzs.Blazor.Site/Components";
+    private const string WebAssemblyRoutesFolder = "site/Bzs.Blazor.Site.WebAssembly/Routes";
+    private const string WebAssemblyPagesFolder = "site/Bzs.Blazor.Site.WebAssembly/Pages";
 
     private static readonly Regex PageDirectivePattern = new(
         @"^@page\s+""(?<template>[^""]+)""\s*$",
@@ -142,11 +142,11 @@ public sealed class DemoRouteOwnershipTests
     public void ServerEndpointRoutingRegistersEveryAssemblyThatDeclaresRoutes()
     {
         var program = File.ReadAllText(FindRepositoryFile(
-            "samples", "Bzs.Blazor.Demo", "Bzs.Blazor.Demo", "Program.cs"));
+            "site", "Bzs.Blazor.Site", "Program.cs"));
         Assert.True(
             program.Contains("AddAdditionalAssemblies(", StringComparison.Ordinal)
-            && program.Contains("Bzs.Blazor.Demo.Client._Imports", StringComparison.Ordinal)
-            && program.Contains("Bzs.Blazor.Demo.Catalog._Imports", StringComparison.Ordinal),
+            && program.Contains("Bzs.Blazor.Site.Client._Imports", StringComparison.Ordinal)
+            && program.Contains("Bzs.Blazor.Site.Catalog._Imports", StringComparison.Ordinal),
             "MapRazorComponents in Program.cs must register both the client and Catalog assemblies " +
             "through AddAdditionalAssemblies; a missing assembly makes its @page components 404 on " +
             "the server even though the Router component scans them for client-side navigation.");

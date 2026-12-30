@@ -109,7 +109,7 @@ One of the two Option Lists in a date picker's calendar header through which a v
 _Avoid_: Month dropdown, year selector, header combobox
 
 **Demo Catalog**:
-The shared set of demonstration pages and chrome, hosted in `Bzs.Blazor.Demo.Catalog` and reused by the standalone WebAssembly and server demo hosts, through which visitors explore the component library. All visitor-facing copy is bilingual: zh-Hans is the default culture and en-US is available through the language switcher.
+The shared set of documentation pages, interactive showcases, and chrome, hosted in `site/Bzs.Blazor.Site.Catalog` and reused by the standalone WebAssembly and server site hosts, through which visitors explore the component library. All visitor-facing copy is bilingual: zh-Hans is the default culture and en-US is available through the language switcher.
 _Avoid_: Demo app, sample site, playground
 
 **Material Lab**:

@@ -1,0 +1,67 @@
+@namespace Bzs.Blazor.Site.Client.Components
+@using System.Globalization
+
+<DemoShowcaseSection Class="demo-form-section" HeadingId="chronos-adjustments-title" Heading="@Copy("Sliders and colour", "滑块和颜色")">
+    <EditForm class="demo-form-example" Model="_model" OnValidSubmit="Save" OnInvalidSubmit="Reject" FormName="chronos-adjustments">
+        <div class="demo-form-grid">
+            <BzsSlider Id="chronos-volume" @bind-Value="_model.Volume" Label="@Copy("Volume", "音量")"
+                       Max="100" Step="5" />
+            <BzsSlider Id="chronos-disabled-slider" Value="_fixed" ValueExpression="() => _fixed"
+                       Label="@Copy("Fixed volume", "固定音量")" Disabled="true" />
+            <BzsRangeSlider Id="chronos-band" Value="_model.Band" ValueChanged="SetBand" ValueExpression="() => _model.Band"
+                            Label="@Copy("Signal band", "信号范围")" Max="100" Step="5" />
+            <BzsThemeScope Class="demo-form-scope" Material="BzsMaterial.Glass">
+                <BzsThemeScope Class="demo-form-preview" Mode="@(_dark ? BzsThemeMode.Dark : BzsThemeMode.Light)">
+                    <BzsColorPicker Id="chronos-brand-colour" Value="@_model.Colour" ValueChanged="SetColour"
+                                    ValueExpression="() => _model.Colour" Label="@Copy("Brand colour", "品牌颜色")" />
+                    <BzsButton Type="BzsButtonType.Button" Variant="BzsButtonVariant.Secondary" Shape="BzsShape.Pill" Click="ToggleMode">
+                        @(_dark ? Copy("Use light picker", "使用浅色选择器") : Copy("Use dark picker", "使用深色选择器"))
+                    </BzsButton>
+                </BzsThemeScope>
+            </BzsThemeScope>
+        </div>
+        <BzsButton Type="BzsButtonType.Submit" Shape="BzsShape.Pill">@Copy("Save adjustments", "保存调整")</BzsButton>
+        <p data-testid="chronos-adjustments-status" role="status">@_status</p>
+        <p data-testid="chronos-color-count" role="status">@Copy("Colour changes", "更改颜色次数") @(_changes)</p>
+    </EditForm>
+</DemoShowcaseSection>
+
+@code {
+    private readonly Settings _model = new();
+    private readonly decimal _fixed = 20;
+    private string? _status;
+    private int _changes;
+    private bool _dark = true;
+
+    private void SetBand(BzsSliderRange value)
+    {
+        if (value.Lower == 25)
+        {
+            _status = Copy("This lower value is reserved.", "该下限值已保留。");
+            return;
+        }
+        _model.Band = value;
+    }
+
+    private void SetColour(string? value)
+    {
+        _model.Colour = value;
+        _changes++;
+    }
+
+    private void ToggleMode() => _dark = !_dark;
+
+    private void Save() => _status = FormattableString.Invariant($"{_model.Volume} · {_model.Band.Lower}–{_model.Band.Upper} · {_model.Colour}");
+
+    private void Reject() => _status = Copy("Correct the adjustments.", "请修改调整值。");
+
+    private static string Copy(string english, string chinese) =>
+        CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
+
+    private sealed class Settings
+    {
+        public decimal Volume { get; set; } = 50;
+        public BzsSliderRange Band { get; set; } = new(20, 110);
+        public string? Colour { get; set; } = "#1020AF";
+    }
+}

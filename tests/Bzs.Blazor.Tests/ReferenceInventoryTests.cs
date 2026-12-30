@@ -1,4 +1,4 @@
-using Bzs.Blazor.Demo.Client;
+using Bzs.Blazor.Site.Client;
 using Microsoft.AspNetCore.Components;
 
 namespace Bzs.Blazor.Tests;
@@ -58,7 +58,7 @@ public sealed class ReferenceInventoryTests
                 var snippet = entry.Snippet(true, BzsThemeMode.Dark, BzsMaterial.Solid);
                 Assert.Contains(entry.ComponentName, snippet);
                 Assert.Contains("Alternate = true", snippet);
-                Assert.DoesNotContain("Bzs.Blazor.Demo", snippet);
+                Assert.DoesNotContain("Bzs.Blazor.Site", snippet);
                 Assert.DoesNotContain("ReferenceExample", snippet);
                 Assert.NotEqual(snippet, entry.Snippet(false, BzsThemeMode.Dark, BzsMaterial.Solid));
                 Assert.Equal(entry.Api.Count, entry.Api.Select(p => p.Name).Distinct().Count());

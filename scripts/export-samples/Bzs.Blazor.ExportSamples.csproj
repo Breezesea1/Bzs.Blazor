@@ -7,6 +7,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="../../samples/Bzs.Blazor.Demo/Bzs.Blazor.Demo.Catalog/Bzs.Blazor.Demo.Catalog.csproj" />
+    <ProjectReference Include="../../site/Bzs.Blazor.Site.Catalog/Bzs.Blazor.Site.Catalog.csproj" />
   </ItemGroup>
 </Project>

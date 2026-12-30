@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
@@ -139,7 +139,7 @@ function Get-CandidateIdentity {
         return "Source archive without a Git revision. Identify the local build by its package hashes."
     }
 
-    $inputs = @("src", "samples", "tests", "scripts", "docs/releases", "docs/migration",
+    $inputs = @("src", "site", "tests", "scripts", "docs/releases", "docs/migration",
         "global.json", "Bzs.Blazor.slnx",
         "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props", "README.md", "LICENSE")
     $paths = git -C $repositoryRoot -c core.quotepath=false ls-files --cached --others --exclude-standard -- @inputs
@@ -633,7 +633,7 @@ function Copy-ConsumerTemplate {
     Get-ChildItem -LiteralPath $consumerTemplate | Copy-Item -Destination $Destination -Recurse -Force
     # Copy source only. The consuming project never references the Catalog assembly.
     $workbench = Join-NativePath $repositoryRoot @(
-        "samples", "Bzs.Blazor.Demo", "Bzs.Blazor.Demo.Catalog", "Components", "OpticalEdit")
+        "site", "Bzs.Blazor.Site.Catalog", "Components", "OpticalEdit")
     $shared = Join-NativePath $Destination @("Bzs.Blazor.Consumer", "Components", "OpticalEdit")
     New-Item -ItemType Directory -Path $shared -Force | Out-Null
     Get-ChildItem -LiteralPath $workbench -File | Copy-Item -Destination $shared -Force
@@ -664,8 +664,8 @@ function Assert-ConsumerRuntimePackages {
     $assetsPath = Join-NativePath (Split-Path -Parent $HostProject) @("obj", "project.assets.json")
     $libraries = (Get-Content -Raw -LiteralPath $assetsPath | ConvertFrom-Json -AsHashtable).libraries
     $core = $libraries["Bzs.Blazor/$Version"]
-    if ($libraries.Keys -like "Bzs.Blazor.Demo*/*") {
-        throw "The package consumer cannot depend on the Demo Catalog."
+    if (($libraries.Keys -like "Bzs.Blazor.Site*/*") -or ($libraries.Keys -like "Bzs.Blazor.Demo*/*")) {
+        throw "The package consumer cannot depend on the site catalog."
     }
     if ($null -eq $core -or $core.type -ne "package") {
         throw "The consumer must restore Bzs.Blazor $Version as a NuGet package."

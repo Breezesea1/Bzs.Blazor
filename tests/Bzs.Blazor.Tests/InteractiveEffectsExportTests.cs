@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Bzs.Blazor.Demo.Client.Components;
+using Bzs.Blazor.Site.Client.Components;
 using Bzs.Blazor.Effects;
 
 namespace Bzs.Blazor.Tests;
