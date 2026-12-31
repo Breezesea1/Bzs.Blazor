@@ -260,6 +260,7 @@
     --bzs-control-opacity: 80%;
     --bzs-field-opacity: 86%;
     --bzs-control-fill: color-mix(in srgb, var(--bzs-control-tint) var(--bzs-solid-opacity, var(--bzs-control-opacity)), transparent);
+    --bzs-option-fill: color-mix(in srgb, var(--bzs-primary) 18%, var(--bzs-control-fill));
     --bzs-field-fill: color-mix(in srgb, var(--bzs-surface-inset) var(--bzs-solid-opacity, var(--bzs-field-opacity)), transparent);
     --bzs-editor-fill: color-mix(in srgb, var(--bzs-control-tint) var(--bzs-solid-opacity, var(--bzs-field-opacity)), transparent);
     --bzs-track-base: color-mix(in srgb, var(--bzs-surface-inset) var(--bzs-solid-opacity, 0%), transparent);
@@ -302,8 +303,23 @@
         var(--bzs-reflection) 5%, transparent 48%);
 }
 
-:where([data-bzs-light="control"]:not(:disabled, [aria-disabled="true"])) {
+:where([data-bzs-light="control"], [data-bzs-light="option"]):where(:not(:disabled, [aria-disabled="true"])) {
     background-image: var(--bzs-pointer-light, none);
+}
+
+/* Options share their panel's backdrop, but reflect and depress independently. */
+:where([data-bzs-light="option"]) {
+    transform-origin: var(--bzs-press-origin);
+    transition: transform var(--bzs-motion-return) var(--bzs-return-easing),
+        background-color var(--bzs-motion-fast) var(--bzs-motion-easing),
+        color var(--bzs-motion-fast) var(--bzs-motion-easing);
+}
+
+@media (forced-colors: none) {
+    [data-bzs-light="option"]:active:not(:disabled, [aria-disabled="true"]) {
+        transform: scale(calc(1 - .02 * var(--bzs-motion-enabled)));
+        transition-duration: var(--bzs-motion-press);
+    }
 }
 
 /* Mask the moving reflection to the rim. */

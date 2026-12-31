@@ -9,7 +9,7 @@
                 var step = Steps[position];
                 var completed = _completed.Contains(step.Id);
                 <li @key="step.Id">
-                    <button class="bzs-stepper__step" type="button" disabled="@step.Disabled"
+                    <button class="bzs-stepper__step" type="button" data-bzs-light="control" disabled="@step.Disabled"
                             aria-current="@(step.Id == CurrentId ? "step" : null)"
                             aria-controls="@(StepContent is null ? null : PanelId(position))"
                             @onclick="() => RequestStepAsync(step)">

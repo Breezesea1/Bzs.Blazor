@@ -25,6 +25,42 @@ internal static class DemoReleaseCatalog
     public static IReadOnlyList<DemoReleaseEntry> All { get; } =
     [
         new(
+            "v0.10.1",
+            "0.10.1",
+            new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero),
+            new DemoLocalizedText("Maintenance release", "维护版本"),
+            new DemoLocalizedText("Glass selection states and DataGrid fixes", "玻璃选中态与表格单选修复"),
+            new DemoLocalizedText(
+                "Menus, pickers and grid controls share pointer reflections and press feedback. DataGrid single selection now works reliably in WebAssembly and Auto.",
+                "菜单、选择器和表格控件统一跟随光与按压反馈，修复 WebAssembly 和 Auto 模式下表格单选可能失效的问题。"),
+            [
+                new DemoLocalizedText(
+                    "Tinted glass marks the current choice while keyboard focus keeps a visible ring.",
+                    "用玻璃底色标识当前选项，键盘焦点保留清晰轮廓。"),
+                new DemoLocalizedText(
+                    "Grid filters and page size menus inherit the surrounding material.",
+                    "列筛选和每页行数菜单继承所在区域的材质。"),
+            ],
+            [
+                new DemoReleaseSection(
+                    new DemoLocalizedText("Forms and navigation", "表单与导航"),
+                    [
+                        new DemoLocalizedText(
+                            "A dot marks today in the calendar. Menu items, suggestions and steps respond to pointer movement and presses.",
+                            "日历用圆点标记今天。菜单项、自动完成建议与步骤条响应指针移动和按压。"),
+                    ]),
+                new DemoReleaseSection(
+                    new DemoLocalizedText("DataGrid selection", "表格选择"),
+                    [
+                        new DemoLocalizedText(
+                            "Radio buttons and row highlights stay in sync when the parent accepts or rejects a selection change.",
+                            "父组件接受或拒绝选择变更时，单选框与行高亮保持一致。"),
+                    ]),
+            ],
+            new DemoLocalizedText(
+                "Update directly from 0.10.0. If you use Bzs.Blazor.Effects, update both packages to 0.10.1.",
+                "可从 0.10.0 直接升级。使用 Bzs.Blazor.Effects 时，请将两个包同步更新到 0.10.1。")),
+        new(
             "v0.10.0",
             "0.10.0",
             new DateTimeOffset(2026, 12, 30, 0, 0, 0, TimeSpan.Zero),

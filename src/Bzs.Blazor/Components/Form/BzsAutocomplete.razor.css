@@ -76,30 +76,27 @@
     border: 0;
     border-radius: var(--bzs-radius-control);
     padding: 0.45rem 0.625rem;
-    background: transparent;
+    background-color: transparent;
     color: var(--bzs-text);
     font: inherit;
     text-align: start;
-    transition: background-color var(--bzs-motion-fast) var(--bzs-motion-easing),
-        color var(--bzs-motion-fast) var(--bzs-motion-easing);
     cursor: pointer;
 }
 
-.bzs-autocomplete__option:hover {
-    background: var(--bzs-surface-inset);
+.bzs-autocomplete__option:where(:hover:not(:disabled)) {
+    background-color: var(--bzs-surface-inset);
 }
 
 .bzs-autocomplete__option--selected {
-    background: var(--bzs-control-fill);
+    background-color: var(--bzs-control-fill);
     color: var(--bzs-focus-ring);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     font-weight: var(--bzs-font-weight-medium);
 }
 
 .bzs-autocomplete__option--active {
-    outline: var(--bzs-focus-outline);
-    outline-offset: -2px;
-    background: color-mix(in srgb, var(--bzs-primary) 12%, var(--bzs-surface));
+    background-color: var(--bzs-option-fill);
+    color: var(--bzs-focus-ring);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
 }
 
@@ -190,6 +187,14 @@
     .bzs-autocomplete__option--selected {
         outline: 1px solid Highlight;
     }
+
+    .bzs-autocomplete__option--active {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+    }
 }
 
-.bzs-autocomplete__option--selected .bzs-autocomplete__option-description { color: inherit; }
+.bzs-autocomplete__option--active .bzs-autocomplete__option-description,
+.bzs-autocomplete__option--selected .bzs-autocomplete__option-description {
+    color: inherit;
+}

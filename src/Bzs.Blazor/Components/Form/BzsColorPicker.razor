@@ -38,7 +38,7 @@
                         {
                             var color = Normalize(swatch.Value)!;
                             <button type="button" aria-label="@swatch.Label" aria-pressed="@(color == DraftColor ? "true" : "false")"
-                                    class="bzs-color-picker__swatch" @onclick="() => SetDraft(color)">
+                                    class="bzs-color-picker__swatch" data-bzs-light="option" @onclick="() => SetDraft(color)">
                                 <svg class="bzs-color-picker__chip" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
                                     <rect width="24" height="24" fill="@color" />
                                 </svg>

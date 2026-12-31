@@ -84,7 +84,6 @@
     --bzs-action-opacity: 96%;
     --bzs-reflection: white;
     --bzs-reflection-strength: 14%;
-    border-color: var(--bzs-primary);
     background-color: color-mix(in srgb, var(--bzs-primary) var(--bzs-solid-opacity, var(--bzs-action-opacity)), transparent);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     color: var(--bzs-on-primary);

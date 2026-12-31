@@ -34,7 +34,7 @@
                     }
                     @if (ShowSearch)
                     {
-                        <span class="bzs-data-grid__search">
+                        <span class="bzs-data-grid__search" data-bzs-light="@(ControlsDisabled ? null : "control")">
                             <BzsIcon Icon="BzsIcons.Search" />
                             <input type="search"
                                    class="bzs-data-grid__search-input"
@@ -47,7 +47,7 @@
                                    @bind:event="oninput" />
                             @if (EffectiveSearchText is not null)
                             {
-                                <button type="button"
+                                <button data-bzs-light="option" type="button"
                                         class="bzs-data-grid__search-clear"
                                         aria-label="@EffectiveClearSearchText"
                                         @onclick="ClearSearchTextAsync">
@@ -74,10 +74,10 @@
                                         <span class="bzs-data-grid__chooser-options">
                                             @foreach (var column in HideableColumns)
                                             {
-                                                <label @key="column"
+                                                <label data-bzs-light="control" @key="column"
                                                        class="bzs-data-grid__chooser-option"
                                                        data-bzs-data-grid-chooser-option="@column.EffectiveKey">
-                                                    <input type="checkbox"
+                                                    <input type="checkbox" class="bzs-data-grid__choice" data-bzs-light="control"
                                                            @bind:get="IsColumnVisible(column)"
                                                            @bind:set="visible => RequestColumnVisibilityAsync(column, visible)" />
                                                     <span>@column.EffectiveAccessibleName</span>
@@ -102,7 +102,7 @@
                                     }
                                 </select>
                             </label>
-                            <button type="button" @onclick="DownloadCsvAsync"
+                            <button data-bzs-light="option" type="button" @onclick="DownloadCsvAsync"
                                     aria-disabled="@(_downloadCancellation is not null ? "true" : null)"
                                     disabled="@(!RendererInfo.IsInteractive || ControlsDisabled || Provider is not null && !HasAcceptedProviderResult || !columns.Any(column => column.CanExport))">
                                 @GridLocalizer["CsvDownload"]
@@ -137,7 +137,7 @@
                         }
                         @foreach (var filter in QueryFilters)
                         {
-                            <button @key="filter.ColumnKey"
+                            <button data-bzs-light="option" @key="filter.ColumnKey"
                                     type="button"
                                     class="bzs-data-grid__filter-chip"
                                     aria-label="@GetClearFilterLabel(filter.ColumnKey)"
@@ -147,7 +147,7 @@
                             </button>
                         }
                     </span>
-                    <button type="button"
+                    <button data-bzs-light="option" type="button"
                             class="bzs-data-grid__clear-filters"
                             @onclick="RequestClearAllFiltersAsync">
                         @EffectiveClearAllFiltersText
@@ -167,7 +167,7 @@
         {
             <div class="bzs-data-grid__provider-state" role="alert">
                 <span>@GridLocalizer["RangeFailure"]</span>
-                <button type="button" @onclick="RetryRangeAsync">@GridLocalizer["RangeRetry"]</button>
+                <button data-bzs-light="option" type="button" @onclick="RetryRangeAsync">@GridLocalizer["RangeRetry"]</button>
             </div>
         }
     }
@@ -190,7 +190,7 @@
     {
         <div class="bzs-visually-hidden" id="@TreeInstructionsId">@GridLocalizer["TreeKeyboard"]</div>
     }
-    <div class="bzs-data-grid__surface" data-bzs-material="solid">
+    <div class="bzs-data-grid__surface">
         <div class="bzs-data-grid__viewport" tabindex="0"
              @ref="_viewport"
              data-bzs-grid-analysis="@(Grouping is not null || DetailTemplate is not null ? "true" : null)"
@@ -255,7 +255,7 @@
                             <th class="bzs-data-grid__selection-header" scope="col">
                                 @if (ShowCurrentPageSelectAll)
                                 {
-                                    <input type="checkbox"
+                                    <input type="checkbox" class="bzs-data-grid__choice" data-bzs-light="control"
                                            data-bzs-data-grid-select-all="true"
                                            checked="@AreAllCurrentRowsSelected(selectionRows)"
                                            disabled="@(rows.Count == 0)"
@@ -275,7 +275,7 @@
                                 <div class="bzs-data-grid__header-content">
                                     @if (column.Sortable)
                                     {
-                                        <button type="button"
+                                        <button data-bzs-light="option" type="button"
                                                 class="bzs-data-grid__sort"
                                                 aria-label="@column.EffectiveAccessibleName"
                                                 disabled="@ControlsDisabled"
@@ -336,13 +336,13 @@
                                                                 <span class="bzs-data-grid__sort-actions"
                                                                       role="group"
                                                                       aria-label="@GetColumnSortLabel(column)">
-                                                                    <button type="button"
+                                                                    <button data-bzs-light="option" type="button"
                                                                             data-bzs-active="@IsSort(column, BzsDataGridSortDirection.Ascending)"
                                                                             @onclick="() => RequestSpecificSortAsync(column, BzsDataGridSortDirection.Ascending)">
                                                                         <BzsIcon Icon="BzsIcons.ChevronUp" />
                                                                         @EffectiveSortAscendingText
                                                                     </button>
-                                                                    <button type="button"
+                                                                    <button data-bzs-light="option" type="button"
                                                                             data-bzs-active="@IsSort(column, BzsDataGridSortDirection.Descending)"
                                                                             @onclick="() => RequestSpecificSortAsync(column, BzsDataGridSortDirection.Descending)">
                                                                         <BzsIcon Icon="BzsIcons.ChevronDown" />
@@ -350,12 +350,12 @@
                                                                     </button>
                                                                     @if (MultiSort)
                                                                     {
-                                                                        <button type="button"
+                                                                        <button data-bzs-light="option" type="button"
                                                                                 @onclick="() => RequestMultiSortAsync(column)">
                                                                             @EffectiveAddSortText
                                                                         </button>
                                                                     }
-                                                                    <button type="button"
+                                                                    <button data-bzs-light="option" type="button"
                                                                             disabled="@(GetSortDirection(column) is null)"
                                                                             @onclick="() => RequestClearColumnSortAsync(column)">
                                                                         @EffectiveClearSortText
@@ -366,11 +366,11 @@
                                                         @if (FreezableColumns)
                                                         {
                                                             <span class="bzs-data-grid__sort-actions">
-                                                                <button type="button" disabled="@(column.EffectiveSticky == BzsDataGridColumnSticky.Start)"
+                                                                <button data-bzs-light="option" type="button" disabled="@(column.EffectiveSticky == BzsDataGridColumnSticky.Start)"
                                                                         @onclick="() => RequestColumnStickyAsync(column, BzsDataGridColumnSticky.Start)">@Localize("DataGridFreezeStartText")</button>
-                                                                <button type="button" disabled="@(column.EffectiveSticky == BzsDataGridColumnSticky.End)"
+                                                                <button data-bzs-light="option" type="button" disabled="@(column.EffectiveSticky == BzsDataGridColumnSticky.End)"
                                                                         @onclick="() => RequestColumnStickyAsync(column, BzsDataGridColumnSticky.End)">@Localize("DataGridFreezeEndText")</button>
-                                                                <button type="button" disabled="@(column.EffectiveSticky == BzsDataGridColumnSticky.None)"
+                                                                <button data-bzs-light="option" type="button" disabled="@(column.EffectiveSticky == BzsDataGridColumnSticky.None)"
                                                                         @onclick="() => RequestColumnStickyAsync(column, BzsDataGridColumnSticky.None)">@Localize("DataGridUnfreezeText")</button>
                                                             </span>
                                                         }
@@ -387,7 +387,7 @@
                                                                               aria-label="@GetFilterOperatorLabel(column)">
                                                                             @foreach (var option in GetTextFilterOptions())
                                                                             {
-                                                                                <button @key="option.Value"
+                                                                                <button data-bzs-light="option" @key="option.Value"
                                                                                         type="button"
                                                                                         role="radio"
                                                                                         aria-checked="@(IsFilterOperatorSelected(column, option.Value) ? "true" : "false")"
@@ -400,7 +400,7 @@
                                                                     {
                                                                         <label class="bzs-data-grid__filter-field">
                                                                             <span class="bzs-data-grid__field-label">@EffectiveValueText</span>
-                                                                            <input type="text"
+                                                                            <input type="text" data-bzs-light="control"
                                                                                    value="@GetFilterDraft(column)"
                                                                                    aria-label="@GetFilterValueLabel(column)"
                                                                                    @oninput="args => SetFilterDraft(column, args.Value?.ToString())"
@@ -417,7 +417,7 @@
                                                                               aria-label="@GetFilterOperatorLabel(column)">
                                                                             @foreach (var option in GetComparisonFilterOptions())
                                                                             {
-                                                                                <button @key="option.Value"
+                                                                                <button data-bzs-light="option" @key="option.Value"
                                                                                         type="button"
                                                                                         role="radio"
                                                                                         aria-checked="@(IsFilterOperatorSelected(column, option.Value) ? "true" : "false")"
@@ -428,7 +428,7 @@
                                                                     </span>
                                                                     <label class="bzs-data-grid__filter-field">
                                                                         <span class="bzs-data-grid__field-label">@EffectiveValueText</span>
-                                                                        <input type="@(column.FilterKind == BzsDataGridFilterKind.Number ? "number" : "date")"
+                                                                        <input type="@(column.FilterKind == BzsDataGridFilterKind.Number ? "number" : "date")" data-bzs-light="control"
                                                                                step="@(column.FilterKind == BzsDataGridFilterKind.Number ? "any" : null)"
                                                                                value="@GetFilterDraft(column)"
                                                                                aria-label="@GetFilterValueLabel(column)"
@@ -445,8 +445,8 @@
                                                                               aria-label="@GetFilterValueLabel(column)">
                                                                             @foreach (var choice in column.FilterChoices)
                                                                             {
-                                                                                <label @key="choice" class="bzs-data-grid__choice-option">
-                                                                                    <input type="checkbox"
+                                                                                <label data-bzs-light="control" @key="choice" class="bzs-data-grid__choice-option">
+                                                                                    <input type="checkbox" class="bzs-data-grid__choice" data-bzs-light="control"
                                                                                            checked="@IsChoiceSelected(column, choice)"
                                                                                            @onchange="() => ToggleChoiceDraft(column, choice)" />
                                                                                     <span>@choice</span>
@@ -462,17 +462,17 @@
                                                                         <span class="bzs-data-grid__filter-options bzs-data-grid__filter-options--boolean"
                                                                               role="radiogroup"
                                                                               aria-label="@GetFilterValueLabel(column)">
-                                                                            <button type="button"
+                                                                            <button data-bzs-light="option" type="button"
                                                                                     role="radio"
                                                                                     aria-checked="@(IsFilterDraftSelected(column, string.Empty) ? "true" : "false")"
                                                                                     data-bzs-active="@IsFilterDraftSelected(column, string.Empty)"
                                                                                     @onclick="() => SetFilterDraft(column, string.Empty)">@EffectiveAnyText</button>
-                                                                            <button type="button"
+                                                                            <button data-bzs-light="option" type="button"
                                                                                     role="radio"
                                                                                     aria-checked="@(IsFilterDraftSelected(column, TrueFilterDraft) ? "true" : "false")"
                                                                                     data-bzs-active="@IsFilterDraftSelected(column, TrueFilterDraft)"
                                                                                     @onclick="() => SetFilterDraft(column, TrueFilterDraft)">@EffectiveTrueText</button>
-                                                                            <button type="button"
+                                                                            <button data-bzs-light="option" type="button"
                                                                                     role="radio"
                                                                                     aria-checked="@(IsFilterDraftSelected(column, FalseFilterDraft) ? "true" : "false")"
                                                                                     data-bzs-active="@IsFilterDraftSelected(column, FalseFilterDraft)"
@@ -481,13 +481,13 @@
                                                                     </span>
                                                                 }
                                                                 <span class="bzs-data-grid__filter-actions">
-                                                                    <button type="button"
+                                                                    <button data-bzs-light="option" type="button"
                                                                             aria-label="@GetClearFilterLabel(column)"
                                                                             disabled="@(GetFilter(column) is null)"
                                                                             @onclick="() => RequestClearFilterAsync(column)">
                                                                         @EffectiveClearFilterText
                                                                     </button>
-                                                                    <button type="button"
+                                                                    <button data-bzs-light="option" type="button"
                                                                             class="bzs-data-grid__filter-apply"
                                                                             aria-label="@GetApplyFilterLabel(column)"
                                                                             @onclick="() => RequestApplyFilterAsync(column)">
@@ -556,7 +556,7 @@
                                 }
                                 @if (Provider is not null)
                                 {
-                                    <button type="button" class="bzs-data-grid__state-action" @onclick="RetryProviderAsync">
+                                    <button data-bzs-light="option" type="button" class="bzs-data-grid__state-action" @onclick="RetryProviderAsync">
                                         @EffectiveRetryText
                                     </button>
                                 }
@@ -587,7 +587,7 @@
                                 <tr @key="group.Key" class="bzs-data-grid__group">
                                     <th scope="row" colspan="@ColumnSpan">
                                         <div class="bzs-data-grid__group-content">
-                                            <button type="button" class="bzs-data-grid__group-toggle"
+                                            <button data-bzs-light="option" type="button" class="bzs-data-grid__group-toggle"
                                                     disabled="@(!RendererInfo.IsInteractive)"
                                                     aria-expanded="@(group.Expanded ? "true" : "false")"
                                                     data-bzs-grid-group-focus="@(_focusedGroup == group.Key ? "true" : null)"
@@ -641,7 +641,7 @@
                                             }
                                             @if (tree.Expanded is { } open)
                                             {
-                                                <button type="button" class="bzs-data-grid__detail-toggle" data-bzs-grid-tree-toggle
+                                                <button data-bzs-light="option" type="button" class="bzs-data-grid__detail-toggle" data-bzs-grid-tree-toggle
                                                         tabindex="@(InteractiveTree ? "-1" : null)" disabled="@(!ExpandedTreeItemKeysChanged.HasDelegate)"
                                                         aria-expanded="@(open ? "true" : "false")"
                                                         aria-label="@GridLocalizer[open ? "TreeCollapse" : "TreeExpand", GetTreeRecordName(item)]"
@@ -655,7 +655,7 @@
                                 @if (DetailTemplate is not null)
                                 {
                                     <td class="bzs-data-grid__detail-cell">
-                                        <button type="button"
+                                        <button data-bzs-light="option" type="button"
                                                 class="bzs-data-grid__detail-toggle"
                                                 aria-expanded="@(expanded ? "true" : "false")"
                                                 aria-label="@GetExpandRowLabel(item, index)"
@@ -670,8 +670,13 @@
                                 }
                                 @if (CurrentSelectionMode != BzsDataGridSelectionMode.None)
                                 {
+                                    // A no-op click handler can re-render on WebAssembly and reset
+                                    // the native radio before the browser dispatches change.
+                                    var rangeClick = CanSelectRange
+                                        ? EventCallback.Factory.Create<MouseEventArgs>(this, args => HandleRangeClickAsync(item, args))
+                                        : default;
                                     <td class="bzs-data-grid__selection-cell">
-                                        <input type="@(CurrentSelectionMode == BzsDataGridSelectionMode.Single ? "radio" : "checkbox")"
+                                        <input type="@(CurrentSelectionMode == BzsDataGridSelectionMode.Single ? "radio" : "checkbox")" class="bzs-data-grid__choice" data-bzs-light="control"
                                                name="@SelectionInputName"
                                                checked="@IsSelected(item)"
                                                aria-label="@GetSelectionLabel(item, index)"
@@ -679,7 +684,7 @@
                                                aria-describedby="@(CanSelectRange ? RangeInstructionsId : null)"
                                                aria-keyshortcuts="@(CanSelectRange ? "Shift+Space" : null)"
                                                @onchange="() => CanSelectRange ? Task.CompletedTask : RequestSelectionAsync(item)"
-                                               @onclick="args => HandleRangeClickAsync(item, args)"
+                                               @onclick="rangeClick"
                                                @onclick:preventDefault="CanSelectRange"
                                                @onkeydown:stopPropagation="true"
                                                @onclick:stopPropagation="true" />
@@ -690,7 +695,7 @@
                                     var editable = CanEditColumn(column) && (rowEditColumn is null || ReferenceEquals(column, rowEditColumn));
                                     var editOrigin = IsEditOrigin(item, column);
                                     var returnToCell = editOrigin && (InteractiveKeyboard || !editable);
-                                    <td @key="column" @attributes="column.BuildCellAttributes()"
+                                    <td @key="column" @attributes="column.BuildCellAttributes()" data-bzs-material="solid"
                                         id="@(returnToCell ? EditOriginId : null)"
                                         aria-keyshortcuts="@(editable && InteractiveKeyboard ? "F2 Enter" : null)"
                                         headers="@(InteractiveKeyboard ? GetColumnHeaderId(column) : null)"
@@ -724,7 +729,7 @@
                             </tr>
                             @if (DetailTemplate is not null && expanded)
                             {
-                                <tr @key="GetDetailRenderKey(item, index)" class="bzs-data-grid__detail-row"
+                                <tr @key="GetDetailRenderKey(item, index)" class="bzs-data-grid__detail-row" data-bzs-material="solid"
                                     data-bzs-grid-tree-detail="@tree?.Id">
                                     <td colspan="@ColumnSpan"
                                         class="bzs-data-grid__detail-panel"
@@ -742,7 +747,7 @@
                 </tbody>
                 @if (ShowFooterRow)
                 {
-                    <tfoot>
+                    <tfoot data-bzs-material="solid">
                         <tr class="bzs-data-grid__footer-row" aria-rowindex="@(Virtualization is not null ? (long)VirtualTotal + 2 : null)">
                             @if (TreeChildren is not null)
                             {
@@ -778,7 +783,7 @@
 
         @if (_editDraft is { } draft)
         {
-            <section id="@EditRegionId" class="bzs-data-grid__editor" tabindex="-1"
+            <section id="@EditRegionId" class="bzs-data-grid__editor" tabindex="-1" data-bzs-material="solid"
                      aria-labelledby="@(EditRegionId + "-heading")" aria-busy="@(_editBusy ? "true" : "false")"
                      @onkeydown="HandleEditKeyDown">
                 <div id="@(EditRegionId + "-heading")" class="bzs-data-grid__edit-heading">@GridLocalizer["EditingRow", draft.Ordinal]</div>
@@ -818,7 +823,7 @@
 
         @if (IsBatchEditing && RendererInfo.IsInteractive)
         {
-            <section id="@BatchReviewId" class="bzs-data-grid__editor" aria-label="@GridLocalizer["BatchHeading"]"
+            <section id="@BatchReviewId" class="bzs-data-grid__editor" aria-label="@GridLocalizer["BatchHeading"]" data-bzs-material="solid"
                      tabindex="-1" data-bzs-grid-edit-review aria-busy="@(BatchBusy ? "true" : "false")">
                 <div class="bzs-data-grid__edit-heading">@GridLocalizer["BatchHeading"]</div>
                 <div role="status">
@@ -894,7 +899,7 @@
                 }
                 @if (EffectiveError is not null)
                 {
-                    <button type="button" @onclick="RetryProviderAsync">@EffectiveRetryText</button>
+                    <button data-bzs-light="option" type="button" @onclick="RetryProviderAsync">@EffectiveRetryText</button>
                 }
             </div>
         }
@@ -927,7 +932,7 @@
                                         <span class="bzs-data-grid__page-size-options">
                                             @foreach (var option in CurrentPageSizeOptions)
                                             {
-                                                <button @key="option"
+                                                <button data-bzs-light="option" @key="option"
                                                         type="button"
                                                         role="option"
                                                         aria-selected="@(option == QueryPageSize ? "true" : "false")"
@@ -964,7 +969,7 @@
                     else
                     {
                         <nav class="bzs-data-grid__unknown-pagination" aria-label="@EffectivePaginationAccessibleName">
-                            <button type="button"
+                            <button data-bzs-light="option" type="button"
                                     aria-label="@EffectivePreviousPageText"
                                     title="@EffectivePreviousPageText"
                                     disabled="@(ControlsDisabled || AcceptedPage <= 1)"
@@ -972,7 +977,7 @@
                                 <BzsIcon Icon="BzsIcons.ChevronLeft" />
                             </button>
                             <span>@Localize("DataGridCurrentPageText", AcceptedPage)</span>
-                            <button type="button"
+                            <button data-bzs-light="option" type="button"
                                     aria-label="@EffectiveNextPageText"
                                     title="@EffectiveNextPageText"
                                     disabled="@(ControlsDisabled || !AcceptedHasNextPage)"

@@ -51,7 +51,8 @@
 }
 
 .bzs-color-picker__swatch[aria-pressed="true"] {
-    border-color: var(--bzs-primary);
+    background-color: var(--bzs-option-fill);
+    color: var(--bzs-focus-ring);
     font-weight: var(--bzs-font-weight-bold);
 }
 
@@ -65,7 +66,7 @@
 .bzs-color-picker__preview {
     forced-color-adjust: none;
     flex: none;
-    border: var(--bzs-border-width) solid var(--bzs-border);
+    border: var(--bzs-border-width) solid var(--bzs-field-edge);
     border-radius: var(--bzs-radius-small);
 }
 

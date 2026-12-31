@@ -132,30 +132,27 @@
     border: 0;
     border-radius: var(--bzs-radius-control);
     padding: 0.45rem 0.625rem;
-    background: transparent;
+    background-color: transparent;
     color: var(--bzs-text);
     font: inherit;
     text-align: start;
-    transition: background-color var(--bzs-motion-fast) var(--bzs-motion-easing),
-        color var(--bzs-motion-fast) var(--bzs-motion-easing);
     cursor: pointer;
 }
 
-.bzs-select__option:hover {
-    background: var(--bzs-surface-inset);
+.bzs-select__option:where(:hover:not(:disabled)) {
+    background-color: var(--bzs-surface-inset);
 }
 
 .bzs-select__option--selected {
-    background: var(--bzs-control-fill);
+    background-color: var(--bzs-control-fill);
     color: var(--bzs-focus-ring);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
     font-weight: var(--bzs-font-weight-medium);
 }
 
 .bzs-select__option--active {
-    outline: var(--bzs-focus-outline);
-    outline-offset: -2px;
-    background: color-mix(in srgb, var(--bzs-primary) 12%, var(--bzs-surface));
+    background-color: var(--bzs-option-fill);
+    color: var(--bzs-focus-ring);
     box-shadow: var(--bzs-glass-rim), var(--bzs-shadow-raised);
 }
 
@@ -193,7 +190,10 @@
     overflow-wrap: anywhere;
 }
 
-.bzs-select__option--selected .bzs-select__option-description { color: inherit; }
+.bzs-select__option--active .bzs-select__option-description,
+.bzs-select__option--selected .bzs-select__option-description {
+    color: inherit;
+}
 
 .bzs-select__option-description {
     color: var(--bzs-text-muted);
@@ -228,5 +228,10 @@
 
     .bzs-select__option--selected {
         outline: 1px solid Highlight;
+    }
+
+    .bzs-select__option--active {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
     }
 }

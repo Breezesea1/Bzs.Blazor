@@ -78,9 +78,9 @@
                                @onkeydown="HandleKeyDown" />
                     </label>
                     <div class="bzs-multi-select__actions">
-                        <button type="button" disabled="@(!HasEnabledFilteredOptions)" @onclick="SelectVisibleAsync">@EffectiveSelectAllText</button>
-                        <button type="button" disabled="@(!HasEnabledFilteredOptions)" @onclick="InvertVisibleAsync">@EffectiveInvertSelectionText</button>
-                        <button type="button" disabled="@(!HasClearableFilteredSelection)" @onclick="ClearAsync">@EffectiveClearSelectionText</button>
+                        <button type="button" data-bzs-light="option" disabled="@(!HasEnabledFilteredOptions)" @onclick="SelectVisibleAsync">@EffectiveSelectAllText</button>
+                        <button type="button" data-bzs-light="option" disabled="@(!HasEnabledFilteredOptions)" @onclick="InvertVisibleAsync">@EffectiveInvertSelectionText</button>
+                        <button type="button" data-bzs-light="option" disabled="@(!HasClearableFilteredSelection)" @onclick="ClearAsync">@EffectiveClearSelectionText</button>
                     </div>
                 }
 
@@ -103,6 +103,7 @@
                             <button id="@GetOptionId(option)"
                                     @key="option.ValueText"
                                     type="button"
+                                    data-bzs-light="option"
                                     role="option"
                                     tabindex="-1"
                                     class="@GetOptionClass(index, selected, option.Disabled)"

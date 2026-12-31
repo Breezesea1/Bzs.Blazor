@@ -7,14 +7,14 @@ include the package in both the server host and the WebAssembly client.
 In each project directory, install the core package from NuGet.org.
 
 ```sh
-dotnet add package Bzs.Blazor --version 0.10.0
+dotnet add package Bzs.Blazor --version 0.10.1
 ```
 
 For optional Creative Effects, install the matching `Bzs.Blazor.Effects`
 package from NuGet.org in each project that uses effects.
 
 ```sh
-dotnet add package Bzs.Blazor.Effects --version 0.10.0
+dotnet add package Bzs.Blazor.Effects --version 0.10.1
 ```
 
 Keep the `Bzs.Blazor` namespace in your Razor imports and call the existing

@@ -299,21 +299,27 @@ public sealed class ProductivityDemoTests(DemoServerFixture server) : BrowserGat
         await Expect(row).Not.ToBeCheckedAsync();
     }
 
-    [Fact]
-    public async Task ControlledSingleSelectionWorksThroughPointerAndKeyboard()
+    [Theory]
+    [InlineData("server")]
+    [InlineData("webassembly")]
+    [InlineData("auto")]
+    public async Task ControlledSingleSelectionWorksThroughPointerAndKeyboard(string renderMode)
     {
-        BeginBrowserGateTest("single-grid-selection");
-        var response = await Page.GotoAsync(server.Urls.ProductivityRenderMode("server", DemoDestinationUrls.English)
+        BeginBrowserGateTest($"single-grid-selection-{renderMode}");
+        var response = await Page.GotoAsync(server.Urls.ProductivityRenderMode(renderMode, DemoDestinationUrls.English)
             + "&singleGridSelection=true");
         Assert.True(response?.Ok ?? false);
         await Expect(Page.GetByTestId("productivity-workbench")).ToHaveAttributeAsync("data-bzs-interactive", "true");
 
         var table = Page.GetByRole(AriaRole.Table, new() { Name = "Review queue", Exact = true });
-        var first = table.GetByRole(AriaRole.Radio, new() { Name = "Select row 1", Exact = true });
-        var second = table.GetByRole(AriaRole.Radio, new() { Name = "Select row 2", Exact = true });
+        var first = Page.GetByRole(AriaRole.Radio, new() { Name = "Select row 1", Exact = true });
+        var second = Page.GetByRole(AriaRole.Radio, new() { Name = "Select row 2", Exact = true });
+        var selectedRow = table.Locator("[data-bzs-data-grid-selected='true']");
         await first.ClickAsync();
+        await Expect(selectedRow.Filter(new() { Has = first })).ToBeVisibleAsync();
         await Expect(first).ToBeCheckedAsync();
         await first.PressAsync("ArrowDown");
+        await Expect(selectedRow.Filter(new() { Has = second })).ToBeVisibleAsync();
         await Expect(second).ToBeCheckedAsync();
         await Expect(first).Not.ToBeCheckedAsync();
         AssertNoUnexpectedBrowserErrors("single DataGrid selection");

@@ -7,14 +7,14 @@
     <RootNamespace>Bzs.Blazor</RootNamespace>
     <AssemblyName>Bzs.Blazor</AssemblyName>
     <PackageId>Bzs.Blazor</PackageId>
-    <Version>0.10.0</Version>
+    <Version>0.10.1</Version>
     <Authors>tongyu</Authors>
     <Description>A compact, accessible Blazor component library with layered glass, solid materials and scoped light and dark themes.</Description>
     <PackageTags>blazor;components;ui;glass;wasm</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
     <PackageCopyright>Copyright (c) 2026 tongyu</PackageCopyright>
-    <PackageReleaseNotes>Layered glass material, unified Mica surfaces, interaction light, scoped appearance, and independent DataGrid controls. Review docs/releases/0.10.0.md and the migration guide before upgrading.</PackageReleaseNotes>
+    <PackageReleaseNotes>Glass selection states and pointer reflections across menus, pickers and DataGrid. Fixes DataGrid single selection in WebAssembly and Auto. See docs/releases/0.10.1.md.</PackageReleaseNotes>
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

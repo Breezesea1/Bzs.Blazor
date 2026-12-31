@@ -6,24 +6,24 @@ the controls, form integration, DataGrid, theme scopes and glass surfaces.
 Bzs.Blazor.Effects adds optional animation and graphics. Neither package
 references the demo applications or requires a client-side Node build.
 
-**0.10.0** introduces breaking changes since 0.7.0.
-Start with the [bilingual upgrade guide](docs/migration/upgrade.md) for
-appearance, persisted settings and the independent grid query, selection and
-layout. The [release notes](docs/releases/0.10.0.md) describe the
-release and verification scope.
+**0.10.1** refines glass selection states and pointer reflections and fixes
+DataGrid single selection in WebAssembly and Auto. [Release notes](docs/releases/0.10.1.md)
+
+Upgrading from 0.7.0 or 0.9.x? Follow the [bilingual upgrade guide](docs/migration/upgrade.md)
+for the breaking changes to appearance, saved settings and grid bindings in 0.10.0.
 
 ## Install and register
 
 Install the core package from NuGet.org in each consuming host or client.
 
 ```sh
-dotnet add package Bzs.Blazor --version 0.10.0
+dotnet add package Bzs.Blazor --version 0.10.1
 ```
 
 For optional creative effects, install the matching `Bzs.Blazor.Effects` package.
 
 ```sh
-dotnet add package Bzs.Blazor.Effects --version 0.10.0
+dotnet add package Bzs.Blazor.Effects --version 0.10.1
 ```
 
 Use `@using Bzs.Blazor` for core controls and `@using Bzs.Blazor.Effects`

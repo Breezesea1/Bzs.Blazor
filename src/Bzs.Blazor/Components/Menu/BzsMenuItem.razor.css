@@ -14,16 +14,15 @@
     border: 0;
     border-radius: min(var(--bzs-radius-control), max(0px, calc(var(--bzs-radius-floating) - 0.25rem)));
     padding: var(--bzs-layout-spacing-extra-small) var(--bzs-layout-spacing-medium);
-    background: transparent;
+    background-color: transparent;
     color: inherit;
     font: inherit;
     text-align: start;
-    transition: background-color var(--bzs-motion-fast) var(--bzs-motion-easing);
     cursor: pointer;
 }
 
 .bzs-menu-item__button:hover:not(:disabled) {
-    background: var(--bzs-surface-inset);
+    background-color: var(--bzs-surface-inset);
 }
 
 .bzs-menu-item__button:focus-visible {

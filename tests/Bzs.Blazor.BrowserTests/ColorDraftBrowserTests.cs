@@ -74,10 +74,11 @@ public sealed class ColorDraftBrowserTests(DemoServerFixture server) : BrowserGa
 
         await Expect(hex).ToBeFocusedAsync();
         await Expect(dialog).ToHaveCSSAsync("color-scheme", theme);
-        var unselectedBorder = await blue.EvaluateAsync<string>("swatch => getComputedStyle(swatch).borderColor");
+        var unselectedFill = await blue.EvaluateAsync<string>("swatch => getComputedStyle(swatch).backgroundColor");
         await blue.PressAsync("Space");
         await Expect(blue).ToHaveAttributeAsync("aria-pressed", "true");
-        Assert.NotEqual(unselectedBorder, await blue.EvaluateAsync<string>("swatch => getComputedStyle(swatch).borderColor"));
+        await Expect(blue).Not.ToHaveCSSAsync("background-color", unselectedFill);
+        await Expect(blue).ToHaveCSSAsync("border-color", "rgba(0, 0, 0, 0)");
         await Expect(hex).ToHaveValueAsync("#2864C8");
         await Expect(dialog.GetByRole(AriaRole.Img, new() { Name = "Preview #2864C8" })).ToBeVisibleAsync();
 

@@ -94,6 +94,7 @@
                                             <button id="@GetMonthOptionId(month)"
                                                     @key="month"
                                                     type="button"
+                                                    data-bzs-light="option"
                                                     role="option"
                                                     tabindex="-1"
                                                     class="@GetPeriodOptionClass(selected, month == PeriodMenu.ActiveMonth)"
@@ -141,6 +142,7 @@
                                             <button id="@GetYearOptionId(year)"
                                                     @key="year"
                                                     type="button"
+                                                    data-bzs-light="option"
                                                     role="option"
                                                     tabindex="-1"
                                                     class="@GetPeriodOptionClass(selected, year == PeriodMenu.ActiveYear)"
@@ -194,6 +196,7 @@
                                 if (day.Date is { } date)
                                 {
                                     <button @key="date.DayNumber"
+                                            data-bzs-light="option"
                                             type="button"
                                             role="gridcell"
                                             class="@GetDayClass(day)"
