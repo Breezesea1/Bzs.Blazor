@@ -127,14 +127,15 @@ public sealed class DemoRouteOwnershipTests
         "the WebAssembly host's router scan set");
 
     [Fact]
-    public void WebAssemblyWrappersNeverDeclareRenderModes()
+    public void WebAssemblyFilesNeverDeclareRenderModes()
     {
-        foreach (var wrapper in Directory.EnumerateFiles(FindRepositoryFolder(WebAssemblyRoutesFolder), "*.razor"))
+        var wasmRoot = FindRepositoryFolder("site/Bzs.Blazor.Site.WebAssembly");
+        foreach (var file in Directory.EnumerateFiles(wasmRoot, "*.razor", SearchOption.AllDirectories))
         {
             Assert.True(
-                !RenderModePattern.IsMatch(File.ReadAllText(wrapper)),
-                $"{Path.GetFileName(wrapper)} declares @rendermode, but the standalone WebAssembly host " +
-                "already runs entirely in WebAssembly and its AGENTS.md forbids render-mode directives.");
+                !RenderModePattern.IsMatch(File.ReadAllText(file)),
+                $"{Path.GetRelativePath(wasmRoot, file)} declares @rendermode, but the standalone " +
+                "WebAssembly host already runs entirely in WebAssembly and forbids render-mode directives.");
         }
     }
 

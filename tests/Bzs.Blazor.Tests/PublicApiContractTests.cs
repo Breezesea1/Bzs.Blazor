@@ -1,4 +1,5 @@
 using System.Reflection;
+using Microsoft.AspNetCore.Components;
 
 namespace Bzs.Blazor.Tests;
 
@@ -7,9 +8,12 @@ public sealed class PublicApiContractTests
     [Fact]
     public void Concrete_public_components_are_sealed()
     {
-        var components = typeof(BzsComponentBase).Assembly
-            .GetExportedTypes()
-            .Where(type => !type.IsAbstract && typeof(BzsComponentBase).IsAssignableFrom(type))
+        var assemblies = new[] { typeof(BzsComponentBase).Assembly, typeof(Effects.BzsHalo).Assembly };
+        var components = assemblies
+            .SelectMany(assembly => assembly.GetExportedTypes())
+            .Where(type => !type.IsAbstract
+                && type.Name != "_Imports"
+                && typeof(IComponent).IsAssignableFrom(type))
             .ToArray();
 
         Assert.NotEmpty(components);

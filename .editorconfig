@@ -1,0 +1,73 @@
+root = true
+
+# Enforce Blazor parameter immutability across all C# and Razor files.
+[*.{cs,razor}]
+dotnet_diagnostic.BL0005.severity = error
+
+# Enforce trim-safety and Native/WASM AOT-safety diagnostics in library packages.
+[src/{Bzs.Blazor,Bzs.Blazor.Effects}/**/*.{cs,razor}]
+dotnet_diagnostic.IL2026.severity = error
+dotnet_diagnostic.IL2046.severity = error
+dotnet_diagnostic.IL2050.severity = error
+dotnet_diagnostic.IL2055.severity = error
+dotnet_diagnostic.IL2057.severity = error
+dotnet_diagnostic.IL2058.severity = error
+dotnet_diagnostic.IL2059.severity = error
+dotnet_diagnostic.IL2060.severity = error
+dotnet_diagnostic.IL2062.severity = error
+dotnet_diagnostic.IL2063.severity = error
+dotnet_diagnostic.IL2064.severity = error
+dotnet_diagnostic.IL2065.severity = error
+dotnet_diagnostic.IL2066.severity = error
+dotnet_diagnostic.IL2067.severity = error
+dotnet_diagnostic.IL2068.severity = error
+dotnet_diagnostic.IL2069.severity = error
+dotnet_diagnostic.IL2070.severity = error
+dotnet_diagnostic.IL2072.severity = error
+dotnet_diagnostic.IL2073.severity = error
+dotnet_diagnostic.IL2074.severity = error
+dotnet_diagnostic.IL2075.severity = error
+dotnet_diagnostic.IL2076.severity = error
+dotnet_diagnostic.IL2077.severity = error
+dotnet_diagnostic.IL2080.severity = error
+dotnet_diagnostic.IL2081.severity = error
+dotnet_diagnostic.IL2082.severity = error
+dotnet_diagnostic.IL2083.severity = error
+dotnet_diagnostic.IL2084.severity = error
+dotnet_diagnostic.IL2085.severity = error
+dotnet_diagnostic.IL2086.severity = error
+dotnet_diagnostic.IL2087.severity = error
+dotnet_diagnostic.IL2088.severity = error
+dotnet_diagnostic.IL2089.severity = error
+dotnet_diagnostic.IL2090.severity = error
+dotnet_diagnostic.IL2091.severity = error
+dotnet_diagnostic.IL2092.severity = error
+dotnet_diagnostic.IL2093.severity = error
+dotnet_diagnostic.IL2094.severity = error
+dotnet_diagnostic.IL2095.severity = error
+dotnet_diagnostic.IL2096.severity = error
+dotnet_diagnostic.IL2097.severity = error
+dotnet_diagnostic.IL2098.severity = error
+dotnet_diagnostic.IL2099.severity = error
+dotnet_diagnostic.IL2103.severity = error
+dotnet_diagnostic.IL2106.severity = error
+dotnet_diagnostic.IL2110.severity = error
+dotnet_diagnostic.IL2111.severity = error
+dotnet_diagnostic.IL2112.severity = error
+dotnet_diagnostic.IL2113.severity = error
+dotnet_diagnostic.IL2114.severity = error
+dotnet_diagnostic.IL2115.severity = error
+dotnet_diagnostic.IL2116.severity = error
+dotnet_diagnostic.IL2117.severity = error
+dotnet_diagnostic.IL2118.severity = error
+dotnet_diagnostic.IL2119.severity = error
+dotnet_diagnostic.IL2120.severity = error
+dotnet_diagnostic.IL2121.severity = error
+dotnet_diagnostic.IL2122.severity = error
+dotnet_diagnostic.IL3050.severity = error
+dotnet_diagnostic.IL3051.severity = error
+dotnet_diagnostic.IL3052.severity = error
+dotnet_diagnostic.IL3053.severity = error
+dotnet_diagnostic.IL3054.severity = error
+dotnet_diagnostic.IL3055.severity = error
+dotnet_diagnostic.IL3056.severity = error
